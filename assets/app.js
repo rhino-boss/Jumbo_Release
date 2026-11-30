@@ -382,6 +382,11 @@ window.Omni = (function () {
           notes.push("這幾款查不到任何日期（文件與 commit 都沒有），排在最後：" +
                      undated.map(function (g) { return g.id || g.name; }).join("、"));
         }
+        /* 已有正式專案的發想遊戲（名稱相同）一律不列，只顯示正式專案（2026-11-27 使用者） */
+        var norm = function (t) { return String(t || "").replace(/\s+/g, "").toLowerCase(); };
+        var formal = {};
+        games.forEach(function (g) { if (!g.idea && !g.clone) formal[norm(g.name)] = true; });
+        games = games.filter(function (g) { return !(g.idea && formal[norm(g.name)]); });
         saveGameList(games);
         return games;
       })
@@ -712,6 +717,7 @@ window.Omni = (function () {
   function gameAsItem(g) {
     return {
       title: (g.id ? g.id + " " + g.name : g.name), url: g.playUrl, cat: g.idea ? "idea" : "demo", kind: g.kind,
+      promoted: !!g.promoted,
       game: g.id, desc: g.play, date: g.updated ? new Date(g.updated).toISOString().slice(0, 10) : "",
       tags: g.version ? [g.version] : []
     };

@@ -59,8 +59,8 @@ window.CATALOG = [
     date: "2026-10-07"
   },
   {
-    title: "超級鑽石", kind: "數值報告",
-    url: "https://rhino-boss.github.io/Jumbo/專案開發/Slots/H045_超級鑽石/report.html",
+    title: "幸運鑽石", kind: "數值報告",
+    url: "https://rhino-boss.github.io/Jumbo/專案開發/Slots/H045_幸運鑽石/report.html",
     cat: "report", game: "H045",
     desc: "Super Diamond vs Super Ace vs Lucky Ace：金框、倍率線型、連消、大鬼、WILD 倍數",
     date: "2026-10-07"
