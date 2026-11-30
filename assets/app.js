@@ -610,9 +610,11 @@ window.Omni = (function () {
 
   /* ---------- 卡片渲染 ---------- */
   // 圖1 的遊戲卡
-  // 2026-11-30 使用者：NEW 緞帶拿掉（isNew 參數保留但不再使用）；遊戲發想卡加 .idea（紫色外框，見 style.css）
+  // 2026-11-30 使用者：NEW 緞帶拿掉（isNew 參數保留但不再使用）；
+  // 遊戲發想卡跟其他卡長一樣，只在右上角用原本 NEW 那條緞帶寫「發想中」
   function gameCard(g, isNew) {
     return '<div class="gcard' + (g.idea ? ' idea' : '') + '">' +
+      (g.idea ? '<div class="ribbon"><span>發想中</span></div>' : '') +
       '<div class="gcover">' +
         // 沒有封面圖的遊戲放佔位符號：優先用該遊戲網頁的 favicon emoji，抓不到才用 🎰
         (g.coverUrl
