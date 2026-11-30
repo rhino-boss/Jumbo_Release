@@ -411,11 +411,8 @@ window.Omni = (function () {
           notes.push("這幾款查不到任何日期（文件與 commit 都沒有），排在最後：" +
                      undated.map(function (g) { return g.id || g.name; }).join("、"));
         }
-        /* 已有正式專案的發想遊戲（名稱相同）一律不列，只顯示正式專案（2026-11-27 使用者） */
-        var norm = function (t) { return String(t || "").replace(/\s+/g, "").toLowerCase(); };
-        var formal = {};
-        games.forEach(function (g) { if (!g.idea && !g.clone) formal[norm(g.name)] = true; });
-        games = games.filter(function (g) { return !(g.idea && formal[norm(g.name)]); });
+        /* 2026-11-30 使用者：發想遊戲即使已有同名正式專案也照樣列出（取消 11-27「只顯示正式專案」），
+           用卡片紫色外框區分（.gcard.idea） */
         saveGameList(games);
         return games;
       })
@@ -613,9 +610,9 @@ window.Omni = (function () {
 
   /* ---------- 卡片渲染 ---------- */
   // 圖1 的遊戲卡
+  // 2026-11-30 使用者：NEW 緞帶拿掉（isNew 參數保留但不再使用）；遊戲發想卡加 .idea（紫色外框，見 style.css）
   function gameCard(g, isNew) {
-    return '<div class="gcard">' +
-      (isNew ? '<div class="ribbon"><span>NEW</span></div>' : '') +
+    return '<div class="gcard' + (g.idea ? ' idea' : '') + '">' +
       '<div class="gcover">' +
         // 沒有封面圖的遊戲放佔位符號：優先用該遊戲網頁的 favicon emoji，抓不到才用 🎰
         (g.coverUrl
