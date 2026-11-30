@@ -191,6 +191,29 @@ window.Omni = (function () {
       .then(parseLogDate);
   }
 
+  /* 調性最後編輯日期＝Demo index.html 的 window.DEMOGAME_LAST_TUNING = "YYYY-MM-DD HH:MM"（台北時間）。
+     2026-11-30 使用者：Demogame 依它排序（新增市場區域也算改了調性）。
+     它寫在檔案最後幾十行，只抓結尾 24KB（同源 Pages 靜態檔，不吃 API 額度；伺服器不支援 Range 時就是整檔）。 */
+  function parseTuning(text) {
+    var m = String(text || "").match(/DEMOGAME_LAST_TUNING\s*=\s*["'](\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], (+m[4] || 0) - 8, +m[5] || 0) : 0;
+  }
+  function fetchTuning(gameBase, hasDemoPage) {
+    if (!hasDemoPage) return Promise.resolve(0);
+    var url = gameBase + "/index.html";
+    var whole = function () {
+      return fetch(url).then(function (r) { return r.ok ? r.text() : ""; }).then(parseTuning).catch(function () { return 0; });
+    };
+    // 「bytes=-N」不是 CORS 簡單請求，跨網域開（例如本機預覽）會被預檢擋掉 → 退回抓整檔
+    return fetch(url, { headers: { Range: "bytes=-24576" } })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) { var ts = parseTuning(t); return ts || whole(); })
+      .catch(whole);
+  }
+  function inProgress(id) {
+    return !!id && (window.IN_PROGRESS || []).indexOf(id) !== -1;
+  }
+
   /* 文件裡沒寫日期時，退而求其次用「資料夾最後一次 commit 的日期」。
      每款只打一次 API，結果快取 24 小時（未登入額度是每小時 60 次）。 */
   var CDATE_KEY = "omniplay-commit-dates";
@@ -307,7 +330,8 @@ window.Omni = (function () {
           return Promise.all([
             fetchPlay(gameBase, ruleFile[folder]),
             hasManifest[folder] ? fetchVersion(gameBase) : Promise.resolve(""),
-            fetchLogDate(gameBase, hasLog[folder])
+            fetchLogDate(gameBase, hasLog[folder]),
+            fetchTuning(gameBase, hasDemo[folder])
           ]);
         })).then(function (statics) {
           return folders.map(function (folder, i) {
@@ -316,10 +340,12 @@ window.Omni = (function () {
             var info = (idea || clone) ? { id: "", name: folder.split("/").pop() } : parseFolderName(folder);
             var kind = idea ? "遊戲發想" : clone ? "克隆遊戲" : "正式專案";
             var gameBase = PAGES_BASE + "/" + encPath(SLOTS_PATH + "/" + folder);
-            var rule = statics[i][0], version = statics[i][1], logDate = statics[i][2];
+            var rule = statics[i][0], version = statics[i][1], logDate = statics[i][2], tuned = statics[i][3];
             return {
               folder: folder, id: info.id, name: info.name,
               idea: idea, clone: clone, kind: kind,
+              // 調性最後編輯日期（排序主鍵）；進行中的正式專案（catalog.js 的 IN_PROGRESS）排最前
+              tuned: tuned, inProgress: !idea && !clone && inProgress(info.id),
               play: rule.play, version: version,
               // 修改紀錄的最新日期優先，沒有就退回 game_rule.md 的撰寫日期
               updated: logDate || rule.docDate || 0,
@@ -373,9 +399,12 @@ window.Omni = (function () {
         })).then(function () { return games; });
       })
       .then(function (games) {
-        // 文件日期最新的放前面；沒有日期的沉到最後
+        /* 排序（2026-11-30 使用者）：進行中的正式專案 ＞ 調性最後編輯日期新到舊；
+           沒有調性日期的退回文件日期；都沒有的沉到最後 */
+        games.forEach(function (g) { g.sortDate = g.tuned || g.updated || 0; });
         games.sort(function (a, b) {
-          return (b.updated || 0) - (a.updated || 0) || a.id.localeCompare(b.id);
+          return (b.inProgress ? 1 : 0) - (a.inProgress ? 1 : 0)
+            || (b.sortDate || 0) - (a.sortDate || 0) || a.id.localeCompare(b.id);
         });
         var undated = games.filter(function (g) { return !g.updated; });
         if (undated.length) {
@@ -718,7 +747,9 @@ window.Omni = (function () {
     return {
       title: (g.id ? g.id + " " + g.name : g.name), url: g.playUrl, cat: g.idea ? "idea" : "demo", kind: g.kind,
       promoted: !!g.promoted,
-      game: g.id, desc: g.play, date: g.updated ? new Date(g.updated).toISOString().slice(0, 10) : "",
+      // 完整頁的「調性日期」排序用：調性最後編輯日期（台北時間），沒有就退回文件日期
+      game: g.id, desc: g.play,
+      date: (g.sortDate || g.updated) ? new Date((g.sortDate || g.updated) + 8 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ") : "",
       tags: g.version ? [g.version] : []
     };
   }

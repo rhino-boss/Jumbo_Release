@@ -186,3 +186,8 @@ window.CATALOG = [
     desc: "數學相關的權限對照表"
   },
 ];
+
+/* ---- 進行中的正式專案（2026-11-30 使用者）----
+   首頁 Demogame 區排在最前面，其餘依「調性最後編輯日期」（各遊戲 index.html 的 DEMOGAME_LAST_TUNING）新到舊。
+   清單跟 Claude Code 側邊欄「🚀 專案開發」群組裡名稱標 🔥 的 session 同步；更新時由 Claude 自己去看側邊欄。 */
+window.IN_PROGRESS = ["H050", "H032", "H039"];

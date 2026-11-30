@@ -47,21 +47,22 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="catalog.js?v=20261127a"></script>
-<script src="assets/app.js?v=20261127-1722"></script>
+<script src="catalog.js?v=20261130a"></script>
+<script src="assets/app.js?v=20261130-1600"></script>
 <script>
 (function () {
   /* 四個分類共用這一頁，用 ?cat= 決定內容。
      每個分類有兩個排序依據，用同一顆按鈕來回切換。
      預設排序刻意各自指定，讓完整頁的順序與首頁看到的一致 ——
+     Demogame／遊戲總覽預設依「調性日期」（DEMOGAME_LAST_TUNING，新增市場區域也算改調性）新到舊（2026-11-30 使用者）；
      常用連結若預設按名稱排，catalog.js 裡排好的順序就白排了。 */
   var CATS = {
     demo: {
       label: "Demogame", sub: "老虎機遊戲試玩",
       placeholder: "搜尋遊戲名稱、代號、玩法、版本…",
       unit: "款",
-      sorts: [{ key: "date", label: "文件日期" }, { key: "id", label: "代號" }],
-      def: { key: "id", desc: true }
+      sorts: [{ key: "date", label: "調性日期" }, { key: "id", label: "代號" }],
+      def: { key: "date", desc: true }
     },
     idea: {
       label: "遊戲發想", sub: "發想中的遊戲（尚無 Game ID）",
@@ -102,7 +103,7 @@
       label: "遊戲總覽", sub: "正式專案、遊戲發想、克隆遊戲，用標籤篩選",
       placeholder: "搜尋遊戲名稱、代號、玩法、版本…",
       unit: "款",
-      sorts: [{ key: "date", label: "文件日期" }, { key: "id", label: "代號" }],
+      sorts: [{ key: "date", label: "調性日期" }, { key: "id", label: "代號" }],
       def: { key: "date", desc: true }
     },
     links: {
@@ -259,8 +260,8 @@
       var byUrl = {};
       games.forEach(function (g) { byUrl[g.playUrl] = g; });
       var newest = {};
-      games.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); })
-        .slice(0, 3).forEach(function (g) { if (g.updated) newest[g.folder] = true; });
+      games.slice().sort(function (a, b) { return (b.sortDate || b.updated || 0) - (a.sortDate || a.updated || 0); })
+        .slice(0, 3).forEach(function (g) { if (g.sortDate || g.updated) newest[g.folder] = true; });
       body.className = "grid";
       body.innerHTML = list.map(function (it) {
         var g = byUrl[it.url];
