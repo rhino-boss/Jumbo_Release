@@ -3,7 +3,9 @@
 
    所有內容都從 rhino-boss/Jumbo 掃出來：
      Demogame  ← Slots/<代號_名稱>/
-     遊戲發想   ← Slots/其他/其他遊戲/遊戲發想/<遊戲名>/（沒有 Game ID 的發想中遊戲）
+     遊戲發想   ← Slots/遊戲庫/遊戲發想/<遊戲名>/（沒有 Game ID 的發想中遊戲）
+     克隆遊戲   ← Slots/遊戲庫/克隆遊戲/<遊戲名>/
+     （2026-12-01：Jumbo 把 Slots/其他/其他遊戲 搬到 Slots/遊戲庫、Slots/其他 改名 Slots/共用資料）
      競品分析   ← 競品分析/report_*.html
      其他報告／常用連結 ← catalog.js（手動）
 
@@ -32,7 +34,7 @@ window.Omni = (function () {
   function encPath(p) {
     return p.split("/").map(encodeURIComponent).join("/");
   }
-  var COVER_BASE = PAGES_BASE + "/" + encPath(SLOTS_PATH + "/其他/遊戲資源");
+  var COVER_BASE = PAGES_BASE + "/" + encPath(SLOTS_PATH + "/共用資料/遊戲資源");
   var ANALYSIS_API = API_BASE + "/contents/" + encPath(ANALYSIS_PATH);
   var ANALYSIS_BASE = PAGES_BASE + "/" + encPath(ANALYSIS_PATH);
   var SPEC_PATH = "專案開發/專案需知";               // 規範文件（2026-11-06 移到 專案開發/）
@@ -312,11 +314,11 @@ window.Omni = (function () {
 
         /* 三種遊戲資料夾：
              頂層 代號_名稱               → 正式專案（有代號的一律算正式專案）
-             其他/其他遊戲/遊戲發想/<遊戲名>   → 沒有 Game ID＝發想中的遊戲
-             其他/其他遊戲/克隆遊戲/<遊戲名>   → 克隆遊戲（只在完整頁列） */
+             遊戲庫/遊戲發想/<遊戲名>   → 沒有 Game ID＝發想中的遊戲
+             遊戲庫/克隆遊戲/<遊戲名>   → 克隆遊戲（只在完整頁列） */
         var CODE_RE = /^[A-Za-z0-9]+_[^/]+$/;
-        var IDEA_RE = /^其他\/其他遊戲\/遊戲發想\/[^/]+$/;
-        var CLONE_RE = /^其他\/其他遊戲\/克隆遊戲\/[^/]+$/;
+        var IDEA_RE = /^遊戲庫\/遊戲發想\/[^/]+$/;
+        var CLONE_RE = /^遊戲庫\/克隆遊戲\/[^/]+$/;
         // 不列在入口頁的遊戲資料夾（實驗分支、暫存副本等）
         var HIDE_FOLDERS = ["H045_超級鑽石_2"];
         var folders = nodes.filter(function (n) {

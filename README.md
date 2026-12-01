@@ -78,7 +78,7 @@ assets/favicon.*   深藍底白 J
 沿用 Cworld `studio/demogame` 的卡片：封面圖、NEW 緞帶、遊戲名＋版本號、
 遊戲類型、底部兩顆按鈕。
 
-- **封面** ← `Slots/其他/遊戲資源/<代號>.png`；沒有就只放 🎰 佔位
+- **封面** ← `Slots/共用資料/遊戲資源/<代號>.png`；沒有就只放 🎰 佔位
   （目前 H027、H028 沒有封面圖）
 - **版本號** ← `Versions/version_manifest.js` 的 `current`；沒這個檔就留空
   （目前只有 H016、H027、H028 有）
