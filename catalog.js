@@ -75,6 +75,13 @@ window.CATALOG = [
 
   /* ---- 其他報告：機制說明／專題 ---- */
   {
+    title: "已上線遊戲", kind: "進度追蹤",
+    url: "https://rhino-boss.github.io/Jumbo/專案開發/進度追蹤/已上線遊戲.html",
+    cat: "report",
+    desc: "中辦／北辦／Landbase 已上線遊戲：上線日、Game ID、ParSheet ID、類型、致敬對象、獨家（Notion 每天 09:00 更新）",
+    date: "2026-12-02"
+  },
+  {
     title: "熱門遊戲數值分析", kind: "其他",
     url: "https://rhino-boss.github.io/Jumbo/其他任務/261028_三款遊戲數值分析/熱門遊戲數值分析.html",
     cat: "report", game: "H026",
