@@ -75,10 +75,10 @@ window.CATALOG = [
 
   /* ---- 其他報告：機制說明／專題 ---- */
   {
-    title: "已上線遊戲", kind: "進度追蹤",
-    url: "https://rhino-boss.github.io/Jumbo/專案開發/進度追蹤/已上線遊戲.html",
+    title: "遊戲上線總表", kind: "進度追蹤",
+    url: "https://rhino-boss.github.io/Jumbo/專案開發/進度追蹤/遊戲上線總表.html",
     cat: "report",
-    desc: "中辦／北辦／Landbase 已上線遊戲：上線日、Game ID、ParSheet ID、類型、致敬對象、獨家（Notion 每天 09:00 更新）",
+    desc: "中辦／北辦／Landbase 全部遊戲：即將上線（倒數）、已上線、未排定；Game ID、ParSheet ID、致敬對象、獨家（Notion 每天 09:00 更新）",
     date: "2026-12-02"
   },
   {
