@@ -322,8 +322,10 @@ window.Omni = (function () {
         // 不列在入口頁的遊戲資料夾（實驗分支、暫存副本等）
         var HIDE_FOLDERS = ["H045_超級鑽石_2"];
         var folders = nodes.filter(function (n) {
-          return n.type === "tree" && HIDE_FOLDERS.indexOf(n.path) === -1 &&
-                 (CODE_RE.test(n.path) || IDEA_RE.test(n.path) || CLONE_RE.test(n.path));
+          if (n.type !== "tree" || HIDE_FOLDERS.indexOf(n.path) !== -1) return false;
+          if (CODE_RE.test(n.path)) return true;
+          // 遊戲發想／克隆遊戲：要有 Demo（index.html）或 game_rule 才算遊戲（2026-12-04：「提案」資料夾只有簡報，不列）
+          return (IDEA_RE.test(n.path) || CLONE_RE.test(n.path)) && !!(hasDemo[n.path] || ruleFile[n.path]);
         }).map(function (n) { return n.path; });
 
         // 全部都是同源的 Pages 靜態檔，可以一次平行抓完，不吃 API 額度
