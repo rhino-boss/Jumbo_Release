@@ -585,7 +585,7 @@ footer {
 .lrow.star + .lrow { border-top-color: transparent; }
 
 /* 資料太少（只有一份）時右邊補位：淡虛線框 */
-.feat-empty { border: 1px solid #e6e1d8; border-radius: 12px; background: rgba(255,255,255,.35) repeating-linear-gradient(to bottom, transparent 0 38px, #ece8e0 38px 39px) content-box; padding: 4px 14px; }
+.feat-empty { border: 1px solid #e6e1d8; border-radius: 12px; background: rgba(255,255,255,.35); }
 @media (max-width: 800px) { .feat-empty { display: none; } }
 
 /* 2026-12-07 使用者：報告切分頁時高度不要變 —— 清單固定 5 列高、大卡說明最多 3 行 */
