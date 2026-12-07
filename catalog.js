@@ -115,7 +115,7 @@ window.CATALOG = [
      { title: "6ek7", url: "https://…", cat: "links", game: "…", desc: "…" },
   */
   {
-    title: "線上遊戲資源", group: "查資料", use: "已上線遊戲的素材",
+    title: "線上遊戲資源", star: true, group: "查資料", use: "已上線遊戲的素材",
     url: "https://docs.google.com/spreadsheets/d/1DbJQoP7Wz7lEs2Osxj96YUGMs8lyrXZbwfnLEivAhKE/edit?gid=0#gid=0",
     cat: "links", game: "Sheets",
     desc: "已上線遊戲的資源清單"
@@ -127,34 +127,34 @@ window.CATALOG = [
     desc: "各專案的雲端資料"
   },
   {
-    title: "送驗資料夾", group: "檔案放哪", use: "送驗文件與報告",
+    title: "送驗資料夾", star: true, group: "檔案放哪", use: "送驗文件與報告",
     url: "https://drive.google.com/drive/folders/0ABrNenAbZUCkUk9PVA",
     cat: "links", game: "Drive",
     desc: "送驗文件與報告"
   },
   {
-    title: "測試環境 — Dev", group: "每天會用", use: "開發中版本",
+    title: "測試環境 — Dev", star: true, group: "每天會用", use: "開發中版本",
     url: "https://ghdev.jigaming.com.tw/login",
     cat: "links", game: "測試",
     desc: "開發測試站"
   },
   {
-    title: "測試環境 — Club", group: "每天會用", use: "給外部看的版本",
+    title: "測試環境 — Club", star: true, group: "每天會用", use: "給外部看的版本",
     url: "https://jiclub.jigaming777.com/login",
     cat: "links", game: "測試",
     desc: "Club 測試站"
   },
   {
-    title: "遊戲代號一覽", group: "查資料", use: "Game ID 對照",
+    title: "遊戲代號一覽", star: true, group: "查資料", use: "Game ID 對照",
     url: "https://docs.google.com/spreadsheets/d/1q1AzYQMf86_P2C-N5iFOUD8neyumS4vH_u1odIZzPvg/edit?gid=0#gid=0",
     cat: "links", game: "Sheets",
     desc: "iGaming 遊戲代號與 Game ID 對照"
   },
   {
-    title: "連結總表", group: "檔案放哪", use: "這一區的來源",
+    title: "個人筆記", star: true, group: "檔案放哪", use: "自己的筆記、備忘",
     url: "https://docs.google.com/spreadsheets/d/1WcNH7Mu_IDXAhMvzMX-LHEzyiusUkgLV4I2O-vN6XcY/edit?gid=1289038844#gid=1289038844",
     cat: "links", game: "Sheets",
-    desc: "連結總表（這一區的來源）"
+    desc: "個人筆記"
   },
   {
     title: "HR 系統", group: "每天會用", use: "請假、差勤",
@@ -175,7 +175,7 @@ window.CATALOG = [
     desc: "Landbase 數學文件"
   },
   {
-    title: "Notion — OP", group: "查資料", use: "OP 相關文件",
+    title: "Notion — OP", star: true, group: "查資料", use: "OP 相關文件",
     url: "https://app.notion.com/p/285a24db19f180eab346f2a3f3dee4e7",
     cat: "links", game: "Notion",
     desc: "OP 相關文件"

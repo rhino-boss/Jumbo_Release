@@ -715,7 +715,7 @@ window.Omni = (function () {
 
   // 常用連結那種一列一個的連結卡
   function linkCard(l) {
-    return '<a class="link-card" href="' + esc(l.url) + '"' +
+    return '<a class="link-card' + (l.star ? ' star' : '') + '" href="' + esc(l.url) + '"' +
            (l.desc ? ' title="' + esc(l.desc) + '"' : '') + '>' +
       tagSpan("lk-tag", linkTag(l)) +
       '<span class="lk-name">' + esc(l.title) + '</span>' +

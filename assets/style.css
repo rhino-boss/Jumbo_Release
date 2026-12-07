@@ -578,3 +578,10 @@ footer {
 /* 2026-12-07 使用者：小標要跟下面內容分開 —— 標題下一條群組色細線（開發規範、常用連結同款） */
 .spec-col > h3, .lgroup h3 { padding-bottom: 9px; margin-bottom: 2px; border-bottom: 2px solid color-mix(in srgb, var(--pt) 22%, transparent); }
 .spec-col > h3 { justify-content: flex-start; }
+
+/* 重點連結（catalog star: true）：金色底＋★ */
+.lrow.star, .link-card.star { background: #fff6df; font-weight: 700; color: #6e4f22; }
+.lrow.star { margin: 2px -8px; padding-left: 10px; padding-right: 10px; border-radius: 8px; border-top-color: transparent; box-shadow: inset 3px 0 0 #d9a53a; }
+.lrow.star + .lrow { border-top-color: transparent; }
+.lrow.star::before, .link-card.star .lk-name::before { content: "★"; color: #d9a53a; margin-right: 4px; }
+.link-card.star { border-color: #e8c97a; }
