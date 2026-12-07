@@ -589,6 +589,8 @@ footer {
 @media (max-width: 800px) { .feat-empty { display: none; } }
 
 /* 2026-12-07 使用者：報告切分頁時高度不要變 —— 清單固定 5 列高、大卡說明最多 3 行 */
-#sec-report .feat-list { min-height: 205px; }
+#sec-report .feat, #sec-other .feat { height: 210px; }   /* 報告、其他同高，切分頁不變 */
+#sec-report .feat-hero, #sec-other .feat-hero, #sec-report .feat-list { overflow: hidden; }
+.feat-hero b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 800px) { #sec-report .feat, #sec-other .feat { height: auto; } }
 .feat-hero p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-#sec-report .feat-hero { min-height: 205px; }
