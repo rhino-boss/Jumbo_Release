@@ -47,8 +47,8 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="catalog.js?v=20261207c"></script>
-<script src="assets/app.js?v=20261207e"></script>
+<script src="catalog.js?v=20261207d"></script>
+<script src="assets/app.js?v=20261207g"></script>
 <script>
 (function () {
   /* 四個分類共用這一頁，用 ?cat= 決定內容。
@@ -61,7 +61,7 @@
       label: "Demogame", sub: "老虎機遊戲試玩",
       placeholder: "搜尋遊戲名稱、代號、玩法、版本…",
       unit: "款",
-      sorts: [{ key: "date", label: "調性日期" }, { key: "id", label: "代號" }],
+      sorts: [{ key: "date", label: "調性日期" }, { key: "launch", label: "上線時間" }, { key: "id", label: "代號" }],
       def: { key: "date", desc: true }
     },
     idea: {
@@ -103,7 +103,7 @@
       label: "遊戲總覽", sub: "正式專案、遊戲發想、克隆遊戲，用標籤篩選",
       placeholder: "搜尋遊戲名稱、代號、玩法、版本…",
       unit: "款",
-      sorts: [{ key: "date", label: "調性日期" }, { key: "id", label: "代號" }],
+      sorts: [{ key: "date", label: "調性日期" }, { key: "launch", label: "上線時間" }, { key: "id", label: "代號" }],
       def: { key: "date", desc: true }
     },
     other: {
@@ -174,6 +174,11 @@
       if (sortKey === "order") d = (a._i || 0) - (b._i || 0);
       else if (sortKey === "id") d = String(a.game || a.title).localeCompare(String(b.game || b.title));
       else if (sortKey === "title") d = String(a.title).localeCompare(String(b.title));
+      else if (sortKey === "launch") {
+        // 沒有上線日的不論方向都排最後
+        if (!a.launch !== !b.launch) return a.launch ? -1 : 1;
+        d = String(a.launch || "").localeCompare(String(b.launch || ""));
+      }
       else d = String(a.date || "").localeCompare(String(b.date || ""));
       d = sortDesc ? -d : d;
       // 同分固定用標題遞增，切換方向時同分項目的順序才不會跟著顛倒
@@ -263,7 +268,11 @@
 
     if (view === "list") {
       body.className = "rows";
-      body.innerHTML = list.map(Omni.rowItem).join("");
+      body.innerHTML = list.map(function (it) {
+        // 依上線時間排序時，右側日期改顯示上線日
+        if (sortKey !== "launch" || !("launch" in it)) return Omni.rowItem(it);
+        return Omni.rowItem(Object.assign({}, it, { date: it.launch ? "上線 " + it.launch : "未排定" }));
+      }).join("");
       return;
     }
 

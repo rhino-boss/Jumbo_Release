@@ -757,6 +757,8 @@ window.Omni = (function () {
       promoted: !!g.promoted,
       // 完整頁的「調性日期」排序用：調性最後編輯日期（台北時間），沒有就退回文件日期
       game: g.id, desc: g.play,
+      // 上線時間排序用：catalog.js 的 LAUNCH_DATES（代號優先，其次中文名）
+      launch: g.idea ? "" : ((window.LAUNCH_DATES || {})[g.id] || (window.LAUNCH_DATES || {})[g.name] || ""),   // 遊戲發想不算
       date: (g.sortDate || g.updated) ? new Date((g.sortDate || g.updated) + 8 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ") : "",
       tags: g.version ? [g.version] : []
     };
