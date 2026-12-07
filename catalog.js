@@ -115,79 +115,79 @@ window.CATALOG = [
      { title: "6ek7", url: "https://…", cat: "links", game: "…", desc: "…" },
   */
   {
-    title: "線上遊戲資源",
+    title: "線上遊戲資源", group: "查資料", use: "已上線遊戲的素材",
     url: "https://docs.google.com/spreadsheets/d/1DbJQoP7Wz7lEs2Osxj96YUGMs8lyrXZbwfnLEivAhKE/edit?gid=0#gid=0",
     cat: "links", game: "Sheets",
     desc: "已上線遊戲的資源清單"
   },
   {
-    title: "雲端資料夾 — 專案",
+    title: "專案資料夾", group: "檔案放哪", use: "各專案雲端檔案",
     url: "https://drive.google.com/drive/u/0/folders/16zZoKJYt_Hz1srm1ZHNgSKucDp6LE4vg",
     cat: "links", game: "Drive",
     desc: "各專案的雲端資料"
   },
   {
-    title: "雲端資料夾 — 送驗",
+    title: "送驗資料夾", group: "檔案放哪", use: "送驗文件與報告",
     url: "https://drive.google.com/drive/folders/0ABrNenAbZUCkUk9PVA",
     cat: "links", game: "Drive",
     desc: "送驗文件與報告"
   },
   {
-    title: "測試環境 — Dev",
+    title: "測試環境 — Dev", group: "每天會用", use: "開發中版本",
     url: "https://ghdev.jigaming.com.tw/login",
     cat: "links", game: "測試",
     desc: "開發測試站"
   },
   {
-    title: "測試環境 — Club",
+    title: "測試環境 — Club", group: "每天會用", use: "給外部看的版本",
     url: "https://jiclub.jigaming777.com/login",
     cat: "links", game: "測試",
     desc: "Club 測試站"
   },
   {
-    title: "遊戲代號一覽",
+    title: "遊戲代號一覽", group: "查資料", use: "Game ID 對照",
     url: "https://docs.google.com/spreadsheets/d/1q1AzYQMf86_P2C-N5iFOUD8neyumS4vH_u1odIZzPvg/edit?gid=0#gid=0",
     cat: "links", game: "Sheets",
     desc: "iGaming 遊戲代號與 Game ID 對照"
   },
   {
-    title: "常用連結整理",
+    title: "連結總表", group: "檔案放哪", use: "這一區的來源",
     url: "https://docs.google.com/spreadsheets/d/1WcNH7Mu_IDXAhMvzMX-LHEzyiusUkgLV4I2O-vN6XcY/edit?gid=1289038844#gid=1289038844",
     cat: "links", game: "Sheets",
     desc: "連結總表（這一區的來源）"
   },
   {
-    title: "HR 系統",
+    title: "HR 系統", group: "每天會用", use: "請假、差勤",
     url: "https://hr.jumbogames.com.tw/portal/40/default.aspx",
     cat: "links", game: "HR",
     desc: "差勤、假單、人事作業"
   },
   {
-    title: "JIRA — OP 看板",
+    title: "JIRA — OP 看板", group: "每天會用", use: "排工作、追進度",
     url: "http://jira.jumbogames.com.tw:8080/secure/RapidBoard.jspa?rapidView=906&projectKey=OP&selectedIssue=OP-1568&quickFilter=1437",
     cat: "links", game: "JIRA",
     desc: "OP 專案的 Rapid Board"
   },
   {
-    title: "Notion — 數學",
+    title: "Notion — 數學", group: "查資料", use: "Landbase 數學文件",
     url: "https://app.notion.com/p/Landbase-b4a57871c3e640098d5b78a16f223dd3?__dm_a=1",
     cat: "links", game: "Notion",
     desc: "Landbase 數學文件"
   },
   {
-    title: "Notion — OP",
+    title: "Notion — OP", group: "查資料", use: "OP 相關文件",
     url: "https://app.notion.com/p/285a24db19f180eab346f2a3f3dee4e7",
     cat: "links", game: "Notion",
     desc: "OP 相關文件"
   },
   {
-    title: "雲端資料夾 — 規格書",
+    title: "規格書資料夾", group: "檔案放哪", use: "遊戲規格書",
     url: "https://drive.google.com/drive/folders/1vWFwLBNDmsd5-1wZWqLGIsNwqGasAqT1",
     cat: "links", game: "Drive",
     desc: "遊戲規格書"
   },
   {
-    title: "數學權限",
+    title: "數學權限", group: "查資料", use: "誰能看哪些數學",
     url: "https://docs.google.com/spreadsheets/d/1rTGeitrRYsX0qnCXfEDGYLvAYGjcEwavRm5h3MOmigg/edit?gid=0#gid=0",
     cat: "links", game: "Sheets",
     desc: "數學相關的權限對照表"

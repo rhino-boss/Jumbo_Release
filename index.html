@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
-<link rel="stylesheet" href="assets/style.css?v=20261130b">
+<link rel="stylesheet" href="assets/style.css?v=20261207a">
 <title>Omniplay</title>
 </head>
 <body>
@@ -37,11 +37,11 @@
     </div>
     <div class="stat-card spec">
       <div class="stat-num"><span id="s-spec">0</span><span class="unit">份</span></div>
-      <div class="stat-label">專案須知</div>
+      <div class="stat-label">開發規範</div>
     </div>
     <div class="stat-card report">
       <div class="stat-num"><span id="s-report">0</span><span class="unit">份</span></div>
-      <div class="stat-label">其他報告</div>
+      <div class="stat-label">報告</div>
     </div>
     <div class="stat-card links">
       <div class="stat-num"><span id="s-links">0</span><span class="unit">個</span></div>
@@ -65,33 +65,44 @@
     <div id="demo-body"></div>
   </div>
 
-  <!-- ── 專案須知 ── -->
+  <!-- ── 開發規範（2026-12-07：三欄＝開發須知・流程／產線／區域） ── -->
   <div class="section spec" id="sec-spec">
     <div class="sec-head">
       <span class="cdot"></span>
-      <h2>專案須知</h2>
+      <h2>開發規範</h2>
       <span class="n" id="n-spec"></span>
       <div class="sec-actions">
         <a class="sec-link" href="all.html?cat=spec">完整頁 →</a>
       </div>
     </div>
-    <div class="grid" id="spec-body"></div>
+    <div class="spec-cols" id="spec-body"></div>
   </div>
 
-  <!-- ── 其他報告 ── -->
+  <!-- ── 報告（分頁：數值報告／競品分析／機制研究） ── -->
   <div class="section report" id="sec-report">
     <div class="sec-head">
       <span class="cdot"></span>
-      <h2>其他報告</h2>
+      <h2>報告</h2>
       <span class="n" id="n-report"></span>
       <div class="sec-actions">
         <a class="sec-link" href="all.html?cat=docs">完整頁 →</a>
       </div>
     </div>
+    <div class="rtabs" id="report-tabs"></div>
     <div class="grid" id="report-body"></div>
   </div>
 
-  <!-- ── 常用連結 ── -->
+  <!-- ── 其他（進度追蹤、對外文件） ── -->
+  <div class="section other" id="sec-other">
+    <div class="sec-head">
+      <span class="cdot"></span>
+      <h2>其他</h2>
+      <span class="n" id="n-other"></span>
+    </div>
+    <div class="grid" id="other-body"></div>
+  </div>
+
+  <!-- ── 常用連結（三群：每天會用／查資料／檔案放哪） ── -->
   <div class="section links" id="sec-links">
     <div class="sec-head">
       <span class="cdot"></span>
@@ -101,13 +112,13 @@
         <a class="sec-link" href="all.html?cat=links">完整頁 →</a>
       </div>
     </div>
-    <div class="link-grid" id="links-body"></div>
+    <div class="lgroups" id="links-body"></div>
   </div>
 </div>
 
 <footer>made with ☕ by c</footer>
 
-<script src="catalog.js?v=20261130a"></script>
+<script src="catalog.js?v=20261207a"></script>
 <script src="assets/app.js?v=20261204a"></script>
 <script>
 (function () {
@@ -121,7 +132,7 @@
   var games = [];
   var analysis = [];
   var specs = [];
-  var loading = { demo: true, analysis: true, spec: true, report: true };
+  var loading = { demo: true, analysis: true, spec: true, report: true, other: true };
 
   // 有日期的排前面（新到舊）；沒日期的維持 catalog.js 裡的順序（sort 是穩定的）
   function manualOf(cat) {
@@ -139,12 +150,43 @@
   function matches(o, q) { return !q || Omni.haystackOf(o).indexOf(q) !== -1; }
   function emptyBox(msg) { return '<div class="sec-empty">' + Omni.esc(msg) + '</div>'; }
 
+  /* ---------- 2026-12-07 首頁改版：分類規則 ----------
+     開發規範三欄：依網頁檔名分；對不到的（對外文件等）放「其他」區。
+     報告：catalog.js 的 kind＝數值報告 → 數值報告；kind＝進度追蹤 → 其他區；其餘 → 機制研究；競品分析自動掃描。 */
+  var SPEC_COLS = [
+    { title: "開發須知・流程", sub: "先看這裡", color: "var(--cat-spec)", re: /igaming_specification|development_process/i },
+    { title: "產線", sub: "Online・Casino", color: "var(--cat-line)", re: /omniplay_specification|landbase_specification/i },
+    { title: "區域", sub: "Php・Sws・Mex", color: "var(--cat-external)", re: /php_specification|reskin_specification|mexico_specification/i }
+  ];
+  // 區域欄固定順序；還沒有規範頁的放「尚未建立」佔位
+  var REGIONS = [{ name: "Php", re: /php_specification/i }, { name: "Sws", re: /reskin_specification/i }, { name: "Mex", re: /mexico_specification/i }];
+  function specColOf(it) {
+    for (var i = 0; i < SPEC_COLS.length; i++) if (SPEC_COLS[i].re.test(it.url || "")) return i;
+    return -1;
+  }
+  var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }, { key: "research", label: "機制研究" }];
+  function reportTabOf(it) {
+    if (it.cat === "analysis" || it.kind === "競品分析") return "analysis";
+    if (it.kind === "數值報告") return "numeric";
+    return "research";
+  }
+  function isProgress(it) { return it.kind === "進度追蹤"; }
+  function reportItems() { return manualOf("report").filter(function (i) { return !isProgress(i); }).concat(analysis).sort(byDateDesc); }
+  function otherItems() {
+    return manualOf("report").filter(isProgress).concat(specs.filter(function (s) { return specColOf(s) < 0; }));
+  }
+  var LINK_GROUPS = ["每天會用", "查資料", "檔案放哪"];
+  var LINK_ORDER = ["JIRA — OP 看板", "測試環境 — Dev", "測試環境 — Club", "HR 系統",
+                    "遊戲代號一覽", "線上遊戲資源", "數學權限", "Notion — 數學", "Notion — OP",
+                    "專案資料夾", "送驗資料夾", "規格書資料夾", "連結總表"];
+  var reportTab = (function () { try { return localStorage.getItem("omniplay-report-tab") || "numeric"; } catch (e) { return "numeric"; } })();
+
   /* ---------- 狀態列、統計方塊、提示 ---------- */
   function renderTop() {
-    // 其他報告區＝競品分析＋catalog.js 的 report（數值報告／其他）
-    var reports = manualOf("report").concat(analysis), links = manualOf("links");
+    var reports = reportItems(), links = manualOf("links");
+    var specN = specs.filter(function (s) { return specColOf(s) >= 0; }).length;
     document.getElementById("s-demo").textContent = games.filter(function (g) { return !g.idea && !g.clone; }).length;
-    document.getElementById("s-spec").textContent = specs.length;
+    document.getElementById("s-spec").textContent = specN;
     document.getElementById("s-report").textContent = reports.length;
     document.getElementById("s-links").textContent = links.length;
 
@@ -154,9 +196,9 @@
     bar.className = "status-bar" + (Omni.notes.length ? " warn" : "");
     txt.textContent = busy
       ? "正在載入…"
-      : "共 " + (games.length + specs.length + reports.length + links.length) +
+      : "共 " + (games.length + specN + reports.length + otherItems().length + links.length) +
         " 筆：Demogame " + games.length +
-        " 款、專案須知 " + specs.length + " 份、其他報告 " + reports.length + " 份、常用連結 " + links.length + " 個";
+        " 款、開發規範 " + specN + " 份、報告 " + reports.length + " 份、其他 " + otherItems().length + " 份、常用連結 " + links.length + " 個";
 
     var box = document.getElementById("notes");
     if (!Omni.notes.length) { box.hidden = true; return; }
@@ -175,8 +217,8 @@
   function limit(list, key, q) {
     return q ? list : list.slice(0, rowLimit(key));
   }
-  /* 專案須知、其他報告：一般寬度 3 張、視窗夠寬變 4 張（最多 4，依格線欄數）；窄螢幕至少 3 張，一列塞不下就換行 */
-  var ROW_FIT = { spec: true, report: true };
+  /* 報告、其他：一般寬度 3 張、視窗夠寬變 4 張（最多 4，依格線欄數）；窄螢幕至少 3 張，一列塞不下就換行 */
+  var ROW_FIT = { report: true, other: true };
   function rowLimit(key) {
     if (!ROW_FIT[key]) return LIMIT[key];
     var el = document.getElementById(key + "-body");
@@ -218,7 +260,57 @@
     body.innerHTML = limit(list, id, q).map(Omni.listCard).join("");
   }
 
-  /* ---------- 常用連結（Cworld 爬山頁的連結列樣式） ---------- */
+  /* ---------- 開發規範：三欄 ---------- */
+  function renderSpecCols(q) {
+    var body = document.getElementById("spec-body");
+    var inCols = specs.filter(function (s) { return specColOf(s) >= 0 && matches(s, q); });
+    setCount("spec", loading.spec && !specs.length ? null : inCols.length + " 份");
+    if (loading.spec && !specs.length) { body.innerHTML = Omni.skeletonCards(3, false, { lines: 2 }); return; }
+    var item = function (s) {
+      return '<a class="sc-it" href="' + Omni.esc(s.url) + '"><b>' + Omni.esc(s.title) + '</b><span>' +
+        Omni.esc(s.date ? "更新 " + s.date : (s.desc || "")) + '</span></a>';
+    };
+    body.innerHTML = SPEC_COLS.map(function (col, ci) {
+      var its = inCols.filter(function (s) { return specColOf(s) === ci; });
+      var html;
+      if (ci === 2) {
+        // 區域：Php／Sws／Mex 固定順序，沒有規範頁的顯示「尚未建立」（搜尋時不顯示佔位）
+        html = REGIONS.map(function (r) {
+          var hit = its.filter(function (s) { return r.re.test(s.url); })[0];
+          if (hit) return item(hit);
+          return q ? "" : '<div class="sc-it todo"><b>' + r.name + ' 開發規範</b><span>尚未建立</span></div>';
+        }).join("");
+      } else {
+        html = its.map(item).join("");
+      }
+      if (!html) html = '<div class="sc-it todo"><span>' + (q ? "沒有符合的項目" : "—") + '</span></div>';
+      return '<div class="spec-col" style="--col-c:' + col.color + '"><h3>' + col.title + '<small>' + col.sub + '</small></h3>' + html + '</div>';
+    }).join("");
+  }
+
+  /* ---------- 報告：分頁 ---------- */
+  function renderReports(q) {
+    var all = reportItems().filter(function (i) { return matches(i, q); });
+    var tabs = document.getElementById("report-tabs");
+    var counts = {};
+    all.forEach(function (i) { var k = reportTabOf(i); counts[k] = (counts[k] || 0) + 1; });
+    tabs.innerHTML = REPORT_TABS.map(function (t) {
+      return '<button type="button" data-k="' + t.key + '"' + (t.key === reportTab ? ' class="on"' : '') + '>' +
+        t.label + '<span class="cnt">' + (counts[t.key] || 0) + '</span></button>';
+    }).join("");
+    renderCards("report", all.filter(function (i) { return reportTabOf(i) === reportTab; }), "", "份",
+      q ? "這個分頁沒有符合的報告。" : "這個分頁還沒有報告。");
+    setCount("report", (loading.analysis && !analysis.length) ? null : all.length + " 份");
+  }
+  document.getElementById("report-tabs").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-k]");
+    if (!b) return;
+    reportTab = b.getAttribute("data-k");
+    try { localStorage.setItem("omniplay-report-tab", reportTab); } catch (err) {}
+    renderAll();
+  });
+
+  /* ---------- 常用連結：三群，每列「名稱＋用途」 ---------- */
   function renderLinks(q) {
     var body = document.getElementById("links-body");
     var list = manualOf("links").filter(function (i) { return matches(i, q); });
@@ -228,7 +320,17 @@
         : "常用連結待補 — 在 catalog.js 加入 cat: \"links\" 的項目。");
       return;
     }
-    body.innerHTML = limit(list, "links", q).map(Omni.linkCard).join("");
+    var rank = function (l) { var i = LINK_ORDER.indexOf(l.title); return i < 0 ? 999 : i; };
+    var groups = LINK_GROUPS.concat(list.some(function (l) { return LINK_GROUPS.indexOf(l.group) < 0; }) ? ["其他"] : []);
+    body.innerHTML = groups.map(function (g) {
+      var rows = list.filter(function (l) { return (LINK_GROUPS.indexOf(l.group) >= 0 ? l.group : "其他") === g; })
+        .sort(function (a, b) { return rank(a) - rank(b); });
+      if (!rows.length) return "";
+      return '<div class="lgroup"><h3>' + g + '</h3>' + rows.map(function (l) {
+        return '<a class="lrow" href="' + Omni.esc(l.url) + '"' + (l.desc ? ' title="' + Omni.esc(l.desc) + '"' : '') + '>' +
+          Omni.esc(l.title) + '<small>' + Omni.esc(l.use || l.desc || "") + '</small></a>';
+      }).join("") + '</div>';
+    }).join("");
   }
 
   function renderAll() {
@@ -236,10 +338,9 @@
     renderTop();
     // Demogame 區＝正式專案（遊戲發想、克隆遊戲只在完整頁列；loadGames 已按文件日期排好）
     renderGameRail("demo", games.filter(function (g) { return !g.idea && !g.clone; }), q, "掃不到任何遊戲。");
-    renderCards("spec", specs, q, "份", "掃不到任何規範文件（專案需知/）。");
-    // 其他報告＝競品分析＋catalog.js 的 report，按日期混排
-    renderCards("report", manualOf("report").concat(analysis).sort(byDateDesc), q, "份",
-      "還沒有其他報告 — 在 catalog.js 加入 cat: \"report\" 的項目。");
+    renderSpecCols(q);
+    renderReports(q);
+    renderCards("other", otherItems().sort(byDateDesc), q, "份", "沒有其他文件。");
     renderLinks(q);
   }
 
@@ -247,16 +348,16 @@
   // 視窗寬度改變時欄數會變（3 ↔ 4），重排一次
   var lastCols = "";
   function refit() {
-    var c = rowLimit("spec") + "," + rowLimit("report");
+    var c = rowLimit("report") + "," + rowLimit("other");
     if (c !== lastCols) { lastCols = c; renderAll(); }
   }
-  if (window.ResizeObserver) new ResizeObserver(refit).observe(document.getElementById("spec-body"));
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(document.getElementById("report-body"));
   else window.addEventListener("resize", refit);
   renderAll();
 
   Omni.loadGames().then(function (g) { games = g; loading.demo = false; renderAll(); });
   Omni.loadAnalysis().then(function (a) { analysis = a; loading.analysis = false; loading.report = false; renderAll(); });
-  Omni.loadSpecs().then(function (s) { specs = s; loading.spec = false; renderAll(); });
+  Omni.loadSpecs().then(function (s) { specs = s; loading.spec = false; loading.other = false; renderAll(); });
 })();
 </script>
 </body>

@@ -478,3 +478,38 @@ footer {
 .link-card .lk-tag[data-tag="JIRA"],   .row .r-tag[data-tag="JIRA"]   { color: #2f5f9e; background: #e8f0fb; border-color: #cddef4; }
 .link-card .lk-tag[data-tag="Notion"], .row .r-tag[data-tag="Notion"] { color: #3f3f46; background: #eeeef1; border-color: #dcdce1; }
 .link-card .lk-tag[data-tag="其他"],   .row .r-tag[data-tag="其他"]   { color: #6b6b6b; background: #f1f1ee; border-color: #e0e0da; }
+
+/* ── 首頁改版（2026-12-07 使用者）：開發規範三欄、報告分頁、其他區、常用連結三群 ── */
+.section.other, .stat-card.other { --sec-color: var(--cat-external); }
+
+/* 開發規範：三欄，欄頭有色帶（同樣張 B） */
+.spec-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .spec-cols { grid-template-columns: 1fr; } }
+.spec-col { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+.spec-col > h3 { display: flex; align-items: baseline; justify-content: space-between; padding: 11px 14px;
+  font-size: .9rem; font-weight: 800; color: #fff; background: var(--col-c, var(--cat-spec)); }
+.spec-col > h3 small { font-weight: 500; font-size: .72rem; opacity: .85; }
+.spec-col .sc-it { display: block; padding: 10px 14px; border-top: 1px solid var(--border); text-decoration: none; color: inherit; }
+.spec-col .sc-it:first-of-type { border-top: 0; }
+.spec-col a.sc-it:hover { background: var(--bg); }
+.spec-col .sc-it b { display: block; font-size: .88rem; }
+.spec-col .sc-it span { font-size: .74rem; color: var(--text-secondary); }
+.spec-col .sc-it.todo b { color: var(--text-secondary); font-weight: 600; }
+
+/* 報告分頁 */
+.rtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.rtabs button { border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 5px 13px;
+  font: inherit; font-size: .8rem; font-weight: 700; color: var(--text-tag); cursor: pointer; }
+.rtabs button.on { background: var(--sec-color); border-color: var(--sec-color); color: #fff; }
+.rtabs button .cnt { margin-left: 5px; opacity: .8; font-weight: 600; }
+
+/* 常用連結：三群，每列「名稱＋用途」 */
+.lgroups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .lgroups { grid-template-columns: 1fr; } }
+.lgroup { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; }
+.lgroup h3 { font-size: .8rem; font-weight: 700; color: var(--text-secondary); letter-spacing: .5px; margin-bottom: 4px; }
+.lrow { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-top: 1px solid var(--border);
+  text-decoration: none; color: inherit; font-size: .88rem; font-weight: 700; }
+.lgroup h3 + .lrow { border-top: 0; }
+.lrow small { margin-left: auto; color: var(--text-secondary); font-weight: 500; font-size: .74rem; text-align: right; }
+.lrow:hover { color: var(--accent-mid); }
