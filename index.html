@@ -367,7 +367,7 @@
       if (!rows.length) return "";
       return '<div class="lgroup"><h3>' + g + '</h3>' + rows.map(function (l) {
         return '<a class="lrow' + (l.star ? ' star' : '') + '" href="' + Omni.esc(l.url) + '"' + (l.desc ? ' title="' + Omni.esc(l.desc) + '"' : '') + '>' +
-          Omni.esc(l.title) + '<small>' + Omni.esc(l.use || l.desc || "") + '</small></a>';
+          Omni.esc(l.title) + '</a>';   // 2026-12-07 使用者：右邊備註拿掉
       }).join("") + '</div>';
     }).join("");
   }
