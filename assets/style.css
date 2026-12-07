@@ -583,7 +583,7 @@ footer {
 .lrow { position: relative; }
 .lrow small { font-weight: 400; }
 .lrow.star::before, .link-card.star .lk-name::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #d64545; }
-.lrow.star::before { position: absolute; left: -8px; top: 50%; margin-top: -3px; }
+.lrow.star::before { position: absolute; left: -11px; top: 50%; margin-top: -3px; }
 .link-card.star .lk-name::before { display: inline-block; margin-right: 6px; vertical-align: middle; }
 
 /* 資料太少（只有一份）時右邊補位：淡虛線框 */
