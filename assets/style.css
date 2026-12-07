@@ -487,10 +487,14 @@ footer {
 @media (max-width: 1000px) { .spec-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .spec-cols { grid-template-columns: 1fr; } }
 .spec-col { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
-/* 2026-12-07 使用者：重新配色 —— 四欄同一色系：淡青綠底＋深青綠字，上緣 3px 色條（同其他卡片） */
+/* 2026-12-07 使用者選 P5「暖色多色」：沒有上緣線，四欄各一個暖調淡色（開發 米色／產線 霧藍／區域 鼠尾草綠／對外 乾燥玫瑰） */
 .spec-col > h3 { display: flex; align-items: baseline; justify-content: space-between; padding: 11px 14px;
-  font-size: .9rem; font-weight: 800; color: #1f5f52; background: #e8f3f0; border-top: 3px solid var(--cat-spec); border-bottom: 1px solid #d5e9e3; }
-.spec-col > h3 small { font-weight: 600; font-size: .72rem; color: #5b8c80; }
+  font-size: .9rem; font-weight: 800; color: var(--pt); background: var(--pb); border-bottom: 1px solid var(--pl); }
+.spec-col > h3 small { font-weight: 600; font-size: .72rem; color: var(--pt); opacity: .7; }
+.spec-col:nth-child(4n+1) { --pb: #f6efe3; --pt: #6e4f22; --pl: #ecdfc8; }
+.spec-col:nth-child(4n+2) { --pb: #eaf1f6; --pt: #2f5470; --pl: #d6e3ec; }
+.spec-col:nth-child(4n+3) { --pb: #edf3ea; --pt: #3f6140; --pl: #d9e6d4; }
+.spec-col:nth-child(4n+4) { --pb: #f7ecec; --pt: #7a3f45; --pl: #ecd8d9; }
 .spec-col .sc-it { display: block; padding: 10px 14px; border-top: 1px solid var(--border); text-decoration: none; color: inherit; }
 .spec-col .sc-it:first-of-type { border-top: 0; }
 .spec-col a.sc-it:hover { background: var(--bg); }
@@ -523,3 +527,11 @@ footer {
 .section .sec-head[role="button"]:hover h2 { color: var(--accent-mid); }
 .section .sec-head[role="button"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
 .section.collapsed > :not(.sec-head) { display: none; }
+
+/* P5 暖色調：開發規範／報告／其他的區塊色點與分頁改金棕；報告卡依種類用同色調（數值報告 乾燥玫瑰、其他 淡紫） */
+.section.spec, .section.report, .section.other { --sec-color: #b88a45; }
+.rtabs button.on { background: #b88a45; border-color: #b88a45; }
+.card[data-kind="數值報告"]::before { background: #c98b9c; }
+.badge[data-kind="數值報告"] { background: #f7ecef; color: #8e4a5c; }
+.card[data-kind="其他"]::before { background: #a9a3c9; }
+.badge[data-kind="其他"] { background: #f0eef7; color: #5e5784; }
