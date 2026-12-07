@@ -604,3 +604,8 @@ footer {
 
 /* 報告清單的標籤固定寬度，標題對齊 */
 .feat-row .fr-tag { width: 34px; padding: 1px 0; text-align: center; box-sizing: border-box; }
+
+/* 2026-12-07 使用者：重點連結名稱前加點（該卡片群組色），所有標題往右推留出點的位置 */
+.lrow { padding-left: 16px; }
+.lrow.star::before { content: ""; position: absolute; left: 3px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--pt); }
+.link-card.star .lk-name::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: middle; border-radius: 50%; background: var(--accent-mid); }
