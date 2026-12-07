@@ -579,12 +579,12 @@ footer {
 .spec-col > h3, .lgroup h3 { padding-bottom: 9px; margin-bottom: 2px; border-bottom: 2px solid color-mix(in srgb, var(--pt) 22%, transparent); }
 .spec-col > h3 { justify-content: flex-start; }
 
-/* 重點連結（catalog star: true）：淡橘底，色塊比列矮（列高不變、文字對齊） */
-.link-card.star { background: #fdf4e8; }
-/* 列高跟一般列完全一樣（padding 不變），橘底只畫中間一段 → 三欄對齊、相鄰兩列也不會擠在一起 */
-.lrow.star { margin: 0 -8px; padding-left: 10px; padding-right: 10px; border-top-color: transparent;
-  background: linear-gradient(#fdf4e8, #fdf4e8) center / 100% calc(100% - 10px) no-repeat; }
-.lrow.star + .lrow { border-top-color: transparent; }
+/* 重點連結（catalog star: true）：名稱前面一個紅點（點放在左邊留白，名稱跟其他列對齊）；列樣式同開發規範 */
+.lrow { position: relative; }
+.lrow small { font-weight: 400; }
+.lrow.star::before, .link-card.star .lk-name::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #d64545; }
+.lrow.star::before { position: absolute; left: -8px; top: 50%; margin-top: -3px; }
+.link-card.star .lk-name::before { display: inline-block; margin-right: 6px; vertical-align: middle; }
 
 /* 資料太少（只有一份）時右邊補位：淡虛線框 */
 .feat-empty { border: 1px solid #e6e1d8; border-radius: 12px; background: rgba(255,255,255,.35); }
