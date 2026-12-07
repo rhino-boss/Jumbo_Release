@@ -287,7 +287,7 @@
         html = Omni.REGIONS.map(function (r) {
           var hit = its.filter(function (s) { return r.re.test(s.url); })[0];
           if (hit) return item(hit);
-          return q ? "" : '<div class="sc-it todo"><b>' + r.name + ' 開發規範</b><small>尚未建立</small></div>';
+          return "";   // 2026-12-07 使用者：沒有規範頁的區域（Php）不顯示佔位，等規範頁建好自動出現
         }).join("");
       } else {
         html = its.map(item).join("");
