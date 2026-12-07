@@ -555,7 +555,7 @@ footer {
 
 /* 報告／其他：左邊大卡（最新一份）＋右邊清單 */
 .feat { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
-.feat.solo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.feat.solo { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }   /* 只有一份時大卡寬度跟報告的大卡一樣，左右對齊 */
 @media (max-width: 800px) { .feat, .feat.solo { grid-template-columns: 1fr; } }
 .feat.tone-rose { --tc: #a8566e; --tb: #f7ecef; } .feat.tone-blue { --tc: #2f5470; --tb: #eaf1f6; }
 .feat.tone-beige { --tc: #8a6630; --tb: #f6efe3; } .feat.tone-sage { --tc: #3f6140; --tb: #edf3ea; }
