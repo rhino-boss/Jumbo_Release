@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
-<link rel="stylesheet" href="assets/style.css?v=20261207b">
+<link rel="stylesheet" href="assets/style.css?v=20261207c">
 <title>Omniplay</title>
 </head>
 <body>
@@ -93,11 +93,11 @@
   </div>
 
   <!-- ── 其他（開發規範、報告都對不到的文件；預設收起，點標題展開） ── -->
-  <div class="section other collapsed" id="sec-other">
+  <div class="section other" id="sec-other" data-default-collapsed="1">
     <div class="sec-head">
-      <button type="button" class="sec-toggle" id="other-toggle" aria-expanded="false">
-        <span class="chev">▸</span><span class="cdot"></span><h2>其他</h2><span class="n" id="n-other"></span>
-      </button>
+      <span class="cdot"></span>
+      <h2>其他</h2>
+      <span class="n" id="n-other"></span>
       <div class="sec-actions">
         <a class="sec-link" href="all.html?cat=other">完整頁 →</a>
       </div>
@@ -285,13 +285,35 @@
       q ? "這個分頁沒有符合的報告。" : "這個分頁還沒有報告。");
     setCount("report", (loading.analysis && !analysis.length) ? null : all.length + " 份");
   }
-  // 其他區：預設收起，點標題展開／收起
-  document.getElementById("other-toggle").addEventListener("click", function () {
-    var sec = document.getElementById("sec-other");
-    var open = sec.classList.toggle("collapsed") === false;
-    this.setAttribute("aria-expanded", String(open));
-    this.querySelector(".chev").textContent = open ? "▾" : "▸";
-  });
+  /* 每個大分類都能點標題收起／展開（2026-12-07 使用者）；狀態記在瀏覽器。
+     「其他」預設收起（data-default-collapsed）。點「完整頁 →」等連結、按鈕不會收合。 */
+  (function () {
+    var KEY = "omniplay-collapsed";
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+    document.querySelectorAll(".section").forEach(function (sec) {
+      var head = sec.querySelector(".sec-head");
+      if (!head) return;
+      var chev = document.createElement("span");
+      chev.className = "chev";
+      head.insertBefore(chev, head.firstChild);
+      var set = function (closed) {
+        sec.classList.toggle("collapsed", closed);
+        chev.textContent = closed ? "▸" : "▾";
+        head.setAttribute("aria-expanded", String(!closed));
+      };
+      set(sec.id in saved ? !!saved[sec.id] : sec.hasAttribute("data-default-collapsed"));
+      head.setAttribute("role", "button");
+      head.tabIndex = 0;
+      var toggle = function () {
+        set(!sec.classList.contains("collapsed"));
+        saved[sec.id] = sec.classList.contains("collapsed");
+        try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      };
+      head.addEventListener("click", function (e) { if (!(e.target.closest && e.target.closest("a, button, input"))) toggle(); });
+      head.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target === head) { e.preventDefault(); toggle(); } });
+    });
+  })();
   document.getElementById("report-tabs").addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button[data-k]");
     if (!b) return;

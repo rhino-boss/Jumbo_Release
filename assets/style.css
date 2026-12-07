@@ -517,8 +517,9 @@ footer {
 .lrow:hover { color: var(--accent-mid); }
 
 /* 可收合的區塊（其他區）：標題是按鈕，收起時只剩標題列 */
-.sec-toggle { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
-.sec-toggle h2 { font-size: 1.05rem; font-weight: 700; }
-.sec-toggle .chev { width: 12px; color: var(--text-secondary); font-size: .8rem; }
-.sec-toggle:hover h2 { color: var(--accent-mid); }
+/* 每個大分類的標題列都能點（收合）；箭頭由 index.html 的程式加上 */
+.section .sec-head[role="button"] { cursor: pointer; user-select: none; }
+.section .sec-head .chev { width: 12px; flex: none; color: var(--text-secondary); font-size: .8rem; }
+.section .sec-head[role="button"]:hover h2 { color: var(--accent-mid); }
+.section .sec-head[role="button"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
 .section.collapsed > :not(.sec-head) { display: none; }
