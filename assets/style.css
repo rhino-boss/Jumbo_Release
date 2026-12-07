@@ -574,3 +574,7 @@ footer {
 .feat-row .fr-tag { flex: none; font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; color: var(--tc); background: var(--tb); }
 .feat-row small { margin-left: auto; flex: none; color: var(--text-secondary); font-size: .74rem; }
 .feat-more { display: block; padding: 9px 2px; border-top: 1px solid var(--border); font-size: .78rem; font-weight: 700; color: var(--accent-mid); text-decoration: none; }
+
+/* 2026-12-07 使用者：小標要跟下面內容分開 —— 標題下一條群組色細線（開發規範、常用連結同款） */
+.spec-col > h3, .lgroup h3 { padding-bottom: 9px; margin-bottom: 2px; border-bottom: 2px solid color-mix(in srgb, var(--pt) 22%, transparent); }
+.spec-col > h3 { justify-content: flex-start; }

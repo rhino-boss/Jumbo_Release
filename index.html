@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
-<link rel="stylesheet" href="assets/style.css?v=20261207e">
+<link rel="stylesheet" href="assets/style.css?v=20261207g">
 <title>Omniplay</title>
 </head>
 <body>
@@ -263,7 +263,7 @@
     var rows = shown.map(function (it) {
       return '<a class="feat-row" href="' + e(it.url) + '"' + (it.desc ? ' title="' + e(it.desc) + '"' : '') + '>' +
         (it.game ? '<span class="fr-tag">' + e(it.game) + '</span>' : '') + '<b>' + e(it.title) + '</b><small>' + e(mmdd(it.date)) + '</small></a>';
-    }).join("") + (extra > 0 ? '<a class="feat-more" href="' + moreHref + '">還有 ' + extra + ' ' + unit + ' →</a>' : '');
+    }).join("");   // 2026-12-07 使用者：不放「還有 N 份 →」，看全部走區塊右上的「完整頁 →」
     body.innerHTML = '<div class="feat tone-' + tone + (rest.length ? '' : ' solo') + '">' + heroHtml +
       (rest.length ? '<div class="feat-list">' + rows + '</div>' : '') + '</div>';
   }
@@ -293,7 +293,7 @@
         html = its.map(item).join("");
       }
       if (!html) html = '<div class="sc-it todo"><b>' + (q ? "沒有符合的項目" : "—") + '</b></div>';
-      return '<div class="spec-col"><h3>' + col.label + '<small>' + col.sub + '</small></h3>' + html + '</div>';
+      return '<div class="spec-col"><h3>' + col.label + '</h3>' + html + '</div>';
     }).join("");
   }
 
