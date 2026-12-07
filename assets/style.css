@@ -600,3 +600,7 @@ footer {
 /* 常用連結：每列固定一行（名稱不折行、用途太長用…），三欄列高對齊 */
 .lrow { white-space: nowrap; }
 .lrow small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* 2026-12-07 使用者：拉條都隱藏（仍可用滾輪／拖曳捲動） */
+*, *::before, *::after { scrollbar-width: none !important; }
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
