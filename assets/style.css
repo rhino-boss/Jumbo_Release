@@ -580,8 +580,10 @@ footer {
 .spec-col > h3 { justify-content: flex-start; }
 
 /* 重點連結（catalog star: true）：淡橘底，色塊比列矮（列高不變、文字對齊） */
-.lrow.star, .link-card.star { background: #fdf4e8; }
-.lrow.star { margin: 5px -8px; padding: 4px 10px; border-radius: 0; border-top-color: transparent; }
+.link-card.star { background: #fdf4e8; }
+/* 列高跟一般列完全一樣（padding 不變），橘底只畫中間一段 → 三欄對齊、相鄰兩列也不會擠在一起 */
+.lrow.star { margin: 0 -8px; padding-left: 10px; padding-right: 10px; border-top-color: transparent;
+  background: linear-gradient(#fdf4e8, #fdf4e8) center / 100% calc(100% - 10px) no-repeat; }
 .lrow.star + .lrow { border-top-color: transparent; }
 
 /* 資料太少（只有一份）時右邊補位：淡虛線框 */
@@ -594,3 +596,7 @@ footer {
 .feat-hero b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 800px) { #sec-report .feat, #sec-other .feat { height: auto; } }
 .feat-hero p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 常用連結：每列固定一行（名稱不折行、用途太長用…），三欄列高對齊 */
+.lrow { white-space: nowrap; }
+.lrow small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
