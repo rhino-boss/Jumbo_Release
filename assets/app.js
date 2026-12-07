@@ -677,6 +677,11 @@ window.Omni = (function () {
   }
 
   // 圖4 的一般卡；標題開頭已是代號時不重複顯示
+  // 卡片／列表上的分類標籤：開發規範、報告的文件顯示首頁的欄名／分頁名（開發、產線、區域、對外、數值報告、競品分析、機制研究）
+  function labelOf(it) {
+    if (it._group || it._tab) return groupLabel(it._group || it._tab);
+    return it.kind || CAT_LABEL[it.cat] || it.cat;
+  }
   function listCard(it) {
     var ext = isExternal(it.url);
     var showGid = it.game && String(it.title || "").indexOf(it.game) !== 0;
@@ -685,7 +690,7 @@ window.Omni = (function () {
     return '<a class="card ' + esc(it.cat) + '"' + kindAttr + ' href="' + esc(it.url) + '"' +
            (ext ? '' : '') + '>' +
       '<div class="card-top">' +
-        '<span class="badge ' + esc(it.cat) + '"' + kindAttr + '>' + esc(it.kind || CAT_LABEL[it.cat] || it.cat) + '</span>' +
+        '<span class="badge ' + esc(it.cat) + '"' + kindAttr + '>' + esc(labelOf(it)) + '</span>' +
         (showGid ? '<span class="gid">' + esc(it.game) + '</span>' : '') +
         (ext ? '<span class="ext">外部連結 ↗</span>' : '') +
       '</div>' +
@@ -732,7 +737,7 @@ window.Omni = (function () {
     // 合併頁（_showKind）清單列開頭放分類／標籤 badge，混在一起才認得出來
     var kindBadge = it._showKind
       ? '<span class="badge ' + esc(it.cat) + '"' + (it.kind ? ' data-kind="' + esc(it.kind) + '"' : '') + '>' +
-          esc(it.kind || CAT_LABEL[it.cat] || it.cat) + '</span>'
+          esc(labelOf(it)) + '</span>'
       : '';
     return '<a class="row ' + esc(it.cat) + '"' + (it.kind ? ' data-kind="' + esc(it.kind) + '"' : '') +
            ' href="' + esc(it.url) + '"' +
@@ -788,7 +793,55 @@ window.Omni = (function () {
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDocMenu(); });
 
+  /* ---------- 文件分類（2026-12-07 使用者）：首頁與完整頁共用同一套，內容一定一致 ----------
+     開發規範：開發（開發需知、開發流程、遊戲上線總表）／產線（Online、Casino）／區域（Php、Sws、Mex）／對外（給外部實作的規格，例：老手救援 C-2版）
+     報告：數值報告（kind＝數值報告）／競品分析（自動掃描）／機制研究（其餘 catalog report）
+     其他：上面都對不到的（例：對外文件資料夾的 2027 年遊戲） */
+  var SPEC_GROUPS = [
+    { key: "dev", label: "開發", sub: "先看這裡" },
+    { key: "line", label: "產線", sub: "Online・Casino" },
+    { key: "region", label: "區域", sub: "Php・Sws・Mex" },
+    { key: "external", label: "對外", sub: "給外部的規格" }
+  ];
+  var REGIONS = [{ name: "Php", re: /php_specification/i }, { name: "Sws", re: /reskin_specification/i }, { name: "Mex", re: /mexico_specification/i }];
+  var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }, { key: "research", label: "機制研究" }];
+  function specGroupOf(it) {
+    var u = it.url || "";
+    if (/igaming_specification|development_process/i.test(u) || it.kind === "進度追蹤") return "dev";
+    if (/omniplay_specification|landbase_specification/i.test(u)) return "line";
+    if (REGIONS.some(function (r) { return r.re.test(u); })) return "region";
+    if (it.kind === "對外文件") return "external";
+    return "";
+  }
+  function reportTabOf(it) {
+    if (it.cat === "analysis") return "analysis";
+    return it.kind === "數值報告" ? "numeric" : "research";
+  }
+  /* specs＝loadSpecs()、reports＝catalog.js 的 cat:"report"、analysis＝loadAnalysis()
+     回傳 { spec: [...], report: [...], other: [...] }；每筆帶 _group（開發規範的欄）或 _tab（報告分頁） */
+  function classifyDocs(specs, reports, analysis) {
+    var out = { spec: [], report: [], other: [] };
+    specs.concat(reports.filter(function (r) { return r.kind === "進度追蹤"; })).forEach(function (it) {
+      var g = specGroupOf(it);
+      if (g) { it._group = g; out.spec.push(it); } else out.other.push(it);
+    });
+    reports.filter(function (r) { return r.kind !== "進度追蹤"; }).concat(analysis).forEach(function (it) {
+      it._tab = reportTabOf(it); out.report.push(it);
+    });
+    return out;
+  }
+  function groupLabel(key) {
+    var all = SPEC_GROUPS.concat(REPORT_TABS);
+    for (var i = 0; i < all.length; i++) if (all[i].key === key) return all[i].label;
+    return "";
+  }
+
   return {
+    SPEC_GROUPS: SPEC_GROUPS,
+    REGIONS: REGIONS,
+    REPORT_TABS: REPORT_TABS,
+    classifyDocs: classifyDocs,
+    groupLabel: groupLabel,
     CAT_LABEL: CAT_LABEL,
     notes: notes,
     esc: esc,

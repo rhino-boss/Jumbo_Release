@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
-<link rel="stylesheet" href="assets/style.css?v=20261207a">
+<link rel="stylesheet" href="assets/style.css?v=20261207b">
 <title>Omniplay</title>
 </head>
 <body>
@@ -65,7 +65,7 @@
     <div id="demo-body"></div>
   </div>
 
-  <!-- ── 開發規範（2026-12-07：三欄＝開發須知・流程／產線／區域） ── -->
+  <!-- ── 開發規範（2026-12-07：四欄＝開發／產線／區域／對外；分類見 app.js classifyDocs） ── -->
   <div class="section spec" id="sec-spec">
     <div class="sec-head">
       <span class="cdot"></span>
@@ -92,12 +92,15 @@
     <div class="grid" id="report-body"></div>
   </div>
 
-  <!-- ── 其他（進度追蹤、對外文件） ── -->
-  <div class="section other" id="sec-other">
+  <!-- ── 其他（開發規範、報告都對不到的文件；預設收起，點標題展開） ── -->
+  <div class="section other collapsed" id="sec-other">
     <div class="sec-head">
-      <span class="cdot"></span>
-      <h2>其他</h2>
-      <span class="n" id="n-other"></span>
+      <button type="button" class="sec-toggle" id="other-toggle" aria-expanded="false">
+        <span class="chev">▸</span><span class="cdot"></span><h2>其他</h2><span class="n" id="n-other"></span>
+      </button>
+      <div class="sec-actions">
+        <a class="sec-link" href="all.html?cat=other">完整頁 →</a>
+      </div>
     </div>
     <div class="grid" id="other-body"></div>
   </div>
@@ -119,7 +122,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="catalog.js?v=20261207a"></script>
-<script src="assets/app.js?v=20261204a"></script>
+<script src="assets/app.js?v=20261207c"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -150,31 +153,11 @@
   function matches(o, q) { return !q || Omni.haystackOf(o).indexOf(q) !== -1; }
   function emptyBox(msg) { return '<div class="sec-empty">' + Omni.esc(msg) + '</div>'; }
 
-  /* ---------- 2026-12-07 首頁改版：分類規則 ----------
-     開發規範三欄：依網頁檔名分；對不到的（對外文件等）放「其他」區。
-     報告：catalog.js 的 kind＝數值報告 → 數值報告；kind＝進度追蹤 → 其他區；其餘 → 機制研究；競品分析自動掃描。 */
-  var SPEC_COLS = [
-    { title: "開發須知・流程", sub: "先看這裡", color: "var(--cat-spec)", re: /igaming_specification|development_process/i },
-    { title: "產線", sub: "Online・Casino", color: "var(--cat-line)", re: /omniplay_specification|landbase_specification/i },
-    { title: "區域", sub: "Php・Sws・Mex", color: "var(--cat-external)", re: /php_specification|reskin_specification|mexico_specification/i }
-  ];
-  // 區域欄固定順序；還沒有規範頁的放「尚未建立」佔位
-  var REGIONS = [{ name: "Php", re: /php_specification/i }, { name: "Sws", re: /reskin_specification/i }, { name: "Mex", re: /mexico_specification/i }];
-  function specColOf(it) {
-    for (var i = 0; i < SPEC_COLS.length; i++) if (SPEC_COLS[i].re.test(it.url || "")) return i;
-    return -1;
-  }
-  var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }, { key: "research", label: "機制研究" }];
-  function reportTabOf(it) {
-    if (it.cat === "analysis" || it.kind === "競品分析") return "analysis";
-    if (it.kind === "數值報告") return "numeric";
-    return "research";
-  }
-  function isProgress(it) { return it.kind === "進度追蹤"; }
-  function reportItems() { return manualOf("report").filter(function (i) { return !isProgress(i); }).concat(analysis).sort(byDateDesc); }
-  function otherItems() {
-    return manualOf("report").filter(isProgress).concat(specs.filter(function (s) { return specColOf(s) < 0; }));
-  }
+  /* ---------- 分類：一律用 app.js 的 Omni.classifyDocs（完整頁也用同一套，內容一致） ---------- */
+  function docs() { return Omni.classifyDocs(specs, manualOf("report"), analysis); }
+  function specItems() { return docs().spec; }
+  function reportItems() { return docs().report.sort(byDateDesc); }
+  function otherItems() { return docs().other; }
   var LINK_GROUPS = ["每天會用", "查資料", "檔案放哪"];
   var LINK_ORDER = ["JIRA — OP 看板", "測試環境 — Dev", "測試環境 — Club", "HR 系統",
                     "遊戲代號一覽", "線上遊戲資源", "數學權限", "Notion — 數學", "Notion — OP",
@@ -184,7 +167,7 @@
   /* ---------- 狀態列、統計方塊、提示 ---------- */
   function renderTop() {
     var reports = reportItems(), links = manualOf("links");
-    var specN = specs.filter(function (s) { return specColOf(s) >= 0; }).length;
+    var specN = specItems().length;
     document.getElementById("s-demo").textContent = games.filter(function (g) { return !g.idea && !g.clone; }).length;
     document.getElementById("s-spec").textContent = specN;
     document.getElementById("s-report").textContent = reports.length;
@@ -260,22 +243,22 @@
     body.innerHTML = limit(list, id, q).map(Omni.listCard).join("");
   }
 
-  /* ---------- 開發規範：三欄 ---------- */
+  /* ---------- 開發規範：四欄（開發／產線／區域／對外），完整頁是同一批文件 ---------- */
   function renderSpecCols(q) {
     var body = document.getElementById("spec-body");
-    var inCols = specs.filter(function (s) { return specColOf(s) >= 0 && matches(s, q); });
+    var inCols = specItems().filter(function (s) { return matches(s, q); });
     setCount("spec", loading.spec && !specs.length ? null : inCols.length + " 份");
-    if (loading.spec && !specs.length) { body.innerHTML = Omni.skeletonCards(3, false, { lines: 2 }); return; }
+    if (loading.spec && !specs.length) { body.innerHTML = Omni.skeletonCards(4, false, { lines: 2 }); return; }
     var item = function (s) {
       return '<a class="sc-it" href="' + Omni.esc(s.url) + '"><b>' + Omni.esc(s.title) + '</b><span>' +
         Omni.esc(s.date ? "更新 " + s.date : (s.desc || "")) + '</span></a>';
     };
-    body.innerHTML = SPEC_COLS.map(function (col, ci) {
-      var its = inCols.filter(function (s) { return specColOf(s) === ci; });
+    body.innerHTML = Omni.SPEC_GROUPS.map(function (col) {
+      var its = inCols.filter(function (s) { return s._group === col.key; });
       var html;
-      if (ci === 2) {
+      if (col.key === "region") {
         // 區域：Php／Sws／Mex 固定順序，沒有規範頁的顯示「尚未建立」（搜尋時不顯示佔位）
-        html = REGIONS.map(function (r) {
+        html = Omni.REGIONS.map(function (r) {
           var hit = its.filter(function (s) { return r.re.test(s.url); })[0];
           if (hit) return item(hit);
           return q ? "" : '<div class="sc-it todo"><b>' + r.name + ' 開發規範</b><span>尚未建立</span></div>';
@@ -284,7 +267,7 @@
         html = its.map(item).join("");
       }
       if (!html) html = '<div class="sc-it todo"><span>' + (q ? "沒有符合的項目" : "—") + '</span></div>';
-      return '<div class="spec-col" style="--col-c:' + col.color + '"><h3>' + col.title + '<small>' + col.sub + '</small></h3>' + html + '</div>';
+      return '<div class="spec-col"><h3>' + col.label + '<small>' + col.sub + '</small></h3>' + html + '</div>';
     }).join("");
   }
 
@@ -293,15 +276,22 @@
     var all = reportItems().filter(function (i) { return matches(i, q); });
     var tabs = document.getElementById("report-tabs");
     var counts = {};
-    all.forEach(function (i) { var k = reportTabOf(i); counts[k] = (counts[k] || 0) + 1; });
-    tabs.innerHTML = REPORT_TABS.map(function (t) {
+    all.forEach(function (i) { counts[i._tab] = (counts[i._tab] || 0) + 1; });
+    tabs.innerHTML = Omni.REPORT_TABS.map(function (t) {
       return '<button type="button" data-k="' + t.key + '"' + (t.key === reportTab ? ' class="on"' : '') + '>' +
         t.label + '<span class="cnt">' + (counts[t.key] || 0) + '</span></button>';
     }).join("");
-    renderCards("report", all.filter(function (i) { return reportTabOf(i) === reportTab; }), "", "份",
+    renderCards("report", all.filter(function (i) { return i._tab === reportTab; }), "", "份",
       q ? "這個分頁沒有符合的報告。" : "這個分頁還沒有報告。");
     setCount("report", (loading.analysis && !analysis.length) ? null : all.length + " 份");
   }
+  // 其他區：預設收起，點標題展開／收起
+  document.getElementById("other-toggle").addEventListener("click", function () {
+    var sec = document.getElementById("sec-other");
+    var open = sec.classList.toggle("collapsed") === false;
+    this.setAttribute("aria-expanded", String(open));
+    this.querySelector(".chev").textContent = open ? "▾" : "▸";
+  });
   document.getElementById("report-tabs").addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button[data-k]");
     if (!b) return;
