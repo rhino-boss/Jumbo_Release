@@ -581,7 +581,7 @@ footer {
 
 /* 重點連結（catalog star: true）：淡橘底，色塊比列矮（列高不變、文字對齊） */
 .lrow.star, .link-card.star { background: #fdf4e8; }
-.lrow.star { margin: 3px -8px; padding: 6px 10px; border-radius: 7px; border-top-color: transparent; }
+.lrow.star { margin: 5px -8px; padding: 4px 10px; border-radius: 0; border-top-color: transparent; }
 .lrow.star + .lrow { border-top-color: transparent; }
 
 /* 資料太少（只有一份）時右邊補位：淡虛線框 */
