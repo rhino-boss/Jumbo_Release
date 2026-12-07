@@ -121,8 +121,8 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="catalog.js?v=20261207a"></script>
-<script src="assets/app.js?v=20261207c"></script>
+<script src="catalog.js?v=20261207b"></script>
+<script src="assets/app.js?v=20261207d"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -245,7 +245,7 @@
 
   function mmdd(d) { return d ? String(d).slice(5, 10) : ""; }
   // 標籤用的短名稱（2026-12-07 使用者：5G GAMING 只寫 5G）
-  var SHORT_TAG = { "5G GAMING": "5G" };
+  var SHORT_TAG = { "5G GAMING": "5G", "FA CHAI": "FC" };
   function shortTag(t) { return SHORT_TAG[String(t || "").toUpperCase()] || t; }
 
   /* ---------- 報告／其他：左邊大卡（最新一份）＋右邊清單（接下來 5 份）＋「還有 N 份 →」（2026-12-07 使用者） ---------- */
@@ -260,12 +260,12 @@
     var e = Omni.esc, hero = list[0], rest = list.slice(1);
     var shown = q ? rest : rest.slice(0, 5), extra = rest.length - shown.length;
     var heroHtml = '<a class="feat-hero" href="' + e(hero.url) + '">' +
-      '<span class="fh-lab">最新' + (hero.game ? "・" + e(shortTag(hero.game)) : "") + '</span>' +
+      '<span class="fh-lab">最新' + ((hero.tag || hero.game) ? "・" + e(shortTag(hero.tag || hero.game)) : "") + '</span>' +
       '<b>' + e(hero.title) + '</b>' + (hero.desc ? '<p>' + e(hero.desc) + '</p>' : '') +
       (hero.date ? '<span class="fh-date">更新 ' + e(hero.date) + '</span>' : '') + '</a>';
     var rows = shown.map(function (it) {
       return '<a class="feat-row" href="' + e(it.url) + '"' + (it.desc ? ' title="' + e(it.desc) + '"' : '') + '>' +
-        (it.game ? '<span class="fr-tag">' + e(shortTag(it.game)) + '</span>' : '') + '<b>' + e(it.title) + '</b><small>' + e(mmdd(it.date)) + '</small></a>';
+        ((it.tag || it.game) ? '<span class="fr-tag">' + e(shortTag(it.tag || it.game)) + '</span>' : '') + '<b>' + e(it.title) + '</b><small>' + e(mmdd(it.date)) + '</small></a>';
     }).join("");   // 2026-12-07 使用者：不放「還有 N 份 →」，看全部走區塊右上的「完整頁 →」
     body.innerHTML = '<div class="feat tone-' + tone + (rest.length ? '' : ' solo') + '">' + heroHtml +
       (rest.length ? '<div class="feat-list">' + rows + '</div>' : '') + '</div>';

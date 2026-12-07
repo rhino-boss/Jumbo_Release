@@ -814,7 +814,7 @@ window.Omni = (function () {
     return "";
   }
   function reportTabOf(it) {
-    if (it.cat === "analysis") return "analysis";
+    if (it.cat === "analysis" || it.kind === "競品分析") return "analysis";
     return it.kind === "數值報告" ? "numeric" : "research";
   }
   /* specs＝loadSpecs()、reports＝catalog.js 的 cat:"report"、analysis＝loadAnalysis()
