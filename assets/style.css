@@ -579,11 +579,16 @@ footer {
 .spec-col > h3, .lgroup h3 { padding-bottom: 9px; margin-bottom: 2px; border-bottom: 2px solid color-mix(in srgb, var(--pt) 22%, transparent); }
 .spec-col > h3 { justify-content: flex-start; }
 
-/* 重點連結（catalog star: true）：只用橘色底 */
-.lrow.star, .link-card.star { background: #fdebd3; }
-.lrow.star { margin: 2px -8px; padding-left: 8px; padding-right: 8px; border-radius: 8px; border-top-color: transparent; }
+/* 重點連結（catalog star: true）：淡橘底，色塊比列矮（列高不變、文字對齊） */
+.lrow.star, .link-card.star { background: #fdf4e8; }
+.lrow.star { margin: 3px -8px; padding: 6px 10px; border-radius: 7px; border-top-color: transparent; }
 .lrow.star + .lrow { border-top-color: transparent; }
 
 /* 資料太少（只有一份）時右邊補位：淡虛線框 */
-.feat-empty { border: 1.5px dashed #d9d3c8; border-radius: 12px; background: rgba(255,255,255,.35); }
+.feat-empty { border: 1px solid #e6e1d8; border-radius: 12px; background: rgba(255,255,255,.35) repeating-linear-gradient(to bottom, transparent 0 38px, #ece8e0 38px 39px) content-box; padding: 4px 14px; }
 @media (max-width: 800px) { .feat-empty { display: none; } }
+
+/* 2026-12-07 使用者：報告切分頁時高度不要變 —— 清單固定 5 列高、大卡說明最多 3 行 */
+#sec-report .feat-list { min-height: 205px; }
+.feat-hero p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#sec-report .feat-hero { min-height: 205px; }
