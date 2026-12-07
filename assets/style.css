@@ -579,12 +579,9 @@ footer {
 .spec-col > h3, .lgroup h3 { padding-bottom: 9px; margin-bottom: 2px; border-bottom: 2px solid color-mix(in srgb, var(--pt) 22%, transparent); }
 .spec-col > h3 { justify-content: flex-start; }
 
-/* 重點連結（catalog star: true）：名稱前面一個紅點（點放在左邊留白，名稱跟其他列對齊）；列樣式同開發規範 */
+/* 常用連結列樣式同開發規範（重點標記 2026-12-07 使用者拿掉，catalog 的 star 保留不顯示） */
 .lrow { position: relative; }
 .lrow small { font-weight: 400; }
-.lrow.star::before, .link-card.star .lk-name::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #d64545; }
-.lrow.star::before { position: absolute; left: -11px; top: 50%; margin-top: -3px; }
-.link-card.star .lk-name::before { display: inline-block; margin-right: 6px; vertical-align: middle; }
 
 /* 資料太少（只有一份）時右邊補位：淡虛線框 */
 .feat-empty { border: 1px solid #e6e1d8; border-radius: 12px; background: rgba(255,255,255,.35); }
