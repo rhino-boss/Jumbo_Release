@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
-<link rel="stylesheet" href="assets/style.css?v=20261207d">
+<link rel="stylesheet" href="assets/style.css?v=20261207e">
 <title>Omniplay</title>
 </head>
 <body>
@@ -243,15 +243,41 @@
     body.innerHTML = limit(list, id, q).map(Omni.listCard).join("");
   }
 
+  function mmdd(d) { return d ? String(d).slice(5, 10) : ""; }
+
+  /* ---------- 報告／其他：左邊大卡（最新一份）＋右邊清單（接下來 5 份）＋「還有 N 份 →」（2026-12-07 使用者） ---------- */
+  function renderFeature(id, items, q, unit, emptyMsg, tone, moreHref) {
+    var body = document.getElementById(id + "-body");
+    var list = items.filter(function (i) { return matches(i, q); });
+    var busy = loading[id] && !items.length;
+    setCount(id, busy ? null : list.length + " " + unit);
+    body.className = "";
+    if (busy) { body.innerHTML = Omni.skeletonCards(2, false, { lines: 3, date: true }); return; }
+    if (!list.length) { body.innerHTML = emptyBox(q ? "沒有符合的項目。" : emptyMsg); return; }
+    var e = Omni.esc, hero = list[0], rest = list.slice(1);
+    var shown = q ? rest : rest.slice(0, 5), extra = rest.length - shown.length;
+    var heroHtml = '<a class="feat-hero" href="' + e(hero.url) + '">' +
+      '<span class="fh-lab">最新' + (hero.game ? "・" + e(hero.game) : "") + '</span>' +
+      '<b>' + e(hero.title) + '</b>' + (hero.desc ? '<p>' + e(hero.desc) + '</p>' : '') +
+      (hero.date ? '<span class="fh-date">更新 ' + e(hero.date) + '</span>' : '') + '</a>';
+    var rows = shown.map(function (it) {
+      return '<a class="feat-row" href="' + e(it.url) + '"' + (it.desc ? ' title="' + e(it.desc) + '"' : '') + '>' +
+        (it.game ? '<span class="fr-tag">' + e(it.game) + '</span>' : '') + '<b>' + e(it.title) + '</b><small>' + e(mmdd(it.date)) + '</small></a>';
+    }).join("") + (extra > 0 ? '<a class="feat-more" href="' + moreHref + '">還有 ' + extra + ' ' + unit + ' →</a>' : '');
+    body.innerHTML = '<div class="feat tone-' + tone + (rest.length ? '' : ' solo') + '">' + heroHtml +
+      (rest.length ? '<div class="feat-list">' + rows + '</div>' : '') + '</div>';
+  }
+
   /* ---------- 開發規範：四欄（開發／產線／區域／對外），完整頁是同一批文件 ---------- */
   function renderSpecCols(q) {
     var body = document.getElementById("spec-body");
     var inCols = specItems().filter(function (s) { return matches(s, q); });
     setCount("spec", loading.spec && !specs.length ? null : inCols.length + " 份");
     if (loading.spec && !specs.length) { body.innerHTML = Omni.skeletonCards(4, false, { lines: 2 }); return; }
+    // U2 樣式：一行一份，名稱＋右邊日期（MM-DD）
     var item = function (s) {
-      return '<a class="sc-it" href="' + Omni.esc(s.url) + '"><b>' + Omni.esc(s.title) + '</b><span>' +
-        Omni.esc(s.date ? "更新 " + s.date : (s.desc || "")) + '</span></a>';
+      return '<a class="sc-it" href="' + Omni.esc(s.url) + '"' + (s.desc ? ' title="' + Omni.esc(s.desc) + '"' : '') + '><b>' +
+        Omni.esc(s.title) + '</b><small>' + Omni.esc(mmdd(s.date)) + '</small></a>';
     };
     body.innerHTML = Omni.SPEC_GROUPS.map(function (col) {
       var its = inCols.filter(function (s) { return s._group === col.key; });
@@ -261,12 +287,12 @@
         html = Omni.REGIONS.map(function (r) {
           var hit = its.filter(function (s) { return r.re.test(s.url); })[0];
           if (hit) return item(hit);
-          return q ? "" : '<div class="sc-it todo"><b>' + r.name + ' 開發規範</b><span>尚未建立</span></div>';
+          return q ? "" : '<div class="sc-it todo"><b>' + r.name + ' 開發規範</b><small>尚未建立</small></div>';
         }).join("");
       } else {
         html = its.map(item).join("");
       }
-      if (!html) html = '<div class="sc-it todo"><span>' + (q ? "沒有符合的項目" : "—") + '</span></div>';
+      if (!html) html = '<div class="sc-it todo"><b>' + (q ? "沒有符合的項目" : "—") + '</b></div>';
       return '<div class="spec-col"><h3>' + col.label + '<small>' + col.sub + '</small></h3>' + html + '</div>';
     }).join("");
   }
@@ -281,8 +307,9 @@
       return '<button type="button" data-k="' + t.key + '"' + (t.key === reportTab ? ' class="on"' : '') + '>' +
         t.label + '<span class="cnt">' + (counts[t.key] || 0) + '</span></button>';
     }).join("");
-    renderCards("report", all.filter(function (i) { return i._tab === reportTab; }), "", "份",
-      q ? "這個分頁沒有符合的報告。" : "這個分頁還沒有報告。");
+    var TONE = { numeric: "rose", analysis: "blue", research: "beige" };
+    renderFeature("report", all.filter(function (i) { return i._tab === reportTab; }), "", "份",
+      q ? "這個分頁沒有符合的報告。" : "這個分頁還沒有報告。", TONE[reportTab] || "beige", "all.html?cat=docs");
     setCount("report", (loading.analysis && !analysis.length) ? null : all.length + " 份");
   }
   /* 每個大分類都能點標題收起／展開（2026-12-07 使用者）；狀態記在瀏覽器。
@@ -349,7 +376,7 @@
     renderGameRail("demo", games.filter(function (g) { return !g.idea && !g.clone; }), q, "掃不到任何遊戲。");
     renderSpecCols(q);
     renderReports(q);
-    renderCards("other", otherItems().sort(byDateDesc), q, "份", "沒有其他文件。");
+    renderFeature("other", otherItems().sort(byDateDesc), q, "份", "沒有其他文件。", "sage", "all.html?cat=other");
     renderLinks(q);
   }
 

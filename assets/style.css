@@ -535,3 +535,42 @@ footer {
 .badge[data-kind="數值報告"] { background: #f7ecef; color: #8e4a5c; }
 .card[data-kind="其他"]::before { background: #a9a3c9; }
 .badge[data-kind="其他"] { background: #f0eef7; color: #5e5784; }
+
+/* ── 2026-12-07 使用者選 U2：開發規範、常用連結都是「白卡＋群組色小標＋一行一項」，報告／其他是「大卡＋清單」 ── */
+/* 開發規範：欄頭改成小標（群組色方塊＋群組色字），項目一行一份、右邊日期 */
+.spec-col { padding: 12px 14px; }
+.spec-col > h3 { display: flex; align-items: center; gap: 7px; padding: 0 0 4px; background: none; border: 0;
+  font-size: .8rem; font-weight: 800; letter-spacing: .5px; color: var(--pt); }
+.spec-col > h3::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--pt); opacity: .55; flex: none; }
+.spec-col > h3 small { margin-left: auto; color: var(--text-secondary); opacity: 1; font-weight: 600; font-size: .7rem; }
+.spec-col .sc-it { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 2px; }
+.spec-col > h3 + .sc-it { border-top: 0; }
+.spec-col a.sc-it:hover { background: none; color: var(--accent-mid); }
+.spec-col .sc-it b { display: inline; font-size: .88rem; font-weight: 700; }
+.spec-col .sc-it small { color: var(--text-secondary); font-size: .74rem; white-space: nowrap; }
+/* 常用連結：小標用同一套群組色 */
+.lgroup:nth-child(3n+1) { --pt: #6e4f22; } .lgroup:nth-child(3n+2) { --pt: #2f5470; } .lgroup:nth-child(3n+3) { --pt: #3f6140; }
+.lgroup h3 { display: flex; align-items: center; gap: 7px; color: var(--pt); font-weight: 800; }
+.lgroup h3::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--pt); opacity: .55; }
+
+/* 報告／其他：左邊大卡（最新一份）＋右邊清單 */
+.feat { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+.feat.solo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 800px) { .feat, .feat.solo { grid-template-columns: 1fr; } }
+.feat.tone-rose { --tc: #a8566e; --tb: #f7ecef; } .feat.tone-blue { --tc: #2f5470; --tb: #eaf1f6; }
+.feat.tone-beige { --tc: #8a6630; --tb: #f6efe3; } .feat.tone-sage { --tc: #3f6140; --tb: #edf3ea; }
+.feat-hero { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: box-shadow .2s, transform .2s; }
+.feat-hero:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+.feat-hero .fh-lab { align-self: flex-start; font-size: .7rem; font-weight: 800; letter-spacing: 1px; color: var(--tc); background: var(--tb); padding: 2px 9px; border-radius: 99px; }
+.feat-hero b { font-size: 1.15rem; font-weight: 800; }
+.feat-hero p { font-size: .82rem; color: var(--text-secondary); line-height: 1.6; }
+.feat-hero .fh-date { margin-top: auto; font-size: .74rem; color: var(--text-secondary); }
+.feat-list { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 4px 14px; }
+.feat-row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--border); text-decoration: none; color: inherit; font-size: .86rem; }
+.feat-row:first-child { border-top: 0; }
+.feat-row b { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feat-row:hover b { color: var(--accent-mid); }
+.feat-row .fr-tag { flex: none; font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; color: var(--tc); background: var(--tb); }
+.feat-row small { margin-left: auto; flex: none; color: var(--text-secondary); font-size: .74rem; }
+.feat-more { display: block; padding: 9px 2px; border-top: 1px solid var(--border); font-size: .78rem; font-weight: 700; color: var(--accent-mid); text-decoration: none; }
