@@ -294,12 +294,9 @@
     document.querySelectorAll(".section").forEach(function (sec) {
       var head = sec.querySelector(".sec-head");
       if (!head) return;
-      var chev = document.createElement("span");
-      chev.className = "chev";
-      head.insertBefore(chev, head.firstChild);
+      // 2026-12-07 使用者：不顯示 ▸／▾，點標題就收合
       var set = function (closed) {
         sec.classList.toggle("collapsed", closed);
-        chev.textContent = closed ? "▸" : "▾";
         head.setAttribute("aria-expanded", String(!closed));
       };
       set(sec.id in saved ? !!saved[sec.id] : sec.hasAttribute("data-default-collapsed"));
