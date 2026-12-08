@@ -1,8 +1,10 @@
 /* ============================================================
    Omniplay — 共用資料載入與卡片渲染（index.html 與 all.html）
 
-   所有內容都從本 repo 的 content/ 掃出來（2026-12-08：rhino-boss/Jumbo 改私人，
-   要公開的檔由 tools/sync_content.py 從 工作區 同步到 content/，路徑與 工作區 相同）：
+   2026-12-08：rhino-boss/Jumbo 改私人，公開檔由 tools/sync_content.py 從 工作區 複製到兩個公開倉庫：
+     Demo（index.html、config、game_help、Versions、美術、封面）→ rhino-boss/Jumbo_Demo（根目錄＝Slots/）
+     資料（game_rule、修改紀錄、report、規範、競品…）        → 本 repo content/（路徑同 工作區）
+   Demogame 清單＝兩棵樹合併（Demo 樹判斷有無 Demo／版本／封面，資料樹判斷 game_rule／報告）：
      Demogame  ← Slots/<代號_名稱>/
      遊戲發想   ← Slots/遊戲庫/遊戲發想/<遊戲名>/（沒有 Game ID 的發想中遊戲）
      克隆遊戲   ← Slots/遊戲庫/克隆遊戲/<遊戲名>/
@@ -31,12 +33,16 @@ window.Omni = (function () {
   var PAGES_BASE = "https://" + OWNER + ".github.io/" + REPO;
   var API_BASE = "https://api.github.com/repos/" + OWNER + "/" + REPO;
   var BLOB_BASE = "https://github.com/" + OWNER + "/" + REPO + "/blob/main";
+  // Demo 公開倉庫（根目錄就是 Slots/）
+  var DEMO_REPO = "Jumbo_Demo";
+  var DEMO_PAGES = "https://" + OWNER + ".github.io/" + DEMO_REPO;
+  var DEMO_API = "https://api.github.com/repos/" + OWNER + "/" + DEMO_REPO;
 
   // 路徑要逐段編碼（中文段落必須 encode，斜線不能被 encode）
   function encPath(p) {
     return p.split("/").map(encodeURIComponent).join("/");
   }
-  var COVER_BASE = PAGES_BASE + "/" + encPath(SLOTS_PATH + "/共用資料/遊戲資源");
+  var COVER_BASE = DEMO_PAGES + "/" + encPath("共用資料/遊戲資源");
   var ANALYSIS_API = API_BASE + "/contents/" + encPath(ANALYSIS_PATH);
   var ANALYSIS_BASE = PAGES_BASE + "/" + encPath(ANALYSIS_PATH);
   var SPEC_PATH = CONTENT + "專案開發/專案需知";     // 規範網頁版
@@ -286,19 +292,23 @@ window.Omni = (function () {
   }
 
   function loadGames() {
-    return fetchSlotsTree()
-      .then(function (tree) {
-        var nodes = tree.tree || [];
-        if (tree.truncated) notes.push("GitHub 目錄樹過大被截斷，Demogame 清單可能不完整");
+    return Promise.all([
+      fetchJson(DEMO_API + "/git/trees/main?recursive=1"),
+      fetchSlotsTree()
+    ])
+      .then(function (trees) {
+        if (trees[0].truncated || trees[1].truncated) notes.push("GitHub 目錄樹過大被截斷，Demogame 清單可能不完整");
+        var demoNodes = (trees[0].tree || []).map(function (n) { n.demo = true; return n; });
+        var nodes = demoNodes.concat(trees[1].tree || []);
 
         /* 整棵樹已經在手上，所以 demo／版本檔／封面圖在不在都直接從樹判斷，
            不必先打再看 404 — 省下多餘請求，也不會在 console 留紅字。
            key 一律是「遊戲資料夾相對 Slots 的路徑」（發想遊戲帶 遊戲發想/ 前綴）。 */
         var hasDemo = {}, hasManifest = {}, hasCover = {}, hasLog = {}, numReport = {}, ruleFile = {};
         nodes.forEach(function (n) {
-          var m = n.path.match(/^(.+)\/index\.html$/);
+          var m = n.demo && n.path.match(/^(.+)\/index\.html$/);
           if (m) { hasDemo[m[1]] = true; return; }
-          m = n.path.match(/^(.+)\/Versions\/version_manifest\.js$/);
+          m = n.demo && n.path.match(/^(.+)\/Versions\/version_manifest\.js$/);
           if (m) { hasManifest[m[1]] = true; return; }
           m = n.path.match(/^(.+)\/修改紀錄\.md$/);
           if (m) { hasLog[m[1]] = true; return; }
@@ -323,8 +333,10 @@ window.Omni = (function () {
         var CLONE_RE = /^遊戲庫\/克隆遊戲\/[^/]+$/;
         // 不列在入口頁的遊戲資料夾（實驗分支、暫存副本等）
         var HIDE_FOLDERS = ["H045_超級鑽石_2"];
+        var seenFolder = {};
         var folders = nodes.filter(function (n) {
-          if (n.type !== "tree" || HIDE_FOLDERS.indexOf(n.path) !== -1) return false;
+          if (n.type !== "tree" || HIDE_FOLDERS.indexOf(n.path) !== -1 || seenFolder[n.path]) return false;
+          seenFolder[n.path] = true;
           if (CODE_RE.test(n.path)) return true;
           // 遊戲發想／克隆遊戲：要有 Demo（index.html）或 game_rule 才算遊戲（2026-12-04：「提案」資料夾只有簡報，不列）
           return (IDEA_RE.test(n.path) || CLONE_RE.test(n.path)) && !!(hasDemo[n.path] || ruleFile[n.path]);
@@ -332,12 +344,13 @@ window.Omni = (function () {
 
         // 全部都是同源的 Pages 靜態檔，可以一次平行抓完，不吃 API 額度
         return Promise.all(folders.map(function (folder) {
-          var gameBase = PAGES_BASE + "/" + encPath(SLOTS_PATH + "/" + folder);
+          var gameBase = PAGES_BASE + "/" + encPath(SLOTS_PATH + "/" + folder);   // 資料（game_rule、修改紀錄、報告）
+          var demoBase = DEMO_PAGES + "/" + encPath(folder);                       // Demo
           return Promise.all([
-            fetchPlay(gameBase, ruleFile[folder]),
-            hasManifest[folder] ? fetchVersion(gameBase) : Promise.resolve(""),
+            ruleFile[folder] ? fetchPlay(gameBase, ruleFile[folder]) : Promise.resolve({ play: "", hasRule: false, docDate: 0 }),
+            hasManifest[folder] ? fetchVersion(demoBase) : Promise.resolve(""),
             fetchLogDate(gameBase, hasLog[folder]),
-            fetchTuning(gameBase, hasDemo[folder])
+            fetchTuning(demoBase, hasDemo[folder])
           ]);
         })).then(function (statics) {
           return folders.map(function (folder, i) {
@@ -346,6 +359,7 @@ window.Omni = (function () {
             var info = (idea || clone) ? { id: "", name: folder.split("/").pop() } : parseFolderName(folder);
             var kind = idea ? "遊戲發想" : clone ? "克隆遊戲" : "正式專案";
             var gameBase = PAGES_BASE + "/" + encPath(SLOTS_PATH + "/" + folder);
+            var demoBase = DEMO_PAGES + "/" + encPath(folder);
             var rule = statics[i][0], version = statics[i][1], logDate = statics[i][2], tuned = statics[i][3];
             return {
               folder: folder, id: info.id, name: info.name,
@@ -357,7 +371,7 @@ window.Omni = (function () {
               updated: logDate || rule.docDate || 0,
               dateFrom: logDate ? "修改紀錄" : (rule.docDate ? "撰寫日期" : ""),
               hasDemo: !!hasDemo[folder],
-              playUrl: gameBase + "/",
+              playUrl: demoBase + "/",
               coverUrl: hasCover[info.id]
                 ? COVER_BASE + "/" + encodeURIComponent(info.id) + ".png" : "",
               ruleUrl: rule.hasRule
