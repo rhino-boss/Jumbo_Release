@@ -24,7 +24,7 @@ window.Omni = (function () {
   var OWNER = "rhino-boss";
   var REPO = "Jumbo";
   var SLOTS_PATH = "專案開發/Slots";       // 2026-11-06：Slots／System／專案需知 移到 專案開發/
-  var ANALYSIS_PATH = "競品分析";
+  var ANALYSIS_PATH = "其他任務/競品分析";   // 2026-12-08：競品分析 移到 其他任務/
 
   var PAGES_BASE = "https://" + OWNER + ".github.io/" + REPO;
   var API_BASE = "https://api.github.com/repos/" + OWNER + "/" + REPO;
