@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>撲克連消 — Demo Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ctext%20x%3D%2732%27%20y%3D%2754%27%20font-size%3D%2756%27%20text-anchor%3D%27middle%27%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
+  <style id="pc-by-game">
+    /* By Game 樣式（規範 2.1）：標題、Feature Status、盤面、動畫、盤面訊息。共用區樣式由 demogame_common.css 提供。 */
+    body.pc, body.pc * { box-sizing: border-box; }
+    /* 盤面寬度＝盤面區實際寬度（上限 388px；#grid-panel 為 container，cqw 依它計算）。
+       不用 --cell-size：共用 JS 會把 #board 的 --cell-size 鎖成目前格寬 */
+    body.pc { --pc-gap: 4px; --pc-board-w: min(400px, 100cqw); --pc-cell: calc((var(--pc-board-w) - 5 * var(--pc-gap)) / 6); }
+
+    body.pc #feature-bar { display: flex; align-items: center; min-height: 38px; padding: 8px 12px; }
+    body.pc #game-title { color: #5a88aa; font-size: 13px; font-weight: 700; }
+    body.pc #gameName { color: #b0d4f0; }
+    body.slot-simulator.pc #strip-bar { height: 52px; margin-top: 10px; overflow: hidden; }
+    body.pc .feature-strip { min-width: max-content; height: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 16px; }
+    body.pc .feature-pill.hidden { display: none; }
+
+    body.slot-simulator.pc #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow: hidden; }
+
+    /* 連消倍數（使用者給的樣式圖）：一排純文字 x1 x2 x3 x5，目前這一階亮藍發光、其餘暗灰；
+       最右邊 x10 放在圓角框裡＝特色框：特色框打開後框內改顯示 x16～x2048（金色） */
+    body.pc #ladder { width: 100%; display: flex; align-items: center; justify-content: space-around; height: 36px; padding: 0 4px 0 8px;
+      border-radius: 10px; background: linear-gradient(180deg, #0b1828, #091320); }
+    body.pc #ladder .step { flex: 1 1 0; text-align: center; color: #34465c; font: 800 13px/1 "Segoe UI", system-ui, sans-serif; transition: color 160ms, text-shadow 160ms, transform 160ms; }
+    body.pc #ladder .step.on { color: #4fb8ff; transform: scale(1.12); text-shadow: 0 0 8px rgba(79, 184, 255, .9), 0 0 16px rgba(40, 140, 255, .6); }
+    body.pc #ladder .frame { flex: 1.4 1 0; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 9px;
+      background: rgba(22, 40, 62, .55); border: 1px solid rgba(110, 150, 195, .22); transform: none !important; }
+    body.pc #ladder .frame.on { border-color: rgba(79, 184, 255, .6); box-shadow: 0 0 10px rgba(79, 184, 255, .35) inset; }
+    body.pc #ladder .frame.open { color: #8a7030; border-color: rgba(255, 200, 80, .45); }
+    body.pc #ladder .frame.open.on.fv { color: #ffd34a; border-color: #ffd34a; box-shadow: 0 0 12px rgba(255, 200, 60, .45) inset, 0 0 10px rgba(255, 190, 40, .5);
+      text-shadow: 0 0 8px rgba(255, 211, 74, .9), 0 0 16px rgba(255, 160, 40, .6); }
+    body.pc #ladder .frame.bump { animation: pc-bump 300ms ease-out; }
+    @keyframes pc-bump { 40% { transform: scale(1.35); filter: brightness(1.8); } }
+
+    body.pc .board-shell { width: 100%; position: relative; display: flex; justify-content: center; }
+    body.pc #board { display: flex; align-items: center; justify-content: center; gap: var(--pc-gap); }
+    body.pc .reel { display: flex; flex-direction: column; gap: var(--pc-gap); }
+    body.pc .cell { width: var(--pc-cell); height: var(--m2-cell-h, var(--pc-cell)); position: relative; display: flex; align-items: center; justify-content: center; border-radius: 9px; }
+
+    /* 符號圖（沿用 H045 幸運鑽石美術，金框符號用 *_G.png）；關閉符號圖時顯示代號文字 */
+    body.pc .card { position: absolute; inset: 1px; display: flex; align-items: center; justify-content: center; }
+    body.pc .card img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
+    body.pc .card .glyph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 8px; background: #0c2240;
+      border: 1px solid rgba(147, 212, 255, .25); color: #cfe6ff; font: 900 calc(var(--pc-cell) * .3) / 1 "Segoe UI", system-ui, sans-serif; }
+    body.pc .cell.gold .card .glyph { border: 2px solid #f2b51e; color: #ffd84a; }
+    /* 消除與補牌（同 H045 幸運鑽石）：得分牌直接消失、原位灑出金色火花；金框原地變百搭（綠框）；補牌從盤面上方落進空格 */
+    @keyframes pc-ring { 0% { transform: scale(.35); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+    body.pc #board .cell.pc-cleared { overflow: visible; }
+    body.pc #board .cell.pc-cleared > .card { animation: pc-pop-out var(--pc-out, 240ms) cubic-bezier(.5,0,.9,.4) forwards; }
+    @keyframes pc-pop-out { 0% { transform: scale(1); opacity: 1; filter: brightness(1); } 30% { transform: scale(1.14); filter: brightness(1.9) drop-shadow(0 0 10px #ffe08a); } 100% { transform: scale(.15) rotate(8deg); opacity: 0; filter: brightness(2.2); } }
+    /* 得分：得分牌放大發光、其他牌變暗；補牌在自己的格子內滑入；咪牌輪發光（12/04 優化） */
+    body.pc #board .cell.hit { z-index: 2; }
+    body.pc #board .cell.hit > .card { animation: pc-hit-pulse 380ms ease-in-out infinite alternate; }
+    @keyframes pc-hit-pulse { from { transform: scale(1); filter: brightness(1.05) drop-shadow(0 0 4px rgba(255, 216, 74, .6)); } to { transform: scale(1.08); filter: brightness(1.3) drop-shadow(0 0 10px rgba(255, 216, 74, .95)); } }
+    body.pc #board .cell.pc-dim > .card { opacity: .38; filter: saturate(.5); transition: opacity 140ms, filter 140ms; }
+    body.pc #board .cell.pc-refill { overflow: hidden; }
+    body.pc #board .pc-reel-window.pc-antic { box-shadow: inset 0 0 0 2px rgba(255, 216, 74, .85), inset 0 0 18px rgba(255, 190, 40, .55); animation: pc-antic 300ms ease-in-out infinite alternate; }
+    @keyframes pc-antic { to { box-shadow: inset 0 0 0 3px rgba(255, 236, 140, 1), inset 0 0 26px rgba(255, 200, 60, .8); } }
+    body.pc #board .cell.pc-cleared::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; pointer-events: none; z-index: 4;
+      background:
+        radial-gradient(circle at 50% 8%, #fff6c2 0 2px, transparent 3px), radial-gradient(circle at 88% 30%, #ffd75a 0 2px, transparent 3px),
+        radial-gradient(circle at 92% 70%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 50% 94%, #ffcf3f 0 2px, transparent 3px),
+        radial-gradient(circle at 10% 70%, #ffe68a 0 1.5px, transparent 2.5px), radial-gradient(circle at 12% 28%, #fff2a8 0 2px, transparent 3px);
+      animation: pc-ring 460ms ease-out both; }
+    body.pc #board .cell.pc-convert { border-radius: 9px; box-shadow: 0 0 12px rgba(51, 255, 153, .55); outline: 2px solid rgba(51, 255, 153, .8); outline-offset: -2px; }
+
+    /* Super Wild（照來源 Demo）：誕生＝旋轉光芒＋彩虹光環＋盤面一震；發動＝脈衝＋彩虹衝擊波；推進＝盤面中央倍數輪帶逐格咪牌，再飛進特色框 */
+    body.pc .pc-sw-burst { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+    body.pc .pc-sw-burst::before { content: ""; position: absolute; left: -60%; top: -60%; width: 220%; height: 220%; border-radius: 50%;
+      background: repeating-conic-gradient(rgba(255, 245, 200, .85) 0 8deg, transparent 8deg 30deg);
+      -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%);
+      animation: pc-sw-rays calc(1.1s * var(--ts, 1)) ease-out forwards; }
+    @keyframes pc-sw-rays { 0% { transform: scale(.2) rotate(0); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.3) rotate(90deg); opacity: 0; } }
+    body.pc .pc-sw-burst::after { content: ""; position: absolute; left: 15%; top: 50%; width: 70%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%;
+      border: 5px solid transparent; background: conic-gradient(#ff4ac0, #ffd75e, #4affb0, #4ac8ff, #b04aff, #ff4ac0) border-box;
+      -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: pc-sw-ring-out2 calc(.9s * var(--ts, 1)) calc(.15s * var(--ts, 1)) ease-out forwards; opacity: 0; }
+    @keyframes pc-sw-ring-out2 { 0% { transform: translateY(-50%) scale(.3); opacity: 1; } 100% { transform: translateY(-50%) scale(2.8); opacity: 0; } }
+    @keyframes pc-sw-ring-out { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(2.8); opacity: 0; } }
+    body.pc .pc-sw-wave { position: absolute; z-index: 40; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; pointer-events: none;
+      border: 6px solid transparent; background: conic-gradient(#ff4ac0, #ffd75e, #4affb0, #4ac8ff, #b04aff, #ff4ac0) border-box;
+      -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      box-shadow: 0 0 30px rgba(255, 160, 240, .8); animation: pc-sw-wave calc(.9s * var(--ts, 1)) ease-out forwards; }
+    @keyframes pc-sw-wave { from { transform: scale(.4); opacity: 1; } to { transform: scale(9); opacity: 0; } }
+    body.pc .board-shell.pc-sw-shake { animation: pc-sw-shake calc(.4s * var(--ts, 1)) ease-in-out; }
+    @keyframes pc-sw-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(2px, 1px); } }
+    body.pc .cell.pc-sw-pulse { z-index: 3; }
+    body.pc .cell.pc-sw-pulse .card { animation: pc-sw-pulse calc(.45s * var(--ts, 1)) ease-in-out 2 alternate; }
+    @keyframes pc-sw-pulse { to { transform: scale(1.22); filter: brightness(1.5); } }
+    body.pc .pc-swm { position: absolute; left: 50%; top: 50%; z-index: 46; padding: 10px 14px 12px; text-align: center; pointer-events: none; border-radius: 18px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 50% 30%, rgba(80, 40, 160, .95), rgba(20, 10, 50, .95));
+      box-shadow: 0 0 0 3px #ffd75e, 0 0 30px rgba(200, 120, 255, .9), 0 0 60px rgba(255, 120, 220, .6); }
+    body.pc .pc-swm .lbl { font: 900 15px/1.2 "Segoe UI", "Microsoft JhengHei", sans-serif; letter-spacing: 3px; color: #ffe9a8; margin-bottom: 4px; }
+    body.pc .pc-swm .sw-reel { position: relative; width: 400px; height: 86px; overflow: hidden; border-radius: 12px;
+      background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, .15) 50%, rgba(0, 0, 0, .45));
+      -webkit-mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+    body.pc .pc-swm .track { position: absolute; left: 0; top: 0; height: 100%; display: flex; will-change: transform; }
+    body.pc .pc-swm .slot { flex: none; width: var(--slot, 112px); display: flex; align-items: center; justify-content: center; white-space: nowrap;
+      font: 900 calc(var(--slot, 112px) * .17 + var(--lv) * 1.4px) / 1 "Segoe UI", system-ui, sans-serif; letter-spacing: -1px; color: #ffe9a8; opacity: .5;
+      transition: opacity .25s, transform .25s; }
+    body.pc .pc-swm .slot.past { opacity: .28; transform: scale(.85); }
+    body.pc .pc-swm .slot.next { opacity: .8; text-shadow: 0 0 calc(4px + var(--lv) * 1.4px) rgba(255, 200, 80, .9); }
+    body.pc .pc-swm .slot.cur { opacity: 1; transform: scale(1.18); background: linear-gradient(90deg, #ff8ac8, #ffe08a, #8affc8, #8ac8ff, #d08aff, #ff8ac8);
+      background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 8px rgba(255, 255, 255, .7));
+      animation: pc-sw-text 1.4s linear infinite; }
+    @keyframes pc-sw-text { to { background-position: 200% 0; } }
+    body.pc .pc-swm .slot.cur.up { animation: pc-sw-text 1.4s linear infinite, pc-sw-up calc(.45s * var(--ts, 1)) cubic-bezier(.34, 1.56, .64, 1); }
+    @keyframes pc-sw-up { from { transform: scale(2.1); filter: brightness(2.5) drop-shadow(0 0 16px #fff); } }
+    body.pc .pc-swm .slot.tease { opacity: 1; animation: pc-sw-tease calc(.18s * var(--ts, 1)) ease-in-out infinite alternate; }
+    @keyframes pc-sw-tease { to { filter: brightness(1.8) drop-shadow(0 0 10px rgba(255, 230, 140, 1)); transform: scale(1.12); } }
+    body.pc .pc-swm.tease { animation: pc-sw-box-shake calc(.09s * var(--ts, 1)) linear infinite; }
+    @keyframes pc-sw-box-shake { 0%, 100% { margin: 0; } 25% { margin: -1px 0 0 1.5px; } 50% { margin: 1px 0 0 -1px; } 75% { margin: .5px 0 0 1px; } }
+    body.pc .pc-swm .ptr { position: absolute; left: 50%; top: 4px; bottom: 4px; width: var(--slot, 112px); transform: translateX(-50%); border: 3px solid #ffd75e; border-radius: 10px;
+      box-shadow: 0 0 14px rgba(255, 215, 94, .9), inset 0 0 12px rgba(255, 215, 94, .45); pointer-events: none; }
+    body.pc .pc-swm .ptr::before, body.pc .pc-swm .ptr::after { content: ""; position: absolute; left: 50%; margin-left: -8px; border: 8px solid transparent; }
+    body.pc .pc-swm .ptr::before { top: -4px; border-top-color: #ffd75e; }
+    body.pc .pc-swm .ptr::after { bottom: -4px; border-bottom-color: #ffd75e; }
+    body.pc .pc-swm .burst { position: absolute; left: 50%; top: 58%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; pointer-events: none;
+      border: 5px solid transparent; background: conic-gradient(#ff4ac0, #ffd75e, #4affb0, #4ac8ff, #b04aff, #ff4ac0) border-box;
+      -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: pc-sw-ring-out calc(.6s * var(--ts, 1)) ease-out forwards; }
+    body.pc #ladder .frame.punch { animation: pc-frame-punch calc(.5s * var(--ts, 1)) cubic-bezier(.34, 1.56, .64, 1); }
+    @keyframes pc-frame-punch { 0% { transform: scale(1.6); filter: brightness(2.2); box-shadow: 0 0 22px rgba(255, 200, 80, .9); } }
+    @media (max-width: 600px) { body.pc .pc-swm .lbl { font-size: 12px; } }
+
+    body.pc .message-bar { width: 100%; min-height: 30px; padding: 6px 10px; border-radius: 6px; color: #5a88aa; background: #0c2240;
+      font-family: Consolas, monospace; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    body.pc .message-bar.error { color: #ff8aa5; }
+    #messageBar.fx-bar-hit { animation: pcBarHit 420ms ease-out; }
+    @keyframes pcBarHit { from { transform: scale(1.08); filter: brightness(2); } to { transform: scale(1); filter: brightness(1); } }
+  </style>
+  <style id="dg-boot">
+    html:not(.dg-css-ok) { background:#0b1424; }
+    #dgBootMsg { animation:dgBootIn .2s 1.5s both; }
+    @keyframes dgBootIn { from { opacity:0; } to { opacity:1; } }
+    html:not(.dg-css-ok) body > *:not(#dgBootMsg) { visibility:hidden !important; }
+    #dgBootMsg { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center;
+      background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
+    html.dg-css-ok #dgBootMsg { display:none; }
+  </style>
+  <link rel="stylesheet" href="../../../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+</head>
+
+<body class="slot-simulator pc">
+  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請確認 Slots/共用資料/demogame_common.css 存在</div>
+  <main class="phone">
+    <div id="feature-bar">
+      <span id="game-title"><span id="gameName">撲克連消</span></span>
+    </div>
+
+    <div id="strip-bar" aria-label="Feature status">
+      <div class="feature-strip">
+        <span id="modeText">Base Game</span>
+        <span class="feature-pill hidden" id="multPill"><span class="k">Mult</span><span class="v" id="multValue">x1</span></span>
+        <span class="feature-pill hidden" id="fgLeftPill"><span class="k" data-pc-text="fgLeft">FG Left</span><span class="v" id="fgLeftValue">0/0</span></span>
+      </div>
+    </div>
+
+    <div id="app-shell">
+      <section id="grid-panel">
+        <div id="ladder" aria-label="Cascade multiplier"></div>
+        <div class="board-shell" id="boardShell">
+          <div id="board"></div>
+          <div id="fxLayer" class="slot-fx-layer"></div>
+        </div>
+        <div class="message-bar" id="messageBar">Ready — press Spin</div>
+      </section>
+
+      <aside id="right-panel">
+        <section id="credit-bar" aria-label="Player values">
+          <div class="credit-cell"><span class="i-label">Credit</span><span class="i-value hi" id="balanceValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Bet</span><span class="i-value" id="betValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Win</span><span class="i-value hi" id="winValue">0</span></div>
+        </section>
+
+        <section id="play-panel" class="control-zone action-zone">
+          <span class="zone-label">Play</span>
+          <div class="zone-body play-main-controls">
+            <button id="spinBtn" type="button">Spin</button>
+            <button id="autoBtn" type="button">Auto</button>
+            <div class="bet-stepper">
+              <button id="betMinusBtn" type="button" aria-label="Decrease bet">&minus;</button>
+              <button id="betBtn" type="button" aria-haspopup="listbox" aria-expanded="false">Bet 1.00</button>
+              <button id="betPlusBtn" type="button" aria-label="Increase bet">+</button>
+              <div class="bet-menu hidden" id="betMenu" role="listbox" aria-label="Bet levels"></div>
+            </div>
+            <label class="speed-control" for="speedRange">
+              Speed
+              <input id="speedRange" type="range" min="1" max="5" step="1" value="1">
+              <span id="speedValue">x1</span>
+            </label>
+          </div>
+          <div id="play-debug-controls" class="zone-body play-debug-controls debug-hidden">
+            <button id="previousStepBtn" type="button" disabled>&#9664;&#9664; Previous</button>
+            <button id="nextStepBtn" type="button" disabled>Next &#9654;&#9654;</button>
+          </div>
+        </section>
+
+        <section id="bet-mode-panel" class="control-zone mode-zone">
+          <span class="zone-label">Bet Mode</span>
+          <div class="zone-body">
+            <button class="mode-btn is-active" id="normalBetBtn" type="button">Normal Bet</button>
+            <button id="buyFeatureBtn" type="button">Buy Feature (50x)</button>
+          </div>
+        </section>
+
+        <section id="simulation-stats">
+          <h3>Simulation Stats</h3>
+          <div class="simulation-row"><span class="s-label">Total Rounds</span><span class="s-value" id="roundCountValue">0</span></div>
+          <div class="simulation-row"><span class="s-label">RTP</span><span class="s-value" id="rtpValue">0.00%</span></div>
+          <div class="simulation-row"><span class="s-label">Hit Rate</span><span class="s-value" id="hitRateValue">0.00%</span></div>
+          <div class="simulation-row"><span class="s-label">FG Trigger</span><span class="s-value hi" id="fgTriggerValue">0</span></div>
+          <div class="simulation-row"><span class="s-label">Max Multiplier</span><span class="s-value hi" id="maxMultiplierValue">x0</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-pc-text="swRate">超級百搭（BG）</span><span class="s-value" id="swRateValue">0.00%</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-pc-text="miniRate">OP Jackpot</span><span class="s-value" id="miniRateValue">0</span></div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="controls" class="debug-off">
+      <div id="set-rng-panel" class="control-zone set-rng-zone debug-hidden">
+        <span class="zone-label">Set RNG</span>
+        <div class="zone-body set-rng-controls" aria-label="RNG overrides">
+          <label class="debug-rng-field" for="scriptSelect"><span data-pc-text="script">腳本</span><select id="scriptSelect"></select></label>
+          <label class="debug-rng-field" for="rngInput">RNG<input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="99A/NB/off/-/8f3a21b0"></label>
+          <button id="setRngResetBtn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="live-log-wrap" class="diagnostic-region debug-only debug-hidden">
+      <div class="live-log-header diagnostic-header">
+        <span>Log</span>
+        <button id="clearLogBtn" type="button">Clear</button>
+      </div>
+      <div id="liveLogBody" role="log" aria-live="polite" aria-label="Game log"></div>
+    </section>
+
+    <section id="change-log-wrap" class="diagnostic-region debug-only debug-hidden">
+      <div class="diagnostic-header">版本紀錄</div>
+      <div id="changeLogBody">
+        <article class="change-log-entry">
+          <h4>v0（0.1.0.0）</h4>
+          <ol>
+            <li>初版：規則與參數取自來源 Demo「Slot Test 3」（撲克主題）。3／4／5／4／3 共 720 Ways、點數 A～6；連消原地補牌，倍數 x1／x2／x3／x5／x10；第 2～4 輪金框牌 12%，中獎消除時原地變百搭（BG 3.7%／FG 4% 變超級百搭，推進特色框 1～3 階，x16～x2048）；3／4／5 顆小丑進 FG 8／10／12 局，開場特色框 x16、整場累積、保證 x64、保底 25～30 倍；主遊戲每顆小丑 0.94% 觸發彩金小遊戲（MINI 10x／MINOR 30x／MAJOR 1000x／GRAND 5000x）。只有一般押注；Card System 關；RTP 未校準。（12/01）</li>
+            <li>改版：盤面改 6 輪 3／4／5／5／4／3 共 3600 Ways；符號種類與美術改用 H045 幸運鑽石（M1～M4、A／K／Q／J、WW、W2、C1）；賠率用 H015 賞金列車 × 0.4；輪帶改每段最多 2 個相同符號、每輪 1 顆小丑；金框改第 2～5 輪 11%；特色框倍數改 BG x10～x1000（11 階）、FG x20～x1000（10 階），FG 開場 x20、保證 x40；FG 連消倍數改 x2、x4、x6、x10（RTP 未重估）；彩金改接 Demo 共用 OP Jackpot，參數與 SCR 沿用 H032 亡靈派對（JP0100 第 28 組，底注 2 以上解鎖 GRAND／MAJOR；C1 每一轉判定、含 FG），押注選項同 01 地區；新增 Buy Feature 50x（進場盤保證 3 顆以上小丑且不得分，同 H045 做法）。本機粗估：NB 約 96%、FG 1/250、Hit Rate 25.7%；BF 約 120%（FG 保底＋大獎篩選讓平均約 60 倍，改輪帶壓不下來，價格待定）。（12/01）</li>
+            <li>數學初步設計（V4）：以 PG 賞金大對決官方值為目標（BG 71%、FG 25.7%、Hit Rate 28.6%、FG 1/227）。金框改只在第 3～4 輪、25%（每轉平均 2.46 個、94% 看得到，多於競品）；賠率改為賞金大對決（同 H015）× 0.43；補牌改 8 種均等；輪帶高分符號各 1 張單張、其餘 2 張一疊，第 6 輪輪帶加長（98 格）並放 2 顆小丑。本機 80 萬局：RTP 95.6%（BG 71.4%、FG 24.2%，不含彩金）、Hit Rate 29.3%、FG 1/223、FG 平均 54x、金框使用率 17.4%、BG 超級百搭 1.0%；BF 約 107%。（12/03）</li>
+            <li>照使用者優先序調整（P1）：符號權重改 M1 3：M2 3：M3 4：M4 4：A 4：K 4：Q 5：J 5；M1～M4、A、K 各 1 張單張；第 4／5／6 輪改 3／3／4 張一疊；賠率改賞金大對決 × 0.455。本機 96 萬局：RTP 96.2%（BG 72.0%、FG 24.2%，不含彩金）、Hit Rate 27.1%、FG 1/227；金框使用率 15.4%、FG 每場超級百搭平均 1.86 張、BG 5 連 10.2%／6 連 2.7%、高分符號佔得分 43.8%；BF 約 110%。（12/04）</li>
+            <li>賠率改回跟 PG 賞金大對決一樣（× 1），掛上 Card System 調 RTP：卡片倍率線型＝賞金大對決（主遊戲取側錄未進 FG 的局、FG／BF 取 35 場平滑），傾斜到 Total RTP 96%（主遊戲 70.28%、FG 25.72%）、Hit Rate 28.6%、FG 1/227.3、FG 平均 58.5 倍、BF 平均 48 倍；卡片開時 FG 不套保底 25～30 倍與 80 倍篩選。輪帶照優先序在卡片開啟下重調：符號 8 種均等、第 1～3、5 輪單張、第 4／6 輪 2／3 張一疊、補牌高分 1：低分 2、金框 30%。本機卡片開 48 萬局：RTP 95.96%（主遊戲 70.43%、FG 25.53%，不含彩金）、Hit Rate 28.5%、FG 1/226、FG 平均 57.6 倍；金框使用率 14.4%、FG 每場超級百搭平均 1.73 張、有得分時連消 1 次 61.8%、BG 5 連 13.4%／6 連 3.1%、高分符號 44.3%；BF 4,000 場 94.2%。（12/04）</li>
+            <li>中間兩輪（第 3～4 輪）全部金框：一般符號停輪與補牌都帶金框（機率 30% → 100%）。改規格階段，未重跑模擬、卡片權重未重解。（12/07）</li>
+            <li>試調（中間兩輪全金框）：用新版自然分布重解卡片（線型同 PG 賞金大對決，精算 RTP 96%：主遊戲 70.28%、FG 25.72%、BF 96%），輪帶不動。卡片開 12 萬局：RTP 98.5%（FG 週期 1/209 偏快）、Hit Rate 28.5%、金框使用率 28.2%、FG 每場超級百搭平均 1.82 張、有得分時連消 1 次 51.1%、BG 5 連 11.7%／6 連 2.3%、高分符號 42.5%。（12/07）</li>
+            <li>主遊戲金框變百搭時變超級百搭 3.7% → 6.3%（卡片開實測約 5%，BG 超級百搭約每 30 轉一次）；卡片未重解。（12/07）</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="settings-wrap" class="diagnostic-region">
+      <div class="setting-header diagnostic-header">Setting</div>
+      <div class="setting-body">
+        <label class="setting-toggle" for="debugModeInput"><input id="debugModeInput" type="checkbox"> Debug Mode</label>
+        <label class="config-control" for="versionSelect">Version <select id="versionSelect"></select></label>
+        <label class="config-control" for="configSelect">Config <select id="configSelect"></select></label>
+        <label class="config-control" for="languageSelect"><span>Language</span>
+          <select id="languageSelect"><option value="zh">繁中</option><option value="en">English</option></select></label>
+        <button id="helpBtn" type="button">Help</button>
+        <button id="resetBtn" type="button">Reset</button>
+      </div>
+    </section>
+
+    <div class="footer-note"></div>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
+    <div class="help-dialog-shell">
+      <div class="help-dialog-header">
+        <h2 id="helpDialogTitle">Game Help</h2>
+        <button id="closeHelpBtn" type="button" aria-label="Close game help">Close</button>
+      </div>
+      <div id="helpContent" class="help-content"><div class="help-loading">Loading game rules...</div></div>
+    </div>
+  </dialog>
+
+  <script src="./config_99A.js?v=0.1.0.0&c=20261207c"></script>
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+
+      // ── Config 載入檢查（缺欄位明確報錯，不得靜默用舊值）──────────────────────
+      const REQUIRED = ["display_name", "game_name_zh", "excel_version", "config_code", "reel_num", "rows", "symbol_codes", "rank_count",
+        "wild_index", "super_wild_index", "scatter_index", "pay_table", "reel_strips", "refill_weights", "gold", "super_wild",
+        "base_ladder", "feature_ladder", "free_spins", "free_game", "buy_feature", "jackpot", "bet_options", "initial_balance"];
+      const CFG = (() => {
+        const set = window.POKER_CASCADE_CONFIG_99A;
+        const tier = set?.tiers?.[set.default_tier];
+        if (!set?.base || !tier) return null;
+        const { source, ...override } = tier;
+        return (window.POKER_CASCADE_CONFIG = { ...set.base, ...override });
+      })();
+      const missing = CFG ? REQUIRED.filter((k) => !(k in CFG)) : REQUIRED;
+      if (!CFG || missing.length) {
+        const bar = $("messageBar");
+        bar.textContent = !CFG ? "Config load failed: ./config_99A.js" : `Config missing fields: ${missing.join(", ")}`;
+        bar.classList.add("error");
+        throw new Error(bar.textContent);
+      }
+      // Card System（2026-12-04）：config card_system.profiles.oldhand 的 base_game／free_game／buy_feature 三組卡（64 區間＋free_game 卡）
+      window.DEMOGAME_CARD_SYSTEM_SUPPORTED = !!(CFG.card_system && CFG.card_system.enabled);
+      window.DEMOGAME_PRODUCT_LINE = "99";             // 產線編號（99＝發想）
+
+      // ── Config 參數 ─────────────────────────────────────────────────────
+      const ROWS = CFG.rows, NREEL = CFG.reel_num, CODES = CFG.symbol_codes, NR = CFG.rank_count;
+      const WW = CFG.wild_index, W2 = CFG.super_wild_index, C1 = CFG.scatter_index;
+      const PAY = CFG.pay_table, STRIPS = CFG.reel_strips, REFILL_W = CFG.refill_weights;
+      const GOLD = CFG.gold, SWC = CFG.super_wild;
+      // 連消倍數、特色框倍數都分 BG／FG 兩組（config base_ladder／feature_ladder 的 bg／fg）；BL／FL＝目前使用的那組（算 FG 時、演 FG 時切到 fg）
+      //  BG：x1 x2 x3 x5 x10 → 特色框 x10～x1000；FG：x2 x4 x6 x10 → 特色框 x20～x1000
+      const BLS = { bg: CFG.base_ladder.bg, fg: CFG.base_ladder.fg };
+      const FLS = { bg: CFG.feature_ladder.bg, fg: CFG.feature_ladder.fg };
+      let BL = BLS.bg, FL = FLS.bg;
+      const useLadder = (isFg) => { BL = isFg ? BLS.fg : BLS.bg; FL = isFg ? FLS.fg : FLS.bg; };
+      const FS = CFG.free_spins, FGC = CFG.free_game, JP = CFG.jackpot, BUY = CFG.buy_feature, GUARD = CFG.cascade_guard || 300;
+      const BUY_COST = Number(BUY.cost_multiplier);
+      const CARD = CFG.card_system && CFG.card_system.enabled ? CFG.card_system : null;   // Card System（config card_system）
+      const BUY_STRIPS = STRIPS.map((s, ri) => BUY.entry_strips[ri] || s);   // BF 進場盤：R1～R3 用 entry_strips，其餘一般輪帶
+      const BET_LEVELS = CFG.bet_options.map(Number);
+      const SW_KEYS = Object.keys(SWC.step_weights).map(Number), SW_W = Object.values(SWC.step_weights).map(Number);
+
+      // ── By Game 文字（中英）─────────────────────────────────────────────
+      const TEXT = {
+        en: {
+          baseGame: "Base Game", freeGame: "Free Game", buyFeature: "Buy Feature", fgLeft: "FG Left", spin: "Spin", freeSpin: "Free Spin", auto: "Auto", stop: "Stop",
+          ready: "Ready — press Spin", noWin: "No Win", rngReset: "Set RNG cleared", insufficient: "Insufficient balance",
+          frameLocked: "FRAME", swTitle: "SUPER WILD!", swBox: "SUPER MULTIPLIER", swSub: (n, s) => `${n} Super Wild → Feature Frame +${s}`,
+          frameOpen: "FEATURE FRAME",
+          jpWin: (t, a) => `${t} ${a}`,
+          swRate: "Super Wild (BG)", miniRate: "OP Jackpot", script: "Script", none: "None",
+          scripts: { cascade5: "BG Cascade 5+", gold: "Golden symbol → Wild", sw: "Super Wild (BG)", frame: "Feature Frame x30+ (BG)", mini: "OP Jackpot", fg: "Free Game", fg100: "Free Game 100x+" }
+        },
+        zh: {
+          baseGame: "基礎遊戲", freeGame: "免費遊戲", buyFeature: "購買特色", fgLeft: "FG 剩餘", spin: "Spin", freeSpin: "Free Spin", auto: "自動", stop: "停止",
+          ready: "準備完成 — 請按 Spin", noWin: "未中獎", rngReset: "Set RNG 已重置", insufficient: "餘額不足",
+          frameLocked: "特色框", swTitle: "SUPER WILD!", swBox: "SUPER 倍數", swSub: (n, s) => `${n} 張超級百搭 → 特色框 +${s} 階`,
+          frameOpen: "特色框",
+          jpWin: (t, a) => `${t} ${a}`,
+          swRate: "超級百搭（BG）", miniRate: "OP Jackpot", script: "腳本", none: "無",
+          scripts: { cascade5: "BG 連消 5 次以上", gold: "金框符號變百搭", sw: "出現超級百搭（BG）", frame: "特色框 x30 以上（BG）", mini: "OP Jackpot（必中）", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
+        }
+      };
+      const lang = () => (/^zh/i.test($("languageSelect")?.value || "") ? "zh" : "en");
+      const tr = (key) => TEXT[lang()][key] ?? TEXT.en[key] ?? key;
+      let messageBuild = null;
+      function say(build) { messageBuild = typeof build === "function" ? build : () => build; $("messageBar").textContent = messageBuild(); }
+      function sayHit(build) { say(build); const bar = $("messageBar"); bar.classList.remove("fx-bar-hit"); void bar.offsetWidth; bar.classList.add("fx-bar-hit"); }
+
+      // ── 狀態 ───────────────────────────────────────────────────────────
+      const st = {
+        balance: CFG.initial_balance, betIndex: Math.max(0, BET_LEVELS.indexOf(1)), busy: false, auto: false, autoTimer: null,
+        rounds: 0, totalBet: 0, totalWin: 0, hitRounds: 0, fgRounds: 0, swRounds: 0, miniRounds: 0, maxX: 0,
+        winShown: 0, grid: null, frames: [], frameIndex: -1, fgLeft: 0, fgTotal: 0
+      };
+      const bet = () => BET_LEVELS[st.betIndex];
+      const fmt = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const speed = () => Math.max(1, Number($("speedRange").value || 1));
+      const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(30, ms)));
+      const pace = (ms, min = 120) => sleep(Math.max(min, ms / speed()));
+      const r2 = (v) => Math.round(v * 1e6) / 1e6;
+
+      // ══ 數學（整局在 demogameRng.run(seed, …) 內一次算完；抽樣一律用 Math.random）══════════
+      const rand = () => Math.random();
+      function pickW(weights) { const t = weights.reduce((a, b) => a + b, 0); let r = rand() * t; for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r < 0) return i; } return weights.length - 1; }
+      let fgMath = false;   // FG 中：超級百搭機率改用 FG 參數
+      let swForce = 0;      // FG 特色框保證：接下來幾次金框消除一定變超級百搭
+      const isWild = (s) => s === WW || s === W2;
+      const rollGold = (s, ri) => GOLD.reels.includes(ri) && s < NR && rand() < GOLD.prob;
+      const copyGrid = (g) => g.map((col) => col.map((c) => ({ ...c })));
+      function rollBoard(strips = STRIPS) {
+        return strips.map((strip, ri) => {
+          const p = Math.floor(rand() * strip.length);
+          return Array.from({ length: ROWS[ri] }, (_, k) => {
+            const s = strip[(p + k) % strip.length];
+            return { s, gold: rollGold(s, ri) };
+          });
+        });
+      }
+      const countC1 = (g) => g.flat().filter((c) => c.s === C1).length;
+      const fgSpinsFor = (n) => (n >= 3 ? Number(FS[Math.min(n, 5)]) : 0);
+      // 由左而右 Ways：每輪至少一張符合即連續
+      function waysChain(g, match) {
+        const counts = [], cells = [];
+        for (let ri = 0; ri < g.length; ri++) {
+          const rows = [];
+          g[ri].forEach((c, row) => { if (match(c)) rows.push(row); });
+          if (!rows.length) break;
+          counts.push(rows.length);
+          rows.forEach((row) => cells.push([ri, row]));
+        }
+        return { len: counts.length, ways: counts.reduce((a, b) => a * b, 1), cells };
+      }
+      function evalRanks(g) {
+        const wins = [];
+        for (let rk = 0; rk < NR; rk++) {
+          const ch = waysChain(g, (c) => c.s === rk || isWild(c.s));
+          if (ch.len < 3) continue;
+          if (!ch.cells.some(([ri, row]) => g[ri][row].s === rk)) continue;   // 全是 Wild 不算
+          wins.push({ sym: rk, len: ch.len, ways: ch.ways, pay: r2(PAY[rk][ch.len - 3] * ch.ways), cells: ch.cells });
+        }
+        return wins.sort((a, b) => b.pay - a.pay);
+      }
+      const uniqCells = (cells) => { const seen = new Set(); return cells.filter(([ri, row]) => { const k = `${ri}:${row}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
+      // 消除：金框原地變 Wild（機率變 Super Wild），其餘原地補牌
+      function collapse(g, cells) {
+        const rm = new Set(cells.map(([ri, row]) => `${ri}:${row}`));
+        const toWild = [], refill = [];
+        let swLeft = 1;   // 一個畫面（每次消除）最多翻出 1 個超級百搭（2026-12-08 使用者）
+        const out = g.map((col, ri) => col.map((c, row) => {
+          if (!rm.has(`${ri}:${row}`)) return { ...c };
+          if (c.gold) {
+            const sw = swLeft > 0 && (swForce > 0 || rand() < (fgMath ? SWC.from_gold_fg : SWC.from_gold_bg));
+            if (sw) { swLeft--; if (swForce > 0) swForce--; }
+            toWild.push([ri, row, sw]);
+            return { s: sw ? W2 : WW, gold: false };
+          }
+          const s = pickW(REFILL_W);
+          refill.push([ri, row]);
+          return { s, gold: rollGold(s, ri) };
+        }));
+        return { grid: out, toWild, refill };
+      }
+      // 第 1～5 次消除 x1 x2 x3 x5 x10；第 6 次起特色框倍數（未打開維持 x10）
+      const stepMult = (k, fi) => (k < BL.length ? BL[k] : fi != null ? FL[fi] : BL[BL.length - 1]);
+      function resolveSpin(grid, frameIdx = null) {
+        let g = copyGrid(grid), k = 0, total = 0, mi = frameIdx, features = 0;
+        const events = [];
+        for (let guard = 0; guard < GUARD; guard++) {
+          const nSW = g.flat().filter((c) => c.s === W2).length;
+          if (nSW) {
+            const startIdx = mi == null ? -1 : mi;
+            let steps = 0;
+            for (let i = 0; i < nSW; i++) steps += SW_KEYS[pickW(SW_W)];
+            mi = Math.min(startIdx + steps, FL.length - 1);
+            features += nSW;
+            const before = g;
+            g = g.map((col) => col.map((c) => (c.s === W2 ? { s: WW, gold: false } : c)));
+            events.push({ type: "sw", count: nSW, steps, startIdx, multIdx: mi, before, grid: g });
+            k = Math.max(k, BL.length);
+            continue;
+          }
+          const wins = evalRanks(g);
+          if (!wins.length) break;
+          const base = r2(wins.reduce((a, w) => a + w.pay, 0));
+          const mult = stepMult(k, mi);
+          total = r2(total + base * mult);
+          const cells = uniqCells(wins.flatMap((w) => w.cells));
+          const before = g;
+          const col = collapse(g, cells);
+          g = col.grid;
+          events.push({ type: "rank", wins, base, mult, pay: r2(base * mult), k, frame: k >= BL.length, frameIdx: mi, cells, before, grid: g, toWild: col.toWild, refill: col.refill });
+          k++;
+        }
+        return { events, total, multIdx: mi, features, cascades: events.filter((e) => e.type === "rank").length, final: g };
+      }
+      // FG 特色框保證：剩下的局數不夠自然推進到目標時，這一局強制一張 Super Wild
+      function fgForce(mi, spinsLeft) {
+        const need = FGC.min_frame - (mi == null ? -1 : mi);
+        const usable = spinsLeft - FGC.frame_spare;
+        return need > 0 && usable > 0 && need >= usable ? 1 : 0;
+      }
+      function rollGoldWinBoard() {   // 中獎線上有金框符號的盤面（搭配 swForce 一定變 Super Wild）
+        for (let i = 0; i < 20000; i++) {
+          const b = rollBoard();
+          if (evalRanks(b).some((w) => w.cells.some(([ri, row]) => b[ri][row].gold))) return b;
+        }
+        return rollBoard();
+      }
+      // 整場 FG：開場特色框 FL.fg[0]、整場累積；保證 FL.fg[min_frame]；
+      //  自然機率（卡片關）：保底 min_win（不足整場重跑）；超過 big_win 只有 big_keep 機率採用
+      //  卡片開（target＝FG 卡區間）：不套保底與大獎篩選，整場重跑到總贏分落在 (min, max]，上限 retry_limit
+      function planFreeGames(count, target = null) {
+        fgMath = true; useLadder(true);
+        if (target) {
+          let plan = null, tries = 0;
+          const limit = Number(CARD.retry_limit) || 10000;
+          while (tries++ < limit) {
+            plan = playFreeGamesOnce(count);
+            if (plan.total > target.min && plan.total <= target.max) break;
+          }
+          fgMath = false; useLadder(false);
+          return { ...plan, minWin: 0, tries: Math.min(tries, limit), count, retryLimit: tries > limit };
+        }
+        const minWin = FGC.min_win[0] + Math.floor(rand() * (FGC.min_win[1] - FGC.min_win[0] + 1));
+        let best = null, ok = null, tries = 0;
+        while (tries++ < FGC.max_tries) {
+          const plan = playFreeGamesOnce(count), total = plan.total;
+          if (!best || total > best.total) best = plan;
+          if (total >= minWin) {
+            ok = ok || plan;
+            if (total < FGC.big_win || rand() < FGC.big_keep) { ok = plan; break; }
+          }
+        }
+        fgMath = false; useLadder(false);
+        return { ...(ok || best), minWin, tries: Math.min(tries, FGC.max_tries), count };
+      }
+      // 一整場 FG（不篩選）
+      function playFreeGamesOnce(count) {
+        {
+          let mi = FGC.intro_frame, total = 0;
+          const spins = [];
+          for (let i = 0; i < count; i++) {
+            const force = fgForce(mi, count - i);
+            const grid = force ? rollGoldWinBoard() : rollBoard();
+            swForce = force;
+            const res = resolveSpin(grid, mi);
+            swForce = 0;
+            spins.push({ grid, res, force, frameStart: mi });
+            mi = res.multIdx;
+            total = r2(total + res.total);
+          }
+          return { spins, total, multIdx: mi };
+        }
+      }
+      // 主遊戲一轉（不含 FG）
+      function spinBG() {
+        fgMath = false; swForce = 0;
+        const grid = rollBoard();
+        const n = countC1(grid);
+        const res = resolveSpin(grid, null);
+        return { grid, coins: { n }, res, fgCount: fgSpinsFor(n), bgWin: res.total };
+      }
+      function computeOnce() {
+        const r = spinBG();
+        r.fg = r.fgCount ? planFreeGames(r.fgCount) : null;
+        r.total = r2(r.bgWin + (r.fg ? r.fg.total : 0));
+        return r;
+      }
+      // ── Card System ──
+      //  主遊戲：抽 base_game 卡。range 卡 → 重轉到「沒觸發 FG 且 BG 倍數落在 (min, max]」；free_game 卡 → 重轉到「觸發 FG 且 BG 倍數 ≤ BG Trigger Cap」
+      //  觸發 FG 後抽 free_game 卡組，整場 FG 重跑到落在區間；BF 抽 buy_feature 卡組。每張卡最多重跑 retry_limit 次，超過保留最後一次
+      const cardDeck = (mode) => (CARD?.profiles?.oldhand?.[mode] || []).filter((c) => Number(c.weight) > 0);
+      const BG_CAP = CARD ? Math.max(...cardDeck("base_game").filter((c) => c.type === "range").map((c) => Number(c.max))) : Infinity;
+      function drawCard(mode) { const deck = cardDeck(mode); return deck[pickW(deck.map((c) => Number(c.weight)))]; }
+      const cardLabel = (c) => (c.type === "free_game" ? "free_game" : `(${c.min}, ${c.max}]`);
+      function computeCardRound() {
+        const card = drawCard("base_game"), limit = Number(CARD.retry_limit) || 10000;
+        let r = null, tries = 0;
+        while (tries++ < limit) {
+          r = spinBG();
+          if (card.type === "free_game" ? (r.fgCount > 0 && r.bgWin <= BG_CAP) : (!r.fgCount && r.bgWin > card.min && r.bgWin <= card.max)) break;
+        }
+        const retryLimit = tries > limit;
+        let fgCard = null;
+        if (r.fgCount) { fgCard = drawCard("free_game"); r.fg = planFreeGames(r.fgCount, fgCard); } else r.fg = null;
+        r.total = r2(r.bgWin + (r.fg ? r.fg.total : 0));
+        return { ...r, card: cardLabel(card) + (fgCard ? ` → FG ${cardLabel(fgCard)}` : ""), cardRetries: Math.min(tries, limit) - 1 + (r.fg ? r.fg.tries - 1 : 0), cardRetryLimit: retryLimit || !!r.fg?.retryLimit };
+      }
+      // Buy Feature（做法同 H045 幸運鑽石）：進場盤用 BF 輪帶照常轉一次（含金框、照常判獎），輪帶保證不得分、C1 ≥ 3；
+      // 進場盤 C1 顆數決定 FG 局數（同自然觸發）；進場盤有 C1，一樣判 OP Jackpot
+      let useCard = false;   // 這一局是否用卡片（playRound／批次模擬設定；腳本局一律自然機率）
+      function computeBuy() {
+        fgMath = false; swForce = 0;
+        const grid = rollBoard(BUY_STRIPS);
+        const n = countC1(grid);
+        if (evalRanks(grid).length) throw new Error("BF entry strips must guarantee no win on the entry board");
+        if (n < Number(BUY.min_scatter)) throw new Error("BF entry strips must guarantee at least 3 C1");
+        const res = { events: [], total: 0, multIdx: null, features: 0, cascades: 0, final: grid };
+        const fgCount = fgSpinsFor(n);
+        const fgCard = useCard ? drawCard("buy_feature") : null;
+        const fg = planFreeGames(fgCount, fgCard);
+        return { buy: true, grid, coins: { n }, res, fgCount, fg, bgWin: 0, total: fg.total, ...(fgCard ? { card: `BF ${cardLabel(fgCard)}`, cardRetries: fg.tries - 1, cardRetryLimit: !!fg.retryLimit } : {}) };
+      }
+      // Set RNG 腳本：自然機率重抽到符合條件（BG 情境要求不觸發 FG；抽不到用最後一把）
+      const SCRIPTS = {
+        cascade5: { bg: true, ok: (r) => r.res.cascades >= 5 },
+        gold: { bg: true, ok: (r) => r.res.events.some((e) => e.type === "rank" && e.toWild.length) },
+        sw: { bg: true, ok: (r) => r.res.features > 0 },
+        frame: { bg: true, ok: (r) => r.res.multIdx != null && r.res.multIdx >= 2 },
+        mini: { bg: true, jp: true, ok: (r) => r.coins.n > 0 },   // 盤面有 C1，演出時強制中 OP Jackpot
+        fg: { bg: false, ok: (r) => r.fgCount > 0 },
+        fg100: { bg: false, ok: (r) => r.fgCount > 0 && r.fg.total >= 100 }
+      };
+      const SCRIPT_LIMIT = 60000;
+      function computeRound(scriptKey = "") {
+        const sc = SCRIPTS[scriptKey];
+        if (!sc) return useCard ? computeCardRound() : computeOnce();
+        let round = null;
+        for (let i = 0; i < SCRIPT_LIMIT; i++) {
+          round = computeOnce();
+          if (sc.bg && round.fgCount) continue;
+          if (scriptKey === "fg100" && round.fgCount) {   // 有 FG 就重抽 FG 段直到 100x 以上
+            for (let j = 0; j < 400 && round.fg.total < 100; j++) round.fg = planFreeGames(round.fgCount);
+            round.total = r2(round.bgWin + round.fg.total);
+          }
+          if (sc.ok(round)) return { ...round, scriptTries: i + 1 };
+        }
+        return { ...round, scriptTries: SCRIPT_LIMIT, scriptFailed: true };
+      }
+
+      // ══ Render ══════════════════════════════════════════════════════════
+      const boardEl = $("board"), shellEl = $("boardShell"), fxLayer = $("fxLayer");
+      const cellEls = [];
+      function buildBoard() {
+        boardEl.innerHTML = "";
+        ROWS.forEach((n, ri) => {
+          const reel = document.createElement("div");
+          reel.className = "reel";
+          cellEls[ri] = [];
+          for (let row = 0; row < n; row++) {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            reel.appendChild(cell);
+            cellEls[ri][row] = cell;
+          }
+          boardEl.appendChild(reel);
+        });
+      }
+      const cellEl = (ri, row) => cellEls[ri]?.[row];
+      // 符號圖：沿用 H045 幸運鑽石美術（複製到 ./Source/Image/），金框用 *_G.png
+      const IMAGE_ROOT = "./Source/Image/";
+      const SYMBOL_ASSET = { WW: "WW1.png", W2: "WW2.png", C1: "C1.png", M1: "M1.png", M2: "M2.png", M3: "M3.png", M4: "M4.png", A: "A.png", K: "K.png", Q: "Q.png", J: "J.png" };
+      const GOLD_ASSET = { M1: "M1_G.png", M2: "M2_G.png", M3: "M3_G.png", M4: "M4_G.png", A: "A_G.png", K: "K_G.png", Q: "Q_G.png", J: "J_G.png" };
+      let useSymbolImages = true;
+      function cardHtml(c) {
+        const code = CODES[c.s];
+        const asset = useSymbolImages ? (c.gold && GOLD_ASSET[code]) || SYMBOL_ASSET[code] : "";
+        return asset ? `<div class="card"><img src="${IMAGE_ROOT}${asset}" alt="${code}" draggable="false"></div>` : `<div class="card"><div class="glyph">${code}</div></div>`;
+      }
+      function fillCell(el, c) {
+        el.className = `cell has-symbol-art${c.gold ? " gold keep-symbol-frame" : ""}`;
+        el.dataset.symbolId = CODES[c.s];
+        el.style.visibility = "";
+        el.innerHTML = cardHtml(c);
+      }
+      function renderGrid(g, hits = null) {
+        st.grid = g;
+        const hs = hits ? new Set(hits.map(([ri, row]) => `${ri}:${row}`)) : null;
+        g.forEach((col, ri) => col.forEach((c, row) => {
+          const el = cellEl(ri, row);
+          fillCell(el, c);
+          if (hs?.has(`${ri}:${row}`)) el.classList.add("hit");
+        }));
+        window.demogameTagSymbols?.();
+      }
+
+      // 連消倍數條
+      function buildLadder() {
+        // 最後一階之前純文字（BG x1 x2 x3 x5／FG x2 x4 x6）；最後一階（x10）在圓角框裡，框＝特色框
+        $("ladder").innerHTML = BL.slice(0, -1).map((m, i) => `<span class="step" data-i="${i}">x${m}</span>`).join("") + `<span class="step frame" id="ladderFrame"></span>`;
+      }
+      let ladderState = { active: -1, frameIdx: null };
+      function renderLadder(active, frameIdx, bump = false) {
+        ladderState = { active, frameIdx };
+        const last = BL.length - 1;
+        $("ladder").querySelectorAll(".step[data-i]").forEach((el, i) => el.classList.toggle("on", active === i));
+        const fr = $("ladderFrame");
+        // 框內：特色框未開＝x10；已開＝特色框倍數（只有正在第 5 次消除、仍乘 x10 時顯示 x10）
+        const showFrame = frameIdx != null && active !== last;
+        fr.textContent = showFrame ? `x${FL[frameIdx]}` : `x${BL[last]}`;
+        fr.classList.toggle("open", frameIdx != null);
+        fr.classList.toggle("fv", showFrame);
+        fr.classList.toggle("on", active >= last);
+        if (bump) { fr.classList.remove("bump"); void fr.offsetWidth; fr.classList.add("bump"); }
+        // 倍數只顯示在倍數條上（不另開盤面上方資訊條，避免版面跳動）
+        const mult = active < 0 ? null : stepMult(active, frameIdx);
+        $("multValue").textContent = mult == null ? "x1" : `x${mult}`;
+      }
+      // OP Jackpot（共用模板 window.demogameJackpot，外觀＝H032 亡靈派對）：彩金列、金幣飛寶箱、12 選 3 選幣都由 demogame_common.js 做。
+      //  參數沿用 H032 亡靈派對（2026-12-01 使用者）：底注 ≥ unlock_bet（2）用 B 系列、GRAND／MAJOR 可中；未滿用 C 系列、GRAND／MAJOR 鎖住（灰色）；
+      //  觸發符號 C1，每一轉（BG／BF 進場盤／FG 每轉）消除結束後判定
+      const jpSeries = (betUnit) => (betUnit >= Number(JP.unlock_bet) ? "B" : "C");
+      const jpMode = (buy) => (buy ? 2 : 0);   // 0 NB／2 BF
+      function jpView(buy = false) { window.demogameJackpot?.setView?.({ jackpot: JP, mode: jpMode(buy), betUnit: bet(), unlocked: jpSeries(bet()) === "B" }); }
+      function c1Cells(grid) { const out = []; grid.forEach((col, ri) => col.forEach((c, row) => { if (c.s === C1) out.push(cellEl(ri, row)); })); return out; }
+
+      // ── 動畫時間（同 H045 幸運鑽石）＋ Super Wild 時間倍率 ─────────────
+      const delay = () => Math.max(45, 360 / speed());
+      // 補牌落下到位時間：同 H045（Speed 1 為 160ms，其他 Speed 依 demogameMotion.dropMs 等比例）
+      const refillMs = () => Math.max(40, Math.round(160 * (window.demogameMotion?.dropMs() ?? 700) / 700));
+      const swScale = () => Math.max(0.35, 1 / speed());   // Super Wild 演出時間倍率（Speed 越快越短）
+      const swWait = (ms) => sleep(ms * swScale());
+      const scaleOf = (el) => el.getBoundingClientRect().width / Math.max(1, el.offsetWidth) || 1;   // 共用版面縮放時換回未縮放座標
+
+      // 掉落式 Spin（以 H045 幸運鑽石為底，12/04 優化）：
+      //  ・每輪各自一個裁切框（3／4／5／5／4／3 高度不同，新牌只在自己那輪的範圍內出現，不從盤面空角落掉下來）
+      //  ・舊牌由左到右逐輪掉出；新牌由左到右逐輪落下，同輪由下往上錯開，落地壓扁回彈＋閃一下
+      //  ・小丑咪牌：前面已停出 2 顆以上小丑時，後面每一輪多等一段並發光；小丑落地彈一下
+      async function cardDropSpin(render) {
+        const motion = window.demogameMotion;
+        const spinMs = motion ? motion.reelSpinMs() : 380;
+        const gapMs = motion ? motion.stopStaggerMs() : 80;
+        const probe = document.createElement("div");
+        probe.style.position = "absolute";
+        boardEl.appendChild(probe);
+        const host = probe.offsetParent || document.body;
+        probe.remove();
+        const sc = scaleOf(host);
+        const rectIn = (node) => {
+          const r = node.getBoundingClientRect(), h = host.getBoundingClientRect();
+          return { x: (r.left - h.left) / sc - host.clientLeft + host.scrollLeft, y: (r.top - h.top) / sc - host.clientTop + host.scrollTop, w: r.width / sc, h: r.height / sc };
+        };
+        const strip = ["hit", "pc-dim", "pc-cleared", "pc-convert", "pc-sw-pulse", "pc-refill", "demogame-grow"];
+        const copyOf = (cell, box) => {
+          const copy = cell.cloneNode(true);
+          copy.classList.remove(...strip);
+          [...copy.classList].forEach((name) => { if (name.startsWith("fx-")) copy.classList.remove(name); });
+          copy.removeAttribute("id");
+          copy.style.cssText += `;position:absolute;margin:0;left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;box-sizing:border-box;animation:none;transition:none;visibility:visible;will-change:transform`;
+          return copy;
+        };
+        const oldCols = cellEls.map((col) => col.filter((c) => c && c.querySelector(".card")).map((cell) => ({ cell, box: rectIn(cell), node: null })));
+        oldCols.forEach((col) => col.forEach((o) => { o.node = copyOf(o.cell, o.box); }));
+        render();
+        if (!oldCols.flat().length) return;
+        const fallMs = Math.max(80, spinMs * 0.32);    // 舊牌掉出
+        const rowStep = spinMs * 0.07;                 // 同一輪相鄰兩張的錯開
+        const landMs = Math.max(140, spinMs * 0.5);    // 新牌落下＋回彈
+        const anticMs = Math.max(220, 620 / speed());  // 咪牌每輪多等
+        const anims = [], wins = [], popC1 = [];
+        let extra = 0, c1Seen = 0, endAt = 0;
+        cellEls.forEach((cells, ri) => {
+          const newCells = cells.filter(Boolean);
+          if (!newCells.length) return;
+          const boxes = newCells.map(rectIn);
+          const left = Math.min(...boxes.map((b) => b.x)) - 3, top = Math.min(...boxes.map((b) => b.y)) - 2;
+          const right = Math.max(...boxes.map((b) => b.x + b.w)) + 3, bottom = Math.max(...boxes.map((b) => b.y + b.h)) + 2;
+          const height = bottom - top;
+          const win = document.createElement("div");
+          win.className = "dg-reel-window pc-reel-window";
+          win.style.cssText = `position:absolute;overflow:hidden;z-index:6;pointer-events:none;margin:0;padding:0;border:0;border-radius:10px;background:transparent;left:${left}px;top:${top}px;width:${right - left}px;height:${height}px`;
+          boardEl.appendChild(win);
+          wins.push(win);
+          const startOut = ri * gapMs * 0.45;
+          (oldCols[ri] || []).forEach((o) => {
+            o.node.style.left = `${o.box.x - left}px`;
+            o.node.style.top = `${o.box.y - top}px`;
+            win.appendChild(o.node);
+            anims.push(o.node.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: `translateY(${height + 20}px)`, opacity: 0.9 }],
+              { duration: fallMs, delay: startOut, easing: "cubic-bezier(.55,0,1,.6)", fill: "both" }));
+          });
+          // 咪牌：這一輪開始落下前，前面各輪已停出 2 顆以上小丑
+          const antic = c1Seen >= 2;
+          if (antic) extra += anticMs;
+          const startIn = fallMs * 0.75 + ri * gapMs + extra;
+          const land = landMs * (antic ? 1.35 : 1);
+          if (antic) {
+            setTimeout(() => win.classList.add("pc-antic"), Math.max(0, startIn - anticMs));
+            setTimeout(() => win.classList.remove("pc-antic"), startIn + land + (newCells.length - 1) * rowStep);
+          }
+          newCells.forEach((cell, i) => {
+            const b = boxes[i];
+            const copy = copyOf(cell, { ...b, x: b.x - left, y: b.y - top });
+            win.appendChild(copy);
+            cell.style.visibility = "hidden";
+            const dist = b.y - top + b.h + 16;
+            const delay = startIn + (newCells.length - 1 - i) * rowStep;
+            endAt = Math.max(endAt, delay + land);
+            anims.push(copy.animate([
+              { transform: `translateY(${-dist}px) scaleY(1.04)`, easing: "cubic-bezier(.45,0,.9,.55)" },
+              { transform: "translateY(3%) scaleY(.92)", offset: 0.74, easing: "cubic-bezier(.2,0,.4,1)" },
+              { transform: "translateY(-2%) scaleY(1.02)", offset: 0.88 },
+              { transform: "translateY(0) scaleY(1)" }
+            ], { duration: land, delay, fill: "both" }));
+            if (cell.dataset.symbolId === "C1") popC1.push({ copy, at: delay + land });
+          });
+          c1Seen += newCells.filter((c) => c.dataset.symbolId === "C1").length;
+        });
+        popC1.forEach(({ copy, at }) => setTimeout(() => copy.animate([{ transform: "scale(1)" }, { transform: "scale(1.22)", filter: "brightness(1.6) drop-shadow(0 0 8px #ffd84a)" }, { transform: "scale(1)" }],
+          { duration: 320, easing: "ease-out" }), at));
+        await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => {}))), sleep(endAt + 600)]);
+        if (popC1.length) await sleep(160);
+        cellEls.flat().forEach((cell) => { if (cell) cell.style.visibility = ""; });
+        wins.forEach((w) => w.remove());
+      }
+
+      // ── 消除／補牌（以 H045 幸運鑽石為底，12/04 優化）─────────────────────
+      // 消除：得分牌先亮一下再縮小淡出、原位灑金色火花；金框原地變百搭（綠框），變成 Super Wild 的演誕生動畫
+      async function playEliminate(ev) {
+        const cleared = new Set(ev.refill.map(([ri, row]) => `${ri}:${row}`));
+        ev.before.forEach((col, ri) => col.forEach((c, row) => {
+          const el = cellEl(ri, row);
+          fillCell(el, c);
+          if (cleared.has(`${ri}:${row}`)) el.classList.add("pc-cleared");
+        }));
+        let birthMs = 0;
+        ev.toWild.forEach(([ri, row, sw]) => {
+          const el = cellEl(ri, row);
+          fillCell(el, ev.grid[ri][row]);
+          el.classList.add("pc-convert");
+          if (sw) birthMs = Math.max(birthMs, swBirth(el));
+        });
+        window.demogameTagSymbols?.();
+        const outMs = Math.max(200, 300 / speed());
+        boardEl.style.setProperty("--pc-out", `${outMs}ms`);
+        await sleep(Math.max(outMs + 120, 460 / Math.sqrt(speed()), birthMs));   // 縮小淡出＋金色火花／Super Wild 誕生
+      }
+      // 補牌：新牌只在自己的格子裡從上方滑入（不穿過其他牌），落定回彈；由左到右逐輪、同輪由下往上錯開
+      async function playRefill(ev) {
+        renderGrid(ev.grid);
+        const dropMs = Math.max(120, refillMs() * 1.6);
+        const gapMs = window.demogameMotion ? window.demogameMotion.stopStaggerMs() : 80;
+        let lastEnd = 0;
+        ev.refill.forEach(([ri, row]) => {
+          const cell = cellEl(ri, row), card = cell?.querySelector(".card");
+          if (!card) return;
+          const wait = ri * gapMs * 0.5 + (ROWS[ri] - 1 - row) * dropMs * 0.12;
+          lastEnd = Math.max(lastEnd, wait + dropMs);
+          cell.classList.add("pc-refill");
+          card.animate([
+            { transform: "translateY(-112%)", opacity: 0.2, easing: "cubic-bezier(.45,0,.9,.55)" },
+            { transform: "translateY(4%) scaleY(.94)", opacity: 1, offset: 0.72, easing: "cubic-bezier(.2,0,.4,1)" },
+            { transform: "translateY(-2%) scaleY(1.02)", offset: 0.88 },
+            { transform: "translateY(0) scaleY(1)", opacity: 1 }
+          ], { duration: dropMs, delay: wait, fill: "backwards" });
+        });
+        await sleep(Math.max(60, lastEnd + 40));
+        boardEl.querySelectorAll(".cell.pc-refill").forEach((c) => c.classList.remove("pc-refill"));
+      }
+
+      // ── Super Wild 演出（照來源 Demo「Slot Test 3」）──────────────────────
+      // 誕生：金框消除變成 Super Wild → 旋轉放大登場＋光芒＋彩虹光環＋盤面一震；回傳演出時間
+      function swBirth(el) {
+        const ts = swScale();
+        shellEl.style.setProperty("--ts", ts);
+        const b = document.createElement("div");
+        b.className = "pc-sw-burst";
+        el.appendChild(b);
+        setTimeout(() => b.remove(), 1300 * ts);
+        setTimeout(() => {
+          shellEl.classList.remove("pc-sw-shake"); void shellEl.offsetWidth; shellEl.classList.add("pc-sw-shake");
+          sayHit(() => tr("swTitle"));
+        }, 380 * ts);
+        el.querySelector(".card")?.animate([
+          { transform: "scale(.1) rotateY(0deg)", opacity: 0, filter: "brightness(4)" },
+          { transform: "scale(1.55) rotateY(540deg)", opacity: 1, offset: 0.55, filter: "brightness(2.2)" },
+          { transform: "scale(.92) rotateY(720deg)", offset: 0.8, filter: "brightness(1.3)" },
+          { transform: "scale(1) rotateY(720deg)", opacity: 1, filter: "brightness(1)" }
+        ], { duration: 1100 * ts, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "backwards" });
+        return (1100 + 350) * ts;
+      }
+      // 發動：Super Wild 脈衝兩下，從它的位置向整個盤面擴散兩圈彩虹衝擊波
+      async function playSuperWildWave(grid) {
+        const ts = swScale();
+        shellEl.style.setProperty("--ts", ts);
+        const sc = scaleOf(shellEl), sr = shellEl.getBoundingClientRect();
+        grid.forEach((col, ri) => col.forEach((c, row) => {
+          if (c.s !== W2) return;
+          const el = cellEl(ri, row);
+          el.classList.remove("pc-sw-pulse"); void el.offsetWidth; el.classList.add("pc-sw-pulse");
+          const r = el.getBoundingClientRect();
+          [0, 260].forEach((d) => setTimeout(() => {
+            const w = document.createElement("div");
+            w.className = "pc-sw-wave";
+            w.style.left = `${(r.left + r.width / 2 - sr.left) / sc}px`;
+            w.style.top = `${(r.top + r.height / 2 - sr.top) / sc}px`;
+            shellEl.appendChild(w);
+            setTimeout(() => w.remove(), 1000 * ts);
+          }, d * ts));
+        }));
+        shellEl.classList.remove("pc-sw-shake"); void shellEl.offsetWidth; shellEl.classList.add("pc-sw-shake");
+        await swWait(900);
+        cellEls.flat().forEach((el) => el?.classList.remove("pc-sw-pulse"));
+      }
+      // 推進特色框：盤面中央亮出 SUPER 倍數輪帶，一階一階咪牌推到新倍數 → 縮小飛進倍數條的特色框；Super Wild 變回一般百搭
+      //  ev.intro＝FG 開場打開特色框（沒有 Super Wild，不演衝擊波）
+      async function playSwAdvance(ev) {
+        const ts = swScale();
+        shellEl.style.setProperty("--ts", ts);
+        const to = FL[ev.multIdx], adv = ev.multIdx - ev.startIdx;
+        sayHit(() => (ev.intro ? `${tr("frameOpen")} x${to}` : `${tr("swSub")(ev.count, adv)} → x${to}`));
+        if (!ev.intro) await playSuperWildWave(ev.before);
+        // 閉環輪帶：目前那組特色框倍數（BG x10…x1000／FG x20…x1000）首尾相接、不放空格，x1000 是頂；
+        //  重複三圈、停在中間那圈，所以一開始看到 … x1000 ｜ x10 x20 x30 …；一開始指針停在第一階（BG x10／FG x20），往右推進
+        //  FG 開場（ev.intro）：輪帶最前面多放連消倍數條的 x10（特色框打開前的值），從 x10 推進到 FG 第一階 x20
+        const lead = ev.intro ? [BL[BL.length - 1]] : [], off = lead.length;
+        const ladder = [...lead, ...FL];
+        const L = ladder.length;
+        const lvOf = (si) => si % L;
+        const cycle = ladder.map((m) => `x${m}`);
+        const slots = [...cycle, ...cycle, ...cycle];
+        const box = document.createElement("div");
+        box.className = "pc-swm";
+        box.innerHTML = `<div class="lbl">${tr("swBox")}</div><div class="sw-reel"><div class="track">` +
+          slots.map((t, si) => `<span class="slot" style="--lv:${lvOf(si) + 1}">${t}</span>`).join("") + `</div><i class="ptr"></i></div>`;
+        shellEl.appendChild(box);
+        const reel = box.querySelector(".sw-reel"), track = box.querySelector(".track"), slotEls = [...track.children];
+        reel.style.width = `${Math.min(400, Math.round(shellEl.clientWidth * 0.84))}px`;   // 不超出盤面寬
+        const reelW = reel.offsetWidth, SLOT = Math.round(reelW / 3.57);
+        box.style.setProperty("--slot", `${SLOT}px`);
+        reel.style.height = `${Math.round(SLOT * 0.77)}px`;
+        const slotOf = (idx) => L + idx;
+        const posOf = (idx) => reelW / 2 - slotOf(idx) * SLOT - SLOT / 2;
+        const mark = (idx) => slotEls.forEach((el, si) => {   // idx＝-1（未打開）時沒有目前格
+          const lv = lvOf(si);
+          el.classList.toggle("cur", idx >= 0 && si === slotOf(idx));
+          el.classList.toggle("past", lv < idx);
+          el.classList.toggle("next", lv > idx);
+        });
+        // 初始停在第一階（BG x10／FG x20）：特色框未打開時也從這格開始，第一階不用推；FG 開場從 x10 起
+        let cur = ev.intro ? 0 : Math.max(0, ev.startIdx) + off;
+        track.style.transform = `translateX(${posOf(cur)}px)`;
+        mark(cur);
+        await box.animate([
+          { transform: "translate(-50%, -50%) scale(.3)", opacity: 0 },
+          { transform: "translate(-50%, -50%) scale(1.08)", opacity: 1, offset: 0.7 },
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1 }
+        ], { duration: 380 * ts, easing: "ease-out", fill: "forwards" }).finished;
+        await swWait(250);
+        // 每一格都咪牌：慢慢往下一格蹭（下一格發亮閃動、框微抖）→ 卡進去；推到最後一格再蹭一次假動作彈回（已到最高階或每張推滿 3 階時不演）
+        //  結果就是第一階（x10／x20，一格都不用推）時一定演假動作：好像要推到下一格，最後彈回
+        const total = ev.multIdx + off - cur;
+        const cap = ev.intro ? total : Math.min((ev.count || 1) * 3 - (cur - ev.startIdx), L - 1 - cur);
+        const tries = total + ((total < cap || total === 0) && cur + total < L - 1 ? 1 : 0);
+        for (let k = 1; k <= tries; k++) {
+          const ok = k <= total, a = posOf(cur), b = posOf(cur + 1);
+          const nextEl = slotEls[slotOf(cur + 1)];
+          nextEl.classList.add("tease");
+          box.classList.add("tease");
+          const creep = a - SLOT * (ok ? 0.5 : 0.42);
+          await track.animate([
+            { transform: `translateX(${a}px)` },
+            { transform: `translateX(${a + 10}px)`, offset: 0.12 },
+            { transform: `translateX(${creep}px)` }
+          ], { duration: (650 + k * 120) * ts, easing: "cubic-bezier(.3, 0, .15, 1)", fill: "forwards" }).finished;
+          await swWait(ok ? 160 : 260);
+          nextEl.classList.remove("tease");
+          box.classList.remove("tease");
+          if (ok) {
+            await track.animate([
+              { transform: `translateX(${creep}px)` },
+              { transform: `translateX(${b - 18}px)`, offset: 0.65 },
+              { transform: `translateX(${b}px)` }
+            ], { duration: 300 * ts, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "forwards" }).finished;
+            track.style.transform = `translateX(${b}px)`;
+            cur++;
+            mark(cur);
+            const c = slotEls[slotOf(cur)];
+            c.classList.remove("up"); void c.offsetWidth; c.classList.add("up");
+            const burst = document.createElement("div");
+            burst.className = "burst";
+            box.appendChild(burst);
+            setTimeout(() => burst.remove(), 700 * ts);
+            await swWait(320);
+          } else {
+            await track.animate([
+              { transform: `translateX(${creep}px)` },
+              { transform: `translateX(${a + 12}px)`, offset: 0.6 },
+              { transform: `translateX(${a}px)` }
+            ], { duration: 420 * ts, easing: "cubic-bezier(.3, 1.4, .5, 1)", fill: "forwards" }).finished;
+            track.style.transform = `translateX(${a}px)`;
+            await swWait(200);
+          }
+        }
+        await swWait(600);
+        // 飛進倍數條的特色框
+        const fr = $("ladderFrame"), sc = scaleOf(shellEl);
+        const bb = box.getBoundingClientRect(), fb = fr.getBoundingClientRect();
+        const dx = (fb.left + fb.width / 2 - (bb.left + bb.width / 2)) / sc, dy = (fb.top + fb.height / 2 - (bb.top + bb.height / 2)) / sc;
+        await box.animate([
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`, opacity: 0.9 }
+        ], { duration: 420 * ts, easing: "cubic-bezier(.5, 0, .7, .4)", fill: "forwards" }).finished;
+        box.remove();
+        renderLadder(ev.intro ? -1 : BL.length, ev.multIdx);
+        fr.style.setProperty("--ts", ts);
+        fr.classList.remove("punch"); void fr.offsetWidth; fr.classList.add("punch");
+        // Super Wild 變回一般百搭（金光一閃）
+        if (!ev.intro) {
+          renderGrid(ev.grid);
+          ev.before.forEach((col, ri) => col.forEach((c, row) => {
+            if (c.s === W2) cellEl(ri, row).querySelector(".card")?.animate([{ filter: "brightness(2.5)", transform: "scale(1.15)" }, { filter: "none", transform: "none" }], { duration: 380 * ts, easing: "ease-out" });
+          }));
+        }
+        await swWait(300);
+      }
+
+      // ── 一轉的演出（BG 或 FG 一局）────────────────────────────────────
+      function setWinShown(v) { st.winShown = v; $("winValue").textContent = fmt(v); }
+      async function playSpin(sp, ctx) {
+        const { isFg, winBase } = ctx;
+        renderLadder(-1, sp.frameStart);
+        say(() => tr(isFg ? "freeSpin" : "spin"));
+        await cardDropSpin(() => renderGrid(sp.grid));
+        let paid = 0;
+        let fi = sp.frameStart;
+        for (const ev of sp.res.events) {
+          if (ev.type === "sw") {
+            await playSwAdvance(ev);
+            fi = ev.multIdx;
+            renderLadder(BL.length, fi);
+          } else {
+            // 得分：得分牌放大發光、其他牌變暗
+            renderGrid(ev.before, ev.cells);
+            boardEl.querySelectorAll(".cell:not(.hit)").forEach((el) => el.classList.add("pc-dim"));
+            renderLadder(Math.min(ev.k, BL.length), fi);
+            paid = r2(paid + ev.pay);
+            setWinShown(winBase + paid * bet());
+            const raw = ev.base * bet(), pay = ev.pay * bet();
+            sayHit(() => (ev.mult > 1 ? `WIN ${fmt(raw)} × ${ev.mult} = ${fmt(pay)}` : `WIN ${fmt(pay)}`));
+            await sleep(delay() + (ev.mult > 1 ? delay() : 0));
+            await playEliminate(ev);
+            await playRefill(ev);
+          }
+        }
+        // OP Jackpot：這一轉消除結束後，盤面有 C1 就判定（金幣飛寶箱→中了進選幣）；回傳彩金金額（元）
+        let jp = 0;
+        if (ctx.jp) {
+          const cells = c1Cells(sp.res.final);
+          jp = Number(await window.demogameJackpot?.settle({ ...ctx.jp, cells, auto: st.auto, speed: speed(), force: ctx.jp.force && cells.length ? true : undefined,
+            log: (m) => appendLog(m, "result") })) || 0;
+          if (jp) { setWinShown(winBase + paid * bet() + jp); sayHit(() => `OP JACKPOT · WIN ${fmt(jp)}`); }
+        }
+        return { paid, jp };
+      }
+
+      // ── Debug：逐步檢視（最後一轉）────────────────────────────────────
+      function captureFrames(sp, winBase) {
+        let paid = 0, fi = sp.frameStart;
+        const frames = [{ grid: sp.grid, hits: null, active: -1, fi, win: winBase, label: "Stop" }];
+        sp.res.events.forEach((ev) => {
+          if (ev.type === "sw") { fi = ev.multIdx; frames.push({ grid: ev.grid, hits: null, active: BL.length, fi, win: winBase + paid * bet(), label: `Super Wild ×${ev.count} → x${FL[fi]}` }); }
+          else {
+            paid = r2(paid + ev.pay);
+            frames.push({ grid: ev.before, hits: ev.cells, active: Math.min(ev.k, BL.length), fi, win: winBase + paid * bet(), label: `Cascade ${ev.k + 1} | ${ev.wins.map((w) => `${CODES[w.sym]}×${w.len} ${w.ways}w`).join(" · ")} | x${ev.mult} +${fmt(ev.pay * bet())}` });
+            frames.push({ grid: ev.grid, hits: null, active: Math.min(ev.k, BL.length), fi, win: winBase + paid * bet(), label: `Refill ${ev.refill.length}${ev.toWild.length ? ` | Gold → ${ev.toWild.map((t) => (t[2] ? "W2" : "WW")).join(",")}` : ""}` });
+          }
+        });
+        st.frames = frames;
+        st.frameIndex = frames.length - 1;
+        updateStepButtons();
+      }
+      function showFrame(i) {
+        if (!st.frames.length || st.busy) return;
+        st.frameIndex = Math.max(0, Math.min(i, st.frames.length - 1));
+        const f = st.frames[st.frameIndex];
+        renderGrid(f.grid, f.hits);
+        renderLadder(f.active, f.fi);
+        $("winValue").textContent = fmt(f.win);
+        say(() => `Step ${st.frameIndex + 1}/${st.frames.length} | ${f.label}`);
+        updateStepButtons();
+      }
+      function updateStepButtons() {
+        const on = $("debugModeInput").checked && !st.busy && st.frames.length > 0;
+        $("previousStepBtn").disabled = !on || st.frameIndex <= 0;
+        $("nextStepBtn").disabled = !on || st.frameIndex >= st.frames.length - 1;
+      }
+
+      // Log：共用 window.demogameLog（英文）；共用模組載入前先排隊
+      const pendingLog = [];
+      function appendLog(text, type = "info") { if (window.demogameLog) window.demogameLog(text, type); else pendingLog.push([text, type]); }
+      document.addEventListener("DOMContentLoaded", () => { pendingLog.splice(0).forEach(([t, ty]) => window.demogameLog?.(t, ty)); });
+
+      // ── UI 更新 ──────────────────────────────────────────────────────
+      window.demogameAddCredit = (n) => { st.balance += n; updateStats(); };
+      function updateStats() {
+        const inFg = st.fgTotal > 0;
+        $("balanceValue").textContent = fmt(st.balance);
+        $("betValue").textContent = fmt(bet());
+        $("betBtn").textContent = `Bet ${fmt(bet())}`;
+        $("roundCountValue").textContent = st.rounds;
+        $("rtpValue").textContent = st.totalBet ? `${(st.totalWin / st.totalBet * 100).toFixed(2)}%` : "0.00%";
+        $("hitRateValue").textContent = st.rounds ? `${(st.hitRounds / st.rounds * 100).toFixed(2)}%` : "0.00%";
+        $("fgTriggerValue").textContent = st.rounds ? `${(st.fgRounds / st.rounds * 100).toFixed(3)}% (${st.fgRounds})` : "0.000% (0)";
+        $("maxMultiplierValue").textContent = `x${st.maxX.toFixed(2)}`;
+        $("swRateValue").textContent = st.rounds ? `${(st.swRounds / st.rounds * 100).toFixed(2)}%` : "0.00%";
+        $("miniRateValue").textContent = st.rounds ? `${(st.miniRounds / st.rounds * 100).toFixed(3)}% (${st.miniRounds})` : "0";   // 中 OP Jackpot 的局數
+        $("fgLeftPill").classList.toggle("hidden", !inFg);
+        // 共用約定（demogame_common.js Free Spins 框）：#fgLeftValue＝「這一局轉完後剩餘局數/總局數」，共用程式換算成「第幾局/總局數」遞增顯示
+        $("fgLeftValue").textContent = `${st.fgLeft}/${st.fgTotal}`;
+        $("modeText").textContent = tr(inFg ? "freeGame" : "baseGame");
+        document.body.classList.toggle("fg-mode", inFg);
+      }
+      function updateControls() {
+        $("spinBtn").disabled = st.busy;
+        $("buyFeatureBtn").disabled = st.busy;
+        $("buyFeatureBtn").textContent = `${tr("buyFeature")} (${BUY_COST}x)`;
+        $("autoBtn").textContent = tr(st.auto ? "stop" : "auto");
+        $("normalBetBtn").classList.add("is-active");
+        $("betMinusBtn").disabled = st.busy || st.betIndex === 0;
+        $("betPlusBtn").disabled = st.busy || st.betIndex === BET_LEVELS.length - 1;
+        $("betBtn").disabled = st.busy;
+        $("scriptSelect").disabled = st.busy;
+        updateStepButtons();
+      }
+      function buildBetMenu() {
+        const menu = $("betMenu");
+        menu.innerHTML = "";
+        BET_LEVELS.forEach((v, i) => {
+          const o = document.createElement("button");
+          o.type = "button";
+          o.className = `bet-option${i === st.betIndex ? " is-active" : ""}`;
+          o.textContent = fmt(v);
+          o.addEventListener("click", () => { setBetIndex(i); menu.classList.add("hidden"); });
+          menu.appendChild(o);
+        });
+      }
+      function setBetIndex(i) {
+        if (st.busy) return;
+        st.betIndex = Math.max(0, Math.min(i, BET_LEVELS.length - 1));
+        buildBetMenu(); updateStats(); updateControls(); jpView();
+      }
+      function buildScriptSelect() {
+        const sel = $("scriptSelect"), cur = sel.value;
+        sel.innerHTML = `<option value="">${tr("none")}</option>` + Object.keys(SCRIPTS).map((k) => `<option value="${k}">${tr("scripts")[k]}</option>`).join("");
+        sel.value = cur;
+      }
+
+      // ── 可重現 RNG：碼 <Config>/NB/off/<腳本|->/<種子> ────────────────────
+      const configLabel = () => String(CFG.config_code || "Base").trim();
+
+      // ── 回合流程 ─────────────────────────────────────────────────────
+      async function playRound(requested = "NB") {
+        const code = window.demogameRng.takeInput();
+        if (code && !["NB", "BF"].includes(code.mode)) throw new Error(`RNG mode ${code.mode} not supported`);
+        const mode = code ? code.mode : requested;
+        const buy = mode === "BF";
+        const scriptKey = buy ? "" : code ? (SCRIPTS[code.opts] ? code.opts : "") : ($("debugModeInput").checked ? $("scriptSelect").value : "");
+        const b = bet(), cost = buy ? b * BUY_COST : b;
+        if (st.balance < cost) throw new Error(tr("insufficient"));
+        if (code && code.config !== configLabel()) appendLog(`RNG Config ${code.config} ≠ ${configLabel()}`, "error");
+        const seed = code ? code.seed : window.demogameRng.newSeed();
+        // 卡片：重播照 RNG 碼的 card 旗標；腳本局一律自然機率（卡片會擋掉腳本條件，RNG 碼記 off）
+        useCard = !!CARD && !scriptKey && (code ? !!code.card : window.DEMOGAME_CARD_SYSTEM_ENABLED !== false);
+        const round = window.demogameRng.run(seed, () => (buy ? computeBuy() : computeRound(scriptKey)));
+        const rngCode = window.demogameRng.format({ config: configLabel(), mode, card: useCard, opts: scriptKey, seed });
+        window.demogameLineChart?.setMode?.(buy ? "BF" : null);   // BF 局線型顯示「不記錄」，局末還原（同 H045）
+        st.balance -= cost; st.totalBet += cost; st.rounds++;
+        setWinShown(0);
+        // OP Jackpot：扣押注後累進 GRAND／MAJOR；之後每一轉（BG／進場盤、FG 每轉）消除結束後判定
+        const jpSer = jpSeries(b), jpCtx = { jackpot: JP, mode: jpMode(buy), wager: cost, betUnit: b, unlocked: jpSer === "B", series: jpSer, newbie: false };
+        jpView(buy);
+        window.demogameJackpot?.accrue({ jackpot: JP, series: jpSer, wager: cost, betUnit: b, mode: jpMode(buy), unlocked: jpSer === "B" });
+        let jpMoney = 0;
+        appendLog(`#${st.rounds} ${buy ? `Buy Feature (${BUY_COST}x)` : "Normal Bet"} | Bet ${fmt(cost)}${code ? " | Replay" : ""}${scriptKey ? ` | Script ${scriptKey}${round.scriptFailed ? " (not found, last roll)" : ` (${round.scriptTries} tries)`}` : ""}`, "mode");
+        appendLog(`RNG ${rngCode}`, "rng");
+        if (round.card) appendLog(`Card ${round.card}${round.cardRetries ? ` | retry ${round.cardRetries}` : ""}${round.cardRetryLimit ? " | Retry limit" : ""}`, round.cardRetryLimit ? "error" : "info");
+        if (round.res.features) st.swRounds++;
+        updateStats();
+
+        // BG（BF 為進場盤：保證不得分）
+        useLadder(false); buildLadder();
+        const bgSp = { grid: round.grid, res: round.res, coins: round.coins, frameStart: null };
+        captureFrames(bgSp, 0);
+        const bgPlay = await playSpin(bgSp, { isFg: false, winBase: 0, jp: { ...jpCtx, force: SCRIPTS[scriptKey]?.jp } });
+        jpMoney += bgPlay.jp;
+        const bgMoney = round.bgWin * b + jpMoney;
+        setWinShown(bgMoney);
+        appendLog(`${buy ? "BF Entry · No Win" : "BG Stop"} | Cascade ${round.res.cascades} | C1 ${round.coins.n}${round.res.features ? ` | Super Wild ${round.res.features} → x${FL[round.res.multIdx]}` : ""}${bgPlay.jp ? ` | OP Jackpot ${fmt(bgPlay.jp)}` : ""} | Win ${fmt(bgMoney)} (${round.bgWin.toFixed(2)}x)`, bgMoney > 0 ? "result" : "info");
+        if (!buy) window.demogameHistory?.record({ bg: round.bgWin });
+        const bgFinal = round.res.final;
+        if (!round.fgCount) {
+          say(() => (round.bgWin > 0 ? `WIN ${fmt(bgMoney)}` : tr("noWin")));
+          renderLadder(-1, null);
+        } else {
+          // FG
+          if (!buy) st.fgRounds++;
+          appendLog(`${buy ? "Buy Feature" : "Free Game triggered"} | ${round.fgCount} spins | C1 ${round.coins.n}${round.fg.tries > 1 ? ` | plan tries ${round.fg.tries}` : ""}`, "mode");
+          await window.demogameFgBanner?.trigger({ spins: round.fgCount, icon: "C1", auto: () => st.auto });
+          st.fgTotal = round.fgCount; st.fgLeft = round.fgCount;
+          updateStats();
+          useLadder(true); buildLadder();   // FG 連消倍數 x2 x4 x6 x10
+          renderLadder(-1, null);
+          await playSwAdvance({ intro: true, startIdx: -1, multIdx: FGC.intro_frame, count: 0 });   // FG 開場：中央倍數輪帶推到 FG 第一階飛進特色框
+          let fgPaid = 0, fgJp = 0;
+          for (const [i, sp] of round.fg.spins.entries()) {
+            await window.demogameRoundPause?.();
+            st.fgLeft--;   // 開轉就扣：這一局轉完後的剩餘局數（Free Spins 框顯示第 i+1 局）
+            updateStats();
+            const base = bgMoney + fgPaid * b + fgJp;
+            captureFrames(sp, base);
+            const fgPlay = await playSpin(sp, { isFg: true, winBase: base, jp: jpCtx });
+            fgJp += fgPlay.jp;
+            fgPaid = r2(fgPaid + sp.res.total);
+            setWinShown(bgMoney + fgPaid * b + fgJp);
+            appendLog(`FG ${i + 1}/${round.fgCount} | Cascade ${sp.res.cascades}${sp.force ? " | Frame guarantee" : ""}${sp.res.features ? ` | Super Wild ${sp.res.features}` : ""} | Frame x${FL[sp.res.multIdx]}${fgPlay.jp ? ` | OP Jackpot ${fmt(fgPlay.jp)}` : ""} | Win ${fmt(sp.res.total * b)}`, sp.res.total > 0 ? "cascade" : "info");
+            say(() => `FG ${i + 1}/${round.fgCount} · ${sp.res.total > 0 ? `WIN ${fmt(sp.res.total * b)}` : tr("noWin")}`);
+            updateStats();
+          }
+          appendLog(`FG complete | Frame x${FL[round.fg.multIdx]} | Total ${fmt(round.fg.total * b)} (${round.fg.total.toFixed(2)}x) | Floor ${round.fg.minWin}x`, "result");
+          await window.demogameRoundPause?.();
+          jpMoney += fgJp;
+          await window.demogameFgBanner?.end({ win: round.fg.total * b + fgJp, bet: b, format: fmt, auto: () => st.auto });
+          window.demogameHistory?.record({ fg: round.fg.total });
+          st.fgLeft = 0; st.fgTotal = 0;
+          useLadder(false); buildLadder();
+          renderGrid(bgFinal);
+          renderLadder(-1, null);
+          updateStats();
+          document.dispatchEvent(new Event("dg-feature-end"));
+          say(() => `WIN ${fmt(round.total * b + jpMoney)}`);
+          jpView(false);   // BF 結束 → 彩金列回 NB
+        }
+        const winMoney = round.total * b + jpMoney, winX = winMoney / b;
+        if (winMoney > 0) st.hitRounds++;
+        if (jpMoney > 0) st.miniRounds++;
+        st.totalWin += winMoney; st.balance += winMoney;
+        setWinShown(winMoney);
+        if (winX > st.maxX) st.maxX = winX;
+        if (!buy) window.demogameLineChart?.record(winX, "NB");
+        window.demogameLineChart?.setMode?.(null);
+        if (scriptKey && round.scriptFailed) appendLog(`Script ${scriptKey} not found in ${SCRIPT_LIMIT} rolls — used last roll`, "error");
+      }
+
+      async function play(mode = "NB") {
+        if (st.busy) return;
+        if (mode === "BF" && st.auto) { st.auto = false; clearTimeout(st.autoTimer); }   // Buy Feature 為單次購買
+        st.busy = true; updateControls();
+        try {
+          await playRound(mode);
+          updateStats();
+          await window.demogameRoundPause?.();
+        } catch (err) {
+          say(err.message);
+          $("messageBar").classList.add("error");
+          setTimeout(() => $("messageBar").classList.remove("error"), 2500);
+          appendLog(`Error | ${err.logMessage || err.message}`, "error");
+          st.auto = false;
+        } finally {
+          st.busy = false; updateStats(); updateControls();
+          if (st.auto) st.autoTimer = setTimeout(() => play(), 90);
+        }
+      }
+
+      // ── 批次模擬（共用 Simulation 面板；不播動畫、不動主統計）────────────────
+      window.demogameSimulationModes = [{ value: "normal", label: "Normal Bet" }, { value: "bf", label: "Buy Feature" }];
+      window.demogameSimulateRound = ({ mode } = {}) => {
+        const buy = mode === "bf";
+        useCard = !!CARD && window.DEMOGAME_CARD_SYSTEM_ENABLED !== false;
+        const r = buy ? computeBuy() : (useCard ? computeCardRound() : computeOnce());
+        const total = r.total;   // 彩金只是示意：批次模擬不含 OP Jackpot（2026-12-01 使用者）
+        return {
+          multiplier: buy ? total / BUY_COST : total, lineMultiplier: total, fgTriggered: r.fgCount > 0, maxMultiplier: total,
+          retryLimitExceeded: r.cardRetryLimit ? 1 : 0, retryCount: r.cardRetries || 0, bgCascade: r.res.cascades,
+          fgCascades: r.fg ? r.fg.spins.map((s) => s.res.cascades) : []
+        };
+      };
+
+      // ── Help（共用 API：其他/game_help.md，離線讀內嵌副本；賠率表由 Config 依目前押注產生）──
+      window.DEMOGAME_SYMBOL_ART = Object.fromEntries(Object.entries(SYMBOL_ASSET).map(([c, f]) => [c, IMAGE_ROOT + f]));   // Help 賠率表符號圖
+      function openHelp() {
+        if (window.demogameHelp?.open) window.demogameHelp.open({ config: CFG, baseBet: 1, bet: () => bet(), format: fmt });
+        else $("helpDialog").showModal();
+      }
+
+      function toggleDebug(on) {
+        ["play-debug-controls", "set-rng-panel", "live-log-wrap", "change-log-wrap", "batch-simulation"].forEach((id) => $(id)?.classList.toggle("debug-hidden", !on));
+        $("controls").classList.toggle("debug-off", !on);
+        updateStepButtons();
+      }
+      function applyLanguage() {
+        const zh = lang() === "zh";
+        document.documentElement.lang = zh ? "zh-Hant" : "en";
+        $("gameName").textContent = zh ? CFG.game_name_zh : CFG.display_name;
+        document.querySelectorAll("[data-pc-text]").forEach((n) => { n.textContent = tr(n.dataset.pcText); });
+        buildScriptSelect();
+        renderLadder(ladderState.active, ladderState.frameIdx);
+        if (messageBuild) $("messageBar").textContent = messageBuild();
+        updateStats(); updateControls();
+      }
+      function resetSession() { location.reload(); }
+
+      // 符號圖開關（共用 Setting）：關閉時顯示代號文字
+      window.DEMOGAME_IMAGE_TOGGLE = {
+        supported: true, defaultEnabled: true,
+        images: [...Object.values(SYMBOL_ASSET), ...Object.values(GOLD_ASSET)].map((f) => IMAGE_ROOT + f),
+        setEnabled(on) { useSymbolImages = !!on; if (st.grid) renderGrid(st.grid); }
+      };
+      window.DEMOGAME_SYMBOL_ID = (cell) => cell?.dataset?.symbolId || null;
+
+      // ── 共用控制介面（demogame_common.js 載入後呼叫）──────────────────────
+      window.pcBindCommonControls = () => {
+        if (typeof window.slotBindCommonControls !== "function") throw new Error("demogame_common.js control API is unavailable");
+        window.slotBindCommonControls({
+          spin: () => play("NB"),
+          buyFeatureMode: () => play("BF"),
+          toggleAuto: () => { st.auto = !st.auto; if (!st.auto) clearTimeout(st.autoTimer); updateControls(); if (st.auto && !st.busy) play(); },
+          normalMode: () => {},
+          betMinus: () => setBetIndex(st.betIndex - 1),
+          betPlus: () => setBetIndex(st.betIndex + 1),
+          toggleBetMenu: (e) => { e.stopPropagation(); $("betMenu").classList.toggle("hidden"); },
+          documentClick: (e) => { if (!$("betMenu").contains(e.target) && e.target !== $("betBtn")) $("betMenu").classList.add("hidden"); },
+          speedChange: () => { $("speedValue").textContent = `x${$("speedRange").value}`; },
+          previousStep: () => showFrame(st.frameIndex - 1),
+          nextStep: () => showFrame(st.frameIndex + 1),
+          debugChange: () => toggleDebug($("debugModeInput").checked),
+          rngChanged: updateControls,
+          resetRng: () => { $("rngInput").value = ""; $("scriptSelect").value = ""; say(() => tr("rngReset")); },
+          clearLog: () => { $("liveLogBody").innerHTML = ""; },
+          languageChange: applyLanguage,
+          reset: resetSession,
+          openHelp,
+          closeHelp: () => $("helpDialog").close(),
+        });
+        jpView();   // 共用 OP Jackpot 載入後，彩金列帶入本作參數（NB、底注）
+      };
+
+      // ── 初始化 ───────────────────────────────────────────────────────
+      document.title = `${CFG.game_name_zh} — Demo Game`;
+      $("versionSelect").innerHTML = `<option selected>${CFG.excel_version}</option>`;
+      $("configSelect").innerHTML = `<option value="99A" selected>${CFG.rtp_label || CFG.config_code}</option>`;
+      buildBoard();
+      buildLadder();
+      buildBetMenu();
+      buildScriptSelect();
+      toggleDebug(false);
+      renderGrid(rollBoard());
+      applyLanguage();
+      renderLadder(-1, null);
+      say(() => tr("ready"));
+      document.addEventListener("DOMContentLoaded", () => { appendLog(`Config ${configLabel()} loaded | Version ${CFG.excel_version} | Card System Off`, "result"); });
+    })();
+  </script>
+  <script id="embeddedGameHelpMarkdown" type="text/plain">
+## PAYTABLE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 符號賠付值 | SYMBOL PAYOUT VALUES |
+| 規則說明 | ▪ 盤面 6 輪，每輪 {3}／{4}／{5}／{5}／{4}／{3} 格，共 {3600} 路。 | ▪ 6 REELS WITH {3}/{4}/{5}/{5}/{4}/{3} POSITIONS, {3600} WAYS. |
+| 規則說明 | ▪ 相同符號由最左輪開始，在相鄰的輪連續出現 {3} 輪以上即得獎；每輪出現幾個就乘幾路。 | ▪ WINS PAY WHEN THE SAME SYMBOL APPEARS ON {3} OR MORE ADJACENT REELS FROM THE LEFTMOST REEL. |
+| 規則說明 | ▪ 賠付值為每 1 路的獎金，所有路的獎金相加。 | ▪ PAYOUT VALUES ARE PER WAY; ALL WAY WINS ARE ADDED. |
+
+### WILD SYMBOL
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 百搭符號 | WILD SYMBOL |
+| 規則說明 | ▪ [WW] 可替代除 [C1] 以外的所有符號。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1]. |
+| 規則說明 | ▪ [WW] 只會由金框符號變出來；全部由 [WW] 組成的連線不得獎。 | ▪ [WW] ONLY COMES FROM GOLDEN SYMBOLS. A WAY MADE ONLY OF [WW] DOES NOT PAY. |
+
+### SUPER WILD SYMBOL
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 超級百搭符號 | SUPER WILD SYMBOL |
+| 規則說明 | ▪ 金框符號變百搭時，有機會變成 [W2]；每次消除最多翻出 1 個 [W2]。 | ▪ A GOLDEN SYMBOL MAY TURN INTO [W2] INSTEAD OF [WW]; AT MOST ONE [W2] APPEARS PER CASCADE. |
+| 規則說明 | ▪ 每一個 [W2] 讓特色框倍數推進 {1}～{3} 階，推進後變回 [WW] 留在盤面。 | ▪ EACH [W2] ADVANCES THE FEATURE FRAME BY {1}-{3} STEPS, THEN BECOMES [WW]. |
+
+### SCATTER SYMBOL
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 小丑符號 | JOKER SYMBOL |
+| 規則說明 | ▪ 停輪盤面出現 {3}／{4}／{5} 個以上 [C1]，獲得 {8}／{10}／{12} 局免費遊戲。 | ▪ {3}/{4}/{5}+ [C1] AWARD {8}/{10}/{12} FREE SPINS. |
+| 規則說明 | ▪ 盤面上出現 [C1] 時，有機會觸發 OP JACKPOT 特色。 | ▪ [C1] ON THE REELS MAY TRIGGER THE OP JACKPOT FEATURE. |
+
+## GOLDEN SYMBOL
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 金框符號 | GOLDEN SYMBOL |
+| 規則說明 | ▪ 第 {3}～{4} 輪的一般符號全部帶金框（停輪與補牌都是）。 | ▪ ALL REGULAR SYMBOLS ON REELS {3}-{4} HAVE A GOLDEN FRAME. |
+| 規則說明 | ▪ 金框符號中獎被消除時，原地變成 [WW]（不補新符號），少數變成 [W2]。 | ▪ A WINNING GOLDEN SYMBOL TURNS INTO [WW] (OR SOMETIMES [W2]) IN PLACE. |
+
+## CASCADE MULTIPLIER
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 連消倍數 | CASCADE MULTIPLIER |
+| 規則說明 | ▪ 中獎的符號消除後原地補上新符號，再次判獎，直到沒有得獎為止。 | ▪ WINNING SYMBOLS ARE REMOVED AND REPLACED IN PLACE UNTIL THERE ARE NO MORE WINS. |
+| 規則說明 | ▪ 主遊戲第 {1}～{5} 次中獎乘 x1、x2、x3、x5、x10；免費遊戲第 {1}～{4} 次中獎乘 x2、x4、x6、x10；之後維持 x10。 | ▪ BASE GAME WINS 1-5 ARE MULTIPLIED BY x1, x2, x3, x5, x10; FREE GAME WINS 1-4 ARE MULTIPLIED BY x2, x4, x6, x10; THEN STAY AT x10. |
+| 規則說明 | ▪ 特色框打開後，之後的中獎改乘特色框倍數；主遊戲 x10 → x20 → x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000，免費遊戲 x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000。 | ▪ ONCE THE FEATURE FRAME IS OPEN, LATER WINS USE ITS MULTIPLIER: BASE GAME x10 → x20 → x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000; FREE GAME x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000. |
+| 規則說明 | ▪ 主遊戲每一局從 x1 重新開始，特色框也重新關閉。 | ▪ IN THE BASE GAME, THE MULTIPLIER AND FEATURE FRAME RESET EVERY SPIN. |
+
+## FREE GAME
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 免費遊戲 | FREE GAME |
+| 規則說明 | ▪ 免費遊戲開場直接打開特色框 x20，特色框倍數整場累積。 | ▪ THE FEATURE FRAME OPENS AT x20 AND ACCUMULATES FOR THE WHOLE FREE GAME. |
+| 規則說明 | ▪ 每一場特色框至少累積到 x40。 | ▪ THE FEATURE FRAME REACHES AT LEAST x40 IN EACH FREE GAME. |
+| 規則說明 | ▪ 免費遊戲中不會再觸發免費遊戲。 | ▪ FREE SPINS CANNOT BE RETRIGGERED. |
+
+## BUY FEATURE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 購買特色 | BUY FEATURE |
+| 規則說明 | ▪ 玩家可支付 {50}x 總投注，直接購買一次免費遊戲進場機會。 | ▪ BUY FEATURE CAN BE PURCHASED FOR {50}X TOTAL BET TO ENTER THE FREE GAME FEATURE DIRECTLY. |
+| 規則說明 | ▪ 購買後轉出的盤面保證有 {3} 個以上 [C1] 且不會得獎，依 [C1] 數量獲得免費遊戲局數。 | ▪ THE PURCHASED SPIN ALWAYS LANDS {3} OR MORE [C1] WITH NO WIN; FREE SPINS ARE AWARDED BY THE NUMBER OF [C1]. |
+
+## OP JACKPOT
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | OP JACKPOT | OP JACKPOT |
+| 規則說明 | ▪ 在遊戲中，OP JACKPOT 特色由盤面上的 {1} 個或以上 [C1] 隨機觸發。 | ▪ THE OP JACKPOT FEATURE IS TRIGGERED RANDOMLY BY {1} OR MORE [C1] ON THE REELS. |
+| 規則說明 | ▪ OP JACKPOT 特色會在畫面中出現 {12} 個 [幣]，其中包括 [GRAND]、[MAJOR]、[MINOR] 及 [MINI]。 | ▪ DURING THE OP JACKPOT FEATURE, THERE ARE {12} [COIN], WHICH CONSIST OF [GRAND], [MAJOR], [MINOR], AND [MINI]. |
+| 規則說明 | ▪ 選擇 {1} 個 [幣] 以揭示 [GRAND]、[MAJOR]、[MINOR] 或 [MINI]。 | ▪ SELECT A [COIN] TO REVEAL [GRAND], [MAJOR], [MINOR], OR [MINI]. |
+| 規則說明 | ▪ 當玩家獲得 {3} 個相同的 OP JACKPOT 特色符號，即可獲得該 OP JACKPOT 並結算總獎金。 | ▪ IF THE PLAYER REVEALS {3} OF THE SAME JACKPOT SYMBOL, THE PLAYER WINS THAT JACKPOT AND IT IS ADDED TO THE TOTAL WIN. |
+| 規則說明 | ▪ [GRAND] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [GRAND]。 | ▪ [GRAND] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [GRAND] WILL BE UNLOCKED. |
+| 規則說明 | ▪ [MAJOR] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [MAJOR]。 | ▪ [MAJOR] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [MAJOR] WILL BE UNLOCKED. |
+| 規則說明 | ▪ [MINOR] 為紅利彩金，依照投注選項改變。 | ▪ [MINOR] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
+| 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
+| 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
+  </script>
+  <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;   // 倍數由盤面上方的倍數條顯示</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-08 17:15"; window.DEMOGAME_TUNING_CODE = "G5NHRY";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "Slot Test 3（roadmap 試玩 Demo）；數學對標 PG 賞金大對決", expect: "連消把倍數從 x1 推到 x10，金框符號變百搭，超級百搭打開特色框（BG x10～x1000、FG x20～x1000）。", changes: [
+    "6 輪 3／4／5／5／4／3 共 3600 Ways，連消原地補牌。",
+    "連消倍數：主遊戲 x1 → x2 → x3 → x5 → x10、FG x2 → x4 → x6 → x10，x10 框就是特色框。",
+    "第 3～4 輪一般符號全部帶金框，中獎變百搭，少數變超級百搭（一個畫面最多 1 個）推進特色框（BG x10～x1000／FG x20～x1000），之後連消改乘特色框。",
+    "3／4／5 顆小丑進 FG 8／10／12 局：開場特色框 x20、整場累積，保證至少 x40。",
+    "Buy Feature 為 50 倍押注。"
+  ] };</script>
+  <script>window.DEMOGAME_PHONE_TOP = ["#ladder"];   // 手機版：連消倍數條移到盤面正上方</script>
+  <script src="../../../共用資料/demogame_common.js?v=20261207-105221"></script>
+  <script>window.pcBindCommonControls();</script>
+</body>
+</html>

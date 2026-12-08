@@ -121,8 +121,8 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="catalog.js?v=20261207d"></script>
-<script src="assets/app.js?v=20261208a"></script>
+<script src="assets/catalog.js?v=20261208a"></script>
+<script src="assets/app.js?v=20261208b"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -147,7 +147,9 @@
     });
   }
   function byDateDesc(a, b) {
-    return String(b.date || "").localeCompare(String(a.date || "")) ||
+    // 置頂（pinned）永遠排最前，見 app.js EXTERNAL_PIN
+    return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
+           String(b.date || "").localeCompare(String(a.date || "")) ||
            String(a.title || "").localeCompare(String(b.title || ""));
   }
   function matches(o, q) { return !q || Omni.haystackOf(o).indexOf(q) !== -1; }
@@ -260,7 +262,7 @@
     var e = Omni.esc, hero = list[0], rest = list.slice(1);
     var shown = q ? rest : rest.slice(0, 5), extra = rest.length - shown.length;
     var heroHtml = '<a class="feat-hero" href="' + e(hero.url) + '">' +
-      '<span class="fh-lab">最新' + ((hero.tag || hero.game) ? "・" + e(shortTag(hero.tag || hero.game)) : "") + '</span>' +
+      '<span class="fh-lab">' + (hero.pinned ? "置頂" : "最新") + ((hero.tag || hero.game) ? "・" + e(shortTag(hero.tag || hero.game)) : "") + '</span>' +
       '<b>' + e(hero.title) + '</b>' + (hero.desc ? '<p>' + e(hero.desc) + '</p>' : '') +
       (hero.date ? '<span class="fh-date">更新 ' + e(hero.date) + '</span>' : '') + '</a>';
     var rows = shown.map(function (it) {

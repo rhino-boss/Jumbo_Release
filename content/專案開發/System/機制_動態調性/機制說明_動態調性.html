@@ -1,0 +1,936 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動態調性</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+
+<style>
+  :root {
+    --ground:      #F6F8F9;
+    --surface:     #FFFFFF;
+    --surface-alt: #EFF3F4;
+    --ink:         #141B20;
+    --ink-mid:     #47555F;
+    --ink-soft:    #6D7C87;
+    --line:        #DCE3E7;
+    --line-soft:   #E8EDEF;
+    --accent:      #0C7480;
+    --accent-deep: #08525B;
+    --accent-soft: #E0EFF0;
+    --warn:        #9A6208;
+    --warn-soft:   #FBF0DC;
+    --danger:      #A63B3B;
+    --danger-soft: #F8E7E7;
+    --ok:          #3A7350;
+    --ok-soft:     #E3F0E7;
+
+    --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+    --sans:  "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    --mono:  "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0E1418;
+      --surface:     #151D22;
+      --surface-alt: #1B252B;
+      --ink:         #E3E9EC;
+      --ink-mid:     #A3B0B9;
+      --ink-soft:    #7D8B95;
+      --line:        #27333A;
+      --line-soft:   #1F2A31;
+      --accent:      #4CBDC9;
+      --accent-deep: #7FD6DF;
+      --accent-soft: #113038;
+      --warn:        #D6A253;
+      --warn-soft:   #33280F;
+      --danger:      #D68282;
+      --danger-soft: #351D1D;
+      --ok:          #74B48C;
+      --ok-soft:     #16301F;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #0E1418;
+    --surface:     #151D22;
+    --surface-alt: #1B252B;
+    --ink:         #E3E9EC;
+    --ink-mid:     #A3B0B9;
+    --ink-soft:    #7D8B95;
+    --line:        #27333A;
+    --line-soft:   #1F2A31;
+    --accent:      #4CBDC9;
+    --accent-deep: #7FD6DF;
+    --accent-soft: #113038;
+    --warn:        #D6A253;
+    --warn-soft:   #33280F;
+    --danger:      #D68282;
+    --danger-soft: #351D1D;
+    --ok:          #74B48C;
+    --ok-soft:     #16301F;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 clamp(1.1rem, 4vw, 2.5rem) 6rem;
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--line);
+    padding: clamp(2.5rem, 6vw, 4rem) 0 clamp(2rem, 4vw, 2.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.1rem;
+  }
+  .eyebrow b { color: var(--accent); font-weight: 500; }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 5.2vw, 3.1rem);
+    line-height: 1.2;
+    letter-spacing: .01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .standfirst {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--ink-mid);
+    font-size: 1.02rem;
+  }
+
+  /* the thesis: the RTP equation */
+  .equation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .55rem 1rem;
+    padding: 1.4rem 1.6rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+  }
+  .eq-term { display: flex; flex-direction: column; gap: .15rem; }
+  .eq-num {
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 3.6vw, 2rem);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .eq-num.is-accent { color: var(--accent); }
+  .eq-label {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .eq-op {
+    font-family: var(--serif);
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    color: var(--ink-soft);
+    line-height: 1;
+    position: relative;
+    top: -.15rem;
+  }
+
+  /* ---------- side nav ---------- */
+
+  nav.toc {
+    position: sticky;
+    top: 2rem;
+    font-size: .86rem;
+    line-height: 1.5;
+    border-left: 1px solid var(--line);
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+  nav.toc .toc-head {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: .3rem;
+  }
+  nav.toc a {
+    color: var(--ink-mid);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    width: fit-content;
+  }
+  nav.toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  nav.toc a.sub { padding-left: .85rem; font-size: .8rem; color: var(--ink-soft); }
+  nav.toc .toc-part {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .1em;
+    color: var(--accent);
+    margin-top: .5rem;
+  }
+  .part {
+    margin-top: clamp(2.2rem, 4vw, 3rem);
+    padding: .45rem .8rem;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    font-family: var(--mono);
+    font-size: .82rem;
+    letter-spacing: .06em;
+    color: var(--accent-deep);
+  }
+  main > .part:first-child { margin-top: 0; }
+  nav.toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- body ---------- */
+
+  main { min-width: 0; max-width: 74ch; }
+
+  section { padding-top: clamp(1.5rem, 3vw, 2.1rem); scroll-margin-top: 1.5rem; }
+  section > * + * { margin-top: .6rem; }
+
+  /* tables & formula blocks: fixed breathing room against surrounding text */
+  section > .table-wrap,
+  section > .table-wrap + *,
+  section > .formula,
+  section > .formula + * { margin-top: .85rem; }
+  .gate-body .table-wrap { margin: .3rem 0; }
+
+  /* headings: clear separation from their body text, more above than below */
+  section > h2 + * { margin-top: .85rem; }
+  section > * + h3 { margin-top: 1.05rem; }
+  section > h3 + * { margin-top: .65rem; }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.45rem, 3.2vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0;
+    text-wrap: balance;
+    display: flex;
+    align-items: baseline;
+    gap: .7rem;
+  }
+  h2 .sec {
+    font-family: var(--mono);
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: .04em;
+    position: relative;
+    top: -.2rem;
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-size: 1.06rem;
+    font-weight: 700;
+    margin: 0;
+    padding-top: .3rem;
+    letter-spacing: .01em;
+    text-wrap: balance;
+  }
+  h3 .sec {
+    font-family: var(--mono);
+    font-size: .78rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin-right: .5rem;
+  }
+
+  p { margin: 0; max-width: 68ch; }
+
+  ul, ol { margin: 0; padding-left: 1.35rem; display: flex; flex-direction: column; gap: .4rem; max-width: 68ch; }
+  li::marker { color: var(--ink-soft); }
+
+  code {
+    font-family: var(--mono);
+    font-size: .88em;
+    background: var(--surface-alt);
+    padding: .1em .38em;
+    border-radius: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  strong { font-weight: 700; }
+
+  .formula {
+    font-family: var(--mono);
+    font-size: .9rem;
+    line-height: 1.9;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .formula .c { color: var(--ink-soft); }
+
+  /* ---------- tables ---------- */
+
+  .table-wrap::-webkit-scrollbar { display: none; }
+  .table-wrap {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--surface);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    text-align: left;
+    padding: .62rem .85rem;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+  }
+  thead th {
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 500;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.key { font-weight: 500; white-space: nowrap; }
+  tr.hot td { color: var(--danger); font-weight: 600; }
+  td.up { color: var(--danger); font-weight: 600; }
+
+  /* ---------- callouts ---------- */
+
+  .note {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 2px;
+    padding: .95rem 1.15rem;
+    font-size: .92rem;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+  }
+  .note.warn   { border-left-color: var(--warn);   background: var(--warn-soft); }
+  .note .tag {
+    font-family: var(--mono);
+    font-size: .67rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+  .note.warn .tag { color: var(--warn); }
+  .note p, .note ul { max-width: none; font-size: .92rem; }
+
+  /* ---------- gate flow ---------- */
+
+  .flow { display: flex; flex-direction: column; gap: 0; }
+  .gate {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+  .gate-rail { display: flex; flex-direction: column; align-items: center; }
+  .gate-dot {
+    width: 2.2rem; height: 2.2rem;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: var(--mono);
+    font-size: .82rem;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    flex: none;
+  }
+  .gate-line { flex: 1; width: 1px; background: var(--line); min-height: .9rem; }
+  .gate:last-child .gate-line { background: transparent; }
+  .gate-body { padding-bottom: .75rem; display: flex; flex-direction: column; gap: .3rem; }
+  .gate-title { font-weight: 700; font-size: .98rem; padding-top: .28rem; }
+  .gate-body p { font-size: .92rem; color: var(--ink-mid); }
+
+  .branch {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    border-left: 2px solid var(--line);
+    padding-left: .85rem;
+  }
+  .branch-row { display: flex; gap: .6rem; align-items: baseline; font-size: .9rem; }
+  .pill {
+    font-family: var(--mono);
+    font-size: .66rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .12rem .45rem;
+    border-radius: 2px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex: none;
+  }
+  .pill.ok     { background: var(--ok-soft);     color: var(--ok);     }
+  .pill.stop   { background: var(--danger-soft); color: var(--danger); }
+  .pill.check  { background: var(--warn-soft);   color: var(--warn);   }
+
+  /* ---------- timeline ---------- */
+
+  .timeline { display: flex; flex-direction: column; }
+  .phase {
+    display: grid;
+    grid-template-columns: 5.5rem 1.6rem minmax(0, 1fr);
+    gap: 0 .9rem;
+  }
+  .phase-spins {
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-align: right;
+    padding-top: .55rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .phase-rail { display: flex; flex-direction: column; align-items: center; }
+  .phase-mark {
+    width: .7rem; height: .7rem;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: .95rem;
+    flex: none;
+  }
+  .phase.is-newbie .phase-mark { background: var(--surface); border: 2px solid var(--accent); }
+  .phase-line { flex: 1; width: 1px; background: var(--line); }
+  .phase:last-child .phase-line { background: transparent; }
+  .phase-body { padding: .25rem 0 .75rem; display: flex; flex-direction: column; gap: .2rem; }
+  .phase-detail {
+    margin-top: .35rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--surface);
+    max-width: 68ch;
+  }
+  .phase-detail summary {
+    cursor: pointer;
+    padding: .4rem .8rem;
+    font-size: .88rem;
+    color: var(--ink-mid);
+    font-weight: 500;
+    user-select: none;
+  }
+  .phase-detail summary:hover { color: var(--accent); }
+  .phase-detail summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .phase-detail[open] summary { border-bottom: 1px solid var(--line-soft); }
+  .phase-detail ul {
+    padding: .55rem 1rem .65rem 2rem;
+    font-size: .88rem;
+    color: var(--ink-mid);
+    gap: .3rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .phase-name { font-weight: 700; font-size: 1rem; display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+  .phase-rtp {
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--ink-soft);
+    letter-spacing: .04em;
+    font-weight: 400;
+  }
+  .phase-body p { font-size: .92rem; color: var(--ink-mid); }
+
+  /* ---------- step list ---------- */
+
+  ol.steps { list-style: none; padding: 0; counter-reset: s; gap: .65rem; }
+  ol.steps li {
+    counter-increment: s;
+    position: relative;
+    padding-left: 2.5rem;
+    font-size: .93rem;
+  }
+  ol.steps li::before {
+    content: counter(s);
+    position: absolute;
+    left: 0;
+    top: .12rem;
+    width: 1.75rem;
+    height: 1.4rem;
+    font-family: var(--mono);
+    font-size: .74rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 2px;
+    display: grid;
+    place-items: center;
+  }
+
+  /* ---------- pending block ---------- */
+
+  .pending {
+    border: 1px dashed var(--line);
+    border-radius: 2px;
+    background: var(--surface);
+    padding: 1.3rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+  }
+  .pending-head {
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  footer {
+    grid-column: 1 / -1;
+    margin-top: 4.5rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: .74rem;
+    letter-spacing: .05em;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.5rem;
+  }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    nav.toc {
+      position: static;
+      border-left: none;
+      border-bottom: 1px solid var(--line);
+      padding: 0 0 1.4rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+      gap: .45rem 1rem;
+      margin-top: 2rem;
+    }
+    nav.toc .toc-head { grid-column: 1 / -1; margin-bottom: 0; }
+    nav.toc a.sub { display: none; }
+    main { max-width: none; }
+    .phase { grid-template-columns: 4.2rem 1.4rem minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+
+  /* inline bar charts */
+  .bars { display: grid; grid-template-columns: max-content minmax(8rem, 1fr) max-content max-content; gap: .35rem .75rem; align-items: center; font-size: .92rem; }
+  .bars .h { font-size: .78rem; color: var(--ink-soft); }
+  .bars .lab { font-weight: 500; white-space: nowrap; }
+  .bars .track { position: relative; height: 14px; }
+  .bars .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--ink-soft); }
+  .bars .bar.hot { background: var(--danger); }
+  .bars .bar.key { background: var(--accent); }
+  .bars .v { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .bars .row-hit { display: contents; }
+  .bars .row-hit:hover > * { background: var(--surface-alt); }
+  .chart { border: 1px solid var(--line); background: var(--surface); padding: .9rem 1rem; border-radius: 2px; overflow-x: auto; scrollbar-width: none; }
+  .chart::-webkit-scrollbar { display: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .8rem; color: var(--ink-mid); margin-top: .6rem; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+  /* heatmap */
+  table.heat td.num { font-variant-numeric: tabular-nums; }
+  table.heat td.c { text-align: center; }
+  /* flowchart */
+  .flow { display: flex; flex-direction: column; align-items: flex-start; }
+  .flow .row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .flow .box { border: 1px solid var(--line); background: var(--surface); padding: .5rem .85rem; border-radius: 2px; max-width: 100%; }
+  .flow .box.q { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .flow .box.ok { border-color: var(--accent); border-width: 2px; font-weight: 600; }
+  .flow .box.no { color: var(--ink-mid); font-size: .9rem; border-style: dashed; }
+  .flow .arr { color: var(--ink-soft); font-size: .85rem; padding: .15rem 0 .15rem 1.1rem; }
+  .flow .side { color: var(--ink-soft); font-size: .85rem; white-space: nowrap; }
+  .flow .split { display: flex; gap: .6rem; flex-wrap: wrap; }
+</style>
+
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <span>iGaming 機制說明</span>
+      <span><b>動態調性 · 正式報告</b></span>
+      <span>討論中</span>
+      <span>2026-11-27</span>
+    </div>
+    <h1>動態調性</h1>
+    <p class="standfirst">玩家覺得枯燥時，換一張 RTP 相同、調性不同的數學，不增加 RTP，只改變玩起來的感覺。報告另外整理卡片系統怎麼抽腳本，以及 Mini game 彩金怎麼更好中。</p>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-head">目錄</div>
+    <div class="toc-part">主題一 · 動態調性</div>
+    <a href="#timing">§1 時機／目標</a>
+    <a class="sub" href="#timing-boring">1.1 玩家覺得枯燥</a>
+    <a href="#data">§2 數據</a>
+    <a class="sub" href="#data-base">2.1 前提：RTP 低本來就會走</a>
+    <a class="sub" href="#data-nohit">2.2 連續不得分</a>
+    <a class="sub" href="#data-flat">2.3 玩得很平</a>
+    <a class="sub" href="#data-win">2.4 換上的表要多給哪種獎</a>
+    <a class="sub" href="#data-sum">2.5 結論：什麼時候換、換什麼</a>
+    <a href="#method">§3 作法</a>
+    <a class="sub" href="#method-table">3.1 換上的數學</a>
+    <a class="sub" href="#method-rule">3.2 原則</a>
+    <a class="sub" href="#method-fg">3.3 連續不進 FG：直接給 FG</a>
+    <div class="toc-part">主題二 · 卡片系統</div>
+    <a href="#card">§4 卡片系統怎麼抽</a>
+    <a class="sub" href="#card-flow">4.1 抽卡流程</a>
+    <a class="sub" href="#card-type">4.2 卡片種類</a>
+    <a class="sub" href="#card-why">4.3 優點（跟 Lookup Table 比較）</a>
+    <div class="toc-part">主題三 · Mini game 彩金</div>
+    <a href="#jp">§5 Mini game 彩金</a>
+    <a class="sub" href="#jp-now">5.1 現況</a>
+    <a class="sub" href="#jp-way">5.2 兩個方向</a>
+    <div class="toc-part">共用</div>
+    <a href="#log">§6 討論紀錄</a>
+  </nav>
+
+  <main>
+
+    <div class="part">主題一 · 動態調性</div>
+    <section id="timing">
+      <h2><span class="sec">§1</span>時機／目標</h2>
+      <p>先決定什麼時候換表：玩家覺得枯燥時，換一張調性不同的表來<strong>改善體驗</strong>。</p>
+
+      <h3 id="timing-boring"><span class="sec">1.1</span>玩家覺得枯燥</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>時機</th><th>玩家感受</th><th>玩家可能會想拿到什麼</th><th class="num">可用</th></tr></thead>
+          <tbody>
+            <tr><td class="key">連續不得分</td><td>一直沒中</td><td>趕快中獎，看到中獎演出</td><td class="num">✓</td></tr>
+            <tr><td class="key">連續不進 FG</td><td>等不到 FG，沒有期待感</td><td>進一次 FG</td><td class="num"></td></tr>
+            <tr><td class="key">連續 FG 太爛（10× 以下）</td><td>進了 FG 也沒拿到東西</td><td>一次有收穫的 FG</td><td class="num"></td></tr>
+            <tr><td class="key">RTP 下滑速度太快</td><td>輸得很快</td><td>把輸掉的拉回一些</td><td class="num"></td></tr>
+            <tr><td class="key">玩得很平、沒有起伏</td><td>節奏平淡、沒有高潮</td><td>一次大倍數、有高潮</td><td class="num">✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>可用＝線上數據顯示在相同 RTP 下，這個狀況會讓玩家比較容易離場（§2）。</p>
+    </section>
+
+    <section id="data">
+      <h2><span class="sec">§2</span>數據</h2>
+      <p>數據組線上分析：彩罐熱舞 1000，2026-10-20～11-16（28 天），玩家抽樣 1/16，老手、近 50 轉 Normal Bet ≥ 95%。每場每 10 轉檢查一次（共 1,310 萬個檢查點），看接下來 10 轉內有沒有離場。</p>
+      <p><strong>離場倍數</strong>＝有這個狀況的人，離場機率是同 RTP、沒有這個狀況的人的幾倍（換的表 RTP 一樣，所以只跟 RTP 差不多的人比）。紅字＝≥ 1.3 倍。</p>
+
+      <h3 id="data-base"><span class="sec">2.1</span>前提：RTP 低本來就會走</h3>
+      <div class="table-wrap" style="width:fit-content;max-width:100%">
+        <table>
+          <thead><tr><th>近 50 轉 RTP</th><th class="num">離場率</th><th class="num">占所有離場</th></tr></thead>
+          <tbody>
+            <tr><td class="key">&lt; 30%</td><td class="num">11.4%</td><td class="num">24%</td></tr>
+            <tr><td class="key">30～60%</td><td class="num">8.6%</td><td class="num">40%</td></tr>
+            <tr><td class="key">60～80%</td><td class="num">5.9%</td><td class="num">15%</td></tr>
+            <tr><td class="key">80～100%</td><td class="num">3.8%</td><td class="num">7%</td></tr>
+            <tr><td class="key">100～130%</td><td class="num">2.4%</td><td class="num">4%</td></tr>
+            <tr><td class="key">≥ 130%</td><td class="num">2.4%</td><td class="num">9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>RTP &lt; 60% 占 <strong>64% 的離場</strong>；餘額不到 5 注的人 76% 會走。</li>
+        <li>這兩群是輸錢、沒錢造成的，<strong>換同 RTP 的表救不了</strong>。</li>
+      </ul>
+
+      <h3 id="data-nohit"><span class="sec">2.2</span>連續不得分（連續沒中 ≥ 1×）</h3>
+      <div class="table-wrap" style="width:fit-content;max-width:100%">
+        <table>
+          <thead><tr><th>近 50 轉 RTP</th><th class="num">0～4 轉</th><th class="num">5～9 轉</th><th class="num">10～14 轉</th><th class="num">15～19 轉</th><th class="num">20～29 轉</th><th class="num">≥ 30 轉</th></tr></thead>
+          <tbody>
+            <tr><td class="key">&lt; 30%</td><td class="num">0.88</td><td class="num">1.05</td><td class="num">0.95</td><td class="num">1.08</td><td class="num">1.08</td><td class="num">1.07</td></tr>
+            <tr><td class="key">30～60%</td><td class="num">0.76</td><td class="num">1.13</td><td class="num">1.20</td><td class="num">1.22</td><td class="num">1.23</td><td class="num">1.16</td></tr>
+            <tr><td class="key">60～80%</td><td class="num">0.70</td><td class="num">1.14</td><td class="num up">1.31</td><td class="num up">1.42</td><td class="num up">1.51</td><td class="num up">1.51</td></tr>
+            <tr><td class="key">80～100%</td><td class="num">0.70</td><td class="num">1.15</td><td class="num up">1.31</td><td class="num up">1.47</td><td class="num up">1.62</td><td class="num up">1.70</td></tr>
+            <tr><td class="key">100～130%</td><td class="num">0.77</td><td class="num">1.10</td><td class="num">1.25</td><td class="num up">1.39</td><td class="num up">1.53</td><td class="num up">1.64</td></tr>
+            <tr><td class="key">≥ 130%</td><td class="num">0.77</td><td class="num">1.12</td><td class="num">1.26</td><td class="num up">1.36</td><td class="num up">1.56</td><td class="num">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>RTP ≥ 60%：連續越久越會走</strong>，≥ 20 轉約 1.5～1.7 倍。</li>
+        <li>RTP 30～60% 約 1.2 倍；&lt; 30% 沒差。</li>
+      </ul>
+
+      <h3 id="data-flat"><span class="sec">2.3</span>玩得很平</h3>
+      <p>起伏＝近 50 轉 BG（不含 FG）每轉倍數的標準差，由平到起伏分五組，各占 20%；「最大約」是那組最大一把大約幾倍。</p>
+      <div class="table-wrap" style="width:fit-content;max-width:100%">
+        <table>
+          <thead><tr><th>近 50 轉 RTP</th><th class="num">最平<br>標準差 ≤ 0.93<br>最大約 3×</th><th class="num">第 2 組<br>0.93～1.46<br>最大約 6×</th><th class="num">第 3 組<br>1.46～2.28<br>最大約 10×</th><th class="num">第 4 組<br>2.28～3.42<br>最大約 17×</th><th class="num">最起伏<br>&gt; 3.42<br>最大約 31×</th></tr></thead>
+          <tbody>
+            <tr><td class="key">&lt; 30%</td><td class="num">0.90</td><td class="num">1.01</td><td class="num">1.11</td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td class="key">30～60%</td><td class="num">1.01</td><td class="num">1.01</td><td class="num">0.99</td><td class="num">0.91</td><td class="num">0.93</td></tr>
+            <tr><td class="key">60～80%</td><td class="num">1.10</td><td class="num">1.07</td><td class="num">1.03</td><td class="num">0.92</td><td class="num">0.94</td></tr>
+            <tr><td class="key">80～100%</td><td class="num">1.28</td><td class="num">1.22</td><td class="num">1.05</td><td class="num">0.90</td><td class="num">0.96</td></tr>
+            <tr><td class="key">100～130%</td><td class="num up">1.60</td><td class="num up">1.36</td><td class="num">1.16</td><td class="num">0.89</td><td class="num">0.83</td></tr>
+            <tr><td class="key">≥ 130%</td><td class="num up">1.53</td><td class="num">1.29</td><td class="num">1.19</td><td class="num">1.03</td><td class="num">0.70</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>RTP 越高，越平越會走</strong>：RTP 100～130% 最平那組 1.60 倍。</li>
+        <li>RTP &lt; 60% 各組都接近 1，看不出差別。</li>
+      </ul>
+
+      <h3 id="data-win"><span class="sec">2.4</span>換上的表要多給哪種獎</h3>
+      <p>跟「接下來 5 轉都沒中 ≥ 1×」的人比（離場率 7.1%），第 6～15 轉的離場倍數；多玩轉數是全部玩家。</p>
+      <div class="table-wrap" style="width:fit-content;max-width:100%">
+        <table>
+          <thead><tr><th>接下來 5 轉內最大中獎</th><th class="num">離場倍數</th><th class="num">多玩轉數</th></tr></thead>
+          <tbody>
+            <tr><td class="key">1～2×</td><td class="num">0.90</td><td class="num">+2</td></tr>
+            <tr><td class="key">2～3×</td><td class="num">0.80</td><td class="num">+5</td></tr>
+            <tr><td class="key">3～5×</td><td class="num">0.64</td><td class="num">+9</td></tr>
+            <tr><td class="key"><strong>5～7×</strong></td><td class="num"><strong>0.46</strong></td><td class="num">+14</td></tr>
+            <tr><td class="key"><strong>7～10×</strong></td><td class="num"><strong>0.30</strong></td><td class="num">+22</td></tr>
+            <tr><td class="key">10～20×</td><td class="num">0.25</td><td class="num">+35</td></tr>
+            <tr><td class="key">20～50×</td><td class="num">0.20</td><td class="num">+63</td></tr>
+            <tr><td class="key">≥ 50×</td><td class="num">0.26</td><td class="num">+105</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>5～10× 最划算</strong>：離場降到 0.30～0.46 倍；更大的獎效果加不多，1～2× 幾乎沒用。</li>
+        <li>RTP ≥ 100% 的人大獎效果變小（在贏的人本來就準備收手）。</li>
+        <li>錢快沒的人中獎特別有效，數字會偏高；實際效果要 A/B 確認。</li>
+      </ul>
+
+      <h3 id="data-sum"><span class="sec">2.5</span>結論：什麼時候換、換什麼</h3>
+      <div class="flow">
+        <div class="box">每 10 轉檢查一次</div>
+        <div class="arr">↓</div>
+        <div class="row"><div class="box q">近 50 轉 RTP ≥ 60%？</div><span class="side">否 →</span><div class="box no">不換表：輸錢、沒錢造成，換表救不了</div></div>
+        <div class="arr">↓ 是</div>
+        <div class="row"><div class="box q">連續不得分，或玩得很平？</div><span class="side">否 →</span><div class="box no">不換表</div></div>
+        <div class="arr">↓ 是</div>
+        <div class="box ok">換表 A／B／C：多給 5～10×，1～2× 的小獎挪過去</div>
+        <div class="arr">↓</div>
+        <div class="box">時機結束後換回原本的數學</div>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2><span class="sec">§3</span>作法</h2>
+
+      <h3 id="method-table"><span class="sec">3.1</span>換上的數學（倍率權重）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>數學</th><th>怎麼調</th></tr></thead>
+          <tbody>
+            <tr class="hot"><td class="key">表 A：BG 連續中獎</td><td>BG Hit Rate 50%，倍數上限降低到 100×</td></tr>
+            <tr class="hot"><td class="key">表 B：較深的連續中獎</td><td>比表 A 深，移除 0～1× 的中獎（中了就一定贏錢）</td></tr>
+            <tr class="hot"><td class="key">表 C：只有 5～10×</td><td>BG 中獎只落在 5×～10×</td></tr>
+            <tr><td class="key">表 D：FG 週期加強</td><td>BG RTP 減少、FG RTP 增加，提升 FG 週期（比較快進 FG）</td></tr>
+            <tr><td class="key">表 E：FG 強度加強</td><td>BG RTP 減少、FG RTP 增加，提升 FG 平均倍數</td></tr>
+            <tr><td class="key">表 F：沒有 FG</td><td>FG RTP 0%，RTP 全部放在 BG；BG 強化較有特色的倍數區間</td></tr>
+            <tr><td class="key">表 G：中高倍數加強</td><td>BG 10×～100× 的機率提升</td></tr>
+            <tr><td class="key">表 H：穩定 FG</td><td>BG、FG RTP 不變；FG 分數只會落在平均倍數上下兩個倍率區間</td></tr>
+            <tr><td class="key">表 I：調性較平的 FG</td><td>BG、FG RTP 不變；FG 倍數上限降低，低倍數出現率同步降低</td></tr>
+            <tr><td class="key">表 J：調性較深的 FG</td><td>BG、FG RTP 不變；FG 倍數上限提高、高倍數出現率提升，低倍數出現率同步提高</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>表 A 要注意：RTP 92% 又一半的轉都中，大部分中獎會小於押注（中了但其實還是輸），玩家是否覺得好玩要確認；表 B 拿掉 0～1×、表 C 只給 5～10×，就是為了避開這點。</li>
+      </ul>
+
+      <h3 id="method-rule"><span class="sec">3.2</span>原則</h3>
+      <ul>
+        <li><strong>所有數學的 RTP 都和原本的數學相同</strong>，只差在調性；時機結束後換回原本的數學。</li>
+        <li><strong>不花 RTP</strong>：老手救援是補錢，要從救援池出；動態調性只換分布、RTP 不變，不需要另外的預算。</li>
+        <li><strong>沒有期望值套利</strong>：每張數學的 RTP 相同，玩家不管被換到哪一張，每一轉的期望回報都一樣，刻意製造時機也拿不到更多 RTP。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>比較</th><th>老手救援</th><th>動態調性</th></tr></thead>
+          <tbody>
+            <tr><td class="key">做法</td><td>RTP 太低時，一把給大倍數</td><td>時機成立時，換一張調性不同的數學</td></tr>
+            <tr><td class="key">RTP</td><td>增加（救援池每轉提撥 1%）</td><td>不變</td></tr>
+            <tr><td class="key">玩家感受</td><td>一把直接拉回</td><td>接下來一段時間比較好玩</td></tr>
+            <tr><td class="key">期望值套利</td><td>要防（押注檢查、換模式）</td><td>同 RTP，沒有期望值套利</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>兩者可以互補：動態調性先改善過程，RTP 真的掉太低時再由老手救援補。這也呼應系統機制筆記裡「救援形式改成一段好玩的過程（換表）」的想法。</p>
+
+      <h3 id="method-fg"><span class="sec">3.3</span>連續不進 FG：直接給 FG</h3>
+      <ul>
+        <li>玩家一直沒進 FG 時，比較直接的作法是直接給 FG，或換成 FG 中獎率高的表（表 D）。</li>
+        <li><strong>成本更低</strong>：表 D 的 RTP 跟原本相同，只是把 BG 的 RTP 挪到 FG，不像補分要另外花 RTP。</li>
+        <li><strong>效果明顯</strong>：可以做出短時間內一直進 FG 的效果，玩家有感。</li>
+      </ul>
+    </section>
+
+    <div class="part">主題二 · 卡片系統</div>
+    <section id="card">
+      <h2><span class="sec">§4</span>卡片系統怎麼抽</h2>
+      <p>卡片系統（Card System）<strong>先決定結果（倍數），再決定內容（盤面）</strong>：每一轉先抽一張卡（腳本）決定這局落在哪個倍數區間，再用原本的輪帶、判獎產生盤面，符合卡片條件才接受，不符就重跑。它不改輪帶、賠率表、FG 局數或演出。</p>
+
+      <h3 id="card-flow"><span class="sec">4.1</span>抽卡流程</h3>
+      <div class="flow">
+        <div class="box">判斷玩家階段</div>
+        <div class="arr">↓</div>
+        <div class="split"><div class="box">Newbie：用 Newbie 卡組</div><div class="box">Oldhand 依押注選檔：小 Bet（&lt; $2）94 檔、中 Bet（$2～$100）92 檔、大 Bet（&gt; $100）92_Bet100 檔</div></div>
+        <div class="arr">↓</div>
+        <div class="box">依押注模式（NB、EB、BF、SF）選卡組，依權重抽一張卡</div>
+        <div class="arr">↓</div>
+        <div class="box">用自然機率產生整局結果</div>
+        <div class="arr">↓</div>
+        <div class="row"><div class="box q">符合卡片條件？</div><span class="side">否 →</span><div class="box no">重跑，<strong>卡片不換</strong>；最多 10,000 次，超過保留最後一次結果</div></div>
+        <div class="arr">↓ 是</div>
+        <div class="box ok">接受這局結果</div>
+      </div>
+
+      <h3 id="card-type"><span class="sec">4.2</span>卡片種類</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>卡片</th><th>接受條件</th></tr></thead>
+          <tbody>
+            <tr><td class="key">倍率區間卡</td><td>整局倍數落在 (min, max]，例：(15, 20] 不含 15×、含 20×</td></tr>
+            <tr><td class="key">FG 卡</td><td>這一轉觸發 FG，而且觸發那一轉的 BG 得分不超過 BG 卡組的最高區間</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>卡組</th><th>內容</th></tr></thead>
+          <tbody>
+            <tr><td class="key">BG 卡組</td><td>64 張倍率區間卡＋1 張 FG 卡</td></tr>
+            <tr><td class="key">FG 卡組</td><td>64 張倍率區間卡；進 FG 後另外抽一張，決定整場 FG 的倍數</td></tr>
+            <tr><td class="key">EB、BF、SF</td><td>各自一組卡組</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="card-why"><span class="sec">4.3</span>優點（跟 Lookup Table 比較）</h3>
+      <p>Lookup Table＝事先產生好一批盤面存起來，每一轉從表裡挑一個。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>比較</th><th>卡片系統</th><th>Lookup Table</th></tr></thead>
+          <tbody>
+            <tr><td class="key">儲存容量</td><td>只存卡片權重，容量小</td><td>要存大量盤面；遊戲多、每款容量都大，系統負擔大</td></tr>
+            <tr><td class="key">結果重複</td><td>盤面每次即時產生，結果隨機</td><td>盤面數量有限，線上玩家多又有排行榜，容易被看出相同腳本</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <div class="part">主題三 · Mini game 彩金</div>
+    <section id="jp">
+      <h2><span class="sec">§5</span>Mini game 彩金</h2>
+      <p>目標：讓彩金好中一點，增加玩家點進 Mini game 的機率。</p>
+
+      <h3 id="jp-now"><span class="sec">5.1</span>現況</h3>
+      <ul>
+        <li>目前 Jackpot 約 <strong>700 場</strong>才中一次，玩家很少有機會進 Mini game。</li>
+        <li>MINI、MINOR 是固定倍數（目前 Mini 10×、Minor 50×）。</li>
+        <li>中獎頻率 ≈ 彩金 RTP ÷ 平均彩金倍數：RTP 不變時，獎變小就比較常中；獎不變時，要提高 RTP 占比才會比較常中。</li>
+      </ul>
+
+      <h3 id="jp-way"><span class="sec">5.2</span>兩個方向</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方向</th><th>作法</th><th>效果</th><th>代價</th></tr></thead>
+          <tbody>
+            <tr><td class="key">A. 提高彩金 RTP 占比</td><td>總 RTP 不變，從 BG、FG 挪一部分 RTP 給彩金</td><td>彩金 RTP 加倍，頻率也加倍（700 場 → 約 350 場）</td><td>BG、FG 的 RTP 變少，要重新配</td></tr>
+            <tr><td class="key">B. 押小的玩家調低 Mini、Minor</td><td>押小的玩家 Mini 不一定 10×、Minor 不一定 50×</td><td>RTP 不變下獎變小，中獎次數變多（例：Mini 10× 改 5×，Mini 次數加倍）</td><td>每次中的彩金變小</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="log">
+      <h2><span class="sec">§6</span>討論紀錄</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>日期</th><th>內容</th></tr></thead>
+          <tbody>
+            <tr><td class="key">2026-11-17</td><td>機制命名為「動態調性」；方向：連續沒進 FG 換低週期表、玩得很平換高波動表，所有數學 RTP 相同。整理設計理由、現有數據（倍數留存表、彩罐熱舞自然遊戲統計）與需要數據觀察的項目，準備跟老闆提案。</td></tr>
+            <tr><td class="key">2026-11-17</td><td>確定換上的數學有兩種：表 A（BG RTP 下降、提高進 FG 機率）、表 B（BG Hit Rate 下降、提高中高倍數中獎率）。可能換表的情境：連續不得分、連續不進 FG、RTP 下滑速度太快、連續 FG 太爛（10× 以下）。情境對應哪張表待確認。</td></tr>
+            <tr><td class="key">2026-11-17</td><td>換上的數學擴充為 5 張：表 A FG 加強、表 B 中高倍數加強、表 C 沒有 FG（FG RTP 0%）、表 D 連續中獎（Hit Rate 100%）、表 E 穩定 FG。情境新增「RTP 超過 100%」。初步對應：連續不得分→D、連續不進 FG→A、RTP 下滑太快→B、連續 FG 太爛→E、RTP 超過 100%→C 或 D（待確認）。</td></tr>
+            <tr><td class="key">2026-11-18</td><td>換上的數學改成 BG、FG 兩組。BG：表 A FG 加強（BG RTP 減少、FG 增加，強化週期與內容；適用體驗不錯的玩家）、表 B 沒有 FG（FG RTP 0%，BG 強化有特色的倍數區間；適用進 FG 特別多次的玩家）、表 C BG 連續中獎（Hit Rate 50%）、表 D 中高倍數加強。FG：表 A 正常 FG、表 B 穩定 FG（只落在平均倍數上下兩個區間）、表 C 調性平 FG（最高 200×）。情境對應改用新代號，新增「進 FG 特別多次」。</td></tr>
+            <tr><td class="key">2026-11-18</td><td>報告架構改成三段：先討論時機（玩家覺得枯燥、有操作空間），再討論作法（換上的數學、時機對應），最後討論能補上哪些數據佐證。新增時機「玩家體驗不錯」（對應 BG 表 A），「玩得很平」對應 BG 表 D 或 FG 表 C（待確認）。</td></tr>
+            <tr><td class="key">2026-11-18</td><td>「有操作空間」的時機定義為玩家對遊戲有信心：可以給比較深的遊戲調性，讓玩家更有機會拿到大獎、提升黏著度；因為有信心，體驗落空時離開的機率比較低。RTP 超過 100% 原本想降低波動，改為給比較深的調性。對應：體驗不錯→BG 表 A 或 FG 表 C、進 FG 特別多次→BG 表 B 或 FG 表 C、RTP 超過 100%→BG 表 D 或 FG 表 C（待確認）。</td></tr>
+            <tr><td class="key">2026-11-18</td><td>作法不分 BG、FG，換上的數學合成一組：表 A FG 加強、表 B 沒有 FG、表 C 連續中獎、表 D 中高倍數加強、表 E 穩定 FG（原 FG 表 B）、表 F 調性平 FG（原 FG 表 C）；原 FG 表 A 正常 FG 就是原本的數學，不列。對應表改用新代號。</td></tr>
+            <tr><td class="key">2026-11-18</td><td>換上的數學改為表 A～G：A FG 週期加強、B FG 強度加強（提升 FG 平均倍數）、C 沒有 FG、D BG 連續中獎（Hit Rate 50%、倍數上限 100×）、E 中高倍數加強（BG 10×～100× 機率提升）、F 穩定 FG、G 調性較平的 FG（上限降低、低倍數同步降低；BG、FG RTP 不變）。對應重排：不得分→D、不進 FG→A、FG 太爛→F 或 G、RTP 下滑→E、很平→E 或 B、體驗不錯→B 或 E、進 FG 多次→C 或 B、RTP 超過 100%→B 或 E（待確認）。</td></tr>
+            <tr><td class="key">2026-11-18</td><td>新增表 H 調性較深的 FG（BG、FG RTP 不變；FG 上限提高、高倍數變多，低倍數同步變多），跟表 G 相反。加進要拚大獎的時機：體驗不錯→B、E 或 H；進 FG 多次→C、B 或 H；RTP 超過 100%→B、E 或 H（待確認）。</td></tr>
+            <tr><td class="key">2026-11-18</td><td>拿掉時機「玩家體驗不錯」。有操作空間新增「一段時間內拿到過大倍數」：給中高倍數較多的調性（表 E），增加隔日留存；佐證是 §4.2 倍數留存表（拿到大倍數的人隔日留存較好）。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>整理上次會議討論，報告分成三個主題：一、目前卡片系統怎麼抽腳本（機制介紹）；二、Mini game 彩金（Jackpot 約 700 場中一次；方向 A 提高彩金 RTP 占比、方向 B 押小的玩家調低 Mini 10×、Minor 50×）；三、高低表（動態調性），新增「連續不進 FG 直接給 FG 或換 FG 中獎率高的表」：成本更低，也能做出短時間一直進 FG 的效果。原本的 §1～§5 改為 §3～§7。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>動態調性章節順序改為：時機／目標 → 數據 → 作法。3.1 玩家覺得枯燥加「可用」欄，勾選「連續不得分」「玩得很平」。新增 §4.6 數據組的線上離場分析（很平 1.39 倍、連續沒中 1.27 倍；連續不進 FG、FG 太爛、RTP 下滑都沒有讓玩家比較想走）。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>報告順序改為：主題一 動態調性 → 主題二 卡片系統 → 主題三 Mini game 彩金。拿掉時機「有操作空間」（一段時間內拿到過大倍數、進 FG 特別多次、RTP 超過 100%）；動態調性的數據先清空，之後再補；「跟動態調性的關係」移到動態調性作法 §3.5。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>表 D（BG 連續中獎）移到第一個並用紅色強調，新增兩個版本：B 版較深、移除 0～1× 的中獎；C 版中獎只有 5×～10×。Newbie FG 上限改為平均倍數上下兩個區間（≤ 120×），已寫進 OP 數學模型規範 §1.7.2。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>換上的數學重新編號：A BG 連續中獎、B 較深的連續中獎（移除 0～1×）、C 只有 5～10×（以上三張紅字）、D FG 週期加強、E FG 強度加強、F 沒有 FG、G 中高倍數加強、H 穩定 FG、I 調性較平的 FG、J 調性較深的 FG。對應：不得分→A、B 或 C；不進 FG→D；FG 太爛→H 或 I；RTP 下滑→G；很平→G 或 E。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>§2 數據補上數據組的重點報告（彩罐熱舞 1000，28 天，不設資格）：RTP &lt; 60% 占 64% 的離場、換表救不了；RTP ≥ 60% 時連續沒中越久、玩得越平越會走（約 1.5～1.7 倍）；換上的表多給 5～10× 最划算。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>拿掉「時機對應的數學」表（原 §3.2），原則、直接給 FG、用卡片系統換表改為 §3.2～§3.4。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>精簡報告：拿掉時機對應表、用卡片系統換表、倍數上限、待討論；2.5 結論與 4.1 抽卡流程改成流程圖；2.1 拿掉「占決策點」欄，2.3 表頭加標準差。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>卡片系統補充：先決定結果（倍數）再決定內容（盤面）；新增 4.3 跟 Lookup Table 比較的優點：儲存容量小（遊戲多時系統負擔小）、結果隨機（線上玩家多又有排行榜，Lookup Table 容易被看出相同腳本）。</td></tr>
+            <tr><td class="key">2026-11-26</td><td>2.4 拿掉「離場倍數（餘額 ≥ 20 注）」「發生比例」欄與「進 FG」列。</td></tr>
+            <tr><td class="key">2026-11-27</td><td>報告定為正式報告。會議結論：Bug 說動態調性可以先試試。其他建議：一、初次接觸我們遊戲的玩家，也可以換成容易發生某些情境的調性給他們玩；二、BF 保底 60%、SF 保底 80%。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>iGaming 機制說明 · 動態調性</span>
+    <span>2026-11-27</span>
+  </footer>
+
+</div>

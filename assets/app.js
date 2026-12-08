@@ -1,7 +1,8 @@
 /* ============================================================
    Omniplay — 共用資料載入與卡片渲染（index.html 與 all.html）
 
-   所有內容都從 rhino-boss/Jumbo 掃出來：
+   所有內容都從本 repo 的 content/ 掃出來（2026-12-08：rhino-boss/Jumbo 改私人，
+   要公開的檔由 tools/sync_content.py 從 工作區 同步到 content/，路徑與 工作區 相同）：
      Demogame  ← Slots/<代號_名稱>/
      遊戲發想   ← Slots/遊戲庫/遊戲發想/<遊戲名>/（沒有 Game ID 的發想中遊戲）
      克隆遊戲   ← Slots/遊戲庫/克隆遊戲/<遊戲名>/
@@ -22,9 +23,10 @@ window.Omni = (function () {
      2026-09-08：repo 拿掉了 Project/ 這一層，
      Project/Slots → Slots、Project/競品分析 → 競品分析。 */
   var OWNER = "rhino-boss";
-  var REPO = "Jumbo";
-  var SLOTS_PATH = "專案開發/Slots";       // 2026-11-06：Slots／System／專案需知 移到 專案開發/
-  var ANALYSIS_PATH = "其他任務/競品分析";   // 2026-12-08：競品分析 移到 其他任務/
+  var REPO = "Jumbo_Release";
+  var CONTENT = "content/";                // 2026-12-08：同步進來的公開檔都在 content/ 底下
+  var SLOTS_PATH = CONTENT + "專案開發/Slots";
+  var ANALYSIS_PATH = CONTENT + "其他任務/競品分析";
 
   var PAGES_BASE = "https://" + OWNER + ".github.io/" + REPO;
   var API_BASE = "https://api.github.com/repos/" + OWNER + "/" + REPO;
@@ -37,7 +39,7 @@ window.Omni = (function () {
   var COVER_BASE = PAGES_BASE + "/" + encPath(SLOTS_PATH + "/共用資料/遊戲資源");
   var ANALYSIS_API = API_BASE + "/contents/" + encPath(ANALYSIS_PATH);
   var ANALYSIS_BASE = PAGES_BASE + "/" + encPath(ANALYSIS_PATH);
-  var SPEC_PATH = "專案開發/專案需知";               // 規範文件（2026-11-06 移到 專案開發/）
+  var SPEC_PATH = CONTENT + "專案開發/專案需知";     // 規範網頁版
   var SPEC_API = API_BASE + "/contents/" + encPath(SPEC_PATH);
   var SPEC_URL = PAGES_BASE + "/" + encPath(SPEC_PATH) + "/igaming_specification.html";   // Slot 遊戲共用的開發規範
 
@@ -553,7 +555,9 @@ window.Omni = (function () {
   }
   /* 對外文件：EXTERNAL_PATH/<YYMMDD_主題>/*.html（由 _build_html.py 從同名 md 產生），一次 tree API 取回；
      列在「專案須知」、標「對外文件」，日期取資料夾開頭的 YYMMDD，新的排前面 */
-  var EXTERNAL_PATH = "專案開發/對外文件";
+  var EXTERNAL_PATH = CONTENT + "專案開發/對外文件";
+  // 2026-12-08 使用者：面試小抄常駐「其他」最前面（首頁大卡＋完整頁都排第一，標「置頂」）
+  var EXTERNAL_PIN = ["面試小抄"];
   function loadExternalDocs() {
     var ref = encodeURIComponent("main:" + EXTERNAL_PATH);
     return fetchJson(API_BASE + "/git/trees/" + ref + "?recursive=1").then(function (tree) {
@@ -568,6 +572,7 @@ window.Omni = (function () {
           url: PAGES_BASE + "/" + encPath(EXTERNAL_PATH + "/" + n.path) + "?v=" + n.sha.slice(0, 8),
           // 2026-11-11 使用者：對外文件資料夾裡的單頁標「其他」（與規範類的「對外文件」分開）
           cat: "spec", kind: "其他", game: "", desc: "對外文件（網頁版）", _path: EXTERNAL_PATH.split("/").pop() + "/" + n.path,
+          pinned: EXTERNAL_PIN.indexOf(name.replace(/\.html?$/i, "")) >= 0,
           date: d, tags: ["其他"], _order: 100 - (m ? +("" + m[1] + m[2] + m[3]) / 1e6 : 0)
         };
       });

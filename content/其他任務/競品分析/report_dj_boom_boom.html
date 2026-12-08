@@ -1,0 +1,824 @@
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>DJ Boom Boom 競品分析</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --surface:#fcfcfb; --panel:#ffffff; --panel-2:#f6f7f8;
+  --ink:#101418; --ink-2:#4a5462; --ink-3:#7d8794;
+  --rule:#e3e6ea; --grid:#edf0f3;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --bar:rgba(42,120,214,.16); --bar-hi:rgba(235,104,52,.20);
+  --font-sans:'IBM Plex Sans','Noto Sans TC',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    --surface:#1a1a19; --panel:#212223; --panel-2:#1e1f20;
+    --ink:#f3f3f1; --ink-2:#b4b8be; --ink-3:#868c95;
+    --rule:#33353a; --grid:#2a2c30;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+    --bar:rgba(57,135,229,.30); --bar-hi:rgba(217,89,38,.34);
+  }
+}
+:root[data-theme="dark"]{
+  --surface:#1a1a19; --panel:#212223; --panel-2:#1e1f20;
+  --ink:#f3f3f1; --ink-2:#b4b8be; --ink-3:#868c95;
+  --rule:#33353a; --grid:#2a2c30;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--surface); color:var(--ink);
+  font-family:var(--font-sans); font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px; margin:0 auto; padding:38px 22px 80px}
+header{display:flex; flex-direction:column; gap:9px; padding-bottom:20px}
+.eyebrow{font-family:var(--font-mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3)}
+h1{margin:0; font-size:32px; font-weight:600; letter-spacing:-.02em}
+.meta{margin:0; color:var(--ink-2); font-size:13.5px}
+.meta code{font-family:var(--font-mono); font-size:12.5px}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(146px,1fr)); gap:1px;
+  background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden; margin:18px 0 26px}
+.stat{background:var(--panel); padding:12px 15px; display:flex; flex-direction:column; gap:2px}
+.stat .k{font-size:11.5px; color:var(--ink-3); font-family:var(--font-mono); letter-spacing:.04em}
+.stat .v{font-family:var(--font-mono); font-size:19px; font-weight:500; font-variant-numeric:tabular-nums}
+.stat .n2{font-size:11.5px; color:var(--ink-3)}
+/* overflow-y 必須釘死：只設 overflow-x:auto 時 overflow-y 會算成 auto，
+   頁簽的 -1px margin 會製造 1px 垂直溢出 -> 冒出多餘滾動條 */
+.tabs{display:flex; gap:3px; border-bottom:1px solid var(--rule);
+  overflow-x:auto; overflow-y:hidden;
+  position:sticky; top:0; background:var(--surface); z-index:20; padding-top:6px}
+.tab{appearance:none; font:inherit; font-size:13.5px; color:var(--ink-2); cursor:pointer;
+  background:transparent; border:1px solid transparent; border-bottom:none; margin-bottom:-1px;
+  padding:9px 17px; border-radius:3px 3px 0 0; white-space:nowrap; transition:color .12s,background .12s}
+.tab:hover{color:var(--ink); background:var(--panel-2)}
+.tab[aria-selected="true"]{color:var(--s1); font-weight:600; background:var(--panel);
+  border-color:var(--rule); border-bottom-color:var(--panel)}
+.tab:focus-visible{outline:2px solid var(--s1); outline-offset:-2px}
+.panel{padding-top:26px}
+.panel[hidden]{display:none}
+h3{margin:32px 0 10px; font-size:17.5px; font-weight:600; letter-spacing:-.008em;
+  padding-bottom:6px; border-bottom:1px solid var(--rule)}
+.panel>h3:first-child{margin-top:0}
+h4{margin:24px 0 8px; font-size:14.5px; font-weight:600}
+p{margin:0 0 11px; max-width:82ch}
+p.cap{color:var(--ink-2); font-size:13.5px}
+ul,ol{margin:0 0 13px; padding-left:22px; max-width:82ch}
+li{margin:3px 0}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--panel-2);
+  border:1px solid var(--rule); border-radius:3px; padding:1px 4px}
+blockquote{margin:12px 0 16px; padding:10px 14px; background:var(--panel-2);
+  border-left:2px solid var(--s1); border-radius:0 3px 3px 0; color:var(--ink-2); font-size:13.5px; max-width:86ch}
+blockquote code{background:var(--panel)}
+strong{font-weight:600; color:var(--ink)}
+a{color:var(--s1)}
+.tbl-wrap{overflow-x:auto; overflow-y:hidden; border:1px solid var(--rule); border-radius:3px;
+  background:var(--panel); margin:0 0 18px}
+table{border-collapse:collapse; width:100%; font-size:13px}
+th,td{padding:7px 12px; text-align:left; border-bottom:1px solid var(--grid); vertical-align:top}
+th{background:var(--panel-2); color:var(--ink-2); font-weight:500; font-size:11.5px;
+  letter-spacing:.03em; white-space:nowrap}
+td.bar{background-repeat:no-repeat; background-position:left center;
+  background-size:var(--w,0) 72%; background-image:linear-gradient(var(--bc,var(--bar)),var(--bc,var(--bar)));
+  /* 限制在內容區：左右各留 padding 當欄間隔，相鄰欄的橫條才不會黏在一起 */
+  background-origin:content-box; background-clip:content-box}
+td.n,th.n{text-align:right; white-space:nowrap; font-family:var(--font-mono);
+  font-variant-numeric:tabular-nums; font-size:12px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--panel-2)}
+.axisfix{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 18px}
+.pill{font-family:var(--font-mono); font-size:11.5px; padding:3px 9px; border:1px solid var(--rule);
+  border-radius:100px; color:var(--ink-2); background:var(--panel)}
+.warn{font-family:var(--font-mono); font-size:12.5px; color:var(--ink-2);
+  border-left:2px solid var(--s1); padding:2px 0 2px 11px; margin:0 0 12px; max-width:none}
+.card{background:var(--panel); border:1px solid var(--rule); border-radius:3px; padding:16px 14px 8px; margin-bottom:20px}
+
+.legend{display:flex; flex-wrap:wrap; gap:16px; padding:0 4px 10px}
+.lg{display:flex; align-items:center; gap:7px; font-size:13px; color:var(--ink-2)}
+.sw{width:22px; height:3px; border-radius:2px; flex:none}
+.plot{position:relative; width:100%}
+svg{display:block; width:100%; height:auto; overflow:visible}
+.tip{position:absolute; pointer-events:none; opacity:0; transition:opacity .09s;
+  background:var(--panel); border:1px solid var(--rule); border-radius:3px; padding:8px 10px;
+  font-family:var(--font-mono); font-size:11.5px; line-height:1.55; box-shadow:0 5px 18px rgba(0,0,0,.13);
+  white-space:nowrap; z-index:5; font-variant-numeric:tabular-nums; color:var(--ink)}
+.tip b{font-weight:600; display:block; margin-bottom:3px}
+.tip .r{display:flex; justify-content:space-between; gap:14px}
+.tip .d{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/*tabs-drag*/.tabs{scrollbar-width:none;-ms-overflow-style:none;cursor:grab;user-select:none}.tabs::-webkit-scrollbar{display:none}.tabs.dragging{cursor:grabbing}.tabs.dragging .tab{pointer-events:none}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">FA CHAI · 競品分析</div>
+<h1>DJ Boom Boom</h1>
+<p class="meta">全報告指標取自 panalok 付費平台 16,819 局；倍率線型另附 Acewin 正式環境 9,967,024 局作對照</p>
+</header>
+<div class="stats"><div class="stat"><span class="k">Total RTP</span><span class="v">96.628%</span><span class="n2">16,819 轉 · panalok</span></div><div class="stat"><span class="k">BG RTP</span><span class="v">82.480%</span><span class="n2"></span></div><div class="stat"><span class="k">FG RTP</span><span class="v">14.148%</span><span class="n2">70 場</span></div><div class="stat"><span class="k">整局中獎率</span><span class="v">29.556%</span><span class="n2"></span></div><div class="stat"><span class="k">FG 週期</span><span class="v">1 / 240.3</span><span class="n2"></span></div><div class="stat"><span class="k">FG 平均倍數</span><span class="v">33.99x</span><span class="n2">每場</span></div><div class="stat"><span class="k">最大倍數</span><span class="v">234.15x</span><span class="n2">整局</span></div></div>
+<div aria-label="章節" class="tabs" role="tablist"><button aria-controls="panel-0" aria-selected="true" class="tab" id="tab-0" role="tab" tabindex="0">1. 資料說明</button><button aria-controls="panel-1" aria-selected="false" class="tab" id="tab-1" role="tab" tabindex="-1">2. 基本資料</button><button aria-controls="panel-2" aria-selected="false" class="tab" id="tab-2" role="tab" tabindex="-1">3. 共同指標</button><button aria-controls="panel-3" aria-selected="false" class="tab" id="tab-3" role="tab" tabindex="-1">4. 倍率線型</button><button aria-controls="panel-4" aria-selected="false" class="tab" id="tab-4" role="tab" tabindex="-1">5. 特殊指標</button><button aria-controls="panel-5" aria-selected="false" class="tab" id="tab-5" role="tab" tabindex="-1">6. 附錄</button></div>
+<div aria-labelledby="tab-0" class="panel" id="panel-0" role="tabpanel"><div class="card"><h3>1.1 檔案用途</h3><p><strong>本報告的所有指標一律以來源 A（panalok 付費平台）計算。</strong></p><p>來源 B（FA CHAI 官方試玩端）與來源 C（Acewin 平台紀錄）<strong>只作對照，不參與任何指標</strong>。</p><div class="tbl-wrap"><table><thead><tr><th>來源</th><th>類別</th><th>檔案</th><th>樣本</th><th>盤面</th><th>用途</th></tr></thead><tbody><tr><td><strong>A　panalok</strong>（主）</td><td>付費平台</td><td><code>遊玩資料\spin_responses_dj_boom_boom_nb_panalok_20261112_164337.xlsx</code></td><td>16,819 局</td><td>✅ 有</td><td>✅ 全報告指標</td></tr><tr><td>B　FA CHAI 官方試玩</td><td>試玩平台</td><td><code>遊玩資料\spin_responses_dj_boom_boom_nb_fc_20261107_031025.xlsx</code></td><td>100,000 局</td><td>✅ 有</td><td>📝 僅結構對照</td></tr><tr><td>└ 原始封包</td><td>試玩平台</td><td><code>遊玩資料\其他\bulk\..._fc_20261107_031025_w1~w5.jsonl</code></td><td>同上</td><td>✅ 完整</td><td>📝 盤面層查證</td></tr><tr><td>C　Acewin 平台紀錄</td><td>平台資料</td><td><code>平台相關\Acewin\Export_5G_FC.zip</code> → <code>FC_DjBoomBoom\*.csv</code></td><td>9,967,024 局</td><td>❌ 無</td><td>📊 僅倍率線型對照</td></tr></tbody></table></div></div>
+
+
+
+<div class="card"><h3>1.2 為什麼不能用試玩端的數值（必讀）</h3><p>來源 B 是 FA CHAI 官方試玩端，<strong>它的數學模型與正式版不同</strong>：</p><div class="tbl-wrap"><table><thead><tr><th>指標</th><th class="n">A　panalok（本報告基準）</th><th class="n">B　FA CHAI 試玩</th><th class="n">C　Acewin</th></tr></thead><tbody><tr><td>樣本</td><td class="n">16,819 局</td><td class="n">100,000 局</td><td class="n">9,967,024 局</td></tr><tr><td>Total RTP</td><td class="n"><strong>96.628%</strong></td><td class="n">140.253%</td><td class="n">96.580%</td></tr><tr><td>整局中獎率</td><td class="n">29.556%</td><td class="n">19.516%</td><td class="n">26.384%</td></tr><tr><td>單局倍數標準差</td><td class="n">4.560</td><td class="n">13.274</td><td class="n">5.685</td></tr><tr><td>新框初始值 1X 占比</td><td class="n">55.41%</td><td class="n">94.26%</td><td class="n">—</td></tr><tr><td>倍數框加成 ÷ 符號獎項</td><td class="n">1.54 倍</td><td class="n">3.79 倍</td><td class="n">—</td></tr></tbody></table></div><blockquote><strong>A 與 C 互相印證：96.628% vs 96.580%，差 0.05%。</strong> 兩者都是正式環境，<br/>一個有盤面、樣本小，一個沒盤面、樣本大，結論一致。<br/><br/><strong>B 不只是 RTP 被放大，連機制權重都不一樣。</strong> 試玩端的新框有 94.26% 是 1X，<br/>正式平台只有 55.41%，2X／3X／5X 合計從 3.19% 拉高到 37.70%。<br/>這表示<strong>試玩端連倍數框的權重表都換過</strong>，不是單純調 RTP 而已 ——<br/>舊版報告據以得出的「倍數框貢獻 110.97%」是試玩端的產物，與正式版無關。</blockquote><blockquote>⚠️ <strong>客戶端 <code>probData.wheel</code> 不是真實輪帶。</strong> 以初始盤面逐軸比對，符號頻率與該輪帶完全不符，<br/>且盤面出現輪帶上不存在的符號，BG 與 FG 兩組內容亦完全相同。本報告不使用該欄位。</blockquote></div>
+
+
+
+
+<div class="card"><h3>1.3 統計方法</h3><ul><li><strong>一列 <code>spin_summary</code> ＝ 一次付費 spin</strong>，共 16,819 局，押注固定 <strong>120</strong>（總押注 2,018,280）。</li><li><strong>倍率 ＝ 得分 ÷ 押注額。</strong> DJ 的單 Way 賠率以「押注額 ÷ 20」計價，但倍率統計一律用押注額，與其他競品報告一致。</li><li><strong>BG ＝ <code>totalWinBase</code>；FG ＝ <code>totalWinFree</code></strong>，以「每次觸發」為單位，分子是整場免費遊戲總得分。</li><li><code>cascades</code> 的 <code>once == 0</code> 為 BG，<code>once &gt; 0</code> 為 FG；逐列加總與 <code>totalWinBase</code>／<code>totalWinFree</code> <strong>完全相等</strong>，無誤差。</li><li>無 Buy Feature 樣本，本報告不含 BF 章節。</li></ul></div>
+</div><div aria-labelledby="tab-1" class="panel" hidden="" id="panel-1" role="tabpanel"><div class="intro"><p><strong>三個來源並列。</strong> 粗體欄（A　panalok）是本報告採用的值；</p><p>B 與 C 只供對照，<strong>不可引用</strong>（理由見 1.2）。</p></div>
+
+<div class="card"><h3>2.1 計次數</h3><div class="tbl-wrap"><table><thead><tr><th>項目</th><th><strong>A　panalok</strong>（付費平台）</th><th>B　FA CHAI 試玩（試玩平台）</th><th>C　Acewin（平台資料）</th></tr></thead><tbody><tr><td>總局數</td><td><strong>16,819</strong></td><td>100,000</td><td>9,967,024</td></tr><tr><td>押注額</td><td><strong>120（固定）</strong></td><td>0.40（固定）</td><td>多種（未分群）</td></tr><tr><td>總押注</td><td><strong>2,018,280</strong></td><td>40,000</td><td>—</td></tr><tr><td>免費遊戲觸發</td><td><strong>70 次</strong></td><td>639 次</td><td>❌ 拆不出</td></tr><tr><td>免費遊戲轉數</td><td><strong>710 轉</strong></td><td>6,575 轉</td><td>❌ 拆不出</td></tr><tr><td>平均每場轉數</td><td><strong>10.14</strong></td><td>10.29</td><td>❌ 拆不出</td></tr><tr><td>消除段數合計</td><td><strong>26,459 段</strong></td><td>146,228 段</td><td>❌ 無盤面</td></tr></tbody></table></div></div>
+
+<div class="card"><h3>2.2 統計資料</h3><div class="tbl-wrap"><table><thead><tr><th>指標</th><th class="n"><strong>A　panalok</strong>（付費平台）</th><th class="n">B　FA CHAI 試玩（試玩平台）</th><th>C　Acewin（平台資料）</th></tr></thead><tbody><tr><td><strong>Total RTP</strong></td><td class="n"><strong>96.628%</strong></td><td class="n">140.253%</td><td>96.580%</td></tr><tr><td>BG RTP</td><td class="n"><strong>82.480%</strong></td><td class="n">104.238%</td><td>❌ 拆不出</td></tr><tr><td>FG RTP</td><td class="n"><strong>14.148%</strong></td><td class="n">36.014%</td><td>❌ 拆不出</td></tr><tr><td>整局中獎率</td><td class="n"><strong>29.556%</strong></td><td class="n">19.516%</td><td>26.384%</td></tr><tr><td>BG 中獎率</td><td class="n"><strong>29.377%</strong></td><td class="n">19.216%</td><td>❌ 拆不出</td></tr><tr><td>FG 中獎率（每次免費轉）</td><td class="n"><strong>36.761%</strong></td><td class="n">36.490%</td><td>❌ 拆不出</td></tr><tr><td>FG 週期</td><td class="n"><strong>1 / 240.3</strong></td><td class="n">1 / 156.5</td><td>❌ 拆不出</td></tr><tr><td>FG 平均倍數（每場）</td><td class="n"><strong>33.99x</strong></td><td class="n">56.36x</td><td>❌ 拆不出</td></tr><tr><td>整局倍數標準差</td><td class="n"><strong>4.560</strong></td><td class="n">13.274</td><td>5.685</td></tr><tr><td>FG 倍數標準差（每場）</td><td class="n"><strong>27.59</strong></td><td class="n">89.81</td><td>❌ 拆不出</td></tr><tr><td>≥1000x 的機率</td><td class="n"><strong>0%（未觀測到）</strong></td><td class="n">0%（未觀測到）</td><td>0%（未觀測到）</td></tr><tr><td>≥5000x 的機率</td><td class="n"><strong>0%（未觀測到）</strong></td><td class="n">0%（未觀測到）</td><td>0%（未觀測到）</td></tr><tr><td>≥10000x 的機率</td><td class="n"><strong>0%（未觀測到）</strong></td><td class="n">0%（未觀測到）</td><td>0%（未觀測到）</td></tr><tr><td>最大倍數（整局，每局）</td><td class="n"><strong>234.15x</strong></td><td class="n">745.6x</td><td>999.6x</td></tr></tbody></table></div><blockquote><strong>A 與 C 的 Total RTP 只差 0.05%</strong>（96.628% vs 96.580%），兩個正式環境互相印證。<br/><strong>B 高出 43.6%</strong>，而且方向不是單純整體放大 —— 它的<strong>中獎率反而低 10%</strong><br/>（19.516% vs 29.556%），靠的是中獎時給更大的倍數（標準差 13.274 vs 4.560）。<br/>這是把分布整個換掉，不是調一個係數。<br/><br/><strong>FG 只貢獻 14.15% 的 RTP，週期 1/240.3。</strong> 這款的重心在基礎遊戲：<br/>BG 82.48% 佔了 Total RTP 的 85.4%，和多數連消機台「FG 扛一半」的結構相反。<br/>試玩端看起來是 BG 104.24% / FG 36.01%（FG 占 25.7%），<strong>連 BG：FG 的比例都不一樣</strong>。<br/><br/>⚠ <strong>16,819 局的樣本不足以讓 RTP 收斂。</strong> 和 Acewin 只差 0.05% 是運氣好，不是精度；<br/>FG 只有 70 場，FG 相關指標的誤差更大（見 6.2）。<br/><br/>📝 <strong>C 的口徑</strong>：取 <code>FC_DjBoomBoom\2026-09-01 ~ 10-15.csv</code> 這一段，9,967,024 局。<br/><code>平台相關\Acewin\熱門遊戲數值分析.md</code> 用的是更長的一般押注切片<br/>（12,487,267 局、總 RTP <strong>97.47%</strong>、整局中獎率 26.32%），兩者差 0.89%，<br/>都在正式版的合理範圍內。Acewin 無 <code>betType</code> 欄，<strong>拆不出 BG／FG，也沒有盤面</strong>。</blockquote></div>
+
+</div><div aria-labelledby="tab-2" class="panel" hidden="" id="panel-2" role="tabpanel"><div class="card"><h3>3.1 賠率表</h3><p>倍率口徑為 <strong>× bet 的單一 Way 賠率</strong>，實際得分需再乘 Ways 數與累積倍數。</p><p>以 10,815 筆中獎組合反推（<code>winCoins ÷ winWay ÷ multiple ÷ 線注</code>），全部符號、全部連線數<strong>零衝突</strong>。</p><div class="tbl-wrap"><table><thead><tr><th>符號 ID</th><th>符號</th><th>符號說明</th><th class="n">3 連</th><th class="n">4 連</th><th class="n">5 連</th><th class="n">6 連</th></tr></thead><tbody><tr><td>2</td><td>M1</td><td>喇叭</td><td class="n">0.5x</td><td class="n">1x</td><td class="n">1.5x</td><td class="n">2.5x</td></tr><tr><td>3</td><td>M2</td><td>耳機</td><td class="n">0.4x</td><td class="n">0.75x</td><td class="n">1x</td><td class="n">1.5x</td></tr><tr><td>4</td><td>M3</td><td>麥克風</td><td class="n">0.25x</td><td class="n">0.5x</td><td class="n">0.75x</td><td class="n">1x</td></tr><tr><td>5</td><td>M4</td><td>手錶</td><td class="n">0.25x</td><td class="n">0.5x</td><td class="n">0.75x</td><td class="n">1x</td></tr><tr><td>6</td><td>A</td><td>字母 A</td><td class="n">0.1x</td><td class="n">0.2x</td><td class="n">0.3x</td><td class="n">0.5x</td></tr><tr><td>7</td><td>K</td><td>字母 K</td><td class="n">0.1x</td><td class="n">0.2x</td><td class="n">0.3x</td><td class="n">0.5x</td></tr><tr><td>8</td><td>Q</td><td>字母 Q</td><td class="n">0.05x</td><td class="n">0.1x</td><td class="n">0.15x</td><td class="n">0.25x</td></tr><tr><td>9</td><td>J</td><td>字母 J</td><td class="n">0.05x</td><td class="n">0.1x</td><td class="n">0.15x</td><td class="n">0.25x</td></tr></tbody></table></div><ul><li>Golden Symbol（ID 10–17）賠率與對應的一般符號相同。</li><li>WW（Wild，ID 0）無賠率，僅作替代；SC（Scatter，ID 1）無派彩。</li><li><strong>賠率表與試玩端完全相同</strong> —— 兩邊各自反推的八個符號、四個連線數全部吻合。</li></ul></div>
+
+
+
+
+<div class="card"><h3>3.2 符號分布</h3><h4>3.2.1 初始轉輪</h4><p><strong>BG — 初始轉輪</strong>　樣本格數：R1=50,457 / R2=67,276 / R3=84,095 / R4=84,095 / R5=67,276 / R6=50,457</p><div class="tbl-wrap"><table><thead><tr><th>符號 ID</th><th>符號</th><th>符號說明</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">R4</th><th class="n">R5</th><th class="n">R6</th></tr></thead><tbody><tr><td>0</td><td>WW</td><td>WILD</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td></tr><tr><td>1</td><td>SC</td><td>SCATTER</td><td class="n">0.19%</td><td class="n">0.29%</td><td class="n">0.25%</td><td class="n">0.22%</td><td class="n">0.23%</td><td class="n">0.24%</td></tr><tr><td>2</td><td>M1</td><td>喇叭</td><td class="n">5.62%</td><td class="n">6.87%</td><td class="n">7.95%</td><td class="n">9.75%</td><td class="n">8.78%</td><td class="n">10.71%</td></tr><tr><td>3</td><td>M2</td><td>耳機</td><td class="n">6.80%</td><td class="n">6.11%</td><td class="n">7.87%</td><td class="n">9.93%</td><td class="n">7.84%</td><td class="n">11.34%</td></tr><tr><td>4</td><td>M3</td><td>麥克風</td><td class="n">10.59%</td><td class="n">12.08%</td><td class="n">8.66%</td><td class="n">7.81%</td><td class="n">7.37%</td><td class="n">17.30%</td></tr><tr><td>5</td><td>M4</td><td>手錶</td><td class="n">12.73%</td><td class="n">9.37%</td><td class="n">8.64%</td><td class="n">7.33%</td><td class="n">8.36%</td><td class="n">17.54%</td></tr><tr><td>6</td><td>A</td><td>A</td><td class="n">18.34%</td><td class="n">14.35%</td><td class="n">13.32%</td><td class="n">12.11%</td><td class="n">10.57%</td><td class="n">10.35%</td></tr><tr><td>7</td><td>K</td><td>K</td><td class="n">16.32%</td><td class="n">10.93%</td><td class="n">10.63%</td><td class="n">9.83%</td><td class="n">9.96%</td><td class="n">12.58%</td></tr><tr><td>8</td><td>Q</td><td>Q</td><td class="n">12.94%</td><td class="n">11.10%</td><td class="n">11.80%</td><td class="n">7.98%</td><td class="n">15.54%</td><td class="n">11.05%</td></tr><tr><td>9</td><td>J</td><td>J</td><td class="n">16.47%</td><td class="n">9.47%</td><td class="n">9.59%</td><td class="n">9.81%</td><td class="n">8.59%</td><td class="n">8.90%</td></tr><tr><td>10–17</td><td>—</td><td>金色符號（合計）</td><td class="n">0.00%</td><td class="n">19.43%</td><td class="n">21.28%</td><td class="n">25.23%</td><td class="n">22.76%</td><td class="n">0.00%</td></tr><tr><td><strong>合計</strong></td><td></td><td></td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td></tr></tbody></table></div><p><strong>FG — 初始轉輪</strong>　樣本格數：R1=2,130 / R2=2,840 / R3=3,550 / R4=3,550 / R5=2,840 / R6=2,130</p><div class="tbl-wrap"><table><thead><tr><th>符號 ID</th><th>符號</th><th>符號說明</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">R4</th><th class="n">R5</th><th class="n">R6</th></tr></thead><tbody><tr><td>0</td><td>WW</td><td>WILD</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td></tr><tr><td>1</td><td>SC</td><td>SCATTER</td><td class="n">1.22%</td><td class="n">1.41%</td><td class="n">1.27%</td><td class="n">1.49%</td><td class="n">1.34%</td><td class="n">1.46%</td></tr><tr><td>2</td><td>M1</td><td>喇叭</td><td class="n">4.74%</td><td class="n">6.51%</td><td class="n">6.82%</td><td class="n">9.52%</td><td class="n">10.14%</td><td class="n">1.22%</td></tr><tr><td>3</td><td>M2</td><td>耳機</td><td class="n">3.05%</td><td class="n">5.53%</td><td class="n">8.37%</td><td class="n">8.56%</td><td class="n">7.36%</td><td class="n">3.76%</td></tr><tr><td>4</td><td>M3</td><td>麥克風</td><td class="n">14.27%</td><td class="n">2.18%</td><td class="n">12.85%</td><td class="n">4.28%</td><td class="n">4.12%</td><td class="n">11.03%</td></tr><tr><td>5</td><td>M4</td><td>手錶</td><td class="n">18.69%</td><td class="n">6.83%</td><td class="n">16.00%</td><td class="n">1.49%</td><td class="n">19.72%</td><td class="n">14.55%</td></tr><tr><td>6</td><td>A</td><td>A</td><td class="n">5.31%</td><td class="n">13.87%</td><td class="n">11.01%</td><td class="n">14.14%</td><td class="n">8.94%</td><td class="n">16.62%</td></tr><tr><td>7</td><td>K</td><td>K</td><td class="n">12.07%</td><td class="n">9.93%</td><td class="n">4.79%</td><td class="n">13.58%</td><td class="n">11.73%</td><td class="n">12.30%</td></tr><tr><td>8</td><td>Q</td><td>Q</td><td class="n">13.66%</td><td class="n">22.46%</td><td class="n">13.58%</td><td class="n">14.93%</td><td class="n">7.29%</td><td class="n">23.66%</td></tr><tr><td>9</td><td>J</td><td>J</td><td class="n">27.00%</td><td class="n">14.86%</td><td class="n">11.86%</td><td class="n">14.99%</td><td class="n">13.10%</td><td class="n">15.40%</td></tr><tr><td>10–17</td><td>—</td><td>金色符號（合計）</td><td class="n">0.00%</td><td class="n">16.41%</td><td class="n">13.46%</td><td class="n">17.01%</td><td class="n">16.27%</td><td class="n">0.00%</td></tr><tr><td><strong>合計</strong></td><td></td><td></td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td></tr></tbody></table></div><h4>3.2.2 消除掉落</h4><p>分母＝該輪的補牌格數（連消時從輪頂進場的新符號）。</p><p><strong>掉落模型（53,580／53,580 欄位，100% 吻合，逐欄驗證）</strong></p><p>中獎的一般符號消除、上方符號整欄下落、不足的格數從輪頂補進；</p><p><strong>中獎的金色符號不消除，原地轉成 WILD 留在盤上</strong>。</p><p><strong>BG — 消除掉落</strong>　樣本格數：R1=11,997 / R2=10,923 / R3=11,267 / R4=5,295 / R5=2,165 / R6=670</p><div class="tbl-wrap"><table><thead><tr><th>符號 ID</th><th>符號</th><th>符號說明</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">R4</th><th class="n">R5</th><th class="n">R6</th></tr></thead><tbody><tr><td>0</td><td>WW</td><td>WILD</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td></tr><tr><td>1</td><td>SC</td><td>SCATTER</td><td class="n">0.13%</td><td class="n">0.35%</td><td class="n">0.29%</td><td class="n">0.02%</td><td class="n">0.51%</td><td class="n">0.30%</td></tr><tr><td>2</td><td>M1</td><td>喇叭</td><td class="n">5.20%</td><td class="n">6.84%</td><td class="n">5.65%</td><td class="n">12.14%</td><td class="n">7.62%</td><td class="n">12.54%</td></tr><tr><td>3</td><td>M2</td><td>耳機</td><td class="n">7.34%</td><td class="n">6.08%</td><td class="n">8.18%</td><td class="n">9.27%</td><td class="n">7.44%</td><td class="n">14.48%</td></tr><tr><td>4</td><td>M3</td><td>麥克風</td><td class="n">10.21%</td><td class="n">11.76%</td><td class="n">10.05%</td><td class="n">7.38%</td><td class="n">6.56%</td><td class="n">12.99%</td></tr><tr><td>5</td><td>M4</td><td>手錶</td><td class="n">12.17%</td><td class="n">8.94%</td><td class="n">7.14%</td><td class="n">5.91%</td><td class="n">7.53%</td><td class="n">17.16%</td></tr><tr><td>6</td><td>A</td><td>A</td><td class="n">18.62%</td><td class="n">13.76%</td><td class="n">13.15%</td><td class="n">12.50%</td><td class="n">10.67%</td><td class="n">10.45%</td></tr><tr><td>7</td><td>K</td><td>K</td><td class="n">16.36%</td><td class="n">11.21%</td><td class="n">10.20%</td><td class="n">9.50%</td><td class="n">10.12%</td><td class="n">12.69%</td></tr><tr><td>8</td><td>Q</td><td>Q</td><td class="n">12.35%</td><td class="n">11.93%</td><td class="n">12.38%</td><td class="n">7.29%</td><td class="n">15.61%</td><td class="n">12.84%</td></tr><tr><td>9</td><td>J</td><td>J</td><td class="n">17.60%</td><td class="n">9.74%</td><td class="n">10.87%</td><td class="n">9.67%</td><td class="n">10.85%</td><td class="n">6.57%</td></tr><tr><td>10–17</td><td>—</td><td>金色符號（合計）</td><td class="n">0.00%</td><td class="n">19.41%</td><td class="n">22.08%</td><td class="n">26.31%</td><td class="n">23.09%</td><td class="n">0.00%</td></tr><tr><td><strong>合計</strong></td><td></td><td></td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td></tr></tbody></table></div><p><strong>FG — 消除掉落</strong>　樣本格數：R1=608 / R2=519 / R3=582 / R4=277 / R5=89 / R6=41</p><div class="tbl-wrap"><table><thead><tr><th>符號 ID</th><th>符號</th><th>符號說明</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">R4</th><th class="n">R5</th><th class="n">R6</th></tr></thead><tbody><tr><td>0</td><td>WW</td><td>WILD</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td></tr><tr><td>1</td><td>SC</td><td>SCATTER</td><td class="n">2.14%</td><td class="n">1.35%</td><td class="n">2.06%</td><td class="n">2.53%</td><td class="n">0.00%</td><td class="n">0.00%</td></tr><tr><td>2</td><td>M1</td><td>喇叭</td><td class="n">4.28%</td><td class="n">6.36%</td><td class="n">8.08%</td><td class="n">10.83%</td><td class="n">7.87%</td><td class="n">0.00%</td></tr><tr><td>3</td><td>M2</td><td>耳機</td><td class="n">1.97%</td><td class="n">2.31%</td><td class="n">7.56%</td><td class="n">8.66%</td><td class="n">7.87%</td><td class="n">9.76%</td></tr><tr><td>4</td><td>M3</td><td>麥克風</td><td class="n">17.93%</td><td class="n">1.54%</td><td class="n">11.34%</td><td class="n">4.69%</td><td class="n">0.00%</td><td class="n">12.20%</td></tr><tr><td>5</td><td>M4</td><td>手錶</td><td class="n">18.26%</td><td class="n">8.48%</td><td class="n">14.95%</td><td class="n">1.81%</td><td class="n">26.97%</td><td class="n">21.95%</td></tr><tr><td>6</td><td>A</td><td>A</td><td class="n">4.44%</td><td class="n">14.07%</td><td class="n">9.97%</td><td class="n">14.08%</td><td class="n">8.99%</td><td class="n">14.63%</td></tr><tr><td>7</td><td>K</td><td>K</td><td class="n">12.01%</td><td class="n">10.40%</td><td class="n">7.04%</td><td class="n">11.19%</td><td class="n">6.74%</td><td class="n">7.32%</td></tr><tr><td>8</td><td>Q</td><td>Q</td><td class="n">14.14%</td><td class="n">24.08%</td><td class="n">13.23%</td><td class="n">15.16%</td><td class="n">8.99%</td><td class="n">29.27%</td></tr><tr><td>9</td><td>J</td><td>J</td><td class="n">24.84%</td><td class="n">18.30%</td><td class="n">14.95%</td><td class="n">13.72%</td><td class="n">15.73%</td><td class="n">4.88%</td></tr><tr><td>10–17</td><td>—</td><td>金色符號（合計）</td><td class="n">0.00%</td><td class="n">13.10%</td><td class="n">10.82%</td><td class="n">17.33%</td><td class="n">16.85%</td><td class="n">0.00%</td></tr><tr><td><strong>合計</strong></td><td></td><td></td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td><td class="n">100.00%</td></tr></tbody></table></div><blockquote><strong>三件事</strong><br/><br/>1. <strong>WILD 在補牌裡是 0.00%，六輪全零。</strong> 金色符號中獎後原地轉 WILD 留在盤上，<br/>   那不是補牌；逐欄驗證後 <strong>WILD 不存在於任何一條輪帶</strong>。<br/>2. <strong>金色符號只出現在 R2 ~ R5</strong>，初始盤面與補牌都一樣，R1／R6 合計 0 次。<br/>3. <strong>補牌與初始輪帶是同一條。</strong> BG 的 R1 ~ R3 補牌樣本上萬格，逐格差距多在 1 ~ 2% 以內；<br/>   R4 ~ R6 只有 670 ~ 5,295 格，落差屬抽樣噪音。<strong>本作沒有另一套補牌權重。</strong></blockquote></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="card"><h3>3.3 獎項占比</h3><div class="tbl-wrap"><table><thead><tr><th>連線數</th><th class="n">中獎次數</th><th class="n">次數占比</th><th class="n">得分</th><th class="n">得分占比</th></tr></thead><tbody><tr><td>3 連</td><td class="n">5,482</td><td class="n">50.69%</td><td class="n">485,178</td><td class="n">24.878%</td></tr><tr><td>4 連</td><td class="n">3,074</td><td class="n">28.42%</td><td class="n">676,590</td><td class="n">34.693%</td></tr><tr><td>5 連</td><td class="n">1,618</td><td class="n">14.96%</td><td class="n">470,928</td><td class="n">24.148%</td></tr><tr><td>6 連</td><td class="n">641</td><td class="n">5.93%</td><td class="n">317,520</td><td class="n">16.281%</td></tr><tr><td><strong>合計</strong></td><td class="n"><strong>10,815</strong></td><td class="n"><strong>100%</strong></td><td class="n"><strong>1,950,216</strong></td><td class="n"><strong>100%</strong></td></tr></tbody></table></div><blockquote>得分占比的分母是總得分 1,950,216（＝ Total RTP 96.628%）；<br/>換算成佔 Total RTP 分別是 24.039%／33.523%／23.333%／15.732%，四項相加等於 96.628%。<br/><br/><strong>4 連是得分主力（34.69%）</strong>，6 連只占 16.28%。<br/>這與試玩端「6 連貢獻 29.04%」的結論<strong>不同</strong> —— 正式版的得分重心比試玩端更靠前段。</blockquote></div>
+
+
+<div class="card"><h3>3.4 Hit Rate 彙總</h3><div class="tbl-wrap"><table><thead><tr><th>場景</th><th>分母</th><th class="n">中獎率</th></tr></thead><tbody><tr><td>整局</td><td>16,819 局</td><td class="n">29.556%</td></tr><tr><td>BG（每次轉動）</td><td>16,819 局</td><td class="n">29.377%</td></tr><tr><td>FG（每次免費轉）</td><td>710 轉</td><td class="n">36.761%</td></tr></tbody></table></div><blockquote>整局 29.556% ＋ 未中獎 70.444% = 100.000%，與 5.1 的消除率交叉驗證一致。</blockquote></div>
+
+
+<div class="card"><h3>3.5 門檻機率</h3><div class="tbl-wrap"><table><thead><tr><th>門檻</th><th class="n">次數</th><th class="n">機率</th></tr></thead><tbody><tr><td>≥10x</td><td class="n">411</td><td class="n">2.4437%</td></tr><tr><td>≥20x</td><td class="n">158</td><td class="n">0.9394%</td></tr><tr><td>≥50x</td><td class="n">22</td><td class="n">0.1308%</td></tr><tr><td>≥100x</td><td class="n">5</td><td class="n">0.0297%</td></tr><tr><td>≥200x</td><td class="n">1</td><td class="n">0.0059%</td></tr><tr><td>≥500x</td><td class="n">0</td><td class="n">0%（未觀測到）</td></tr><tr><td>≥1000x</td><td class="n">0</td><td class="n">0%（未觀測到）</td></tr></tbody></table></div><blockquote>FG 結束後 <strong>10x 以下占 17.14%</strong>（70 場中 12 場），中位數 29.08x。</blockquote></div>
+
+</div><div aria-labelledby="tab-3" class="panel" hidden="" id="panel-3" role="tabpanel"><div class="card"><h3>4.1 摘要</h3><div class="tbl-wrap"><table><thead><tr><th>系列</th><th>口徑</th><th>樣本</th><th>來源</th></tr></thead><tbody><tr><td><strong>BG</strong></td><td>每次轉動的 BG 得分 ÷ 押注額</td><td>16,819 局</td><td>A　panalok</td></tr><tr><td><strong>FG</strong></td><td>每次免費轉的得分 ÷ 押注額</td><td>710 轉</td><td>A　panalok</td></tr><tr><td><strong>整局 · Acewin</strong></td><td>每局得分 ÷ 押注額</td><td>9,967,024 局</td><td>C（對照）</td></tr></tbody></table></div><blockquote><strong>BG 僅 16,819 局、FG 僅 710 轉</strong>，在 64 個區間上極度稀疏，<br/><strong>形狀不可解讀</strong>，只能用來判斷量級。Acewin 那條線樣本大兩個數量級，形狀才有參考價值。</blockquote></div>
+
+
+<div class="card"><h3>4.2 倍率線型</h3><div class="axisfix">
+<span class="pill">X 軸：固定 64 區間（全部標出）</span>
+<span class="pill">BG Y 軸：固定 0–1%</span>
+<span class="pill">FG Y 軸：固定 0–16%</span>
+<span class="pill">超出上限不繪製</span>
+</div><div class="chart"><h4>BG 倍率線型</h4>
+<p class="cap">縱軸固定 0–1%。超過 1% 的低倍區間不繪製，以放大尾段細節。折線斷開處代表該區間為零，非插值。</p>
+<div class="legend" id="lg1"></div><div class="plot" id="p1"></div></div><div class="chart"><h4>FG 倍率線型</h4>
+<p class="cap">縱軸固定 0–16%。</p>
+<div class="legend" id="lg2"></div><div class="plot" id="p2"></div></div></div>
+
+
+
+<div class="card"><h3>4.3 倍率線型分布</h3><div class="tbl-wrap"><table><thead><tr><th>Interval</th><th class="n">BG 次數</th><th class="n">BG 占比</th><th class="n">FG 次數</th><th class="n">FG 占比</th><th class="n">Acewin 次數</th><th class="n">Acewin 占比</th></tr></thead><tbody><tr><td><code>(-1, 0]</code></td><td class="n">11,878</td><td class="n">70.623%</td><td class="n">449</td><td class="n">63.239%</td><td class="n">7,337,291</td><td class="n">73.616%</td></tr><tr><td><code>(0, 1]</code></td><td class="n">2,653</td><td class="n">15.774%</td><td class="n">31</td><td class="n">4.366%</td><td class="n">1,674,992</td><td class="n">16.805%</td></tr><tr><td><code>(1, 2]</code></td><td class="n">778</td><td class="n">4.626%</td><td class="n">29</td><td class="n">4.085%</td><td class="n">285,092</td><td class="n">2.860%</td></tr><tr><td><code>(2, 3]</code></td><td class="n">386</td><td class="n">2.295%</td><td class="n">25</td><td class="n">3.521%</td><td class="n">139,776</td><td class="n">1.402%</td></tr><tr><td><code>(3, 4]</code></td><td class="n">181</td><td class="n">1.076%</td><td class="n">34</td><td class="n">4.789%</td><td class="n">78,530</td><td class="n">0.788%</td></tr><tr><td><code>(4, 5]</code></td><td class="n">166</td><td class="n">0.987%</td><td class="n">14</td><td class="n">1.972%</td><td class="n">57,559</td><td class="n">0.577%</td></tr><tr><td><code>(5, 6]</code></td><td class="n">114</td><td class="n">0.678%</td><td class="n">15</td><td class="n">2.113%</td><td class="n">44,525</td><td class="n">0.447%</td></tr><tr><td><code>(6, 7]</code></td><td class="n">98</td><td class="n">0.583%</td><td class="n">16</td><td class="n">2.253%</td><td class="n">38,290</td><td class="n">0.384%</td></tr><tr><td><code>(7, 8]</code></td><td class="n">90</td><td class="n">0.535%</td><td class="n">15</td><td class="n">2.113%</td><td class="n">32,087</td><td class="n">0.322%</td></tr><tr><td><code>(8, 9]</code></td><td class="n">63</td><td class="n">0.375%</td><td class="n">7</td><td class="n">0.986%</td><td class="n">21,664</td><td class="n">0.217%</td></tr><tr><td><code>(9, 10]</code></td><td class="n">72</td><td class="n">0.428%</td><td class="n">6</td><td class="n">0.845%</td><td class="n">19,739</td><td class="n">0.198%</td></tr><tr><td><code>(10, 15]</code></td><td class="n">223</td><td class="n">1.326%</td><td class="n">19</td><td class="n">2.676%</td><td class="n">73,640</td><td class="n">0.739%</td></tr><tr><td><code>(15, 20]</code></td><td class="n">5</td><td class="n">0.030%</td><td class="n">18</td><td class="n">2.535%</td><td class="n">50,519</td><td class="n">0.507%</td></tr><tr><td><code>(20, 25]</code></td><td class="n">57</td><td class="n">0.339%</td><td class="n">8</td><td class="n">1.127%</td><td class="n">23,603</td><td class="n">0.237%</td></tr><tr><td><code>(25, 30]</code></td><td class="n">42</td><td class="n">0.250%</td><td class="n">7</td><td class="n">0.986%</td><td class="n">18,775</td><td class="n">0.188%</td></tr><tr><td><code>(30, 35]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">6</td><td class="n">0.845%</td><td class="n">15,504</td><td class="n">0.156%</td></tr><tr><td><code>(35, 40]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">3</td><td class="n">0.422%</td><td class="n">13,091</td><td class="n">0.131%</td></tr><tr><td><code>(40, 45]</code></td><td class="n">1</td><td class="n">0.006%</td><td class="n">3</td><td class="n">0.422%</td><td class="n">11,398</td><td class="n">0.114%</td></tr><tr><td><code>(45, 50]</code></td><td class="n">1</td><td class="n">0.006%</td><td class="n">2</td><td class="n">0.282%</td><td class="n">9,987</td><td class="n">0.100%</td></tr><tr><td><code>(50, 60]</code></td><td class="n">9</td><td class="n">0.053%</td><td class="n">1</td><td class="n">0.141%</td><td class="n">5,278</td><td class="n">0.053%</td></tr><tr><td><code>(60, 70]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">1</td><td class="n">0.141%</td><td class="n">4,052</td><td class="n">0.041%</td></tr><tr><td><code>(70, 80]</code></td><td class="n">1</td><td class="n">0.006%</td><td class="n">1</td><td class="n">0.141%</td><td class="n">3,185</td><td class="n">0.032%</td></tr><tr><td><code>(80, 90]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">2,703</td><td class="n">0.027%</td></tr><tr><td><code>(90, 100]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">2,347</td><td class="n">0.024%</td></tr><tr><td><code>(100, 120]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">961</td><td class="n">0.010%</td></tr><tr><td><code>(120, 140]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">690</td><td class="n">0.007%</td></tr><tr><td><code>(140, 160]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">542</td><td class="n">0.005%</td></tr><tr><td><code>(160, 180]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">476</td><td class="n">0.005%</td></tr><tr><td><code>(180, 200]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">395</td><td class="n">0.004%</td></tr><tr><td><code>(200, 250]</code></td><td class="n">1</td><td class="n">0.006%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">146</td><td class="n">0.001%</td></tr><tr><td><code>(250, 300]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">92</td><td class="n">0.001%</td></tr><tr><td><code>(300, 350]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">30</td><td class="n">0.000%</td></tr><tr><td><code>(350, 400]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">20</td><td class="n">0.000%</td></tr><tr><td><code>(400, 450]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">15</td><td class="n">0.000%</td></tr><tr><td><code>(450, 500]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">14</td><td class="n">0.000%</td></tr><tr><td><code>(500, 550]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">3</td><td class="n">0.000%</td></tr><tr><td><code>(550, 600]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">3</td><td class="n">0.000%</td></tr><tr><td><code>(600, 650]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">3</td><td class="n">0.000%</td></tr><tr><td><code>(650, 700]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">4</td><td class="n">0.000%</td></tr><tr><td><code>(700, 750]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(750, 800]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(800, 850]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(850, 900]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(900, 950]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">2</td><td class="n">0.000%</td></tr><tr><td><code>(950, 1000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">1</td><td class="n">0.000%</td></tr><tr><td><code>(1000, 2000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(2000, 3000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(3000, 4000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(4000, 5000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(5000, 6000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(6000, 7000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(7000, 8000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(8000, 9000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(9000, 10000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(10000, 20000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(20000, 30000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(30000, 40000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(40000, 50000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(50000, 60000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(60000, 70000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(70000, 80000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(80000, 90000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(90000, 100000]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr><tr><td><code>(100000, 9999999]</code></td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td><td class="n">0</td><td class="n">0.000%</td></tr></tbody></table></div></div>
+
+<div class="card"><h3>4.4 判讀 / 觀察</h3><ul><li><strong>BG 的 0x 占 70.62%</strong>，與 Acewin 整局線的 73.62% 同一量級，形狀大致吻合。</li><li><strong>20 ~ 30x 有 99 把，15 ~ 20x 只有 5 把，30 ~ 45x 幾乎掛零。</strong></li></ul><p>  相鄰區間相差近 10 倍，不像單純的抽樣噪音，<strong>疑似正式版對這一段做了區間控制</strong>。</p><p>  但該區段整體只占 0.6%，16,819 局的期望次數本來就只有幾十，</p><p> <strong>要證實這件事需要十萬局以上的付費樣本</strong>，目前只能列為待查。</p><ul><li><strong>最大單轉 234.15x</strong>（BG），FG 最大單轉 75.15x、單場最高 141.45x。</li></ul><p>  本次樣本完全沒有觸及 500x 以上，Acewin 的 996 萬局最高 999.6x。</p></div>
+
+
+
+
+
+</div><div aria-labelledby="tab-4" class="panel" hidden="" id="panel-4" role="tabpanel"><div class="card"><h3>5.1 消除率</h3><p>一律用「<strong>有得分時</strong>」的條件分布（分母＝中獎的轉動數）。</p><div class="tbl-wrap"><table><thead><tr><th>連消段數</th><th class="n">次數</th><th class="n">占比</th></tr></thead><tbody><tr><td>1 段</td><td class="n">2,642</td><td class="n">53.148%</td></tr><tr><td>2 段</td><td class="n">1,388</td><td class="n">27.922%</td></tr><tr><td>3 段</td><td class="n">598</td><td class="n">12.030%</td></tr><tr><td>4 段</td><td class="n">206</td><td class="n">4.144%</td></tr><tr><td>5 段以上</td><td class="n">137</td><td class="n">2.756%</td></tr><tr><td><strong>合計（中獎轉動）</strong></td><td class="n"><strong>4,971</strong></td><td class="n"><strong>100%</strong></td></tr></tbody></table></div><blockquote>未中獎 11,848 轉（70.444%）＋ 中獎 4,971 轉（29.556%）= 16,819，與 3.4 交叉驗證一致。<br/>最長觀測到 13 段。</blockquote></div>
+
+
+
+<div class="card"><h3>5.2 免費遊戲局數與 Retrigger</h3><div class="tbl-wrap"><table><thead><tr><th>總局數</th><th class="n">次數</th><th class="n">占比</th></tr></thead><tbody><tr><td>10</td><td class="n">68</td><td class="n">97.14%</td></tr><tr><td>15</td><td class="n">2</td><td class="n">2.86%</td></tr><tr><td><strong>合計</strong></td><td class="n"><strong>70</strong></td><td class="n"><strong>100.00%</strong></td></tr></tbody></table></div><blockquote>初始 <strong>10 局</strong>（70 場全部為 10，<code>initialFreeTimes</code> 無例外）；<br/>FG 中單次轉動出現 3 個以上 SC 追加 <strong>5 局</strong>，不跨轉累計。<br/>實測 <strong>2.86% 的場次有 Retrigger</strong>，最長 <strong>15 局</strong>，沒有任何一場 Retrigger 兩次。<br/><br/>⚠ <strong>70 場的樣本太小</strong>，2.86%（2 場）與試玩端的 5.79%（37／639 場）在統計上無法區分。<br/>Retrigger 率需要更多付費樣本才能定論。</blockquote></div>
+
+
+<div class="card"><h3>5.3 得分結構拆解</h3><p>逐段連消取封包的 <code>beforeMultipleWinCoins</code>（乘數前的線獎）與 <code>fallenWinCoins</code>（實際入帳），</p><p>兩者的差額就是倍數框的加成。</p><div class="tbl-wrap"><table><thead><tr><th>來源</th><th class="n">BG 得分</th><th class="n">FG 得分</th><th class="n">合計</th><th class="n">佔 Total RTP</th></tr></thead><tbody><tr><td>一般符號獎項（乘數前）</td><td class="n">738,048</td><td class="n">30,198</td><td class="n">768,246</td><td class="n">38.064%</td></tr><tr><td>倍數框加成</td><td class="n">926,628</td><td class="n">255,342</td><td class="n">1,181,970</td><td class="n">58.563%</td></tr><tr><td><strong>合計</strong></td><td class="n"><strong>1,664,676</strong></td><td class="n"><strong>285,540</strong></td><td class="n"><strong>1,950,216</strong></td><td class="n"><strong>96.628%</strong></td></tr></tbody></table></div><blockquote><strong>倍數框貢獻 58.56%，是一般符號獎項（38.06%）的 1.54 倍。</strong><br/>把倍數框整個拿掉，這款遊戲的 RTP 只剩 <strong>38.06%</strong> —— 倍數框仍是 RTP 的主要來源，<br/>但沒有試玩端看起來那麼極端。<br/><br/>倍數的放大倍數（加成 ÷ 線獎）：BG <strong>1.26 倍</strong>、FG <strong>8.46 倍</strong>，FG ÷ BG = <strong>6.73 倍</strong>。<br/>FG 高出這麼多，因為 FG 的倍數框整場累積不歸零，BG 每轉重置。<br/><br/>📝 <strong>與試玩端的差距</strong>：試玩端算出來是符號獎項 29.283%、倍數框加成 110.969%、<br/>放大倍數 BG 2.94／FG 11.73。**結構方向一致（倍數框為主、FG 遠大於 BG），<br/>但量級完全不同**，不可互相引用。</blockquote></div>
+
+
+
+
+<div class="card"><h3>5.4 倍數框初始值分布</h3><p>金色符號消除時原位轉為 WILD，並在該格位建立一個倍數框。新建框的初始值自九檔中抽出：</p><p><strong>BG（5,412 個新框）</strong></p><div class="tbl-wrap"><table><thead><tr><th>初始值</th><th class="n">次數</th><th class="n">占比</th></tr></thead><tbody><tr><td>1</td><td class="n">2,999</td><td class="n">55.41%</td></tr><tr><td>2</td><td class="n">814</td><td class="n">15.04%</td></tr><tr><td>3</td><td class="n">757</td><td class="n">13.99%</td></tr><tr><td>5</td><td class="n">469</td><td class="n">8.67%</td></tr><tr><td>10</td><td class="n">171</td><td class="n">3.16%</td></tr><tr><td>20</td><td class="n">105</td><td class="n">1.94%</td></tr><tr><td>30</td><td class="n">49</td><td class="n">0.91%</td></tr><tr><td>50</td><td class="n">27</td><td class="n">0.50%</td></tr><tr><td>100</td><td class="n">21</td><td class="n">0.39%</td></tr><tr><td><strong>合計</strong></td><td class="n"><strong>5,412</strong></td><td class="n"><strong>100%</strong></td></tr></tbody></table></div><p><strong>FG（167 個新框）</strong></p><div class="tbl-wrap"><table><thead><tr><th>初始值</th><th class="n">次數</th><th class="n">占比</th></tr></thead><tbody><tr><td>1</td><td class="n">161</td><td class="n">96.41%</td></tr><tr><td>2</td><td class="n">3</td><td class="n">1.80%</td></tr><tr><td>3</td><td class="n">1</td><td class="n">0.60%</td></tr><tr><td>5</td><td class="n">2</td><td class="n">1.20%</td></tr><tr><td><strong>合計</strong></td><td class="n"><strong>167</strong></td><td class="n"><strong>100%</strong></td></tr></tbody></table></div><blockquote><strong>BG 與 FG 用的是兩套不同的權重。</strong> BG 的 1X 只占 55.41%，FG 卻有 96.41% ——<br/>FG 幾乎只發 1X 框，靠的是「整場不歸零、持續累加」而不是單框值。<br/>FG 樣本只有 167 個框，占比有誤差，但 96% vs 55% 的差距遠大於抽樣範圍。<br/><br/>BG 的分布<strong>不是單調遞減</strong>：2X（15.04%）、3X（13.99%）、5X（8.67%）三檔很厚，<br/>10X 以上才驟降到 3.16%。<br/><br/>已有倍數框的格位再次中獎時，<strong>129 次全部為 +1</strong>，沒有例外。</blockquote></div>
+
+
+
+
+
+
+<div class="card"><h3>5.5 乘數計算與盤面框數</h3><p><strong>計算公式（已逐列驗證）</strong></p><p>```</p><p>當段乘數 = 1 ＋ 盤面上所有倍數框的值總和</p><p>```</p><p><code>1</code> 是底數，不是框。盤面沒有任何框時乘數為 x1；掉出一個框就在底數上<strong>相加</strong>。</p><p>以 16,819 局、26,459 段連消逐列核對封包的 <code>frame</code>（框值盤面）與 <code>multiple</code>（實際乘數），</p><p><strong>不符 0 筆</strong>。</p><p><strong>盤上只有一個框時的實際乘數</strong></p><div class="tbl-wrap"><table><thead><tr><th>框值</th><th class="n">實際乘數</th><th class="n">樣本</th></tr></thead><tbody><tr><td><strong>1</strong></td><td class="n"><strong>x2</strong></td><td class="n">1,332</td></tr><tr><td>2</td><td class="n">x3</td><td class="n">730</td></tr><tr><td>3</td><td class="n">x4</td><td class="n">426</td></tr><tr><td>4</td><td class="n">x5</td><td class="n">63</td></tr><tr><td>5</td><td class="n">x6</td><td class="n">213</td></tr><tr><td>6</td><td class="n">x7</td><td class="n">41</td></tr><tr><td>7</td><td class="n">x8</td><td class="n">2</td></tr><tr><td>10</td><td class="n">x11</td><td class="n">96</td></tr><tr><td>11</td><td class="n">x12</td><td class="n">20</td></tr><tr><td>12</td><td class="n">x13</td><td class="n">1</td></tr><tr><td>20</td><td class="n">x21</td><td class="n">44</td></tr><tr><td>21</td><td class="n">x22</td><td class="n">7</td></tr><tr><td>30</td><td class="n">x31</td><td class="n">26</td></tr><tr><td>31</td><td class="n">x32</td><td class="n">2</td></tr><tr><td>50</td><td class="n">x51</td><td class="n">9</td></tr><tr><td>100</td><td class="n">x101</td><td class="n">9</td></tr><tr><td>101</td><td class="n">x102</td><td class="n">1</td></tr></tbody></table></div><blockquote><strong>最常見的情況是一個 1X 框 → 實際乘數 x2</strong>，不是 x1。<br/><br/>表中的 4、6、7、11、12、21、31、101 不在 5.4 的初始值九檔裡 ——<br/>它們是初始 3／5／10／20／30／100 的框再次中獎 +1 後的狀態。<br/><br/><strong>多個框相加，不相乘。</strong> 兩個 1X 框同時在場是 <strong>x3</strong>（1＋1＋1），不是 x2 也不是 x4；<br/>實測 261 筆全部為 x3。</blockquote><p><strong>盤面框數分布</strong></p><div class="tbl-wrap"><table><thead><tr><th>同時存在的框數</th><th class="n">占比</th><th></th><th class="n">累積倍數</th><th class="n">占比</th></tr></thead><tbody><tr><td>0 個</td><td class="n">74.383%</td><td></td><td class="n">x1</td><td class="n">74.383%</td></tr><tr><td>1 個</td><td class="n">11.421%</td><td></td><td class="n">x2</td><td class="n">5.034%</td></tr><tr><td>2 個</td><td class="n">6.160%</td><td></td><td class="n">x3</td><td class="n">3.745%</td></tr><tr><td>3 個</td><td class="n">3.632%</td><td></td><td class="n">x4</td><td class="n">3.500%</td></tr><tr><td>4 個</td><td class="n">2.226%</td><td></td><td class="n">x5</td><td class="n">2.185%</td></tr><tr><td>5 個</td><td class="n">0.986%</td><td></td><td class="n">x6</td><td class="n">2.339%</td></tr><tr><td>6 個</td><td class="n">0.469%</td><td></td><td class="n">x7</td><td class="n">1.504%</td></tr><tr><td>7 個</td><td class="n">0.408%</td><td></td><td class="n">x8</td><td class="n">1.255%</td></tr><tr><td>8 個</td><td class="n">0.246%</td><td></td><td class="n">x9</td><td class="n">0.824%</td></tr><tr><td>9 個以上</td><td class="n">0.068%</td><td></td><td class="n">x10 以上</td><td class="n">5.232%</td></tr><tr><td><strong>最多</strong></td><td class="n"><strong>11 個</strong></td><td></td><td class="n"><strong>最高</strong></td><td class="n"><strong>x122</strong></td></tr></tbody></table></div><blockquote>框數分布比試玩端集中得多：1 個框 11.42%（試玩端 6.36%），3 個以上只有 8.0%<br/>（試玩端 13.1%）。原因是 FG 場次少 —— 試玩端的 639 場 FG 把 3 個以上的尾巴墊厚了。</blockquote><p><strong>逐段平均乘數</strong></p><div class="tbl-wrap"><table><thead><tr><th>消除段</th><th class="n">BG 平均乘數</th><th class="n">BG 樣本</th><th class="n">FG 平均乘數</th><th class="n">FG 樣本</th></tr></thead><tbody><tr><td>第 1 消（初盤）</td><td class="n">x1.00</td><td class="n">16,819</td><td class="n">x9.47</td><td class="n">710</td></tr><tr><td>第 2 消</td><td class="n">x3.16</td><td class="n">4,941</td><td class="n">x10.59</td><td class="n">261</td></tr><tr><td>第 3 消</td><td class="n">x6.04</td><td class="n">2,280</td><td class="n">x11.70</td><td class="n">107</td></tr><tr><td>第 4 消</td><td class="n">x8.15</td><td class="n">881</td><td class="n">x13.21</td><td class="n">43</td></tr><tr><td>第 5 消以上</td><td class="n">x9.61</td><td class="n">393</td><td class="n">x13.88</td><td class="n">24</td></tr></tbody></table></div><blockquote><strong>BG 的初盤一定是 x1</strong> —— 框在這一轉還沒生成，所以 BG 的第一次得分永遠沒有加成。<br/><strong>FG 的初盤就有 x9.47</strong>，因為框跨轉保留。這一張表就是 5.3 裡「FG 放大 6.73 倍」的來源。</blockquote></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="card"><h3>5.6 金符號</h3><div class="tbl-wrap"><table><thead><tr><th>指標</th><th>數值</th></tr></thead><tbody><tr><td>初始盤面出現率（BG）</td><td>16.721%（每盤約 4.0 格）</td></tr><tr><td>初始盤面出現率（FG）</td><td>11.796%（每盤約 2.8 格）</td></tr><tr><td>出現軸</td><td>R2、R3、R4、R5</td></tr><tr><td>R1／R6 出現次數</td><td>0</td></tr><tr><td>中獎後給框率</td><td><strong>100%</strong>（5,708 次全給）</td></tr></tbody></table></div><blockquote>Help 原文寫 "randomly grant"，實測確認<strong>隨機的是倍數值而非給不給</strong>。</blockquote></div>
+
+</div><div aria-labelledby="tab-5" class="panel" hidden="" id="panel-5" role="tabpanel"><div class="card"><h3>6.1 規則對照</h3><div class="tbl-wrap"><table><thead><tr><th>項目</th><th>規則文件</th><th>實測</th><th>判定</th></tr></thead><tbody><tr><td>盤面 6 軸 3-4-5-5-4-3</td><td>✔</td><td>16,819 盤無例外</td><td>✅</td></tr><tr><td>3600 Ways</td><td>✔</td><td>符號個數相乘上限 3,600</td><td>✅</td></tr><tr><td>累積倍數 ＝ 1 ＋ Σ 框</td><td>✔</td><td>26,459 段無例外</td><td>✅</td></tr><tr><td>單組得分公式</td><td>✔</td><td>10,815 筆無例外</td><td>✅</td></tr><tr><td>金符號僅 R2–R5</td><td>✔</td><td>R1／R6 零次</td><td>✅</td></tr><tr><td>金符號中獎給框</td><td>「randomly grant」</td><td>100% 給框</td><td>📝 措辭易誤解</td></tr><tr><td>倍數框初始值</td><td>未載明</td><td>1/2/3/5/10/20/30/50/100 九檔，BG 與 FG 兩套權重</td><td>📝 規則補充</td></tr><tr><td>Retrigger「Collect 3 scatter」</td><td>口徑不明</td><td>單轉判定，+5 局</td><td>📝 規則補充</td></tr><tr><td>Max Win</td><td>未載明</td><td>本次最高 234.15x；Acewin 996 萬局最高 999.6x</td><td>⚠️ 推定上限 1000x</td></tr><tr><td>表定 RTP</td><td>未載明</td><td>panalok 96.628%／Acewin 96.580%</td><td>📝 兩個正式來源一致</td></tr></tbody></table></div></div>
+
+<div class="card"><h3>6.2 資料使用建議</h3><ol><li><strong>本報告的指標出自 panalok 付費平台，可以直接引用</strong>，但要附樣本數。</li></ol><p>   16,819 局對 BG 類指標（中獎率、消除率、符號分布）足夠，對 RTP 與尾段機率不足。</p><ol><li><strong>FG 只有 70 場、710 轉。</strong> FG RTP 14.148%、平均倍數 33.99x、Retrigger 率 2.86%</li></ol><p>   都有相當大的抽樣誤差，<strong>不可視為定論</strong>。</p><ol><li><strong>不要引用試玩端（fc）的任何數值。</strong> 它不只 RTP 被放大，連倍數框權重都是另一套。</li></ol><p>   結構性結論（倍數框為主、金符號只在 R2–R5、乘數相加不相乘、補牌等於初始輪帶）兩端一致，可用。</p><ol><li><strong>Acewin 可用於尾段與整局 RTP</strong>，但它沒有盤面，拆不出 BG／FG 與機制。</li><li><strong>Buy Feature 無資料。</strong> 若需 BF 指標，必須在付費平台重新側錄並明確記錄押注模式。</li></ol></div>
+
+
+
+
+
+
+
+<div class="card"><h3>6.3 待補</h3><div class="tbl-wrap"><table><thead><tr><th>項目</th><th>說明</th></tr></thead><tbody><tr><td>付費平台樣本擴充</td><td>16,819 局不足以支撐 RTP、尾段機率與倍率線型形狀</td></tr><tr><td>FG 樣本擴充</td><td>70 場不足以定 FG RTP、平均倍數與 Retrigger 率</td></tr><tr><td>15 ~ 45x 的區間控制</td><td>4.4 的疑點需十萬局以上付費樣本才能證實</td></tr><tr><td>Buy Feature 指標</td><td>需在付費平台側錄，記錄押注模式</td></tr><tr><td>Extra Bet</td><td>客戶端參數顯示支援，平台未開放、無樣本</td></tr><tr><td>倍數框初始值的原廠權重</td><td>僅有實測占比，BG／FG 兩套</td></tr></tbody></table></div></div>
+</div>
+</div>
+<script>
+/*tabs-drag*/(()=>{const t=document.querySelector('.tabs');if(!t)return;let x0=0,s0=0,down=false,moved=false;t.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;x0=e.clientX;s0=t.scrollLeft;});addEventListener('pointermove',e=>{if(!down)return;const d=e.clientX-x0;if(!moved&&Math.abs(d)>4){moved=true;t.classList.add('dragging');}if(moved)t.scrollLeft=s0-d;});addEventListener('pointerup',()=>{down=false;t.classList.remove('dragging');});t.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);t.addEventListener('wheel',e=>{if(t.scrollWidth<=t.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;t.scrollLeft+=e.deltaY;e.preventDefault();},{passive:false});})();
+const tabs=[...document.querySelectorAll('.tab')];
+const CHARTS=[];
+function activate(k,focus){
+  tabs.forEach((t,i)=>{
+    const on=i===k;
+    t.setAttribute('aria-selected',on?'true':'false');
+    t.tabIndex=on?0:-1;
+    document.getElementById('panel-'+i).hidden=!on;
+  });
+  if(focus) tabs[k].focus();
+  const p=document.getElementById('panel-'+k);
+  CHARTS.forEach(c=>{ if(p.contains(c.host)) c.draw(true); });
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>activate(i));
+  t.addEventListener('keydown',e=>{
+    let k=null;
+    if(e.key==='ArrowRight')k=(i+1)%tabs.length;
+    else if(e.key==='ArrowLeft')k=(i-1+tabs.length)%tabs.length;
+    else if(e.key==='Home')k=0; else if(e.key==='End')k=tabs.length-1;
+    if(k!==null){e.preventDefault(); activate(k,true);}
+  });
+});
+
+const CH={"anchor": "### 4.3 倍率線型分布", "rows": [{"i": 0, "lab": "(-1, 0]", "bgH": 70.6225, "bgC": 11878, "fgH": 63.2394, "fgC": 449, "bfH": 73.61566501695992, "bfC": 7337291}, {"i": 1, "lab": "(0, 1]", "bgH": 15.7738, "bgC": 2653, "fgH": 4.3662, "fgC": 31, "bfH": 16.805337280215237, "bfC": 1674992}, {"i": 2, "lab": "(1, 2]", "bgH": 4.6257, "bgC": 778, "fgH": 4.0845, "fgC": 29, "bfH": 2.860352297737018, "bfC": 285092}, {"i": 3, "lab": "(2, 3]", "bgH": 2.295, "bgC": 386, "fgH": 3.5211, "fgC": 25, "bfH": 1.4023845031375464, "bfC": 139776}, {"i": 4, "lab": "(3, 4]", "bgH": 1.0762, "bgC": 181, "fgH": 4.7887, "fgC": 34, "bfH": 0.7878981730153353, "bfC": 78530}, {"i": 5, "lab": "(4, 5]", "bgH": 0.987, "bgC": 166, "fgH": 1.9718, "fgC": 14, "bfH": 0.5774943453532368, "bfC": 57559}, {"i": 6, "lab": "(5, 6]", "bgH": 0.6778, "bgC": 114, "fgH": 2.1127, "fgC": 15, "bfH": 0.446723114141192, "bfC": 44525}, {"i": 7, "lab": "(6, 7]", "bgH": 0.5827, "bgC": 98, "fgH": 2.2535, "fgC": 16, "bfH": 0.384166828533773, "bfC": 38290}, {"i": 8, "lab": "(7, 8]", "bgH": 0.5351, "bgC": 90, "fgH": 2.1127, "fgC": 15, "bfH": 0.3219316016495997, "bfC": 32087}, {"i": 9, "lab": "(8, 9]", "bgH": 0.3746, "bgC": 63, "fgH": 0.9859, "fgC": 7, "bfH": 0.21735675563738988, "bfC": 21664}, {"i": 10, "lab": "(9, 10]", "bgH": 0.4281, "bgC": 72, "fgH": 0.8451, "fgC": 6, "bfH": 0.1980430668171362, "bfC": 19739}, {"i": 11, "lab": "(10, 15]", "bgH": 1.3259, "bgC": 223, "fgH": 2.6761, "fgC": 19, "bfH": 0.7388363868693403, "bfC": 73640}, {"i": 12, "lab": "(15, 20]", "bgH": 0.0297, "bgC": 5, "fgH": 2.5352, "fgC": 18, "bfH": 0.5068614262391663, "bfC": 50519}, {"i": 13, "lab": "(20, 25]", "bgH": 0.3389, "bgC": 57, "fgH": 1.1268, "fgC": 8, "bfH": 0.23681090764906357, "bfC": 23603}, {"i": 14, "lab": "(25, 30]", "bgH": 0.2497, "bgC": 42, "fgH": 0.9859, "fgC": 7, "bfH": 0.18837117277935722, "bfC": 18775}, {"i": 15, "lab": "(30, 35]", "bgH": 0.0, "bgC": 0, "fgH": 0.8451, "fgC": 6, "bfH": 0.1555529514125781, "bfC": 15504}, {"i": 16, "lab": "(35, 40]", "bgH": 0.0, "bgC": 0, "fgH": 0.4225, "fgC": 3, "bfH": 0.1313431170628264, "bfC": 13091}, {"i": 17, "lab": "(40, 45]", "bgH": 0.0059, "bgC": 1, "fgH": 0.4225, "fgC": 3, "bfH": 0.11435710398610457, "bfC": 11398}, {"i": 18, "lab": "(45, 50]", "bgH": 0.0059, "bgC": 1, "fgH": 0.2817, "fgC": 2, "bfH": 0.10020042090798618, "bfC": 9987}, {"i": 19, "lab": "(50, 60]", "bgH": 0.0535, "bgC": 9, "fgH": 0.1408, "fgC": 1, "bfH": 0.05295462316535006, "bfC": 5278}, {"i": 20, "lab": "(60, 70]", "bgH": 0.0, "bgC": 0, "fgH": 0.1408, "fgC": 1, "bfH": 0.04065406083099629, "bfC": 4052}, {"i": 21, "lab": "(70, 80]", "bgH": 0.0059, "bgC": 1, "fgH": 0.1408, "fgC": 1, "bfH": 0.031955376048056074, "bfC": 3185}, {"i": 22, "lab": "(80, 90]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.02711942902916658, "bfC": 2703}, {"i": 23, "lab": "(90, 100]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.02354765073305733, "bfC": 2347}, {"i": 24, "lab": "(100, 120]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.009641794782474688, "bfC": 961}, {"i": 25, "lab": "(120, 140]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.006922828719987029, "bfC": 690}, {"i": 26, "lab": "(140, 160]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.005437932124975319, "bfC": 542}, {"i": 27, "lab": "(160, 180]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.004775748508280907, "bfC": 476}, {"i": 28, "lab": "(180, 200]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.003963068615065038, "bfC": 395}, {"i": 29, "lab": "(200, 250]", "bgH": 0.0059, "bgC": 1, "fgH": 0.0, "fgC": 0, "bfH": 0.0014648304248088496, "bfC": 146}, {"i": 30, "lab": "(250, 300]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0009230438293316038, "bfC": 92}, {"i": 31, "lab": "(300, 350]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.00030099255304291434, "bfC": 30}, {"i": 32, "lab": "(350, 400]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.00020066170202860954, "bfC": 20}, {"i": 33, "lab": "(400, 450]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.00015049627652145717, "bfC": 15}, {"i": 34, "lab": "(450, 500]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.00014046319142002668, "bfC": 14}, {"i": 35, "lab": "(500, 550]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 3.0099255304291435e-05, "bfC": 3}, {"i": 36, "lab": "(550, 600]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 3.0099255304291435e-05, "bfC": 3}, {"i": 37, "lab": "(600, 650]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 3.0099255304291435e-05, "bfC": 3}, {"i": 38, "lab": "(650, 700]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 4.013234040572191e-05, "bfC": 4}, {"i": 39, "lab": "(700, 750]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 40, "lab": "(750, 800]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 41, "lab": "(800, 850]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 42, "lab": "(850, 900]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 43, "lab": "(900, 950]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 2.0066170202860954e-05, "bfC": 2}, {"i": 44, "lab": "(950, 1000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 1.0033085101430477e-05, "bfC": 1}, {"i": 45, "lab": "(1000, 2000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 46, "lab": "(2000, 3000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 47, "lab": "(3000, 4000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 48, "lab": "(4000, 5000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 49, "lab": "(5000, 6000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 50, "lab": "(6000, 7000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 51, "lab": "(7000, 8000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 52, "lab": "(8000, 9000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 53, "lab": "(9000, 10000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 54, "lab": "(10000, 20000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 55, "lab": "(20000, 30000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 56, "lab": "(30000, 40000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 57, "lab": "(40000, 50000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 58, "lab": "(50000, 60000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 59, "lab": "(60000, 70000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 60, "lab": "(70000, 80000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 61, "lab": "(80000, 90000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 62, "lab": "(90000, 100000]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}, {"i": 63, "lab": "(100000, 9999999]", "bgH": 0.0, "bgC": 0, "fgH": 0.0, "fgC": 0, "bfH": 0.0, "bfC": 0}], "clipped": [{"lab": "(-1, 0]　BG · panalok", "v": 70.623}, {"lab": "(-1, 0]　FG · panalok", "v": 63.239}, {"lab": "(-1, 0]　整局 · Acewin", "v": 73.616}, {"lab": "(0, 1]　BG · panalok", "v": 15.774}, {"lab": "(0, 1]　整局 · Acewin", "v": 16.805}, {"lab": "(1, 2]　BG · panalok", "v": 4.626}, {"lab": "(1, 2]　整局 · Acewin", "v": 2.86}, {"lab": "(2, 3]　BG · panalok", "v": 2.295}, {"lab": "(2, 3]　整局 · Acewin", "v": 1.402}, {"lab": "(3, 4]　BG · panalok", "v": 1.076}, {"lab": "(10, 15]　BG · panalok", "v": 1.326}], "series": ["bg", "bf", "fg"], "bgKeys": ["bg", "bf"], "names": {"bg": "BG · panalok", "fg": "FG · panalok", "bf": "整局 · Acewin"}};
+if(CH){
+  const R=CH.rows, SV=CH.sv, NB=R.length;
+  const DEF={bg:{n:'BG',c:'var(--s1)',hr:'bgH',cnt:'bgC'},
+             fg:{n:'FG',c:'var(--s2)',hr:'fgH',cnt:'fgC'},
+             bf:{n:'BF',c:'var(--s3)',hr:'bfH',cnt:'bfC'}};
+  const KEYS=CH.series||['bg','fg','bf'];
+  if(CH.names) for(const k in CH.names){ if(DEF[k]) DEF[k].n=CH.names[k]; }
+  const BGK=(CH.bgKeys||['bg']).filter(k=>KEYS.includes(k));
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const fmt=(v,d=4)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const num=v=>v.toLocaleString('en-US');
+  function legend(id,ks){
+    const e=document.getElementById(id); if(!e)return;
+    e.innerHTML=ks.map(k=>`<span class="lg"><span class="sw" style="background:${DEF[k].c}"></span>${DEF[k].n}</span>`).join('');
+  }
+  function chart(hostId,cfg){
+    /* 倍率線型（2026-11-09 使用者定，與數值報告同樣式）：外框＋置中標題、大字粗線、淡格線、
+       預設縱軸 cfg.ymax，滑鼠滾輪縮放縱軸、雙擊還原；超出縱軸的部分裁掉（往上縮放即可看到）。 */
+    const host=document.getElementById(hostId); if(!host)return;
+    let lastW=-1; const y0=cfg.ymax; let ym=y0;
+    const nice=x=>{const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;};
+    function draw(force){
+      const W=Math.max(340,host.clientWidth||900);
+      if(!force && W===lastW) return;
+      lastW=W; host.innerHTML='';
+      const H=cfg.h+40, m={t:14,r:18,b:172,l:W<560?58:76};
+      const iw=W-m.l-m.r, ih=H-m.t-m.b;
+      const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':cfg.aria});
+      const g=el('g',{transform:`translate(${m.l},${m.t})`});
+      const Y=v=>ih-v/ym*ih;
+      const X=i=>i/(NB-1)*iw;
+      const cid='clip'+hostId+Math.random().toString(36).slice(2,7);
+      const defs=el('defs'); const cp=el('clipPath',{id:cid}); cp.appendChild(el('rect',{x:-4,y:-4,width:iw+8,height:ih+8})); defs.appendChild(cp); svg.appendChild(defs);
+      const pitch=iw/(NB-1), step=pitch>=9.5?1:(pitch>=6?2:4), fs=pitch>=13?11:(pitch>=10?10:8.5);
+      for(let i=0;i<NB;i++){const xx=X(i);g.appendChild(el('line',{x1:xx,x2:xx,y1:0,y2:ih,class:'gl'}));}
+      const st=nice(ym/5);
+      for(let t=0;t<=ym*1.0001;t+=st){
+        const yy=Y(t);
+        g.appendChild(el('line',{x1:0,x2:iw,y1:yy,y2:yy,class:'gl'}));
+        const tx=el('text',{x:-9,y:yy+4.5,'text-anchor':'end',fill:'var(--ink-3)','font-size':9,'font-family':'var(--font-mono)'});
+        tx.textContent=(+t.toPrecision(6))+'%'; g.appendChild(tx);
+      }
+      for(let i=0;i<NB;i+=step){
+        const xx=X(i);
+        g.appendChild(el('line',{x1:xx,x2:xx,y1:ih,y2:ih+4,stroke:'var(--rule)','stroke-width':1}));
+        const tx=el('text',{'text-anchor':'end',fill:'var(--ink-3)','font-size':9,
+          'font-family':'var(--font-mono)',transform:`translate(${(xx+fs*0.35).toFixed(2)},${ih+8}) rotate(-90)`});
+        tx.textContent=R[i].lab; g.appendChild(tx);
+      }
+      g.appendChild(el('line',{x1:0,x2:iw,y1:ih,y2:ih,stroke:'var(--rule)','stroke-width':1}));
+      const ax=el('text',{x:iw/2,y:ih+m.b-10,'text-anchor':'middle',fill:'var(--ink-3)','font-size':11});
+      ax.textContent='倍率區間（× 底注）'+(step>1?`　※ 窄版每 ${step} 個區間標一次`:''); g.appendChild(ax);
+      const ay=el('text',{fill:'var(--ink-3)','font-size':11,'text-anchor':'middle',
+        transform:`translate(${-m.l+14},${ih/2}) rotate(-90)`});
+      ay.textContent=String(cfg.ylabel).replace(/（固定[^）]*）/,''); g.appendChild(ay);
+      const sg=el('g',{'clip-path':`url(#${cid})`}); g.appendChild(sg);
+      cfg.series.forEach(s=>{
+        let run=[];
+        const flush=()=>{
+          if(run.length>1) sg.appendChild(el('path',{d:'M'+run.map(p=>`${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('L'),
+            fill:'none',stroke:s.c,'stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'}));
+          run.forEach(p=>sg.appendChild(el('circle',{cx:p.x,cy:p.y,r:3.2,fill:s.c})));
+          run=[];
+        };
+        s.pts.forEach(p=>{ if(p.v===null) flush(); else run.push({x:X(p.x),y:Y(p.v)}); });
+        flush();
+      });
+      const cross=el('line',{x1:0,x2:0,y1:0,y2:ih,stroke:'var(--ink-3)','stroke-width':1,'stroke-dasharray':'3 3',opacity:0});
+      g.appendChild(cross);
+      const dots=cfg.series.map(s=>{const c=el('circle',{r:5,fill:s.c,stroke:'var(--panel)','stroke-width':2,opacity:0});g.appendChild(c);return c;});
+      const tip=document.createElement('div'); tip.className='tip'; host.appendChild(tip);
+      const hit=el('rect',{x:0,y:0,width:iw,height:ih,fill:'transparent'}); g.appendChild(hit);
+      hit.addEventListener('mousemove',ev=>{
+        const bb=svg.getBoundingClientRect();
+        const sx=(ev.clientX-bb.left)*(W/bb.width)-m.l;
+        let i=Math.round(sx/iw*(NB-1)); if(i<0)i=0; if(i>NB-1)i=NB-1;
+        const px=X(i);
+        cross.setAttribute('x1',px); cross.setAttribute('x2',px); cross.setAttribute('opacity',1);
+        let html=`<b>${R[i].lab}</b>`;
+        cfg.series.forEach((s,k)=>{
+          const p=s.pts[i];
+          if(p&&p.v!==null){
+            dots[k].setAttribute('cx',px); dots[k].setAttribute('cy',Y(p.v)); dots[k].setAttribute('opacity',p.v<=ym?1:0);
+            html+=`<div class="r"><span><span class="d" style="background:${s.c}"></span>${s.n}</span><span>${cfg.tipVal(p,i,s)}</span></div>`;
+          }else{
+            dots[k].setAttribute('opacity',0);
+            html+=`<div class="r"><span><span class="d" style="background:${s.c}"></span>${s.n}</span><span>—</span></div>`;
+          }
+        });
+        tip.innerHTML=html; tip.style.opacity=1;
+        const tw=tip.offsetWidth, sc=bb.width/W;
+        let lx=(px+m.l)*sc+14; if(lx+tw>bb.width) lx=(px+m.l)*sc-tw-14;
+        tip.style.left=Math.max(2,lx)+'px'; tip.style.top=(m.t+ih*0.06)+'px';
+      });
+      hit.addEventListener('mouseleave',()=>{tip.style.opacity=0;cross.setAttribute('opacity',0);dots.forEach(d=>d.setAttribute('opacity',0));});
+      svg.addEventListener('wheel',ev=>{ev.preventDefault();ym=Math.min(100,Math.max(0.0005,ym*(ev.deltaY>0?1.25:0.8)));draw(true);},{passive:false});
+      svg.addEventListener('dblclick',()=>{ym=y0;draw(true);});
+      svg.appendChild(g); host.appendChild(svg);
+    }
+    draw(true);
+    const ro=new ResizeObserver(()=>draw()); ro.observe(host); host._ro=ro;
+    window.addEventListener('resize',()=>draw());
+    CHARTS.push({host,draw});
+    // 操作提示：每個頁簽只在最後一張圖下面放一次
+    const pn=host.closest('.panel');
+    if(pn){pn.querySelectorAll('.yz-hint').forEach(e=>e.remove());
+      const cs=pn.querySelectorAll('.chart');
+      if(cs.length){const hp=document.createElement('p');hp.className='yz-hint';hp.textContent='滾輪縮放縱軸．雙擊還原';cs[cs.length-1].after(hp);}}
+  }
+  const mk=k=>({n:DEF[k].n,c:DEF[k].c,pts:R.map(r=>({x:r.i,v:r[DEF[k].hr]})),key:k});
+  if(BGK.length){
+    if(BGK.length>1) legend('lg1',BGK);
+    chart('p1',{h:470,ymax:1,yticks:[0,0.2,0.4,0.6,0.8,1],ylabel:'Hit Rate（固定 0–1%）',
+      aria:'倍率線型，縱軸固定 0 至 1%',
+      series:BGK.map(k=>({n:DEF[k].n,c:DEF[k].c,key:k,
+        pts:R.map(r=>{const v=r[DEF[k].hr];return {x:r.i,v:v>0?v:null};})})),
+      tipVal:p=>fmt(p.v,5)+'%'});
+  }
+  const fgk=KEYS.filter(k=>!BGK.includes(k));
+  if(fgk.length){
+    legend('lg2',fgk);
+    chart('p2',{h:470,ymax:16,yticks:[0,4,8,12,16],ylabel:'Hit Rate（固定 0–16%）',
+      aria:'FG 倍率線型，縱軸固定 0 至 16%', series:fgk.map(mk),
+      tipVal:(p,i,s)=>fmt(p.v,4)+'%  ('+num(R[i][DEF[s.key].cnt])+')'});
+  }
+
+  /* 某場景沒資料時（例如只有 BG），對應的圖沒被畫出來 ——
+     把留下的空卡片連同它的標題與說明一起移除，不要留空殼。 */
+  document.querySelectorAll('.chart').forEach(ch=>{
+    const plot=ch.querySelector('.plot');
+    if(plot && !plot.querySelector('svg')) ch.remove();
+  });
+}
+
+/* ---------- 百分比資料橫條（Excel 格式化條件風格） ----------
+   規則：
+     - 只處理「該欄全部資料格都是百分比」的欄位
+     - 同一張表共用一個刻度（跨欄可比），刻度取表內最大值
+     - 「合計 / 總計 / 小計」列不畫、也不納入取最大值
+     - 一張表至少要有 3 個可畫的格子才啟用                         */
+(function () {
+  function pct(el) {
+    var t = el.textContent.replace(/[*`,\s]/g, '');
+    if (!/^-?\d+(\.\d+)?%$/.test(t)) return null;
+    var v = parseFloat(t);
+    return isFinite(v) ? v : null;
+  }
+  function isTotal(tr) {
+    var c = tr.children[0];
+    return !!c && /合計|總計|小計|Total/i.test(c.textContent);
+  }
+  document.querySelectorAll('table').forEach(function (tb) { if (tb.hasAttribute('data-nobar')) return;
+    var rows = Array.prototype.slice.call(tb.querySelectorAll('tbody tr'));
+    if (rows.length < 2) return;
+    var ncol = rows[0].children.length, cells = [], max = 0;
+    for (var c = 1; c < ncol; c++) {
+      var col = [], nPct = 0, nOther = 0;
+      rows.forEach(function (tr) {
+        var td = tr.children[c];
+        if (!td) { return; }
+        var txt = td.textContent.trim();
+        if (txt === '' || txt === '—') return;         // 空格不計入判定
+        var v = pct(td);
+        if (v === null) { nOther++; return; }          // 非百分比的列跳過，不否決整欄
+        nPct++;
+        if (!isTotal(tr)) col.push([td, v]);
+      });
+      // 該欄要以百分比為主（至少 2 格，且占非空格的六成以上）才畫
+      if (nPct < 2 || nPct < (nPct + nOther) * 0.6) continue;
+      col.forEach(function (p) { if (p[1] > max) max = p[1]; });
+      cells = cells.concat(col);
+    }
+    if (cells.length < 3 || max <= 0) return;
+    cells.forEach(function (p) {
+      var w = Math.max(0, Math.min(100, p[1] / max * 100));
+      if (w < 0.4) return;
+      p[0].classList.add('bar');
+      p[0].style.setProperty('--w', w.toFixed(2) + '%');
+      if (p[1] >= max * 0.999) p[0].style.setProperty('--bc', 'var(--bar-hi)');
+    });
+  });
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&amp;display=swap" id="card-v2-font" rel="stylesheet"/><style id="card-v2">
+/*card-v2：卡片版型，覆蓋原樣式*/
+:root{--surface:#f3f3f1;--panel:#ffffff;--panel-2:#f7f7f5;--ink:#1b1b19;--ink-2:#5c5b57;--ink-3:#8a8882;--rule:#e2e1dc;--grid:#ecebe7;
+--font-serif:'Source Serif 4',Georgia,'Noto Serif TC',serif;--font-sans:'IBM Plex Sans','Noto Sans TC',system-ui,-apple-system,'Segoe UI',sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;--card-r:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:#1b1b1a;--panel:#262624;--panel-2:#2c2c2a;--ink:#f1f0ec;--ink-2:#b9b7b0;--ink-3:#8f8d87;--rule:#3a3936;--grid:#323130;color-scheme:dark}}
+:root[data-theme="dark"]{--surface:#1b1b1a;--panel:#262624;--panel-2:#2c2c2a;--ink:#f1f0ec;--ink-2:#b9b7b0;--ink-3:#8f8d87;--rule:#3a3936;--grid:#323130;color-scheme:dark}
+body{background:var(--surface);color:var(--ink)}
+header{display:flex;flex-direction:column;gap:9px;padding-bottom:20px}
+header .eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:0;font-family:var(--font-sans);font-weight:600;font-size:32px;letter-spacing:-.02em;text-wrap:balance}
+.tabs{gap:4px;border-bottom:1px solid var(--rule);background:var(--surface);padding:8px 0 10px}
+.tab{border:1px solid transparent;border-radius:999px;padding:6px 14px;margin:0}
+.tab:hover{background:var(--panel-2);color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);background:var(--panel);border-color:var(--rule);font-weight:500}
+.panel:not([hidden]){display:flex;flex-direction:column;gap:16px;padding-top:20px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:var(--card-r);padding:20px 22px;min-width:0;margin:0}
+.panel>.card,.panel>.intro,.panel>.kpis{margin:0}
+.card>h3{margin:0 0 6px;font-size:16px;font-weight:500;border:0;padding:0}
+.card>*:last-child{margin-bottom:0}
+.card>*,.subcard>*{max-width:none}
+.card>p,.card>ul,.subcard>p{width:auto}
+.card p,.card ul,.intro{color:var(--ink-2);font-size:13.5px}
+.intro p{margin:0 0 6px}
+.card blockquote,.intro blockquote,.subcard blockquote{background:var(--panel-2);border:0;border-radius:8px;padding:11px 14px;font-size:12.5px;display:block;width:100%;max-width:none;box-sizing:border-box;margin-left:0;margin-right:0;margin-block:10px}
+.card .tbl-wrap{border:0;border-radius:0;background:transparent;margin:6px 0 12px;overflow-x:auto}
+.card th{background:transparent;color:var(--ink-3);border-bottom:1px solid var(--rule)}
+/*表格淡格線*/
+.card table,.subcard table,.intro table{border-collapse:collapse}
+.card table th,.card table td,.subcard table th,.subcard table td,.intro table th,.intro table td{border:1px solid var(--grid)}
+.card table th,.subcard table th{border-bottom:1px solid var(--rule)}
+.card table tr:first-child th{border-top:1px solid var(--rule)}
+/*本作比競品好／差（md 儲存格結尾 {+}／{-}）*/
+:root{--good:#1f8a4c;--bad:#c8423b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--good:#4cc27a;--bad:#ef6b62}}
+:root[data-theme="dark"]{--good:#4cc27a;--bad:#ef6b62}
+td.good{color:var(--good);font-weight:600}td.bad{color:var(--bad);font-weight:600}
+.card table th.grp-start,.card table td.grp-start,.subcard table th.grp-start,.subcard table td.grp-start{border-left:22px solid var(--panel);box-shadow:inset 1px 0 0 var(--grid)}
+.card table th.grp-end,.card table td.grp-end,.subcard table th.grp-end,.subcard table td.grp-end{box-shadow:inset -1px 0 0 var(--grid)}
+
+.card .chart{border:1px solid var(--rule);border-radius:10px;background:var(--chart-bg,var(--panel-2));padding:14px 16px 8px;margin:4px 0 16px}
+.card>blockquote,.card .subcard>blockquote,.intro>blockquote{width:100%;box-sizing:border-box;margin-left:0;margin-right:0}
+.card>.chart{width:100%;box-sizing:border-box}
+.card .chart h4{font-size:15px;margin:0 0 8px}
+.chart svg text[font-size="10.5"]{font-size:14px}
+.chart svg text[font-size="9"]{font-size:12px}
+.chart svg text[font-size="11"]{font-size:14.5px}
+.chart g.ser path{stroke-width:2.6px;stroke-opacity:.9}
+.chart g.ser circle{r:3.2px}
+.card .chart+.chart{padding-top:14px}
+.legend .lg{border-radius:999px;padding:3px 10px}
+.chart .legend{justify-content:flex-start;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chart .legend::-webkit-scrollbar{display:none}.chart .legend .lg{flex:none;white-space:nowrap}.chart .legend .lg{border:1px solid var(--rule);background:transparent;font-size:13px;color:var(--ink-2);display:inline-flex;align-items:center;gap:7px}
+.legend .lg[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
+ul.rules{margin:0;padding-left:18px;max-width:none}ul.rules li{margin:2px 0}
+td.ver{white-space:nowrap;font-family:var(--font-mono)}
+.yz-hint{margin:0;font-size:13.5px;color:var(--ink-2);text-align:left}
+/*2026-11-20 使用者：手機版——表格字不被 iOS 自動放大（跟內文同字級）；觸控裝置圖上不讓瀏覽器自己縮放（留給兩指捏合縮放縱軸）*/
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (hover:none),(pointer:coarse){.chart svg{touch-action:pan-x pan-y}}
+.chart h4{text-align:center}
+:root{--chart-bg:#fbfbf9;--chart-grid:rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--chart-bg:#34342f;--chart-grid:rgba(255,255,255,.07)}}
+:root[data-theme="dark"]{--chart-bg:#34342f;--chart-grid:rgba(255,255,255,.07)}
+.chart svg line.gl{stroke:var(--chart-grid);stroke-width:1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:3px;overflow:hidden;margin:18px 0 26px}
+.kpi{background:var(--panel);padding:12px 15px;display:flex;flex-direction:column;gap:2px}
+.kpi .lab{font-size:11.5px;color:var(--ink-3);font-family:var(--font-mono);letter-spacing:.04em}
+.kpi .val{font-family:var(--font-mono);font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/*倍率線型（2026-11-11）：一張卡只放一張圖時，卡片標題取代圖內標題、圖框不再疊一層外框；一張卡放多張圖（舊報告）維持原樣*/
+.card:not(:has(>.chart~.chart))>h3~.chart{border:0;padding:6px 0 0;margin:8px 0 0;background:transparent}
+.card:not(:has(>.chart~.chart))>h3~.chart h4{display:none}
+.card:not(:has(>.chart~.chart))>h3~.chart .legend{margin-bottom:6px}
+.card:has(>.chart):not(:has(>.chart~.chart))>h3+p{margin:0 0 4px;font-size:13px;color:var(--ink-3)}
+.kpi .sub{font-size:11.5px;color:var(--ink-3)}
+.kpi-card .kpis{margin:10px 0 0}
+/*表格不折行（2026-11-11／11-12 使用者）：所有格子都不換行、不壓縮；卡片放不下就左右拖曳捲動（不顯示捲軸）*/
+.tbl-wrap,.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.card table th,.card table td,.subcard table th,.subcard table td,.intro table th,.intro table td{white-space:nowrap}
+/*表格寬度（2026-11-12 使用者）：至少撐滿卡片內寬；內容比卡片寬時不壓縮，滑鼠按住左右拖曳*/
+.card table,.subcard table,.intro table{width:max-content;min-width:100%;max-width:none}
+.tbl-wrap.dragging,.tbl-scroll.dragging{cursor:grabbing;user-select:none}
+/*不顯示捲軸（2026-11-11 使用者）：用拖曳／手指滑動／觸控板左右捲*/
+.tbl-wrap,.tbl-scroll{scrollbar-width:none;-ms-overflow-style:none}
+.tbl-wrap::-webkit-scrollbar,.tbl-scroll::-webkit-scrollbar{display:none}
+</style><script id="card-v2-js">
+(function(){
+  document.querySelectorAll('table').forEach(function(tb){
+    if(!tb.closest('.tbl-wrap,.tbl-scroll')){var w=document.createElement('div');w.className='tbl-scroll';tb.parentNode.insertBefore(w,tb);w.appendChild(tb);}
+    tb.querySelectorAll('td.wrap').forEach(function(td){td.classList.remove('wrap');});   /*舊版加的 wrap 會吃到頁面外框 .wrap 樣式，一律拿掉*/
+  });
+  document.querySelectorAll('.tbl-wrap,.tbl-scroll').forEach(function(w){
+    var x0,s0,on=false,moved=false;
+    w.addEventListener('mousedown',function(e){if(e.button||w.scrollWidth<=w.clientWidth)return;on=true;moved=false;x0=e.clientX;s0=w.scrollLeft;});
+    addEventListener('mousemove',function(e){if(!on)return;var dx=e.clientX-x0;if(Math.abs(dx)>3){moved=true;w.classList.add('dragging');}if(moved){w.scrollLeft=s0-dx;e.preventDefault();}});
+    addEventListener('mouseup',function(){if(!on)return;on=false;w.classList.remove('dragging');});
+    w.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
+  });
+})();
+(function(){
+  var probe=document.createElement('i');document.body.appendChild(probe);
+  function norm(c){probe.style.color='';probe.style.color=c;return getComputedStyle(probe).color}
+  document.querySelectorAll('.chart .legend').forEach(function(lg){
+    if(lg.querySelector('.lg'))return;
+    var svg=lg.closest('.chart').querySelector('svg');if(!svg)return;
+    lg.querySelectorAll(':scope > span').forEach(function(sp){
+      var sw=sp.querySelector('i');if(!sw)return;
+      var col=norm(sw.style.background||sw.style.backgroundColor);
+      var b=document.createElement('button');b.type='button';b.className='lg';b.setAttribute('aria-pressed','true');
+      while(sp.firstChild)b.appendChild(sp.firstChild);sp.replaceWith(b);
+      var marks=[].filter.call(svg.querySelectorAll('path,polyline,line,circle,rect'),function(el){
+        var cs=getComputedStyle(el);return norm(cs.stroke)===col||norm(cs.fill)===col});
+      b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
+        marks.forEach(function(el){el.style.display=on?'':'none'})});
+    });
+  });
+  probe.remove();
+})();
+/* 欄組間距（2026-11-11）：表頭寫成「BG · 名稱」「FG · 名稱」時，前綴換組的那一欄前面留空，BG／FG 分得開 */
+(function(){
+  document.querySelectorAll('table').forEach(function(tb){
+    var hr=tb.querySelector('tr');if(!hr)return;
+    var ths=[].slice.call(hr.children),prev=null,starts=[];
+    ths.forEach(function(th,i){var m=th.textContent.trim().match(/^(\S+)\s*·/);var g=m?m[1]:null;
+      if(i>0&&g&&prev&&g!==prev)starts.push(i);if(i>0)prev=g});
+    if(!starts.length)return;
+    tb.querySelectorAll('tr').forEach(function(tr){starts.forEach(function(i){var c=tr.children[i],e=tr.children[i-1];if(c)c.classList.add('grp-start');if(e)e.classList.add('grp-end')})});
+  });
+})();
+/* 倍率線型縱軸縮放（2026-11-09 使用者定）：每種線型只畫一張，滑鼠滾輪縮放縱軸、雙擊還原。
+   作用在 .chart[data-hover] 的靜態 SVG：依 data-hover 的數值重畫各線、點與橫向格線。
+   與報告內建的滑鼠提示共用同一個資料物件（ch._hd），縮放後提示的圓點位置跟著對。 */
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function nice(x){var p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
+  function fmt(v){var s=+v.toPrecision(6);return s+'%'}
+  document.querySelectorAll('.chart[data-hover]').forEach(function(ch){
+    var d=ch._hd||(ch._hd=JSON.parse(ch.dataset.hover)),svg=ch.querySelector('svg');if(!svg)return;
+    var y0=d.ymax,base=d.t+d.ih,X=function(i){return d.l+i/(d.labels.length-1)*d.iw};
+    // 縱軸標題拿掉「固定 0–x%」
+    svg.querySelectorAll('text').forEach(function(t){if(/固定/.test(t.textContent))t.textContent=t.textContent.replace(/（固定[^）]*）/,'')});
+    // 舊的橫向格線與縱軸刻度
+    var grid=[].slice.call(svg.querySelectorAll('line')).filter(function(l){return +l.getAttribute('x1')===d.l&&+l.getAttribute('x2')===d.l+d.iw});
+    var ylab=[].slice.call(svg.querySelectorAll('text[text-anchor="end"]')).filter(function(t){return t.hasAttribute('x')&&!t.hasAttribute('transform')});
+    var first=grid[0];grid.concat(ylab).forEach(function(n){n.remove()});
+    var axis=document.createElementNS(NS,'g');svg.insertBefore(axis,svg.querySelector('g.ser')||null);
+    function draw(ym){
+      d.ymax=ym;var Y=function(v){return base-v/ym*d.ih};
+      var step=nice(ym/5),h='';
+      // 淡淡的格線（直線每個區間一條、橫線每個刻度一條），實線低透明度，和滑鼠提示的虛線區隔
+      for(var i=0;i<d.labels.length;i++){var x=X(i).toFixed(1);h+='<line class="gl" x1="'+x+'" x2="'+x+'" y1="'+d.t+'" y2="'+base+'"/>'}
+      for(var v=0;v<=ym*1.0001;v+=step){var y=Y(v).toFixed(1);
+        h+='<line class="gl" x1="'+d.l+'" x2="'+(d.l+d.iw)+'" y1="'+y+'" y2="'+y+'"/>'+
+           '<text fill="var(--ink-3)" font-family="var(--font-mono)" font-size="10.5" text-anchor="end" x="'+(d.l-9)+'" y="'+(+y+3.5)+'">'+fmt(v)+'</text>'}
+      axis.innerHTML=h;
+      svg.querySelectorAll('g.ser').forEach(function(g){var s=d.series[+g.dataset.k];if(!s)return;
+        var path=g.querySelector('path'),cs=g.querySelectorAll('circle');
+        if(path)path.setAttribute('d',s.v.map(function(v,i){return (i?'L':'M')+X(i).toFixed(2)+' '+Y(v).toFixed(2)}).join(''));
+        cs.forEach(function(c,i){if(i<s.v.length)c.setAttribute('cy',Y(s.v[i]).toFixed(2))})});
+    }
+    // 放大 x 軸文字後底部要多留空間：viewBox 加高，底部標題往下移
+    if(!svg.dataset.tall){var vb=svg.getAttribute('viewBox').split(/\s+/).map(Number);vb[3]+=44;vb[0]-=26;vb[2]+=26;svg.setAttribute('viewBox',vb.join(' '));svg.dataset.tall=1;
+      // 縱軸標題往左移，和刻度數字留間隔
+      svg.querySelectorAll('text[transform*="rotate(-90)"]').forEach(function(t){var m=/translate\(([\d.]+),/.exec(t.getAttribute('transform'));if(m&&+m[1]<d.l-30)t.setAttribute('transform',t.getAttribute('transform').replace(/translate\([\d.]+,/,'translate(-6,'))});
+      svg.querySelectorAll('text[x][y]').forEach(function(t){if(+t.getAttribute('y')>d.t+d.ih+60)t.setAttribute('y',+t.getAttribute('y')+44)})}
+    draw(y0);
+    svg.addEventListener('wheel',function(e){e.preventDefault();var k=e.deltaY>0?1.25:0.8;draw(Math.min(100,Math.max(0.0005,d.ymax*k)))},{passive:false});
+    svg.addEventListener('dblclick',function(){draw(y0)});
+    // 2026-11-20 使用者：手機沒有滾輪——兩指捏合縮放縱軸、點兩下還原（不放 ＋／－／還原 按鈕）
+    function zoom(k){draw(Math.min(100,Math.max(0.0005,d.ymax*k)))}
+    var pinch=null;
+    function gap(e){return Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}
+    svg.addEventListener('touchstart',function(e){if(e.touches.length===2)pinch={g:gap(e),y:d.ymax}},{passive:true});
+    svg.addEventListener('touchmove',function(e){if(pinch&&e.touches.length===2){e.preventDefault();var g=gap(e);if(g>0)draw(Math.min(100,Math.max(0.0005,pinch.y*pinch.g/g)))}},{passive:false});
+    var lastTap=0,moved=false;svg.addEventListener('touchstart',function(e){moved=e.touches.length>1},{passive:true});svg.addEventListener('touchmove',function(){moved=true},{passive:true});
+    svg.addEventListener('touchend',function(e){if(e.touches.length<2)pinch=null;if(e.touches.length||moved)return;var n=Date.now();if(n-lastTap<350){draw(y0);lastTap=0}else lastTap=n},{passive:true});
+  });
+  // 操作提示：每個頁簽只在最後一張圖下面放一次（2026-11-09 使用者）
+  document.querySelectorAll('.panel').forEach(function(p){
+    var cs=p.querySelectorAll('.chart[data-hover]');if(!cs.length||p.querySelector('.yz-hint'))return;
+    var s=document.createElement('p');s.className='yz-hint';s.textContent=(window.matchMedia&&matchMedia('(hover:none),(pointer:coarse)').matches)?'兩指捏合縮放縱軸．點兩下還原':'滾輪縮放縱軸．雙擊還原';cs[cs.length-1].after(s)});
+})();
+</script><script id="chart-hover-auto">
+/* 倍率線型滑鼠提示（通用版）：滑鼠移到圖上，鎖定最近的倍率區間，列出各條線的數值。
+ * 適用直接畫好的 SVG 折線圖（縱軸 % 刻度＋橫軸旋轉 -90° 的區間標籤），數值由 SVG 座標反推。
+ * 已有自己提示的圖（.chart[data-hover]、或 SVG 內有透明 rect 偵測層）不處理。
+ * 來源：專案需知/其他/chart_hover.js；由 _chart_hover.py 內嵌進網頁、demogame_common.js 也帶同一份。
+ */
+(function () {
+  if (window.__chartHoverAuto) return;
+  window.__chartHoverAuto = true;
+  var NS = "http://www.w3.org/2000/svg";
+  var tip = null, cur = null;
+
+  function own(svg) {
+    return svg.closest(".chart[data-hover]") || svg.querySelector('rect[fill="transparent"]');
+  }
+  function toSvg(svg, el) {   // el 的座標 → svg viewBox 座標
+    var a = svg.getScreenCTM(), b = el.getScreenCTM();
+    return a && b ? a.inverse().multiply(b) : null;
+  }
+  function pt(m, x, y) { return { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }; }
+  function rotated(t) {
+    var s = (t.getAttribute("transform") || "") + " " + (t.parentNode.getAttribute && t.parentNode.getAttribute("transform") || "");
+    return /rotate\(\s*-?90/.test(s);
+  }
+  function colorOf(el, prop) {
+    var c = getComputedStyle(el)[prop];
+    return c && c !== "none" && !/rgba\([^)]*,\s*0(\.0+)?\)$/.test(c) ? c : "";
+  }
+  function hiddenEl(el) {
+    for (var e = el; e && e.nodeType === 1; e = e.parentNode) {
+      if (getComputedStyle(e).display === "none") return true;
+    }
+    return false;
+  }
+  function parse(svg) {
+    var texts = [].slice.call(svg.querySelectorAll("text"));
+    var labels = [], ticks = [];
+    texts.forEach(function (t) {
+      var m = toSvg(svg, t); if (!m) return;
+      var p = pt(m, parseFloat(t.getAttribute("x")) || 0, parseFloat(t.getAttribute("y")) || 0);
+      var s = t.textContent.trim();
+      if (rotated(t)) { if (s) labels.push({ x: p.x, lab: s }); }
+      else {
+        var v = /^(-?\d+(?:\.\d+)?)\s*%$/.exec(s);
+        if (v) ticks.push({ y: p.y, v: parseFloat(v[1]), x: p.x });
+      }
+    });
+    if (labels.length < 3 || ticks.length < 2) return null;
+    labels.sort(function (a, b) { return a.x - b.x; });
+    // 刻度字的 y 是基線；改用最近的水平格線
+    var hlines = [].slice.call(svg.querySelectorAll("line")).map(function (l) {
+      var m = toSvg(svg, l); if (!m) return null;
+      var p1 = pt(m, +l.getAttribute("x1"), +l.getAttribute("y1")), p2 = pt(m, +l.getAttribute("x2"), +l.getAttribute("y2"));
+      return Math.abs(p1.y - p2.y) < 0.5 && Math.abs(p1.x - p2.x) > 50 ? p1.y : null;
+    }).filter(function (y) { return y !== null; });
+    ticks.forEach(function (k) {
+      var best = null;
+      hlines.forEach(function (y) { var d = k.y - y; if (d >= 0 && d < 8 && (best === null || d < k.y - best)) best = y; });
+      k.gy = best !== null ? best : k.y - 3.5;
+    });
+    ticks.sort(function (a, b) { return a.v - b.v; });
+    var t0 = ticks[0], t1 = ticks[ticks.length - 1];
+    if (t1.v === t0.v || t1.gy === t0.gy) return null;
+    var k = (t1.v - t0.v) / (t1.gy - t0.gy);
+    var val = function (y) { return t0.v + (y - t0.gy) * k; };
+    var plotL = Math.max.apply(null, ticks.map(function (t) { return t.x; }));
+    var pitch = labels.length > 1 ? (labels[labels.length - 1].x - labels[0].x) / (labels.length - 1) : 10;
+    var idxOf = function (x) {
+      var best = -1, bd = Infinity;
+      labels.forEach(function (l, i) { var d = Math.abs(l.x - x); if (d < bd) { bd = d; best = i; } });
+      return bd <= pitch * 0.6 ? best : -1;
+    };
+    // 各條線：依顏色分組（折線＋單點）
+    var series = [], byColor = {};
+    function ser(c) {
+      if (!byColor[c]) { byColor[c] = { c: c, v: {}, els: [] }; series.push(byColor[c]); }
+      return byColor[c];
+    }
+    [].slice.call(svg.querySelectorAll("path, polyline")).forEach(function (el) {
+      if (el.closest("defs, clipPath, clippath") || el.classList.contains("cha-ui")) return;
+      var c = colorOf(el, "stroke"); if (!c) return;
+      if ((parseFloat(getComputedStyle(el).strokeWidth) || 1) < 1.4) return;
+      if (colorOf(el, "fill")) return;
+      var m = toSvg(svg, el); if (!m) return;
+      var nums = el.tagName.toLowerCase() === "polyline" ? (el.getAttribute("points") || "")
+        : (el.getAttribute("d") || "");
+      if (/[a-z]/.test(nums.replace(/[ML]/g, "").replace(/e-?\d/gi, ""))) return;   // 只認絕對座標 M/L
+      var arr = (nums.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/gi) || []).map(Number);
+      var s = ser(c); s.els.push(el);
+      for (var i = 0; i + 1 < arr.length; i += 2) {
+        var p = pt(m, arr[i], arr[i + 1]), ix = idxOf(p.x);
+        if (ix >= 0) s.v[ix] = p.y;
+      }
+    });
+    [].slice.call(svg.querySelectorAll("circle")).forEach(function (el) {
+      if (el.classList.contains("cha-ui") || +el.getAttribute("r") < 1.5) return;
+      if (el.getAttribute("opacity") === "0") return;
+      var c = colorOf(el, "fill"); if (!c) return;
+      var m = toSvg(svg, el); if (!m) return;
+      var p = pt(m, +el.getAttribute("cx"), +el.getAttribute("cy")), ix = idxOf(p.x);
+      if (ix < 0) return;
+      var s = ser(c); s.els.push(el);
+      if (s.v[ix] === undefined) s.v[ix] = p.y;
+    });
+    series = series.filter(function (s) { return Object.keys(s.v).length; });
+    if (!series.length) return null;
+    // 名稱：附近圖例中同色的項目
+    var root = svg.parentNode;
+    for (var up = 0; up < 3 && root && !root.querySelector(".legend, .lg, [class*=legend]"); up++) root = root.parentNode;
+    var probe = document.createElement("i"); document.body.appendChild(probe);
+    var norm = function (c) { probe.style.color = ""; probe.style.color = c; return getComputedStyle(probe).color; };
+    var swatches = root ? [].slice.call(root.querySelectorAll(".legend i, .legend span[style], .lg i, [class*=legend] i, [class*=legend] [style*=background]")) : [];
+    series.forEach(function (s, i) {
+      var c = norm(s.c), name = "";
+      swatches.some(function (sw) {
+        if (norm(sw.style.background || sw.style.backgroundColor || sw.style.borderColor || "") !== c) return false;
+        var host = sw.closest("button, label, li, span:not([style])") || sw.parentNode;
+        name = host.textContent.trim(); return !!name;
+      });
+      s.n = name || (series.length === 1 ? (svg.getAttribute("aria-label") || "") : "線 " + (i + 1));
+    });
+    probe.remove();
+    return { labels: labels, series: series, val: val, top: t1.gy, max: t1.v, bottom: t0.gy, plotL: plotL };
+  }
+  function fmt(v) {
+    if (Math.abs(v) < 1e-9) return "0%";
+    return (Math.abs(v) >= 1 ? v.toFixed(2) : Math.abs(v) >= 0.01 ? v.toFixed(4) : v.toPrecision(3)) + "%";
+  }
+  function ensureTip() {
+    if (tip) return tip;
+    tip = document.createElement("div");
+    tip.setAttribute("style", "position:fixed;z-index:2147483000;pointer-events:none;display:none;background:rgba(10,12,16,.92);color:#f0efec;"
+      + "border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px 9px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:nowrap;"
+      + "box-shadow:0 4px 14px rgba(0,0,0,.25)");
+    document.body.appendChild(tip);
+    return tip;
+  }
+  function clear() {
+    if (tip) tip.style.display = "none";
+    if (cur) cur.ui.forEach(function (e) { e.remove(); });
+    cur = null;
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  document.addEventListener("mousemove", function (e) {
+    var svg = e.target.closest && e.target.closest("svg");
+    while (svg && svg.ownerSVGElement) svg = svg.ownerSVGElement;
+    if (!svg || own(svg)) { if (cur) clear(); return; }
+    if (!cur || cur.svg !== svg) {
+      clear();
+      var info = parse(svg);
+      if (!info) return;
+      cur = { svg: svg, info: info, ui: [], ix: -1 };
+    }
+    var info = cur.info, m = svg.getScreenCTM(); if (!m) return;
+    var p = pt(m.inverse(), e.clientX, e.clientY);
+    if (p.x < info.plotL || p.y < info.top - 20 || p.y > info.bottom + 10) { if (tip) tip.style.display = "none"; cur.ui.forEach(function (u) { u.remove(); }); cur.ui = []; cur.ix = -1; return; }
+    var ix = -1, bd = Infinity;
+    info.labels.forEach(function (l, i) { var d = Math.abs(l.x - p.x); if (d < bd) { bd = d; ix = i; } });
+    if (ix !== cur.ix) {
+      cur.ix = ix;
+      cur.ui.forEach(function (u) { u.remove(); }); cur.ui = [];
+      var x = info.labels[ix].x;
+      var ln = document.createElementNS(NS, "line");
+      [["x1", x], ["x2", x], ["y1", info.top], ["y2", info.bottom], ["stroke", "currentColor"], ["stroke-dasharray", "3 3"], ["opacity", ".45"], ["class", "cha-ui"], ["pointer-events", "none"]]
+        .forEach(function (a) { ln.setAttribute(a[0], a[1]); });
+      svg.appendChild(ln); cur.ui.push(ln);
+      var html = "<b style=\"display:block;margin-bottom:2px\">" + esc(info.labels[ix].lab) + "</b>";
+      info.series.forEach(function (s) {
+        if (s.els.length && s.els.every(hiddenEl)) return;   // 圖例關掉的線不列
+        var y = s.v[ix], txt = "—";
+        if (y !== undefined) {
+          var v = info.val(y);
+          txt = y <= info.top + 0.6 && v >= info.max - 1e-9 ? "≥ " + fmt(info.max) : fmt(Math.max(0, v));
+          var c = document.createElementNS(NS, "circle");
+          [["cx", info.labels[ix].x], ["cy", y], ["r", 4.5], ["fill", s.c], ["stroke", "#fff"], ["stroke-width", 1.5], ["class", "cha-ui"], ["pointer-events", "none"]]
+            .forEach(function (a) { c.setAttribute(a[0], a[1]); });
+          svg.appendChild(c); cur.ui.push(c);
+        }
+        html += "<div style=\"display:flex;justify-content:space-between;gap:18px\"><span><i style=\"display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:"
+          + s.c + "\"></i>" + esc(s.n) + "</span><span>" + txt + "</span></div>";
+      });
+      ensureTip().innerHTML = html;
+    }
+    var t = ensureTip(); t.style.display = "block";
+    var lx = e.clientX + 16, ly = e.clientY + 14;
+    if (lx + t.offsetWidth > innerWidth - 4) lx = e.clientX - t.offsetWidth - 16;
+    if (ly + t.offsetHeight > innerHeight - 4) ly = e.clientY - t.offsetHeight - 14;
+    t.style.left = Math.max(4, lx) + "px"; t.style.top = Math.max(4, ly) + "px";
+  });
+  document.addEventListener("mouseleave", clear);
+  window.addEventListener("scroll", function () { if (tip) tip.style.display = "none"; }, true);
+})();
+</script>

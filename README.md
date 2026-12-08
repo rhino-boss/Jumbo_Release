@@ -2,32 +2,43 @@
 
 工作成果的網頁索引站。線上位址：<https://rhino-boss.github.io/Jumbo_Release/>
 
-> **來源路徑寫在 `assets/app.js` 最上面的 `SLOTS_PATH` / `ANALYSIS_PATH` / `SPEC_PATH`。**
-> 2026-10-02 專案需知自 `Slots/專案需知` 搬到 Jumbo repo 根目錄 `專案需知/`，`SPEC_PATH` 已跟著改。
-> Jumbo repo 若又改結構，改那兩行就好 —— 2026-09-08 該 repo 拿掉了
-> `Project/` 這一層（`Project/Slots` → `Slots`），整站的內容一度全空。
+> **2026-12-08 起 `rhino-boss/Jumbo`（工作區）改私人。** 入口站要用到的公開檔
+> （Demo、數值報告、規範網頁版、競品分析、機制說明）由 `tools/sync_content.py`
+> 從本機 工作區 同步到 `content/`，路徑與 工作區 相同；入口站只讀本 repo。
+> 工作區 有更新要上線：先跑同步，再 commit／push 本 repo。
+
+```powershell
+python -B tools/sync_content.py          # 試跑：列出新增／更新／刪除
+python -B tools/sync_content.py --apply  # 實際同步
+```
+
+- 公開範圍＝`tools/sync_content.py` 的 `RULES` 白名單；數學模型 xlsx、PARsheet、Source（美術除外）、
+  Record、simulator.py、個人筆記、輔助工具 一律不公開。
+- `content/` 由腳本鏡像產生，不要手動改（下次同步會被蓋掉或刪掉）。
 
 ## 檔案
 
 ```
-index.html         首頁，分四區
-all.html           完整頁，四區共用（?cat=demo|analysis|report|links）
-catalog.js         手動收錄清單（數值報告、其他報告、常用連結寫在這）
-assets/style.css   兩頁共用樣式
-assets/app.js      兩頁共用的資料載入與卡片渲染
-assets/favicon.*   深藍底白 J
-.nojekyll          讓 GitHub Pages 原樣輸出，不跑 Jekyll
+index.html             首頁
+all.html               完整頁（?cat=demo|analysis|report|links）
+assets/catalog.js      手動收錄清單（數值報告、其他報告、常用連結）
+assets/app.js          兩頁共用的資料載入與卡片渲染；來源路徑在最上面（CONTENT／SLOTS_PATH…）
+assets/style.css       兩頁共用樣式
+assets/favicon.*       深藍底白 J
+content/               從 工作區 同步來的公開檔（勿手改）
+tools/sync_content.py  同步腳本（白名單）
+.nojekyll              讓 GitHub Pages 原樣輸出，不跑 Jekyll
 ```
 
 ## 首頁四區
 
 | 區塊 | 色 | 來源 | 首頁呈現 | 上限 |
 |---|---|---|---|---|
-| Demogame | 藍 `#4a7fd0` | 自動掃描 `Slots/<代號_名稱>/index.html` | 遊戲卡橫向軌道，一次看 3 張、可左右滑動 | 4 |
-| 競品分析 | 紅 `#d9534f` | 自動掃描 `競品分析/遊戲數據_*.html` | 卡片格 | 4 |
-| 數值報告 | 玫瑰 `#c2557f` | `catalog.js` 的 `cat: "numeric"`（各專案 `其他/數值報告_<遊戲中文名>.html`，規則見 Jumbo `專案需知/開發流程.md` §5.9） | 卡片格 | 4 |
-| 其他報告 | 琥珀 `#d9a13f` | `catalog.js` 的 `cat: "report"` | 卡片格 | 4 |
-| 常用連結 | 綠 `#6b8f71` | `catalog.js` 的 `cat: "links"` | 連結列 | 6 |
+| Demogame | 藍 `#4a7fd0` | 自動掃描 `content/專案開發/Slots/<代號_名稱>/index.html` | 遊戲卡橫向軌道，一次看 3 張、可左右滑動 | 4 |
+| 競品分析 | 紅 `#d9534f` | 自動掃描 `content/其他任務/競品分析/report_*.html` | 卡片格 | 4 |
+| 數值報告 | 玫瑰 `#c2557f` | `assets/catalog.js` 的 `cat: "numeric"`（各專案 `其他/數值報告_<遊戲中文名>.html`，規則見 Jumbo `專案需知/開發流程.md` §5.9） | 卡片格 | 4 |
+| 其他報告 | 琥珀 `#d9a13f` | `assets/catalog.js` 的 `cat: "report"` | 卡片格 | 4 |
+| 常用連結 | 綠 `#6b8f71` | `assets/catalog.js` 的 `cat: "links"` | 連結列 | 6 |
 
 版面沿用 **Cworld 爬山頁**的結構：最上方是狀態列（綠點＋一句總覽）、
 四個統計方塊（各區筆數，頂端 3px 色條標分類），接著搜尋框，
@@ -50,7 +61,7 @@ assets/favicon.*   深藍底白 J
 常用連結不用卡片，改用爬山頁「其他頁面」那種**連結列**
 （分群標籤＋名稱＋→ 箭頭），一行一個、較省版面。
 
-分群標籤取自 `catalog.js` 的 `game` 欄，**每一列都會顯示**，沒填就標「其他」。
+分群標籤取自 `assets/catalog.js` 的 `game` 欄，**每一列都會顯示**，沒填就標「其他」。
 各群不同顏色（以 `data-tag` 對應 CSS）：
 
 | 標籤 | 色 |
@@ -63,7 +74,7 @@ assets/favicon.*   深藍底白 J
 | Notion | 深灰 `#3f3f46` |
 | 其他 | 灰 `#6b6b6b` |
 
-在 `catalog.js` 填了沒對應顏色的新標籤時會落到預設灰，不會壞掉 ——
+在 `assets/catalog.js` 填了沒對應顏色的新標籤時會落到預設灰，不會壞掉 ——
 要加顏色就在 `style.css` 補一條 `data-tag` 規則。標籤等寬 46px，
 所以各列的名稱會對齊成一直排。
 
@@ -137,7 +148,7 @@ NEW 緞帶固定掛在最新的 3 款（在完整頁切換排序時也不變）�
 | 其他報告 | 日期 / 名稱 | 日期 ↓ | 一般卡片格 |
 | 常用連結 | 預設順序 / 名稱 | 預設順序 ↑ | 連結列 |
 
-常用連結的「預設順序」就是 `catalog.js` 裡的順序 —— 若預設按名稱排，
+常用連結的「預設順序」就是 `assets/catalog.js` 裡的順序 —— 若預設按名稱排，
 那邊排好的順序就白排了。
 
 排序同分時固定用標題遞增，切換方向時同分項目的順序才不會跟著顛倒。
@@ -185,9 +196,9 @@ NEW 緞帶固定掛在最新的 3 款（在完整頁切換排序時也不變）�
 
 ## 新增內容
 
-- **Demogame**：在 Jumbo 專案建 `Slots/H0xx_名稱/index.html` 並 push
-- **競品分析**：把報告放進 `競品分析/`、更新該資料夾的 `README.md` 表格
-- **其他報告／常用連結**：編輯這裡的 `catalog.js`
+- **Demogame**：在 工作區 建 `專案開發/Slots/H0xx_名稱/index.html`，跑 `tools/sync_content.py --apply` 後 push 本 repo
+- **競品分析**：報告放進 工作區 `其他任務/競品分析/`、更新該資料夾 `README.md` 表格，再同步＋push
+- **其他報告／常用連結**：編輯這裡的 `assets/catalog.js`
 
 ```js
 window.CATALOG = [
@@ -219,7 +230,7 @@ Helvetica Neue / PingFang TC 字族、海軍藍 `#2a3d5c` 導覽條與 `#2a3d5c 
 分類色（藍／紅／琥珀／綠）是這個站自己的一組，Cworld 沒有對應的分類色可以對齊。
 
 報告類的卡片（競品分析、其他報告）底部顯示「更新 YYYY-MM-DD」：
-競品分析取該資料夾的 `README.md` 的「報告日期」欄，其他報告取 `catalog.js` 的 `date`。
+競品分析取該資料夾的 `README.md` 的「報告日期」欄，其他報告取 `assets/catalog.js` 的 `date`。
 Demogame 用的是遊戲卡、常用連結用連結列，兩者都不顯示日期。
 
 一般卡片刻意做小：欄寬下限 268px、內距 16px、圓角 12px，內容是
@@ -250,11 +261,11 @@ GitHub Pages 給每個檔案 `Cache-Control: max-age=600`，而 `assets/*` 的
 
 ```html
 <link rel="stylesheet" href="assets/style.css?v=20260908b">
-<script src="catalog.js?v=20260908b"></script>
+<script src="assets/catalog.js?v=20260908b"></script>
 <script src="assets/app.js?v=20260908b"></script>
 ```
 
-**動到 `assets/style.css`、`assets/app.js`、`catalog.js` 時，
+**動到 `assets/style.css`、`assets/app.js`、`assets/catalog.js` 時，
 把兩個 HTML 裡的 `?v=` 一起改掉**（慣例：`YYYYMMDD` ＋ 當天流水字母）。
 帶新版號的網址從沒被快取過，瀏覽器一定會重新抓。
 
