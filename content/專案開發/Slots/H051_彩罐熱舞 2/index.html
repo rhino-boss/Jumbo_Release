@@ -2704,11 +2704,13 @@
       });
     }
     addEventListener("resize", refreshBetModeLabels);
-    // 視窗縮放／拖到另一個螢幕（DPR 改變）時，重算最上排半格的整格高度，否則半格符號會縮成一點點
-    addEventListener("resize", () => {
+    // 盤面尺寸一變（視窗縮放、拖到另一個螢幕、共用程式下一畫格調整格高）就重算最上排半格的整格高度，否則半格符號會縮成一點點
+    const syncFullCell = () => {
       const c = boardEl.querySelector(".cell:not(.peek-row)");
       if (c && c.clientHeight) boardEl.style.setProperty("--full-cell-ph", `${c.clientHeight}px`);
-    });
+    };
+    addEventListener("resize", () => requestAnimationFrame(syncFullCell));
+    if (window.ResizeObserver) new ResizeObserver(syncFullCell).observe(boardEl);
 
     function applyLanguage() {
       document.documentElement.lang = state.language === "zh" ? "zh-Hant" : "en";

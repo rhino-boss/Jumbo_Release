@@ -1,38 +1,38 @@
 {
- "專案需知/development_process.html": {
-  "sha": "a02c78ad28e3",
-  "date": "2026-12-08"
+ "專案需知/specification_igaming.html": {
+  "sha": "56956211685a",
+  "date": "2026-12-09"
  },
- "專案需知/igaming_specification.html": {
-  "sha": "441e889e020a",
-  "date": "2026-12-08"
+ "專案需知/開發流程/development_process.html": {
+  "sha": "46c8caaf03c9",
+  "date": "2026-12-09"
  },
- "專案需知/landbase_specification.html": {
-  "sha": "af0a707aae0a",
-  "date": "2026-12-08"
+ "專案需知/開發規範/Landbase/specification_casino.html": {
+  "sha": "40877dd1f031",
+  "date": "2026-12-09"
  },
- "專案需知/mexico_specification.html": {
-  "sha": "f80c8130a44a",
-  "date": "2026-12-08"
+ "專案需知/開發規範/Mexico/specification_mex.html": {
+  "sha": "df8f56ee1e28",
+  "date": "2026-12-09"
  },
- "專案需知/oldhand_rescue_spec.html": {
-  "sha": "25c8608a1cfe",
-  "date": "2026-12-08"
+ "專案需知/開發規範/Omniplay/specification_oldhand_rescue.html": {
+  "sha": "564848ca1746",
+  "date": "2026-12-09"
  },
- "專案需知/omniplay_specification.html": {
-  "sha": "d6d6c19c0fed",
-  "date": "2026-12-08"
+ "專案需知/開發規範/Omniplay/specification_online.html": {
+  "sha": "26a98fc144e1",
+  "date": "2026-12-09"
  },
- "專案需知/reskin_specification.html": {
-  "sha": "fa000de51a24",
-  "date": "2026-12-08"
+ "專案需知/開發規範/Reskin/specification_sws.html": {
+  "sha": "ff2581b6f39d",
+  "date": "2026-12-09"
  },
  "對外文件/261110_2027年遊戲 (to buzz)/2027 年遊戲.html": {
-  "sha": "f745c9761a47",
-  "date": "2026-12-08"
+  "sha": "984f120ec1bb",
+  "date": "2026-12-09"
  },
  "對外文件/261208_面試小抄/面試小抄.html": {
-  "sha": "1c62b39f96ab",
-  "date": "2026-12-08"
+  "sha": "3f86dbb4c580",
+  "date": "2026-12-09"
  }
 }

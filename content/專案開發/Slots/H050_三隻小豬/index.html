@@ -4651,13 +4651,15 @@
       // 最上排半格照整格大小畫（見 CSS --full-cell-ph），停輪換回真格時才不會跳
       const fullCellEl = boardEl.querySelector(".cell:not(.peek-row)");
       if (fullCellEl && fullCellEl.clientHeight) boardEl.style.setProperty("--full-cell-ph", `${fullCellEl.clientHeight}px`);
-      // 視窗縮放／拖到另一個螢幕（DPR 改變）時重算半格高度，否則最上排符號會縮成一點點（只綁一次）
+      // 盤面尺寸一變（視窗縮放、拖到另一個螢幕、共用程式下一畫格調整格高）就重算半格高度，否則最上排符號會縮成一點點（只綁一次）
       if (!window.__fullCellResizeBound) {
         window.__fullCellResizeBound = true;
-        addEventListener("resize", () => {
+        const syncFullCell = () => {
           const c = boardEl.querySelector(".cell:not(.peek-row)");
           if (c && c.clientHeight) boardEl.style.setProperty("--full-cell-ph", `${c.clientHeight}px`);
-        });
+        };
+        addEventListener("resize", () => requestAnimationFrame(syncFullCell));
+        if (window.ResizeObserver) new ResizeObserver(syncFullCell).observe(boardEl);
       }
     }
 
