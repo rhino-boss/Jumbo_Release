@@ -19,7 +19,7 @@
 | Sugar Rush | PP | 試玩平台 100,000 轉（PP 官方） | 2026-11-09 | 現行 | [開啟](report_sugar_rush.html) | `H5\遊戲資訊\PP - Sugar Rush\其他\` |
 | Sweet Bonanza 1000 | PP | 付費平台 30,893 轉（panalok） | 2026-11-09 | 現行 | [開啟](report_sweet_bonanza_1000.html) | `H5\遊戲資訊\PP - Sweet Bonanza 1000\其他\` |
 | Piñata 1000 | 5G GAMING | 付費平台 NB 103,519 / EB 100,046 轉（playtime） | 2026-11-09 | 現行 | [開啟](report_pinata_1000.html) | `H5\遊戲資訊\5G - Pinata 1000\其他\` |
-| DJ Boom Boom | FA CHAI | 付費平台 16,819 轉（panalok）；試玩平台 100,000 轉（FC 官方）；平台資料 997 萬局（Acewin） | 2026-12-08 | 現行 | [開啟](report_dj_boom_boom.html) | `H5\遊戲資訊\FC - DJ Boom Boom\其他\` |
+| DJ Boom Boom | FA CHAI | 付費平台 16,819 轉（panalok）；付費平台 10,067 轉（PT Gaming）；試玩平台 100,000 轉（FC 官方）；平台資料 997 萬局（Acewin） | 2026-12-09 | 現行 | [開啟](report_dj_boom_boom.html) | `H5\遊戲資訊\FC - DJ Boom Boom\其他\` |
 | Super Ace | JILI | 付費平台 166,050 轉（playtime） | 2026-09-29 | 現行 | [開啟](report_super_ace.html) | `H5\JILI - Super Ace\` |
 | Lucky Neko | PG | 付費平台 47,068 轉（panalok） | 2026-08-26 | 現行 | [開啟](report_lucky_neko.html) | `H5\PG - Lucky Neko\` |
 | Pinata Wins | PG | 付費平台 22,688 轉（panalok） | 2026-09-30 | 現行 | [開啟](report_pinata_wins.html) | `H5\PG - Pinata Wins\` |
@@ -290,6 +290,7 @@
 
 | 日期 | 遊戲 | 內容 |
 |---|---|---|
+| 2026-12-09 | DJ Boom Boom | **加入第二個付費平台 PT Gaming（10,067 局），指標改以兩個付費平台合併 26,886 局計算**。先逐項驗過賠率表、倍數框權重（BG 1X 55.41% vs 55.83%）、補牌模型、乘數公式全部相同，RTP 差距 3.52% 落在抽樣誤差內，才合併。Total RTP 96.628%→**96.309%**（Acewin 96.580%，差 0.27%）、整局中獎率→**29.807%**、FG 週期→**1/246.7**、FG 觸發 70→**109 場**。並確認 **BG 單轉在 15 ~ 20x 與 30 ~ 45x 有硬斷層**，兩個平台各自獨立重現，排除抽樣噪音與賠率格點離散性，判定為區間控制（原為待查）。 |
 | 2026-12-08 | DJ Boom Boom | **指標來源由試玩端改為 panalok 付費平台**（16,819 局）。Total RTP 140.253%→**96.628%**、BG 104.238%→**82.480%**、FG 36.014%→**14.148%**、整局中獎率 19.516%→**29.556%**、FG 週期 1/156.5→**1/240.3**。並發現試玩端連**倍數框權重**都不同（新框 1X 占比 94.26% vs 正式 55.41%），得分結構由「倍數框 110.969%」修正為 **58.563%**。試玩端資料降為結構對照。 |
 | 2026-11-10 | Lucky Neko／Pinata Wins／Wild Bounty Showdown／Money Coming | 四款補上 §5「得分結構拆解」；三款 PG 補上「免費遊戲局數與 Retrigger」；Lucky Neko 與 Pinata Wins 的 §3.2 重組成 3.2.1 初始轉輪／3.2.2 消除掉落。 |
 | 2026-11-10 | Wild Bounty Showdown | **§3.2.2 整段重算**。舊版把消除後盤面全部 24 格當成補牌，把金框原地轉出的 Wild 算成補牌符號（舊表 R3 Wild 6.07%、R4 2.45%）。正確的掉落模型要加入「存活格可原地轉 Wild（僅格位 7~16）」，吻合率由 63.84% 升到 99.74%；**補牌從未抽到 Wild**。 |
@@ -318,18 +319,19 @@
 
 | 來源 | 是什麼 | 盤面 | 數學模型 | 用途 |
 |---|---|---|---|---|
-| **付費平台** | 在 panalok／playtime 等真錢平台以實際押注側錄的逐轉封包 | ✅ 有 | ✅ 正式版 | 全部指標 |
+| **付費平台** | 在 panalok／playtime／PT Gaming 等真錢平台以實際押注側錄的逐轉封包 | ✅ 有 | ✅ 正式版 | 全部指標 |
 | **試玩平台** | 官方試玩端／demo／`uat-` 測試環境側錄 | ✅ 有 | ⚠️ **未必是正式版** | 機制與結構可用，RTP 一律先驗 |
 | **平台資料（Acewin）** | 平台匯出的真實玩家投注紀錄 | ❌ 無 | ✅ 正式版 | 只有得分層級指標，但樣本大兩三個數量級 |
 
 > ⚠️ **試玩平台的 RTP 用之前一定要先驗。** 已確認 FA CHAI 的試玩端跑的是不同的數學模型：
 > DJ Boom Boom 試玩端 **140.253%**，同款在 Acewin 正式環境是 **96.58%**；
 > Wukong MoreWays 試玩端 **136.98%**。
+> 同款在 PT Gaming 付費平台是 **93.11%**（與 panalok 合併後 96.31%）。
 > 這兩款的**機制結構**（符號分布、連消、乘數規則）在兩端一致，可以用；
 > **RTP 與各場景占比不可引用**。JILI Money Coming 走的是 `uat-` 測試環境，
 > 是否與正式環境一致**尚未驗證**。
 >
-> **規則：競品報告的指標一律只能用付費平台（panalok／playtime）計算。**
+> **規則：競品報告的指標一律只能用付費平台（panalok／playtime／PT Gaming）計算。**
 > 唯一例外是 **PP（Pragmatic Play）**，其官方試玩端實測與正式版一致，可以採用。
 > 其餘廠商的試玩端（fc／jl／td…）一律只能作結構對照 —— 不只 RTP，
 > 連倍率線型、倍數框權重、乘數分布都可能被改過（DJ Boom Boom 已實證）。
