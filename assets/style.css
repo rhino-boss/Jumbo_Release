@@ -609,3 +609,18 @@ footer {
 .lrow { padding-left: 16px; }
 .lrow.star::before { content: ""; position: absolute; left: 3px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--pt); }
 .link-card.star .lk-name::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: middle; border-radius: 50%; background: var(--accent-mid); }
+
+/* 2026-12-09 使用者：開發規範、常用連結跟 Demogame 一樣橫向一排，一次看 3 張，放不下左右滑／滑鼠拖曳 */
+.spec-cols, .lgroups {
+  display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin; scrollbar-color: var(--surface-2) transparent;
+}
+.spec-cols > *, .lgroups > * { flex: 0 0 calc((100% - 28px) / 3); scroll-snap-align: start; }
+@media (max-width: 900px) { .spec-cols > *, .lgroups > * { flex: 0 0 calc((100% - 14px) / 2); } }
+@media (max-width: 640px) { .spec-cols > *, .lgroups > * { flex: 0 0 86%; } }
+/* 2026-12-09 使用者：卡片背後有不自然的灰框 → 捲動容器把卡片陰影（含 hover 上移）裁成方框；容器四周留空間、再用負邊距抵回 */
+.rail, .spec-cols, .lgroups { padding: 8px 10px 16px; margin: -8px -10px -6px; scroll-padding-left: 10px; }
+/* 滑鼠拖曳中（app.js）：不選字、不吸附 */
+.rail.dragging, .spec-cols.dragging, .lgroups.dragging { cursor: grabbing; user-select: none; scroll-snap-type: none; }
+.rail.dragging *, .spec-cols.dragging *, .lgroups.dragging * { pointer-events: none; }

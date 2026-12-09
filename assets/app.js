@@ -880,6 +880,40 @@ window.Omni = (function () {
     return "";
   }
 
+  /* 橫向軌道（Demogame、開發規範、常用連結）用滑鼠按住左右拖曳（2026-12-09 使用者）；觸控板／觸控本來就能滑 */
+  (function () {
+    var SEL = ".rail, .spec-cols, .lgroups";
+    var drag = null;
+    document.addEventListener("dragstart", function (e) {   // 連結、圖片的原生拖曳會吃掉滑鼠事件
+      if (e.target.closest && e.target.closest(SEL)) e.preventDefault();
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      var el = e.target.closest && e.target.closest(SEL);
+      if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+      drag = { el: el, x: e.clientX, left: el.scrollLeft, moved: false };
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      if (!drag.moved) { drag.moved = true; drag.el.classList.add("dragging"); }
+      drag.el.scrollLeft = drag.left - dx;
+    });
+    function end() {
+      if (!drag) return;
+      var d = drag; drag = null;
+      if (!d.moved) return;
+      d.el.classList.remove("dragging");
+      // 放開時就近吸附到卡片邊；拖曳放開不算點擊
+      var block = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
+      d.el.addEventListener("click", block, true);
+      setTimeout(function () { d.el.removeEventListener("click", block, true); }, 0);
+    }
+    document.addEventListener("pointerup", end);
+    document.addEventListener("pointercancel", end);
+  })();
+
   return {
     PRIVATE: PRIVATE,
     SPEC_GROUPS: SPEC_GROUPS,
