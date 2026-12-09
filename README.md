@@ -2,10 +2,11 @@
 
 工作成果的網頁索引站。線上位址：<https://rhino-boss.github.io/Jumbo_Release/>
 
-> **2026-12-08 起 `rhino-boss/Jumbo`（工作區）改私人。** 公開檔由 `tools/sync_content.py` 從本機 工作區 **複製**（不搬動）到兩個公開倉庫：
-> - Demo（index.html、config、game_help、Versions、美術、封面）→ `AI 工作區\Jumbo_demo`（rhino-boss/Jumbo_Demo，根目錄＝Slots/，網址 `rhino-boss.github.io/Jumbo_Demo/<遊戲>/`）；公開 Demo 隱藏 Report 按鈕。
-> - 資料（game_rule、修改紀錄、report、規範、競品、機制說明、上線總表）→ 本 repo `content/`（路徑同 工作區）。
-> 工作區 有更新要上線：跑同步，再兩個倉庫各自 commit／push。
+> **2026-12-08 起 `rhino-boss/Jumbo`（工作區）改私人。** 公開檔由 `tools/sync_content.py` 從本機 工作區 **複製**（不搬動）到本 repo `content/`（路徑同 工作區）：
+> - Demo（index.html、config、game_help、Versions、美術、封面）與資料（game_rule、修改紀錄、report、規範、競品、機制說明、上線總表）同一棵樹。
+> - Demo 網址：`rhino-boss.github.io/Jumbo_Release/content/專案開發/Slots/<遊戲>/`；公開 Demo 隱藏 Report 按鈕。
+> - 2026-12-09 起原 Jumbo_Demo 倉庫併回這裡，不再使用。
+> 工作區 有更新要上線：跑同步，再 commit／push 本 repo。
 
 ```powershell
 python -B tools/sync_content.py          # 試跑：列出新增／更新／刪除
@@ -25,7 +26,7 @@ assets/catalog.js      手動收錄清單（數值報告、其他報告、常用
 assets/app.js          兩頁共用的資料載入與卡片渲染；來源路徑在最上面（CONTENT／SLOTS_PATH…）
 assets/style.css       兩頁共用樣式
 assets/favicon.*       深藍底白 J
-content/               從 工作區 同步來的資料（勿手改；Demo 在 Jumbo_demo）
+content/               從 工作區 同步來的 Demo＋資料（勿手改）
 tools/sync_content.py  同步腳本（白名單）
 .nojekyll              讓 GitHub Pages 原樣輸出，不跑 Jekyll
 ```
