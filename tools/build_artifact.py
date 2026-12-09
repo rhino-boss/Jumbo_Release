@@ -1,0 +1,212 @@
+"""把 Jumbo_demo（Demo）＋ Jumbo_release（入口站＋content 資料）合併成一個可放進 Claude Artifact 的站。
+
+輸出：Jumbo_release/artifact/site/（每次重建，先清空）
+    index.html、all.html、assets/      入口站（app.js 改成讀站內相對路徑＋ GitHub API 快照）
+    content/                          資料（同 Jumbo_release/content）
+    demo/                             Demo（同 Jumbo_demo，Versions/ 只留 version_manifest.js）
+
+用法：python -B tools/build_artifact.py
+只取兩個倉庫 git 有追蹤的檔（HEAD 內容＝線上內容）。
+Artifact 不能連 GitHub API（CSP 擋外部 fetch），所以把入口站要打的 API 回應先算好放 assets/snapshot.js，
+由它攔截 fetch；Pages 靜態檔改成站內相對路徑直接讀。
+"""
+import json, os, posixpath, re, shutil, subprocess, sys
+from datetime import datetime
+from urllib.parse import quote, unquote
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RELEASE = os.path.dirname(HERE)
+DEMO = os.path.join(os.path.dirname(RELEASE), "Jumbo_demo")
+OUT = os.path.join(RELEASE, "artifact", "site")
+
+API = "https://api.github.com/repos/rhino-boss/"
+SLOTS = "content/專案開發/Slots"
+DEMO_PAGES = "https://rhino-boss.github.io/Jumbo_Demo/"
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=repo,
+                          capture_output=True, check=True).stdout
+
+
+def ls_tree(repo):
+    """[(path, type, sha)]，含資料夾（-t）。"""
+    out = []
+    for line in git(repo, "ls-tree", "-r", "-t", "-z", "HEAD").decode("utf-8").split("\0"):
+        if not line:
+            continue
+        meta, path = line.split("\t", 1)
+        _, typ, sha = meta.split()
+        out.append((path, typ, sha))
+    return out
+
+
+_cat = {}
+def show(repo, path):
+    """git cat-file --batch 常駐行程取 HEAD 內容（逐檔 git show 太慢）。"""
+    p = _cat.get(repo)
+    if p is None:
+        p = _cat[repo] = subprocess.Popen(["git", "cat-file", "--batch"], cwd=repo,
+                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    p.stdin.write(("HEAD:" + path + "\n").encode("utf-8"))
+    p.stdin.flush()
+    head = p.stdout.readline().split()
+    if len(head) < 3 or head[1] == b"missing":
+        raise SystemExit("取不到 " + path)
+    data = p.stdout.read(int(head[2]))
+    p.stdout.read(1)
+    return data
+
+
+def write(rel, data):
+    p = os.path.join(OUT, *rel.split("/"))
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "wb") as f:
+        f.write(data)
+
+
+def demo_keep(path):
+    if "/" not in path:
+        return False                       # 根目錄空白頁、README、.nojekyll
+    if path.startswith("遊戲庫/克隆遊戲/"):
+        return False                       # 克隆遊戲用他廠真實遊戲名稱，不放進 Artifact
+    if "/Versions/" in path:
+        return path.endswith("/Versions/version_manifest.js") or path.endswith("/Versions/version_manifest.json")
+    return True
+
+
+def main():
+    if os.path.isdir(OUT):
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
+
+    demo_tree = ls_tree(DEMO)
+    rel_tree = ls_tree(RELEASE)
+    demo_files = [p for p, t, _ in demo_tree if t == "blob" and demo_keep(p)]
+    # 克隆遊戲（他廠真實遊戲名稱）整個排除：Demo、資料、目錄樹都不放
+    CLONE = "遊戲庫/克隆遊戲"
+    demo_tree = [e for e in demo_tree if not e[0].startswith(CLONE)]
+    rel_tree = [e for e in rel_tree if not e[0].startswith(SLOTS + "/" + CLONE)]
+    content_files = [p for p, t, _ in rel_tree if t == "blob" and p.startswith("content/")]
+
+    # 有數值報告的遊戲資料夾（相對 Slots）→ 報告路徑
+    reports = {}
+    for p in content_files:
+        m = re.match(re.escape(SLOTS) + r"/(.+)/report\.html$", p)
+        if m:
+            reports[m.group(1)] = p
+
+    # ---- demo/ ----
+    report_re = re.compile(rb'window\.DEMOGAME_REPORT_URL\s*=\s*"";')
+    for p in demo_files:
+        data = show(DEMO, p)
+        if p.endswith("/index.html"):
+            folder = p[:-len("/index.html")]
+            if folder in reports:
+                rel = posixpath.relpath(reports[folder], "demo/" + folder)
+                data = report_re.sub(('window.DEMOGAME_REPORT_URL = "' + quote(rel) + '";').encode(), data)
+        write("demo/" + p, data)
+
+    # ---- content/ ----
+    back_re = re.compile(rb'href="' + re.escape(DEMO_PAGES.encode()) + rb'([^"]*)/"')
+    for p in content_files:
+        data = show(RELEASE, p)
+        if p.endswith(".html"):
+            base = posixpath.dirname(p)
+            def fix(m):
+                folder = unquote(m.group(1).decode())
+                return ('href="' + quote(posixpath.relpath("demo/" + folder + "/index.html", base)) + '"').encode()
+            data = back_re.sub(fix, data)
+        write(p, data)
+
+    # ---- assets/ ----
+    for p, t, _ in rel_tree:
+        if t == "blob" and p.startswith("assets/"):
+            data = show(RELEASE, p)
+            if p == "assets/app.js":
+                data = patch_app(data.decode("utf-8")).encode("utf-8")
+            write(p, data)
+
+    # ---- 入口頁 ----
+    for name in ("index.html", "all.html"):
+        s = show(RELEASE, name).decode("utf-8")
+        s = re.sub(r'all\.html\?cat=([a-z]+)', r'all.html#\1', s)
+        s = s.replace('String(location.search || "")', '("?cat=" + location.hash.slice(1))')
+        s = s.replace('<script src="assets/catalog.js', '<script src="assets/snapshot.js"></script>\n<script src="assets/catalog.js', 1)
+        if name == "index.html" and 'name="claude:search"' not in s:
+            s = re.sub(r'(</title>)', r'\1\n<meta name="claude:search" content="Omniplay slot game hub: a card portal listing playable slot game demos, development specs, math reports and competitor analyses. Search by game name or code, open a game info menu, or start a demo in the browser. Light layout with a navy header and colored category cards.">', s, count=1)
+        write(name, s.encode("utf-8"))
+
+    # ---- GitHub API 快照 ----
+    snap = {}
+    def tree_json(entries):
+        return {"truncated": False, "tree": [{"path": p, "type": t, "sha": s} for p, t, s in entries]}
+
+    snap[API + "Jumbo_Demo/git/trees/main"] = tree_json(
+        [(p, t, s) for p, t, s in demo_tree if t == "tree" or demo_keep(p)])
+
+    def sub_tree(prefix):
+        n = len(prefix) + 1
+        return tree_json([(p[n:], t, s) for p, t, s in rel_tree if p.startswith(prefix + "/")])
+    snap[API + "Jumbo_Release/git/trees/main:" + SLOTS] = sub_tree(SLOTS)
+    snap[API + "Jumbo_Release/git/trees/main:content/專案開發/對外文件"] = sub_tree("content/專案開發/對外文件")
+
+    def contents(prefix):
+        n = len(prefix) + 1
+        return [{"name": p[n:], "type": "file" if t == "blob" else "dir", "sha": s}
+                for p, t, s in rel_tree if p.startswith(prefix + "/") and "/" not in p[n:]]
+    for d in ("content/其他任務/競品分析", "content/專案開發/專案需知"):
+        snap[API + "Jumbo_Release/contents/" + d] = contents(d)
+
+    # 資料夾最後 commit 日期（入口站 fetchCommitDate 用；key＝commits:<path>）
+    for p, t, _ in rel_tree:
+        if t == "tree" and re.match(re.escape(SLOTS) + r"/(?:[A-Za-z0-9]+_[^/]+|遊戲庫/(?:遊戲發想|克隆遊戲)/[^/]+)$", p):
+            iso = git(RELEASE, "log", "-1", "--format=%cI", "--", p).decode().strip()
+            if iso:
+                snap["commits:" + p] = [{"commit": {"committer": {"date": iso}}}]
+
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    js = ("/* build_artifact.py 產生（" + stamp + "）：GitHub API 回應快照，Artifact 內攔截 fetch 用 */\n"
+          "window.OMNI_SNAPSHOT = " + json.dumps(snap, ensure_ascii=False, separators=(",", ":")) + ";\n"
+          + SHIM)
+    write("assets/snapshot.js", js.encode("utf-8"))
+
+    total = sum(len(fs) for _, _, fs in os.walk(OUT))
+    size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs)
+    print(f"demo {len(demo_files)}、content {len(content_files)}；共 {total} 檔、{size/1e6:.1f} MB → {OUT}")
+
+
+SHIM = r"""(function () {
+  var S = window.OMNI_SNAPSHOT || {}, real = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function (u, o) {
+    var url = String(u && u.url ? u.url : u);
+    if (url.indexOf("https://api.github.com/") === 0) {
+      var k = url.split("?")[0], cm = url.match(/\/commits\?path=([^&]+)/);
+      try { k = cm ? "commits:" + decodeURIComponent(cm[1]) : decodeURIComponent(k); } catch (e) {}
+      var hit = Object.prototype.hasOwnProperty.call(S, k);
+      return Promise.resolve(new Response(hit ? JSON.stringify(S[k]) : "[]",
+        { status: hit ? 200 : 404, headers: { "Content-Type": "application/json" } }));
+    }
+    return real(u, o);
+  };
+})();
+"""
+
+
+def patch_app(s):
+    reps = [
+        ('var PAGES_BASE = "https://" + OWNER + ".github.io/" + REPO;', 'var PAGES_BASE = ".";'),
+        ('var BLOB_BASE = "https://github.com/" + OWNER + "/" + REPO + "/blob/main";', 'var BLOB_BASE = ".";'),
+        ('var DEMO_PAGES = "https://" + OWNER + ".github.io/" + DEMO_REPO;', 'var DEMO_PAGES = "demo";'),
+        ('playUrl: demoBase + "/",', 'playUrl: demoBase + "/index.html",'),
+        ('fetch(g.playUrl + "index.html",', 'fetch(g.playUrl,'),
+    ]
+    for a, b in reps:
+        if a not in s:
+            sys.exit("app.js 找不到要改的字串：" + a)
+        s = s.replace(a, b)
+    return s
+
+
+if __name__ == "__main__":
+    main()

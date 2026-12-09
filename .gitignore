@@ -12,3 +12,6 @@ __pycache__/
 *.bak
 *.tmp
 ~$*
+
+# Artifact 打包輸出（tools/build_artifact.py 產生，不進倉庫）
+artifact/
