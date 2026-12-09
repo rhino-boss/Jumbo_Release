@@ -8,6 +8,9 @@
 > - 2026-12-09 起原 Jumbo_Demo 倉庫併回這裡，不再使用。
 > 工作區 有更新要上線：跑同步，再 commit／push 本 repo。
 
+> **2026-12-09 起入口站程式的原稿在 `工作區\專案開發\文件總覽`**（私人版，多顯示開發規範與機制研究）。
+> 本 repo 的 `index.html`、`assets/*`、`content/專案開發/Slots/all.html` 由同一支 `sync_content.py` 從那裡複製並轉成公開版（拿掉 private 行、all.html 加 `<base>`），**不要在這邊直接改**。
+
 ```powershell
 python -B tools/sync_content.py          # 試跑：列出新增／更新／刪除
 python -B tools/sync_content.py --apply  # 實際同步

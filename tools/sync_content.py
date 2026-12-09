@@ -13,6 +13,12 @@
 - Demo 的 index.html 複製時把 DEMOGAME_REPORT_URL 清空（公開 Demo 不從 Report 按鈕連到入口站）。
 - 數學模型 xlsx、PARsheet、Source（美術除外）、Record、simulator.py、個人筆記、輔助工具 一律不公開。
 要多公開什麼，改 DEMO_RULES／DATA_RULES。
+
+入口站程式（2026-12-09 起）：原稿在 工作區\專案開發\文件總覽（私人版，多顯示開發規範與機制研究），
+本 repo 的 index.html、assets/*、content/專案開發/Slots/all.html 都從那裡複製，不要在這邊直接改：
+- 標 <!--private 的行（載入 private_docs.js）整行拿掉；private_docs.js 與 docs/ 不複製
+- index.html 的「完整頁」連結 all.html?cat= 改成 content/專案開發/Slots/all.html?cat=
+- all.html 在 meta charset 後加 <base href="../../../">（所有相對路徑以站根為基準）
 """
 import os, re, shutil, subprocess, sys, hashlib
 
@@ -21,7 +27,9 @@ RELEASE = os.path.dirname(HERE)
 SRC = r"C:\Users\rhinshen\Mine\個人工作區\工作區"
 SLOTS = "專案開發/Slots/"
 DEST = os.path.join(RELEASE, "content")
-KEEP = {"專案開發/Slots/all.html"}   # 入口站完整頁放在這裡，不是同步來的，鏡像時不刪
+KEEP = {"專案開發/Slots/all.html"}   # 入口站完整頁（由 sync_portal 從 文件總覽 複製），鏡像時不刪
+PORTAL = os.path.join(SRC, "專案開發", "文件總覽")
+PORTAL_SKIP = {"private_docs.js"}
 
 # 遊戲資料夾（相對 Slots）：頂層 代號_名稱、遊戲庫/遊戲發想/<名>、遊戲庫/克隆遊戲/<名>
 G = r"(?:[A-Za-z0-9]+_[^/]+|遊戲庫/(?:遊戲發想|克隆遊戲)/[^/]+)"
@@ -122,8 +130,44 @@ def sync(mapping, apply):
     print(f"[content] 公開檔 {len(mapping)} 個（Demo {n_demo}、資料 {len(mapping) - n_demo}）；新增 {add}、更新 {upd}、刪除 {rm}")
 
 
+def portal_files():
+    """{目的地（相對 RELEASE）: 內容}：入口站程式從 文件總覽 複製並轉成公開版"""
+    def read(rel):
+        return open(os.path.join(PORTAL, rel), encoding="utf-8").read()
+    def strip_private(t):
+        return "".join(l for l in t.splitlines(True) if "<!--private" not in l)
+    out = {}
+    idx = strip_private(read("index.html")).replace('href="all.html?cat=', 'href="content/專案開發/Slots/all.html?cat=')
+    out["index.html"] = idx.encode("utf-8")
+    al = strip_private(read("all.html"))
+    al = re.sub(r'(<meta charset="[^"]*">\r?\n)', lambda m: m.group(1) + '<base href="../../../">\n', al, count=1, flags=re.I)
+    assert "<base " in al, "all.html 找不到 meta charset"
+    out["content/專案開發/Slots/all.html"] = al.encode("utf-8")
+    for fn in sorted(os.listdir(os.path.join(PORTAL, "assets"))):
+        if fn not in PORTAL_SKIP and os.path.isfile(os.path.join(PORTAL, "assets", fn)):
+            out["assets/" + fn] = open(os.path.join(PORTAL, "assets", fn), "rb").read()
+    return out
+
+
+def sync_portal(apply):
+    add = upd = 0
+    for rel, new in portal_files().items():
+        d = os.path.join(RELEASE, rel)
+        if os.path.exists(d) and open(d, "rb").read() == new:
+            continue
+        if os.path.exists(d): upd += 1; act = "更新"
+        else: add += 1; act = "新增"
+        print(f"{act}  {rel}（入口站）")
+        if apply:
+            os.makedirs(os.path.dirname(d) or RELEASE, exist_ok=True)
+            with open(d, "wb") as f:
+                f.write(new)
+    print(f"[入口站] 從 文件總覽 複製；新增 {add}、更新 {upd}")
+
+
 def main():
     apply = "--apply" in sys.argv
+    sync_portal(apply)
     sync(plan(), apply)
     if not apply:
         print("（試跑，未動檔案；加 --apply 才會同步）")

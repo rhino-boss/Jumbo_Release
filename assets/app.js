@@ -49,6 +49,22 @@ window.Omni = (function () {
 
   var notes = [];
 
+  /* ── 私人版（工作區/專案開發/文件總覽，2026-12-09 使用者）──
+     assets/private_docs.js（tools/sync_docs.py 產生）只在私人版有；Jumbo_release 同步時不複製、script 行也拿掉。
+     有它時：顯示開發規範區、報告多「機制研究」分頁，兩者都連 文件總覽/docs/ 的副本；
+     catalog.js 的 content/… 相對網址（公開站路徑）改連公開站。 */
+  var PRIV = window.PRIVATE_DOCS || null;
+  var PRIVATE = !!PRIV;
+  if (PRIVATE) {
+    window.CATALOG = window.CATALOG || [];
+    window.CATALOG.forEach(function (c) { if (c.url && /^content\//.test(c.url)) c.url = PAGES_BASE + "/" + c.url; });
+    (PRIV.reports || []).forEach(function (r) {
+      window.CATALOG.push({ title: r.title, url: "docs/" + encPath(r.path), cat: "report", desc: r.desc || "", date: r.date || "" });
+    });
+    var showPrivate = function () { document.querySelectorAll("[data-private]").forEach(function (el) { el.style.display = ""; }); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showPrivate); else showPrivate();
+  }
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -585,6 +601,17 @@ window.Omni = (function () {
     }).catch(function (e) { if (e && e.rateLimited) throw e; return []; });
   }
   function loadSpecs() {
+    // 私人版：規範列 文件總覽/docs/ 的副本（清單在 private_docs.js），對外文件照舊掃公開站
+    if (PRIVATE) return loadExternalDocs().catch(function () { return []; }).then(function (ext) {
+      var out = (PRIV.specs || []).map(function (d) {
+        var it = specItem({ name: d.path.split("/").pop() }, "");
+        it.url = "docs/" + encPath(d.path) + (d.v ? "?v=" + d.v : "");
+        it.date = d.date || ""; it._path = d.path; it.tags = [d.path.split("/").slice(-2, -1)[0] || "Slot"];
+        return it;
+      }).concat(ext);
+      out.sort(function (a, b) { return a._order - b._order || a.title.localeCompare(b.title); });
+      return out;
+    });
     return fetchJson(SPEC_API).then(function (top) {
       var files = top.filter(function (i) {
         return i.type === "file" && /\.html?$/i.test(i.name) && !/^_/.test(i.name);
@@ -817,7 +844,8 @@ window.Omni = (function () {
     { key: "external", label: "對外", sub: "給外部的規格" }
   ];
   var REGIONS = [{ name: "Php", re: /php_specification/i }, { name: "Sws", re: /specification_sws/i }, { name: "Mex", re: /specification_mex/i }];
-  var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }];   // 2026-12-09 使用者：機制研究分頁與其報告從網頁拿掉
+  var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }]
+    .concat(PRIVATE ? [{ key: "research", label: "機制研究" }] : []);   // 2026-12-09 使用者：機制研究分頁與其報告從網頁拿掉
   function specGroupOf(it) {
     var u = it.url || "";
     if (/specification_igaming|development_process/i.test(u) || it.kind === "進度追蹤") return "dev";
@@ -840,7 +868,7 @@ window.Omni = (function () {
     });
     reports.filter(function (r) { return r.kind !== "進度追蹤"; }).concat(analysis).forEach(function (it) {
       it._tab = reportTabOf(it);
-      if (it._tab !== "research") out.report.push(it);   // 機制研究不上網頁
+      if (it._tab !== "research" || PRIVATE) out.report.push(it);   // 機制研究只在私人版
     });
     return out;
   }
@@ -851,6 +879,7 @@ window.Omni = (function () {
   }
 
   return {
+    PRIVATE: PRIVATE,
     SPEC_GROUPS: SPEC_GROUPS,
     REGIONS: REGIONS,
     REPORT_TABS: REPORT_TABS,

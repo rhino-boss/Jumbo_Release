@@ -35,7 +35,7 @@
       <div class="stat-num"><span id="s-demo">0</span><span class="unit">款</span></div>
       <div class="stat-label">Demogame</div>
     </div>
-    <div class="stat-card spec" style="display:none">
+    <div class="stat-card spec" data-private style="display:none">
       <div class="stat-num"><span id="s-spec">0</span><span class="unit">份</span></div>
       <div class="stat-label">開發規範</div>
     </div>
@@ -66,7 +66,7 @@
   </div>
 
   <!-- ── 開發規範（2026-12-09 起首頁不顯示；保留結構以免 JS 找不到元素） ── -->
-  <div class="section spec" id="sec-spec" style="display:none">
+  <div class="section spec" id="sec-spec" data-private style="display:none">
     <div class="sec-head">
       <span class="cdot"></span>
       <h2>開發規範</h2>
@@ -122,7 +122,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261209m"></script>
-<script src="assets/app.js?v=20261209n"></script>
+<script src="assets/app.js?v=20261209p"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -164,7 +164,7 @@
   var LINK_ORDER = ["JIRA — OP 看板", "測試環境 — Dev", "測試環境 — Club", "HR 系統",
                     "遊戲代號一覽", "線上遊戲資源", "數學權限", "Notion — 數學", "Notion — OP",
                     "專案資料夾", "送驗資料夾", "規格書資料夾", "個人筆記"];
-  var reportTab = (function () { try { var k = localStorage.getItem("omniplay-report-tab"); return k && k !== "research" ? k : "numeric"; } catch (e) { return "numeric"; } })();
+  var reportTab = (function () { try { var k = localStorage.getItem("omniplay-report-tab"); return k && (k !== "research" || Omni.PRIVATE) ? k : "numeric"; } catch (e) { return "numeric"; } })();
 
   /* ---------- 狀態列、統計方塊、提示 ---------- */
   function renderTop() {
@@ -181,9 +181,9 @@
     bar.className = "status-bar" + (Omni.notes.length ? " warn" : "");
     txt.textContent = busy
       ? "正在載入…"
-      : "共 " + (games.length + reports.length + otherItems().length + links.length) +
-        " 筆：Demogame " + games.length +
-        " 款、報告 " + reports.length + " 份、其他 " + otherItems().length + " 份、常用連結 " + links.length + " 個";
+      : "共 " + (games.length + (Omni.PRIVATE ? specN : 0) + reports.length + otherItems().length + links.length) +
+        " 筆：Demogame " + games.length + (Omni.PRIVATE ? " 款、開發規範 " + specN + " 份" : " 款") +
+        "、報告 " + reports.length + " 份、其他 " + otherItems().length + " 份、常用連結 " + links.length + " 個";
 
     var box = document.getElementById("notes");
     if (!Omni.notes.length) { box.hidden = true; return; }
