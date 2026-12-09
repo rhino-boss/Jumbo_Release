@@ -608,6 +608,8 @@ window.Omni = (function () {
       var out = (PRIV.specs || []).map(function (d) {
         var it = specItem({ name: d.path.split("/").pop() }, "");
         it.url = "docs/" + encPath(d.path) + (d.v ? "?v=" + d.v : "");
+        if (d.title) it.title = d.title;
+        if (d.kind) it.kind = d.kind;   // 例：System 的詳細規格放「對外」欄
         it.date = d.date || ""; it._path = d.path; it.tags = [d.path.split("/").slice(-2, -1)[0] || "Slot"];
         return it;
       }).concat(ext);
