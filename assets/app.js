@@ -558,13 +558,13 @@ window.Omni = (function () {
   /* ---------- 專案須知：只列 專案需知/ 裡編譯好的 *.html 完整規範
      （各 .md 是它的來源章節，由 其他/_build_html.py 合併成網頁版，不另外列） ---------- */
   // 顯示名稱；沒列到的檔案就用檔名（底線換空白）
-  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "Online Game 開發規範", specification_casino: "Casino Game 開發規範", specification_sws: "Sws 開發規範", specification_mex: "Mex 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C2版 (詳細規格)" };
+  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "PHP 開發規範", specification_casino: "PHP 開發規範 (Casino)", specification_sws: "SWS 開發規範", specification_mex: "MEX 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C2版 (詳細規格)" };
   // 給其他人看的網頁：標籤改「對外文件」（另一種顏色）
-  var SPEC_EXTERNAL = ["development_process", "specification_oldhand_rescue"];
-  // 各產線規範（2026-11-25 使用者：四站同層級，標「產線須知」）
-  var SPEC_LINE = ["specification_online", "specification_casino", "specification_sws", "specification_mex"];
+  var SPEC_EXTERNAL = ["development_process", "specification_casino", "specification_oldhand_rescue"];   // 2026-12-09 使用者：Casino 給外團隊看，放「對外」
+  // 各區域規範（2026-12-09 使用者：拿掉產線欄，Online＋Casino 合併成 PHP，與 SWS／MEX 同列「區域」）
+  var SPEC_LINE = ["specification_online", "specification_sws", "specification_mex"];
   var SPEC_DESC = { specification_oldhand_rescue: "給 SPS 實作的老手救援規格（網頁版）" };
-  var SPEC_ORDER = ["specification_igaming", "specification_online", "specification_casino", "specification_sws", "specification_mex", "development_process", "specification_oldhand_rescue"];
+  var SPEC_ORDER = ["specification_igaming", "specification_online", "specification_sws", "specification_mex", "development_process", "specification_casino", "specification_oldhand_rescue"];
   function specItem(f, group) {
     var base = f.name.replace(/\.html?$/i, "");
     var rel = SPEC_PATH + "/" + (group ? group + "/" : "") + f.name;
@@ -723,7 +723,7 @@ window.Omni = (function () {
   }
 
   // 圖4 的一般卡；標題開頭已是代號時不重複顯示
-  // 卡片／列表上的分類標籤：開發規範、報告的文件顯示首頁的欄名／分頁名（開發、產線、區域、對外、數值報告、競品分析、機制研究）
+  // 卡片／列表上的分類標籤：開發規範、報告的文件顯示首頁的欄名／分頁名（開發、區域、對外、數值報告、競品分析、機制研究）
   function labelOf(it) {
     if (it._group || it._tab) return groupLabel(it._group || it._tab);
     return it.kind || CAT_LABEL[it.cat] || it.cat;
@@ -842,22 +842,20 @@ window.Omni = (function () {
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDocMenu(); });
 
   /* ---------- 文件分類（2026-12-07 使用者）：首頁與完整頁共用同一套，內容一定一致 ----------
-     開發規範：開發（開發需知、開發流程、遊戲上線總表）／產線（Online、Casino）／區域（Php、Sws、Mex）／對外（給外部實作的規格，例：老手救援 C-2版）
+     開發規範：開發（開發需知、開發流程）／區域（PHP、SWS、MEX）／對外（給外部看的規格：PHP (Casino)、老手救援 C2版）；2026-12-09 拿掉產線欄
      報告：數值報告（kind＝數值報告）／競品分析（自動掃描）／機制研究（其餘 catalog report）
      其他：上面都對不到的（例：對外文件資料夾的 2027 年遊戲） */
   var SPEC_GROUPS = [
     { key: "dev", label: "開發", sub: "先看這裡" },
-    { key: "line", label: "產線", sub: "Online・Casino" },
-    { key: "region", label: "區域", sub: "Php・Sws・Mex" },
+    { key: "region", label: "區域", sub: "PHP・SWS・MEX" },
     { key: "external", label: "對外", sub: "給外部的規格" }
   ];
-  var REGIONS = [{ name: "Php", re: /php_specification/i }, { name: "Sws", re: /specification_sws/i }, { name: "Mex", re: /specification_mex/i }];
+  var REGIONS = [{ name: "PHP", re: /specification_online/i }, { name: "SWS", re: /specification_sws/i }, { name: "MEX", re: /specification_mex/i }];
   var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }]
     .concat(PRIVATE ? [{ key: "research", label: "機制研究" }] : []);   // 2026-12-09 使用者：機制研究分頁與其報告從網頁拿掉
   function specGroupOf(it) {
     var u = it.url || "";
     if (/specification_igaming|development_process/i.test(u) || it.kind === "進度追蹤") return "dev";
-    if (/specification_online|specification_casino/i.test(u)) return "line";
     if (REGIONS.some(function (r) { return r.re.test(u); })) return "region";
     if (it.kind === "對外文件") return "external";
     return "";

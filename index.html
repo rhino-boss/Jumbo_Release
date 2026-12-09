@@ -122,7 +122,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261209v"></script>
-<script src="assets/app.js?v=20261209w"></script>
+<script src="assets/app.js?v=20261209x"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -273,12 +273,12 @@
       (rest.length ? '<div class="feat-list">' + rows + '</div>' : '<div class="feat-empty"></div>') + '</div>';   // 2026-12-07 使用者：資料太少時右邊用不明顯的框補位
   }
 
-  /* ---------- 開發規範：四欄（開發／產線／區域／對外），完整頁是同一批文件 ---------- */
+  /* ---------- 開發規範：三欄（開發／區域／對外），完整頁是同一批文件 ---------- */
   function renderSpecCols(q) {
     var body = document.getElementById("spec-body");
     var inCols = specItems().filter(function (s) { return matches(s, q); });
     setCount("spec", loading.spec && !specs.length ? null : inCols.length + " 份");
-    if (loading.spec && !specs.length) { body.innerHTML = Omni.skeletonCards(4, false, { lines: 2 }); return; }
+    if (loading.spec && !specs.length) { body.innerHTML = Omni.skeletonCards(3, false, { lines: 2 }); return; }
     // U2 樣式：一行一份，名稱＋右邊日期（MM-DD）
     var item = function (s) {
       return '<a class="sc-it" href="' + Omni.esc(s.url) + '"' + (s.desc ? ' title="' + Omni.esc(s.desc) + '"' : '') + '><b>' +
