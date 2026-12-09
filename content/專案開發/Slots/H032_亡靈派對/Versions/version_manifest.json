@@ -1,5 +1,5 @@
 {
-  "current": "6.0.0.0",
+  "current": "7.0.0.0",
   "version_rule": {
     "format": "遊戲參數.卡片權重.SCR.其他文件",
     "retention": "只有第 1、2 碼不同的數學版本分開保留；第 1、2 碼相同時只保留第 3、4 碼最新版本。"
@@ -149,9 +149,9 @@
       "version": "6.0.0.0",
       "math_key": "6.0",
       "date": "2026-12-02",
-      "working": true,
+      "working": false,
       "configs": {
-        "A": "config_01A.js"
+        "A": "Versions/6.0.0.0/config_01A.js"
       },
       "changes": [
         "2026-12-02 BF／SF 進場輪帶（`BF_Symbol`／`bf_1`）重做：C1 位置與 R3～R5 不動，R1 只留 M1／M2／A／K、R2 只留 M3／M4／Q／J，R1、R2 沒有共同符號且沒有 WW，任何停點都不成立 Ways；Simulator 與 Demo 的進場盤改為照常判獎（數學模型規範 §2.8.1）。自然機率 BF 6,000 局進場盤得分 0 次，BF 自然 RTP 約 1,466%，與改前相同。",
@@ -159,6 +159,21 @@
         "2026-12-02 新手內容只放中 Bet（數學模型規範 §1.8.1、§2.2）：97A_Bet1、97A_Bet300 的工作簿拿掉 `*_Newbie` 欄、config 拿掉 `newbie`；`newbie` 拿掉 BF／SF 卡組，新手購買 BF／SF 依押注層級用該層級 `oldhand` 的卡組（Simulator 同步）。新手 NB／EB 權重不變。",
         "2026-12-02 Config 欄位與卡片一致：老手 Extra Bet 的 BG 上限同 Normal Bet（不放大，97A_Bet1／Bet2 400x、Bet300 500x），新手 FG 上限記為卡片最高區間 90x，FG 保底記為 20x（SF 50x）；卡片權重不變。",
         "2026-12-02 BG 觸發 FG 那一轉的得分分布（數學模型規範 §2.8.2；5.0.0.0 自然報表 `H0321_05_2611250716_betmode0_107.xlsx`，NB 1,000 萬局、觸發 35,252 次）：沒得分 59.55%、1 倍以下 76.47%、超過 5 倍 13.82%、超過 20 倍 5.34%、平均 4.40 倍；自然最大落在 (1000,2000]，Card-On 由 BG Trigger Cap 擋在卡組最高區間（老手 400x／大 Bet 500x、新手 100x）。"
+      ]
+    },
+    {
+      "version": "7.0.0.0",
+      "math_key": "7.0",
+      "date": "2026-12-09",
+      "working": true,
+      "configs": {
+        "A": "config_01A.js"
+      },
+      "changes": [
+        "BG 對齊 DJ Boom Boom 正式版：新框帶倍數（2X 以上）約 45%、連消結束框 10X 以上約 7%、有得分時 3 消以上約 18%。",
+        "BG 新框倍數權重改用 DJ Boom Boom 正式版分布（10X 以上加重）；BG 觸發表新框倍數仍最多 5X。",
+        "BG 三張表補牌改成多補 A、K、Q、J，連消較容易延續；BG 金色符號出現率調低。",
+        "FG 不變；卡片權重暫沿用 6.0.0.0，尚未重算。"
       ]
     }
   ]
