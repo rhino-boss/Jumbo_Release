@@ -55,6 +55,8 @@ window.Omni = (function () {
      catalog.js 的 content/… 相對網址（公開站路徑）改連公開站。 */
   var PRIV = window.PRIVATE_DOCS || null;
   var PRIVATE = !!PRIV;
+  // 私人版網站根目錄（由 app.js 自己的網址推回），給 docs/ 連結用
+  var SITE_ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/assets\/app\.js.*$/, "");
   if (PRIVATE) {
     window.CATALOG = window.CATALOG || [];
     window.CATALOG.forEach(function (c) { if (c.url && /^content\//.test(c.url)) c.url = PAGES_BASE + "/" + c.url; });
@@ -389,7 +391,7 @@ window.Omni = (function () {
                 : "",
               // 「遊戲資訊」選單：規範（git 上的 spec）／自己寫的 game_rule／數值報告，沒有的檔不列
               docs: [
-                { label: "開發規範 (Spec)", url: SPEC_URL },
+                PRIVATE ? { label: "開發規範 (Spec)", url: SITE_ROOT + "docs/" + encPath("專案開發/專案需知") + "/specification_igaming.html" } : null,   // 規範只在私人版
                 rule.hasRule ? { label: "Game Rule", url: BLOB_BASE + "/" + encPath(SLOTS_PATH + "/" + folder) + "/" + encodeURIComponent(ruleFile[folder] || "game_rule.md") } : null,
                 numReport[folder] ? { label: "數值報告", url: gameBase + "/" + encPath(numReport[folder]) } : null
               ].filter(Boolean)
@@ -616,6 +618,8 @@ window.Omni = (function () {
       out.sort(function (a, b) { return a._order - b._order || a.title.localeCompare(b.title); });
       return out;
     });
+    // 公開版不放規範類（2026-12-09 使用者）：只列對外文件
+    if (!PRIVATE) return loadExternalDocs().catch(function () { return []; });
     return fetchJson(SPEC_API).then(function (top) {
       var files = top.filter(function (i) {
         return i.type === "file" && /\.html?$/i.test(i.name) && !/^_/.test(i.name);

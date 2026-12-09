@@ -52,14 +52,12 @@ DEMO_RULES = [re.compile("^" + p + "$") for p in [
 ]]
 
 # 入口站的資料（路徑相對 工作區）
+# 規範類（專案需知）、機制類（System）不公開，只放私人版 專案開發/文件總覽（2026-12-09 使用者）
 DATA_RULES = [re.compile("^" + p + "$") for p in [
     SLOTS + G + r"/game_rule[^/]*\.md",
     SLOTS + G + r"/report\.html",
     SLOTS + G + r"/修改紀錄\.md",
     SLOTS + G + r"/其他/數值報告[^/]*\.html",
-    r"專案開發/專案需知/(?:開發規範/(?:[^/_][^/]*/){1,2}|開發流程/)?[^/_][^/]*\.html",   # 入口在最外層，各站在 開發規範/產線|區域/<x>/、開發流程/
-    r"專案開發/專案需知/其他/_updated\.json",
-    r"專案開發/System/機制_老手救援/老手救援 C2/specification_oldhand_rescue\.html",   # 老手救援 C-2 規格（2026-12-09 移到 System）
     r"專案開發/對外文件/[^/]+/[^/_][^/]*\.html",
     r"專案開發/進度追蹤/遊戲上線總表\.html",
     r"其他任務/競品分析/(?:README\.md|索引\.html|report_[^/]+\.html|遊戲數據_[^/]+\.html)",
