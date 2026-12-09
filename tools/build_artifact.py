@@ -18,6 +18,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RELEASE = os.path.dirname(HERE)
 DEMO = os.path.join(os.path.dirname(RELEASE), "Jumbo_demo")
 OUT = os.path.join(RELEASE, "artifact", "site")
+OUT_B = os.path.join(RELEASE, "artifact", "site_b")
+
+# Artifact 一個版本最多 512 檔：圖多的 Demo 放第二個 Artifact（site_b），入口站「開始遊玩」連過去。
+# 第二個 Artifact 的網址用環境變數 OMNI_B_URL 傳入（先發佈 site_b 取得網址，再重建）。
+B_GAMES = ["H027_宙斯 2500", "H028_雷神爆金", "H041_超級寶石 1000", "H045_幸運鑽石"]
+B_URL = os.environ.get("OMNI_B_URL", "")
+BIN_EXT = (".png", ".webp", ".svg", ".jpg", ".jpeg", ".gif")
 
 API = "https://api.github.com/repos/rhino-boss/"
 SLOTS = "content/專案開發/Slots"
@@ -58,8 +65,8 @@ def show(repo, path):
     return data
 
 
-def write(rel, data):
-    p = os.path.join(OUT, *rel.split("/"))
+def write(rel, data, out=None):
+    p = os.path.join(out or OUT, *rel.split("/"))
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "wb") as f:
         f.write(data)
@@ -72,7 +79,32 @@ def demo_keep(path):
         return False                       # 克隆遊戲用他廠真實遊戲名稱，不放進 Artifact
     if "/Versions/" in path:
         return path.endswith("/Versions/version_manifest.js") or path.endswith("/Versions/version_manifest.json")
+    if "/ThunderBoost/" in path:
+        return False                       # H028 原始切圖，Demo 沒用到
     return True
+
+
+def game_root(path):
+    parts = path.split("/")
+    return "/".join(parts[:3]) if parts[0] == "遊戲庫" else parts[0]
+
+
+def prune_twins(files, read):
+    """有同名 .webp 的 .png，若該遊戲的程式（＋共用 js）沒寫到這個 .png 檔名就不放（Demo 只讀 webp）。"""
+    fs = set(files)
+    text = {}
+    common = read("共用資料/demogame_common.js").decode("utf-8", "ignore")
+    for f in files:
+        if f.endswith((".html", ".js", ".css")):
+            text[game_root(f)] = text.get(game_root(f), "") + read(f).decode("utf-8", "ignore")
+    out = []
+    for f in files:
+        if f.endswith(".png") and f[:-4] + ".webp" in fs:
+            name = f.rsplit("/", 1)[1]
+            if name not in text.get(game_root(f), "") and name not in common:
+                continue
+        out.append(f)
+    return out
 
 
 def main():
@@ -88,6 +120,11 @@ def main():
     demo_tree = [e for e in demo_tree if not e[0].startswith(CLONE)]
     rel_tree = [e for e in rel_tree if not e[0].startswith(SLOTS + "/" + CLONE)]
     content_files = [p for p, t, _ in rel_tree if t == "blob" and p.startswith("content/")]
+    demo_files = prune_twins(demo_files, lambda f: show(DEMO, f))
+    if os.path.isdir(OUT_B):
+        shutil.rmtree(OUT_B)
+    def in_b(p):
+        return p.split("/")[0] in B_GAMES
 
     # 有數值報告的遊戲資料夾（相對 Slots）→ 報告路徑
     reports = {}
@@ -105,7 +142,10 @@ def main():
             if folder in reports:
                 rel = posixpath.relpath(reports[folder], "demo/" + folder)
                 data = report_re.sub(('window.DEMOGAME_REPORT_URL = "' + quote(rel) + '";').encode(), data)
-        write("demo/" + p, data)
+        if in_b(p) or p.startswith("共用資料/"):
+            write("demo/" + p, data, OUT_B)
+        if not (in_b(p) and p.lower().endswith(BIN_EXT)):
+            write("demo/" + p, data)
 
     # ---- content/ ----
     back_re = re.compile(rb'href="' + re.escape(DEMO_PAGES.encode()) + rb'([^"]*)/"')
@@ -118,6 +158,8 @@ def main():
                 return ('href="' + quote(posixpath.relpath("demo/" + folder + "/index.html", base)) + '"').encode()
             data = back_re.sub(fix, data)
         write(p, data)
+        if p.startswith(SLOTS + "/") and p.endswith("/report.html") and p[len(SLOTS) + 1:].split("/")[0] in B_GAMES:
+            write(p, data, OUT_B)
 
     # ---- assets/ ----
     for p, t, _ in rel_tree:
@@ -169,11 +211,35 @@ def main():
     js = ("/* build_artifact.py 產生（" + stamp + "）：GitHub API 回應快照，Artifact 內攔截 fetch 用 */\n"
           "window.OMNI_SNAPSHOT = " + json.dumps(snap, ensure_ascii=False, separators=(",", ":")) + ";\n"
           + SHIM)
+    ext = {}
+    if B_URL:
+        for g in B_GAMES:
+            ext[g] = B_URL + "#" + g.split("_")[0].lower()
+    js += "window.OMNI_EXTERNAL = " + json.dumps(ext, ensure_ascii=False) + ";\n"
     write("assets/snapshot.js", js.encode("utf-8"))
+
+    routes = {g.split("_")[0].lower(): "demo/" + quote(g) + "/index.html" for g in B_GAMES}
+    links = "".join('<li><a href="%s">%s</a></li>' % (routes[g.split("_")[0].lower()], g.replace("_", " ")) for g in B_GAMES)
+    router = ROUTER.replace("__ROUTES__", json.dumps(routes)).replace("__LINKS__", links)
+    write("index.html", router.encode("utf-8"), OUT_B)
 
     total = sum(len(fs) for _, _, fs in os.walk(OUT))
     size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs)
     print(f"demo {len(demo_files)}、content {len(content_files)}；共 {total} 檔、{size/1e6:.1f} MB → {OUT}")
+    tb = sum(len(fs) for _, _, fs in os.walk(OUT_B))
+    sb = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT_B) for f in fs)
+    print(f"site_b 共 {tb} 檔、{sb/1e6:.1f} MB → {OUT_B}" + ("" if B_URL else "（未設 OMNI_B_URL，入口站仍連站內 Demo）"))
+
+
+ROUTER = """<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omniplay Demo 2</title>
+<meta name="claude:search" content="Second part of the Omniplay slot game hub: opens the playable browser demos of four larger slot games. Pick a game from the short list, or arrive from the hub's play button and go straight into the demo.">
+<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.6 system-ui,sans-serif;padding:32px max(5vw,16px)}h1{font-size:28px;margin:0 0 12px}a{display:inline-block;padding:10px 0}</style>
+</head><body><h1>Omniplay Demo 2</h1><p>入口站「開始遊玩」會直接開對應遊戲；也可從下面選：</p><ul>__LINKS__</ul>
+<script>{const R=__ROUTES__;const go=()=>{const k=location.hash.slice(1).toLowerCase();if(R[k])location.replace(R[k])};go();addEventListener("hashchange",go)}</script>
+</body></html>
+"""
 
 
 SHIM = r"""(function () {
@@ -198,7 +264,7 @@ def patch_app(s):
         ('var PAGES_BASE = "https://" + OWNER + ".github.io/" + REPO;', 'var PAGES_BASE = ".";'),
         ('var BLOB_BASE = "https://github.com/" + OWNER + "/" + REPO + "/blob/main";', 'var BLOB_BASE = ".";'),
         ('var DEMO_PAGES = "https://" + OWNER + ".github.io/" + DEMO_REPO;', 'var DEMO_PAGES = "demo";'),
-        ('playUrl: demoBase + "/",', 'playUrl: demoBase + "/index.html",'),
+        ('playUrl: demoBase + "/",', 'playUrl: (window.OMNI_EXTERNAL || {})[folder] || demoBase + "/index.html",'),
         ('fetch(g.playUrl + "index.html",', 'fetch(g.playUrl,'),
     ]
     for a, b in reps:
