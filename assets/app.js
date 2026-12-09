@@ -817,7 +817,7 @@ window.Omni = (function () {
     { key: "external", label: "對外", sub: "給外部的規格" }
   ];
   var REGIONS = [{ name: "Php", re: /php_specification/i }, { name: "Sws", re: /specification_sws/i }, { name: "Mex", re: /specification_mex/i }];
-  var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }, { key: "research", label: "機制研究" }];
+  var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }];   // 2026-12-09 使用者：機制研究分頁與其報告從網頁拿掉
   function specGroupOf(it) {
     var u = it.url || "";
     if (/specification_igaming|development_process/i.test(u) || it.kind === "進度追蹤") return "dev";
@@ -839,7 +839,8 @@ window.Omni = (function () {
       if (g) { it._group = g; out.spec.push(it); } else out.other.push(it);
     });
     reports.filter(function (r) { return r.kind !== "進度追蹤"; }).concat(analysis).forEach(function (it) {
-      it._tab = reportTabOf(it); out.report.push(it);
+      it._tab = reportTabOf(it);
+      if (it._tab !== "research") out.report.push(it);   // 機制研究不上網頁
     });
     return out;
   }

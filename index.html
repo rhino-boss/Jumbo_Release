@@ -78,7 +78,7 @@
     <div class="spec-cols" id="spec-body"></div>
   </div>
 
-  <!-- ── 報告（分頁：數值報告／競品分析／機制研究） ── -->
+  <!-- ── 報告（分頁：數值報告／競品分析） ── -->
   <div class="section report" id="sec-report">
     <div class="sec-head">
       <span class="cdot"></span>
@@ -121,8 +121,8 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="assets/catalog.js?v=20261208a"></script>
-<script src="assets/app.js?v=20261209e"></script>
+<script src="assets/catalog.js?v=20261209m"></script>
+<script src="assets/app.js?v=20261209m"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -164,7 +164,7 @@
   var LINK_ORDER = ["JIRA — OP 看板", "測試環境 — Dev", "測試環境 — Club", "HR 系統",
                     "遊戲代號一覽", "線上遊戲資源", "數學權限", "Notion — 數學", "Notion — OP",
                     "專案資料夾", "送驗資料夾", "規格書資料夾", "個人筆記"];
-  var reportTab = (function () { try { return localStorage.getItem("omniplay-report-tab") || "numeric"; } catch (e) { return "numeric"; } })();
+  var reportTab = (function () { try { var k = localStorage.getItem("omniplay-report-tab"); return k && k !== "research" ? k : "numeric"; } catch (e) { return "numeric"; } })();
 
   /* ---------- 狀態列、統計方塊、提示 ---------- */
   function renderTop() {
