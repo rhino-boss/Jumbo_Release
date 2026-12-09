@@ -556,7 +556,7 @@ window.Omni = (function () {
   /* ---------- 專案須知：只列 專案需知/ 裡編譯好的 *.html 完整規範
      （各 .md 是它的來源章節，由 其他/_build_html.py 合併成網頁版，不另外列） ---------- */
   // 顯示名稱；沒列到的檔案就用檔名（底線換空白）
-  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "Online Game 開發規範", specification_casino: "Casino Game 開發規範", specification_sws: "Sws 開發規範", specification_mex: "Mex 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C2 版" };
+  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "Online Game 開發規範", specification_casino: "Casino Game 開發規範", specification_sws: "Sws 開發規範", specification_mex: "Mex 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C2版 (詳細規格)" };
   // 給其他人看的網頁：標籤改「對外文件」（另一種顏色）
   var SPEC_EXTERNAL = ["development_process", "specification_oldhand_rescue"];
   // 各產線規範（2026-11-25 使用者：四站同層級，標「產線須知」）
