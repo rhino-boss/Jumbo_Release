@@ -2736,7 +2736,7 @@
 | 規則說明 | ▪ 遊戲出現故障時，所有賠付與遊戲結果均視為無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
 | 規則說明 | ▪ 若玩家在免費遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL COMPLETE THE RESULT AUTOMATICALLY AND ADD ANY WINNINGS TO THE BALANCE. |
   </script>
-  <script src="./Versions/version_manifest.js?v=20261209g"></script>
+  <script src="./Versions/version_manifest.js?v=20261209h"></script>
   <script>
     // 數學版本：依 ?version= 從 Versions/version_manifest.js 選版本（預設 current）；切換版本時重新載入頁面
     // 2026-11-20 起一個市場一份 config（config_01A.js：base＋tiers，模擬程式規範 §2.1）；manifest 的 configs 為「系列 → config 檔」
@@ -2746,8 +2746,8 @@
       const entry = manifest.versions.find(v => v.version === asked || v.math_key === asked)
         || manifest.versions.find(v => v.version === manifest.current) || manifest.versions[0];
       window.H032_VERSION_ENTRY = entry;
-      const stamp = `20261209g-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
-      // 2026-11-20 使用者：Config 選單只讓操作者選 A／B 版；小／中／大 Bet（97x_Bet1／97x_Bet2／97x_Bet300；5.0 以前 94x／92x／92x_Bet100）依玩家押注自動切換。
+      const stamp = `20261209h-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
+      // 2026-11-20 使用者：Config 選單只讓操作者選 A／B 版；小／中／大 Bet（97x_2W_NP／97x_2W／97x_3K；7.0 前 97x_Bet1／97x_Bet2／97x_Bet300；5.0 以前 94x／92x／92x_Bet100）依玩家押注自動切換。
       // 所以選定系列後，把該系列 config 的全部層級展開（base 疊上 tiers[層級]，window.H032_RTP_SET = { small, mid, big }），執行時再依押注換卡片權重。
       const seriesOf = code => (String(code).match(/^\d+([A-Za-z])/) || ["", ""])[1].toUpperCase();
       const seriesList = Object.keys(entry.configs || {}).filter(s => /^[A-Za-z]$/.test(s)).map(s => s.toUpperCase()).sort();
@@ -2773,7 +2773,8 @@
           window.H032_CONFIG = base;   // 自然機率（Base）＝ base；卡片開時下面再掛上層級的 card_system
           if ("${active}" === "base") return;
           const allow = ${JSON.stringify(allowTiers)};
-          const tierOf = code => /bet(100|300)$/i.test(code) ? "big" : (/^94|bet1$/i.test(code) ? "small" : "mid");   // 5.1 起層級代號 97x_Bet1／97x_Bet2／97x_Bet300，舊版 94x／92x／92x_Bet100
+          // 層級代號：2026-12-09 起＝來源 XLSX 檔名去掉 H0321 前綴（97x_2W_NP 小／97x_2W 中／97x_3K 大；NP＝無 Link 的小 Bet、中 Bet＝default_tier）；封存版舊代號 97x_Bet1／97x_Bet2／97x_Bet300（5.1～7.0 前）、94x／92x／92x_Bet100（5.0 以前）也認得
+          const tierOf = code => /bet(100|300)$/i.test(code) ? "big" : (/^94|bet1$/i.test(code) ? "small" : (/bet2$|^92/i.test(code) ? "mid" : (/_NP$/i.test(code) ? "small" : (code === set.default_tier ? "mid" : "big"))));
           for (const [code, tier] of Object.entries(set.tiers)) {
             if (allow && !allow.includes(code)) continue;
             const { source, ...override } = tier;
@@ -2883,18 +2884,18 @@
     spinStats: { spins: 0, yellowSeen: 0, yellowUsed: 0, sc: 0, bgFrameMax: 0, fgSessions: 0, fgFrameSum: 0 }
   };
 
-  // ===== OP Jackpot（2026-11-17）：JP0100 第 28 組；A 新手／未開卡片、B 老手中大 Bet（92A／Bet100）、C 老手小 Bet（94A）
+  // ===== OP Jackpot（2026-11-17）：JP0100 第 28 組；A 新手／未開卡片、B 老手押注 > $1、C 老手押注 <= $1（2026-12-09 起，原 < $2；與押注層級同一組邊界）
   // RTP 依押注模式的 Bet 欄（NB 1、EB 2、BF 75、SF 300）；GRAND／MAJOR 起始 $500,000／$100,000（共用模板第 28 組預設）並依 Increment 累積；MINOR／MINI 為底注倍數。
   // 2026-12-01：彩金列、四階寶箱、金幣飛行、選幣小遊戲改用共用模板（demogame_common.js「op-jackpot」段，window.demogameJackpot，彩金列 #m2-jp）；
   // 這裡只留參數與系列判定；批次模擬不含彩金（2026-12-01 使用者：Demo 彩金只是示意）
   // 彩金參數全部讀 config（Source/01/H032197A_*X*.xlsx 的 OP Jackpot 頁 → config_01A.js 各層級的 jackpot）
   const JPC = cfg.rtp_config?.jackpot || cfg.jackpot || null;
   const JP_ON = Boolean(JPC?.enabled);
-  const JP_UNLOCK_BET = JP_ON ? Number(JPC.unlock_bet) : 2;
-  // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF／SF 用底注；< $2 → C（無 GRAND／MAJOR），≥ $2 → B；未開卡片系統 → A
+  const JP_UNLOCK_BET = JP_ON ? Number(JPC.unlock_bet) : 1;
+  // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF／SF 用底注；<= $1 → C（無 GRAND／MAJOR），> $1 → B；未開卡片系統 → A（2026-12-09 起，原 < $2 → C）
   const jpTierAmount = mode => isBuyMode(mode) ? BET_LEVELS[state.betIndex] : BET_LEVELS[state.betIndex] * modeCost(mode);
-  const jpSeries = (mode = state.extraBet ? 1 : 0) => !cardSystemActive() ? "A" : (jpTierAmount(mode) < JP_UNLOCK_BET ? "C" : "B");
-  const jpUnlocked = (mode = state.extraBet ? 1 : 0) => jpSeries(mode) !== "A" && jpTierAmount(mode) >= JP_UNLOCK_BET;   // 新手／卡片關（A）不得中 GRAND／MAJOR（數學模型規範 §1.6.1）
+  const jpSeries = (mode = state.extraBet ? 1 : 0) => !cardSystemActive() ? "A" : (jpTierAmount(mode) <= JP_UNLOCK_BET + 1e-9 ? "C" : "B");
+  const jpUnlocked = (mode = state.extraBet ? 1 : 0) => jpSeries(mode) !== "A" && jpTierAmount(mode) > JP_UNLOCK_BET + 1e-9;   // 新手／卡片關（A）不得中 GRAND／MAJOR（數學模型規範 §1.6.1）
   // 共用彩金列顯示：按下 BF／SF 起到該局（含 FG）結束顯示該模式的 MINOR／MINI，其餘時間跟著一般／額外押注與底注
   function renderJp() {
     const J = window.demogameJackpot; if (!J) return;
@@ -3329,7 +3330,7 @@
   }
   // 一局的 BG／FG 結果（Card System On／Off 共用）；回傳 retry 超限次數
   // 2026-11-20：依押注自動選小／中／大 Bet 的 RTP config（同 Simulator 選 config 規則）：
-  // NB／EB 看實際押注、BF／SF 看底注；$1 以下 → 小 Bet（97x_Bet1）；底注 > $300 → 大 Bet（97x_Bet300）；其餘中 Bet（97x_Bet2）（2026-11-26 新分級）
+  // NB／EB 看實際押注、BF／SF 看底注；$1 以下 → 小 Bet（97x_2W_NP）；底注 > $300 → 大 Bet（97x_3K）；其餘中 Bet（97x_2W）（2026-11-26 新分級；2026-12-09 層級代號改檔名寫法）
   function rtpTier(mode = state.extraBet ? 1 : 0) {
     const level = BET_LEVELS[state.betIndex];
     if (jpTierAmount(mode) <= 1) return "small";
@@ -4034,10 +4035,10 @@
   window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(window.H032_CONFIG?.card_system?.enabled);
   window.DEMOGAME_VERSION_OVERRIDE = (window.H032_VERSION_ENTRY || {}).version || "7.0.0.0";
   window.DEMOGAME_REPORT_URL = "";   // 標題列 Report 按鈕（共用 demogame_common.js）
-  window.DEMOGAME_LAST_TUNING = "2026-12-09 14:49";
-  window.DEMOGAME_TUNING_CODE = "FLTZQ3";
-  window.DEMOGAME_LAST_CODE = "2026-12-09 14:49";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-09 14:49";
+  window.DEMOGAME_LAST_TUNING = "2026-12-09 17:10";
+  window.DEMOGAME_TUNING_CODE = "HKJQZJ";
+  window.DEMOGAME_LAST_CODE = "2026-12-09 17:10";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-09 17:10";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 較容易出現）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game more often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
