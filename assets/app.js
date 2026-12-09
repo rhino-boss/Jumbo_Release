@@ -43,7 +43,7 @@ window.Omni = (function () {
   var ANALYSIS_BASE = PAGES_BASE + "/" + encPath(ANALYSIS_PATH);
   var SPEC_PATH = CONTENT + "專案開發/專案需知";     // 規範網頁版
   var SPEC_API = API_BASE + "/contents/" + encPath(SPEC_PATH);
-  var SPEC_URL = PAGES_BASE + "/" + encPath(SPEC_PATH) + "/igaming_specification.html";   // Slot 遊戲共用的開發規範
+  var SPEC_URL = PAGES_BASE + "/" + encPath(SPEC_PATH) + "/specification_igaming.html";   // Slot 遊戲共用的開發規範
 
   var CAT_LABEL = { demo: "正式專案", idea: "遊戲發想", analysis: "競品分析", spec: "專案須知", report: "其他", links: "常用連結" };
 
@@ -538,13 +538,13 @@ window.Omni = (function () {
   /* ---------- 專案須知：只列 專案需知/ 裡編譯好的 *.html 完整規範
      （各 .md 是它的來源章節，由 其他/_build_html.py 合併成網頁版，不另外列） ---------- */
   // 顯示名稱；沒列到的檔案就用檔名（底線換空白）
-  var SPEC_TITLE = { igaming_specification: "開發需知", omniplay_specification: "Online Game 開發規範", landbase_specification: "Casino Game 開發規範", reskin_specification: "Sws 開發規範", mexico_specification: "Mex 開發規範", development_process: "開發流程", oldhand_rescue_spec: "老手救援 C-2版" };
+  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "Online Game 開發規範", specification_casino: "Casino Game 開發規範", specification_sws: "Sws 開發規範", specification_mex: "Mex 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C-2版" };
   // 給其他人看的網頁：標籤改「對外文件」（另一種顏色）
-  var SPEC_EXTERNAL = ["development_process", "oldhand_rescue_spec"];
+  var SPEC_EXTERNAL = ["development_process", "specification_oldhand_rescue"];
   // 各產線規範（2026-11-25 使用者：四站同層級，標「產線須知」）
-  var SPEC_LINE = ["omniplay_specification", "landbase_specification", "reskin_specification", "mexico_specification"];
-  var SPEC_DESC = { oldhand_rescue_spec: "給 SPS 實作的老手救援規格（網頁版）" };
-  var SPEC_ORDER = ["igaming_specification", "omniplay_specification", "landbase_specification", "reskin_specification", "mexico_specification", "development_process", "oldhand_rescue_spec"];
+  var SPEC_LINE = ["specification_online", "specification_casino", "specification_sws", "specification_mex"];
+  var SPEC_DESC = { specification_oldhand_rescue: "給 SPS 實作的老手救援規格（網頁版）" };
+  var SPEC_ORDER = ["specification_igaming", "specification_online", "specification_casino", "specification_sws", "specification_mex", "development_process", "specification_oldhand_rescue"];
   function specItem(f, group) {
     var base = f.name.replace(/\.html?$/i, "");
     var rel = SPEC_PATH + "/" + (group ? group + "/" : "") + f.name;
@@ -589,7 +589,7 @@ window.Omni = (function () {
       var files = top.filter(function (i) {
         return i.type === "file" && /\.html?$/i.test(i.name) && !/^_/.test(i.name);
       }).map(function (f) { return specItem(f, ""); });
-      // 網頁都在最外層；子資料夾仍往下掃兩層以防日後再放；「其他」放的是建置腳本，不列
+      // 入口在最外層，各站在 開發規範/<產線>/、開發流程/：子資料夾往下掃兩層；「其他」放的是建置腳本，不列
       function scanDir(path, depth) {
         return fetchJson(SPEC_API + "/" + path.split("/").map(encodeURIComponent).join("/")).then(function (list) {
           var here = list.filter(function (i) {
@@ -816,12 +816,12 @@ window.Omni = (function () {
     { key: "region", label: "區域", sub: "Php・Sws・Mex" },
     { key: "external", label: "對外", sub: "給外部的規格" }
   ];
-  var REGIONS = [{ name: "Php", re: /php_specification/i }, { name: "Sws", re: /reskin_specification/i }, { name: "Mex", re: /mexico_specification/i }];
+  var REGIONS = [{ name: "Php", re: /php_specification/i }, { name: "Sws", re: /specification_sws/i }, { name: "Mex", re: /specification_mex/i }];
   var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }, { key: "research", label: "機制研究" }];
   function specGroupOf(it) {
     var u = it.url || "";
-    if (/igaming_specification|development_process/i.test(u) || it.kind === "進度追蹤") return "dev";
-    if (/omniplay_specification|landbase_specification/i.test(u)) return "line";
+    if (/specification_igaming|development_process/i.test(u) || it.kind === "進度追蹤") return "dev";
+    if (/specification_online|specification_casino/i.test(u)) return "line";
     if (REGIONS.some(function (r) { return r.re.test(u); })) return "region";
     if (it.kind === "對外文件") return "external";
     return "";
