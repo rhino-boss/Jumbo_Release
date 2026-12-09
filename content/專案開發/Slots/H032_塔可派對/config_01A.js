@@ -1,4 +1,4 @@
-// H032 亡靈派對 Config：產線 01（菲律賓主流遊戲）、系列 A（由 Source/01/H0321.xlsx、H032197A_2W_NP.xlsx、H032197A_2W.xlsx、H032197A_3K.xlsx 轉出，AI 轉檔）
+// H032 塔可派對 Config：產線 01（菲律賓主流遊戲）、系列 A（由 Source/01/H0321.xlsx、H032197A_2W_NP.xlsx、H032197A_2W.xlsx、H032197A_3K.xlsx 轉出，AI 轉檔）
 // 一個市場一份 config：base 為基礎數學與共用欄位，tiers 只放各押注層級不同的欄位；使用時 base 疊上 tiers[層級]
 // 金色符號機率跟著輪帶表（tables.*.yellow_rate／yellow_drop_rate／yellow_symbol_weight）；新框倍數權重在 yellow_value（Parameter：BG／BG 觸發表／FG／FG 最後五把／SF／SF 最後五把）；FG 隱性控制：table_weight.fg_* ＋ fg_good_slots／retrigger_boost／fg_frame_tier_weight／fg_dead_streak_weight／fg_weight_priority
 window.H032_CONFIG_01A = {
@@ -6,7 +6,7 @@ window.H032_CONFIG_01A = {
   "product_line": "01",
   "series": "A",
   "game_id": "H032",
-  "description": "H032 亡靈派對 Config：產線 01（菲律賓主流遊戲）、系列 A。一個市場一份 config；base 為基礎數學（Source/01/H0321.xlsx）與各層級共用欄位，tiers 只放各押注層級不同的欄位，使用時 base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。由 Source/01/H0321.xlsx、H032197A_2W_NP.xlsx、H032197A_2W.xlsx、H032197A_3K.xlsx 轉出（AI 轉檔）。",
+  "description": "H032 塔可派對 Config：產線 01（菲律賓主流遊戲）、系列 A。一個市場一份 config；base 為基礎數學（Source/01/H0321.xlsx）與各層級共用欄位，tiers 只放各押注層級不同的欄位，使用時 base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。由 Source/01/H0321.xlsx、H032197A_2W_NP.xlsx、H032197A_2W.xlsx、H032197A_3K.xlsx 轉出（AI 轉檔）。",
   "default_tier": "97A_Bet2",
   "tier_rule": "小 Bet 97A_Bet1（NB／EB 實際押注 $1 以下；BF／SF 看底注）、大 Bet 97A_Bet300（底注超過 $300）、其餘中 Bet 97A_Bet2；Newbie 的 NB／EB 固定 97A_Bet2（只有中 Bet 層級有 newbie）；新手購買 BF／SF 依押注層級用該層級 oldhand 的卡組",
   "base": {
@@ -14,7 +14,7 @@ window.H032_CONFIG_01A = {
     "parsheet_id": "H0321",
     "config_type": "base",
     "excel_version": "6",
-    "name_zh": "亡靈派對",
+    "name_zh": "塔可派對",
     "name_en": "Panalo Taco",
     "online_game_id": "101019",
     "reel_num": 5,
