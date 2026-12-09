@@ -21,6 +21,7 @@ RELEASE = os.path.dirname(HERE)
 SRC = r"C:\Users\rhinshen\Mine\個人工作區\工作區"
 SLOTS = "專案開發/Slots/"
 DEST = os.path.join(RELEASE, "content")
+KEEP = {"專案開發/Slots/all.html"}   # 入口站完整頁放在這裡，不是同步來的，鏡像時不刪
 
 # 遊戲資料夾（相對 Slots）：頂層 代號_名稱、遊戲庫/遊戲發想/<名>、遊戲庫/克隆遊戲/<名>
 G = r"(?:[A-Za-z0-9]+_[^/]+|遊戲庫/(?:遊戲發想|克隆遊戲)/[^/]+)"
@@ -112,7 +113,7 @@ def sync(mapping, apply):
         for dp, dns, fns in os.walk(DEST, topdown=False):
             for fn in fns:
                 rel = os.path.relpath(os.path.join(dp, fn), DEST).replace("\\", "/")
-                if rel in mapping:
+                if rel in mapping or rel in KEEP:
                     continue
                 rm += 1
                 print(f"刪除  content/{rel}")

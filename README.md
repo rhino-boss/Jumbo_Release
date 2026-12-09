@@ -21,7 +21,8 @@ python -B tools/sync_content.py --apply  # 實際同步
 
 ```
 index.html             首頁
-all.html               完整頁（?cat=demo|analysis|report|links）
+content/專案開發/Slots/all.html  完整頁（?cat=games|docs|other|links；<base> 指回站根）
+all.html               舊網址轉址到上面那頁
 assets/catalog.js      手動收錄清單（數值報告、其他報告、常用連結）
 assets/app.js          兩頁共用的資料載入與卡片渲染；來源路徑在最上面（CONTENT／SLOTS_PATH…）
 assets/style.css       兩頁共用樣式
@@ -55,7 +56,7 @@ tools/sync_content.py  同步腳本（白名單）
 
 首頁的 Demogame **固定用遊戲卡**，沒有卡片／清單切換 —— 那個切換只在完整頁提供。
 
-**四區都有「完整頁 →」**，連往 `all.html?cat=<分類>`。
+**四區都有「完整頁 →」**，連往 `content/專案開發/Slots/all.html?cat=<分類>`。
 
 搜尋一次過濾全部四區。
 

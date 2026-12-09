@@ -59,7 +59,7 @@
       <h2>Demogame</h2>
       <span class="n" id="n-demo"></span>
       <div class="sec-actions">
-        <a class="sec-link" href="all.html?cat=games">完整頁 →</a>
+        <a class="sec-link" href="content/專案開發/Slots/all.html?cat=games">完整頁 →</a>
       </div>
     </div>
     <div id="demo-body"></div>
@@ -72,7 +72,7 @@
       <h2>開發規範</h2>
       <span class="n" id="n-spec"></span>
       <div class="sec-actions">
-        <a class="sec-link" href="all.html?cat=spec">完整頁 →</a>
+        <a class="sec-link" href="content/專案開發/Slots/all.html?cat=spec">完整頁 →</a>
       </div>
     </div>
     <div class="spec-cols" id="spec-body"></div>
@@ -85,7 +85,7 @@
       <h2>報告</h2>
       <span class="n" id="n-report"></span>
       <div class="sec-actions">
-        <a class="sec-link" href="all.html?cat=docs">完整頁 →</a>
+        <a class="sec-link" href="content/專案開發/Slots/all.html?cat=docs">完整頁 →</a>
       </div>
     </div>
     <div class="rtabs" id="report-tabs"></div>
@@ -99,7 +99,7 @@
       <h2>其他</h2>
       <span class="n" id="n-other"></span>
       <div class="sec-actions">
-        <a class="sec-link" href="all.html?cat=other">完整頁 →</a>
+        <a class="sec-link" href="content/專案開發/Slots/all.html?cat=other">完整頁 →</a>
       </div>
     </div>
     <div class="grid" id="other-body"></div>
@@ -112,7 +112,7 @@
       <h2>常用連結</h2>
       <span class="n" id="n-links"></span>
       <div class="sec-actions">
-        <a class="sec-link" href="all.html?cat=links">完整頁 →</a>
+        <a class="sec-link" href="content/專案開發/Slots/all.html?cat=links">完整頁 →</a>
       </div>
     </div>
     <div class="lgroups" id="links-body"></div>
@@ -122,7 +122,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261208a"></script>
-<script src="assets/app.js?v=20261209c"></script>
+<script src="assets/app.js?v=20261209d"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -314,7 +314,7 @@
     }).join("");
     var TONE = { numeric: "rose", analysis: "blue", research: "beige" };
     renderFeature("report", all.filter(function (i) { return i._tab === reportTab; }), "", "份",
-      q ? "這個分頁沒有符合的報告。" : "這個分頁還沒有報告。", TONE[reportTab] || "beige", "all.html?cat=docs");
+      q ? "這個分頁沒有符合的報告。" : "這個分頁還沒有報告。", TONE[reportTab] || "beige", "content/專案開發/Slots/all.html?cat=docs");
     setCount("report", (loading.analysis && !analysis.length) ? null : all.length + " 份");
   }
   /* 每個大分類都能點標題收起／展開（2026-12-07 使用者）；狀態記在瀏覽器。
@@ -381,7 +381,7 @@
     renderGameRail("demo", games.filter(function (g) { return !g.idea && !g.clone; }), q, "掃不到任何遊戲。");
     renderSpecCols(q);
     renderReports(q);
-    renderFeature("other", otherItems().sort(byDateDesc), q, "份", "沒有其他文件。", "sage", "all.html?cat=other");
+    renderFeature("other", otherItems().sort(byDateDesc), q, "份", "沒有其他文件。", "sage", "content/專案開發/Slots/all.html?cat=other");
     renderLinks(q);
   }
 
