@@ -4069,7 +4069,15 @@
       });
       // 最上排半格照整格大小畫（見 CSS --full-cell-ph），停輪換回真格時才不會跳
       const fullCellEl = boardEl.querySelector(".cell:not(.peek-row)");
-      if (fullCellEl) boardEl.style.setProperty("--full-cell-ph", `${fullCellEl.clientHeight}px`);
+      if (fullCellEl && fullCellEl.clientHeight) boardEl.style.setProperty("--full-cell-ph", `${fullCellEl.clientHeight}px`);
+      // 視窗縮放／拖到另一個螢幕（DPR 改變）時重算半格高度，否則最上排符號會縮成一點點（只綁一次）
+      if (!window.__fullCellResizeBound) {
+        window.__fullCellResizeBound = true;
+        addEventListener("resize", () => {
+          const c = boardEl.querySelector(".cell:not(.peek-row)");
+          if (c && c.clientHeight) boardEl.style.setProperty("--full-cell-ph", `${c.clientHeight}px`);
+        });
+      }
     }
 
     window.demogameAddCredit = (n) => { state.balance += n / DENOM; state.displayBalance += n / DENOM; updateSessionCards(); };   // 餘額旁「＋」加錢（demogame_common.js）
