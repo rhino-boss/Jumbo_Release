@@ -17,8 +17,8 @@
 入口站程式（2026-12-09 起）：原稿在 工作區\專案開發\文件總覽（私人版，多顯示開發規範與機制研究），
 本 repo 的 index.html、assets/*、content/專案開發/Slots/all.html 都從那裡複製，不要在這邊直接改：
 - 標 <!--private 的行（載入 private_docs.js）整行拿掉；private_docs.js 與 docs/ 不複製
-- index.html 的「完整頁」連結 all.html?cat= 改成 content/專案開發/Slots/all.html?cat=
-- all.html 在 meta charset 後加 <base href="../../../">（所有相對路徑以站根為基準）
+- index.html 的「完整頁」連結 docs/專案開發/Slots/all.html?cat= 改成 content/專案開發/Slots/all.html?cat=
+- 完整頁 文件總覽/docs/專案開發/Slots/all.html → content/專案開發/Slots/all.html（兩邊路徑同層，<base> 不用改）
 """
 import os, re, shutil, subprocess, sys, hashlib
 
@@ -137,11 +137,10 @@ def portal_files():
     def strip_private(t):
         return "".join(l for l in t.splitlines(True) if "<!--private" not in l)
     out = {}
-    idx = strip_private(read("index.html")).replace('href="all.html?cat=', 'href="content/專案開發/Slots/all.html?cat=')
+    idx = strip_private(read("index.html")).replace('href="docs/專案開發/Slots/all.html?cat=', 'href="content/專案開發/Slots/all.html?cat=')
     out["index.html"] = idx.encode("utf-8")
-    al = strip_private(read("all.html"))
-    al = re.sub(r'(<meta charset="[^"]*">\r?\n)', lambda m: m.group(1) + '<base href="../../../">\n', al, count=1, flags=re.I)
-    assert "<base " in al, "all.html 找不到 meta charset"
+    al = strip_private(read("docs/專案開發/Slots/all.html"))   # 私人版完整頁已含 <base href="../../../">，路徑同公開站
+    assert "<base " in al, "all.html 缺 <base>"
     out["content/專案開發/Slots/all.html"] = al.encode("utf-8")
     for fn in sorted(os.listdir(os.path.join(PORTAL, "assets"))):
         if fn not in PORTAL_SKIP and os.path.isfile(os.path.join(PORTAL, "assets", fn)):

@@ -75,13 +75,6 @@ window.CATALOG = [
 
   /* ---- 其他報告：機制說明／專題 ---- */
   {
-    title: "遊戲上線總表", kind: "進度追蹤",
-    url: "content/專案開發/進度追蹤/遊戲上線總表.html",
-    cat: "report",
-    desc: "中辦／北辦／Landbase 全部遊戲：即將上線（倒數）、已上線、未排定；Game ID、ParSheet ID、致敬對象、獨家（Notion 每天 09:00 更新）",
-    date: "2026-12-02"
-  },
-  {
     title: "熱門遊戲數值分析", kind: "競品分析", tag: "其他",   // 2026-12-07 使用者：算競品分析，標籤寫「其他」
     url: "content/其他任務/261028_三款遊戲數值分析/熱門遊戲數值分析.html",
     cat: "report", game: "H026",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <base href="../../../">
-<!-- 本檔是私人版（工作區/專案開發/文件總覽）；Jumbo_release 的 tools/sync_content.py 複製到 content/專案開發/Slots/all.html 時會在 meta charset 後加 <base href="../../../">，並拿掉標 private 的行 -->
+<!-- 私人版完整頁（文件總覽/docs/專案開發/Slots/，路徑同公開站 content/專案開發/Slots/）；<base> 指回 文件總覽 根目錄，相對路徑（assets、docs/…、index.html）一律以根為基準。Jumbo_release 的 sync_content.py 複製時只拿掉標 private 的行 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -49,8 +49,8 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="assets/catalog.js?v=20261209m"></script>
-<script src="assets/app.js?v=20261209p"></script>
+<script src="assets/catalog.js?v=20261209r"></script>
+<script src="assets/app.js?v=20261209q"></script>
 <script>
 (function () {
   /* 四個分類共用這一頁，用 ?cat= 決定內容。
