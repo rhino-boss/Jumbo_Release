@@ -253,7 +253,7 @@ window.Omni = (function () {
 
   /* 最後一次成功掃到的遊戲清單。API 額度用完時拿它頂著，
      總比讓整個 Demogame 區變空白好。 */
-  var LIST_KEY = "omniplay-games";
+  var LIST_KEY = "omniplay-games-v2";   // 2026-12-09 Demo 網址改到本 repo，換 key 丟掉舊快取
   var LIST_TTL = 24 * 60 * 60 * 1000;
   function saveGameList(games) {
     try { localStorage.setItem(LIST_KEY, JSON.stringify({ at: Date.now(), games: games })); }
