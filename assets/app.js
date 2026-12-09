@@ -589,7 +589,7 @@ window.Omni = (function () {
       var files = top.filter(function (i) {
         return i.type === "file" && /\.html?$/i.test(i.name) && !/^_/.test(i.name);
       }).map(function (f) { return specItem(f, ""); });
-      // 入口在最外層，各站在 開發規範/<產線>/、開發流程/：子資料夾往下掃兩層；「其他」放的是建置腳本，不列
+      // 入口在最外層，各站在 開發規範/產線|區域/<x>/、開發流程/：子資料夾往下掃三層；「其他」放的是建置腳本，不列
       function scanDir(path, depth) {
         return fetchJson(SPEC_API + "/" + path.split("/").map(encodeURIComponent).join("/")).then(function (list) {
           var here = list.filter(function (i) {
@@ -602,10 +602,10 @@ window.Omni = (function () {
         }).catch(function () { return []; });
       }
       var subs = top.filter(function (i) { return i.type === "dir" && i.name !== "其他"; });
-      // 最後更新日：_build_html.py 寫的 專案需知/_updated.json（{"專案需知/x.html": {date}}），走 Pages 不耗 API 額度
-      var updated = fetchText(PAGES_BASE + "/" + encPath(SPEC_PATH + "/_updated.json") + bust())
+      // 最後更新日：_build_html.py 寫的 專案需知/其他/_updated.json（{"專案需知/x.html": {date}}），走 Pages 不耗 API 額度
+      var updated = fetchText(PAGES_BASE + "/" + encPath(SPEC_PATH + "/其他/_updated.json") + bust())
         .then(function (t) { try { return JSON.parse(t || "{}"); } catch (e) { return {}; } });
-      return Promise.all(subs.map(function (d) { return scanDir(d.name, 2); }).concat([loadExternalDocs(), updated])).then(function (groups) {
+      return Promise.all(subs.map(function (d) { return scanDir(d.name, 3); }).concat([loadExternalDocs(), updated])).then(function (groups) {
         var upd = groups.pop();
         var out = files.concat.apply(files, groups);
         out.forEach(function (it) { if (upd[it._path]) it.date = upd[it._path].date; });

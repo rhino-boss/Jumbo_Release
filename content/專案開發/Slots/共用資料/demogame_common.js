@@ -5135,7 +5135,7 @@
   ["keydown", "keyup", "keypress"].forEach((t) => window.addEventListener(t, block, true));
 })();
 
-// ==== phone-layout：遊玩區手機直式排版（2026-11-27 使用者，照 H027 index2.html 定案；規範見 專案需知/開發規範/online/Demo規範.md「遊玩區」）====
+// ==== phone-layout：遊玩區手機直式排版（2026-11-27 使用者，照 H027 index2.html 定案；規範見 專案需知/開發規範/產線/online/Demo規範.md「遊玩區」）====
 // 遊玩區：（彩金列）→ Mult → 盤面 → 訊息橫幅 → 押注模式 → 餘額列 → 操作列（設定／押注／SPIN／自動／加速）
 // 桌機：遊玩區包手機外框、固定在畫面上不隨捲動；標題列與除錯區放右欄；手機（≤ 760px）：標題列＋遊玩區剛好一個螢幕
 // 只搬節點、不改 id 與事件；頁面自帶 <style id="m2-layout">（H027 index2.html）或 window.DEMOGAME_PHONE_LAYOUT === false 時不套用
