@@ -129,6 +129,12 @@ window.CATALOG = [
     desc: "個人筆記"
   },
   {
+    title: "GitLab", group: "檔案放哪", use: "公司 GitLab（程式碼）",   // 2026-12-09 使用者加
+    url: "https://gitlab.jigaming.com.tw/users/sign_in",
+    cat: "links", game: "GitLab",
+    desc: "公司 GitLab"
+  },
+  {
     title: "HR 系統", group: "每天會用", use: "請假、差勤",
     url: "https://hr.jumbogames.com.tw/portal/40/default.aspx",
     cat: "links", game: "HR",
