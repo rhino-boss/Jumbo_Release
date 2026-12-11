@@ -2024,7 +2024,7 @@
           </label>
           <label class="debug-rng-field" for="rngInput">
             RNG
-            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2/NB/on/-/8f3a21b0">
+            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_2W/NB/on/-/8f3a21b0">
           </label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
@@ -2113,6 +2113,7 @@
           <li>01A 權重還原為 SVN（使用者 12/02：01A 維持 SVN 狀態；撤回 4.1.1.0 大 Bet FG 3000x 與本版第 1 條 BG 250x）：Bet1／Bet2／Bet300 老手權重逐格等於 SVN 的 H026194A／H026192A／H026192A_Bet100（＝線上 config）；老手 BG 上限回到 (100,120]、大 Bet FG 上限回到 (950,1000]。SVN 的 192A_Bet100 存檔時 FG 三區塊（NB／EB／BF）Fix Num 的快取值與公式重算結果不一致（線上 config 用的是快取值），所以這三區塊改成快取值的固定值；格式以 4.1.1.0 封存檔為底（SVN 原檔有 1 萬多格空白底色殘留）。天花板、觸發轉上限、新手只放中 Bet、97 命名保留；config_01A.js 老手卡組同步還原，PARsheet/01 的 A 三份重出。01B 不動。（12/02）</li>
           <li>觸發轉上限只在產線 01 啟用（使用者 12/02：產線 02 一律不動）：config_01A／01B 的 base 加 bg_trigger_cap: true，simulator.py 與 Demo 只在 config 有這個設定時才擋；02 沒有這個設定，行為與改前相同（新舊 simulator.py 同種子、單執行緒跑 02 的 92A 老手 NB／EB／BF 與新手 NB 各 10 萬局，報表數值逐格相同，只多了觸發轉統計欄）。simulator.py 另加 H026_SEED 環境變數供回歸測試用（不設時不影響）。（12/02）</li>
           <li>Overview 的 Pay Back 與 Total RTP 改填有效均倍（數學模型規範 2.4 節，計入重抽上限失敗）算出的數值、顯示 0.0000%（使用者 12/02），A／B 小中大 Bet 六份與 PARsheet 同步；A 版未補償、B 版只補 BG，所以理論值略低於目標（A NB 93.9873%／91.9873%、EB 93.9934%／91.9934%；B NB 93.9937%／91.9937%／91.9995%、EB 93.9993%／91.9993%／91.9997%，各格差值見注意事項），權重不改；B 版不重跑驗證（權重自 4.1.0.1 起未變）。A、B 共用版號 4.1.2.0（使用者 12/02）。（12/02）</li>
+          <li>規範重構（使用者 12/09；不重新驗證、版號不跳）：層級代號改成模型檔名寫法，A 版 97A_Bet1／Bet2／Bet300 → 97A_2W_NP／97A_2W／97A_1K，B 版 → 97B_2W_NP／97B_2W／97B_3K，舊代號的 RNG 碼仍可重播；彩金 unlock_bet 2 → 1：小 Bet（≤ $1）用 C 檔、沒有 Link，超過 $1 用 B 檔。權重不變。（12/09）</li>
         </ol>
       </article>
       <article class="change-log-entry">
@@ -2434,6 +2435,7 @@
     // Config 選單只列系列（A、B；2026-11-27 起 B 版恢復），小／中／大 Bet 依押注自動切換（同 H032）。
     // 一個市場一個系列一份 config（config_01A.js／config_01B.js）：base 疊上 tiers[層級] 展開成 H026_BOX_SET；執行時整份切換 Box（小 Bet 連輪帶／drop weight 都不同）。
     // 2026-11-26 層級代號改 97x_Bet1／97x_Bet2／97x_Bet300（原 94A／92A／92A_Bet100）。
+    // 2026-12-09 層級代號＝來源 XLSX 檔名去掉 H0261（數學模型規範 §1.2）：A 97A_2W_NP／97A_2W／97A_1K、B 97B_2W_NP／97B_2W／97B_3K；舊代號的 RNG 碼仍可重播（tierFromRngConfig）。
     // 2026-11-30 使用者：加入產線 02（Reskin，config_02A.js，層級 92A／94A／96A 由平台指定、不分押注）：Config 選單 02-A-Base／02-A（只放 RTP 最高的 96A）；
     // 產線 02 只有一份層級，小／中／大 Bet 都用它（applyBoxTier 找不到 small／big 會用 mid）
     const H026_CONFIG_PARAM = String(new URLSearchParams(window.location.search).get("config") || "").toUpperCase();
@@ -2444,10 +2446,10 @@
     const H026_CONFIG_VALUE = H026_LINE_02_TIER ? "02-A" : H026_ACTIVE_CONFIG;   // #configSelect 的 value（02 的舊網址 02-96A 也對到 02-A）
     const H026_TIER_CODE = H026_LINE_02_TIER
       ? { mid: H026_LINE_02_TIER }
-      : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
+      : { A: { mid: "97A_2W", small: "97A_2W_NP", big: "97A_1K" }, B: { mid: "97B_2W", small: "97B_2W_NP", big: "97B_3K" } }[H026_ACTIVE_CONFIG];
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261209b"><\/script>`);   // ?v=：2026-12-09 02-A 7.0.0.1 96A 老手 NB 補償 0.889（b）／改回 0.873（a）；2026-12-08 02-A 7.0.0.1 老手 FG／BF 卡片重抽失敗補償；2026-12-04 02-A B 版卡片依新自然機率重解；02-A FG 改 01B 線型＋FG 停輪／掉落同 6.0.0.0；模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261211a"><\/script>`);   // ?v=：2026-12-11 01-B 8.0.0.0 FG 選表機制＋FG_Symbol (2)／(3) 停輪改 02（a）；2026-12-09 01-A／01-B 層級代號改檔名寫法、unlock_bet 1（c）；2026-12-09 02-A 7.0.0.1 96A 老手 NB 補償 0.889（b）／改回 0.873（a）；2026-12-08 02-A 7.0.0.1 老手 FG／BF 卡片重抽失敗補償；2026-12-04 02-A B 版卡片依新自然機率重解；02-A FG 改 01B 線型＋FG 停輪／掉落同 6.0.0.0；模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_CONFIG_KEY + ".js";
@@ -2476,7 +2478,7 @@
     const SCORE_WINDOW_SIZE = Box.window_size;
     const DISPLAY_WINDOW_SIZE = SCORE_WINDOW_SIZE + 1;
     const SCORE_ROW_OFFSET = DISPLAY_WINDOW_SIZE - SCORE_WINDOW_SIZE;
-    const REEL3_SPECIAL_TABLE_IDS = new Set([1, 3, 4, 5]);
+    const REEL3_SPECIAL_TABLE_IDS = new Set([1, 3, 4, 5, 7, 8]);   // 7／8＝FG_Symbol (4)／(5)（8.0.0.0）
     const FG_SPIN_CAP = 50;
     const FG_TRIGGER_BASE_SPINS = 12;
     const FG_EXTRA_SPINS_PER_SCATTER = 2;
@@ -2658,7 +2660,7 @@
     function getBetMulti() { return getBetMoney() / (Box.default_coin_in * DENOM * Box.normalbet); }
     function getExtraBetMultiplier() { return Number(Box.extrabet || Box.normalbet) / Number(Box.normalbet || 1); }
     // 2026-11-20：依押注自動選小／中／大 Bet config（同 H032）：NB／EB 看實際押注（EB＝底注×倍數）、BF 看底注；
-    // 2026-11-26 新分級：$1 以下 → 小 Bet（97A_Bet1）；底注 > $300 → 大 Bet（97A_Bet300）；其餘中 Bet（97A_Bet2）。Card Range、RNG 重播都跟實際套用的那份
+    // 2026-11-26 新分級：$1 以下 → 小 Bet（97A_2W_NP）；底注 > $300 → 大 Bet（97A_1K）；其餘中 Bet（97A_2W）。Card Range、RNG 重播都跟實際套用的那份
     function autoBoxTier(betMode, betMoney = getBetMoney()) {
       const actual = betMode === Box.mode_extrabet ? betMoney * getExtraBetMultiplier() : betMoney;
       if (Math.round(actual * 100) <= 100) return "small";
@@ -2675,13 +2677,17 @@
       H026_ACTIVE_TIER = useTier;
       if (announce) appendLiveLog(`Config 自動切換：${H026_TIER_CODE[useTier]}（押注 ${formatBetMoney(getSelectedBetCostMoney())}）`, "info");
     }
-    // RNG 碼 config 欄記實際套用的那份（97A_Bet1／97B_Bet2…，新手加 -Newbie）；重播時由此還原。舊碼 94A／92A／92A_Bet100 視為 A。
+    // RNG 碼 config 欄記實際套用的那份（97A_2W_NP／97B_2W…，新手加 -Newbie）；重播時由此還原。
+    // 舊碼也認：2026-12-09 前 97x_Bet1／97x_Bet2／97x_Bet300；5.0 以前 94A／92A／92A_Bet100 視為 A。
     // 碼的系列與目前頁面系列不同時回傳 null（呼叫端記錯誤並改依押注套用），要重播請先切到該系列
     function tierFromRngConfig(text) {
       const value = String(text || "").toUpperCase();
       if (H026_LINE === "02") return new RegExp(`^${H026_TIER_CODE.mid}(?![0-9_])`).test(value) ? "mid" : null;   // 產線 02：碼的層級要等於目前選的 92A／94A／96A
       const series = (value.match(/^97([AB])_/) || value.match(/^9[24]([AB])/) || [])[1];
       if (series && series !== H026_ACTIVE_CONFIG) return null;
+      for (const [tier, code] of Object.entries(H026_TIER_CODE)) {
+        if (new RegExp(`^${code}(?![0-9A-Z_])`).test(value)) return tier;   // 現行代號（2W_NP 要先於 2W 比對：(?!_) 擋掉 2W 吃到 2W_NP）
+      }
       if (/^97[AB]_BET300(?![0-9])/.test(value) || /92A_BET100/.test(value)) return "big";
       if (/^97[AB]_BET1(?![0-9])/.test(value) || /^94A(?![0-9])/.test(value)) return "small";
       if (/^97[AB]_BET2(?![0-9])/.test(value) || /^92A(?![0-9_])/.test(value)) return "mid";
@@ -3276,7 +3282,7 @@
     window.DEMOGAME_SYMBOL_ART = new Proxy({}, { get: (_, code) => getAsset(String(code)) });   // Help 賠率表符號圖（共用 demogame_common.js）
 
     function getCardSystemProfileCards(profileKey, betMode = Box.mode_normalbet) {
-      // 新手卡組只放中 Bet（newbie_tier＝97x_Bet2，2026-12-02）：小 Bet／大 Bet 沒有 newbie 時，新手的 BG／FG 卡讀中 Bet；新手 BF 照本層級老手 BF
+      // 新手卡組只放中 Bet（newbie_tier＝97x_2W，2026-12-02）：小 Bet／大 Bet 沒有 newbie 時，新手的 BG／FG 卡讀中 Bet；新手 BF 照本層級老手 BF
       const ownCardSystem = Box.card_system || {};
       const midCardSystem = window.H026_BOX_SET?.mid?.card_system || {};
       const cardSystem = state.cardProfile === "newbie" && !ownCardSystem.newbie && midCardSystem.newbie && profileKey !== "weight_bf"
@@ -3477,10 +3483,70 @@
       }));
     }
 
-    function chooseTable(sceneMode, fgMultiplierSum = 0, forcedTableRng = null) {
+    // ===== FG 選表（8.0.0.0，同 simulator.py fg_table_select；照 H032 塔可派對）=====
+    // 每把 FG 依 priority 找第一個成立的規則：good_slot（開場第 1～3 把抽 1 把、最後 5 把抽 2 把）→ retrigger_boost（再觸發後 N 把）
+    // → dead_streak（這把之前連續沒中的把數）→ multiplier_tier（原規則：累積倍數 <10 F1、<20 F2、其餘 F3）。config 沒有 fg_table_select 時照原規則。
+    const FG_RULE_LABEL = { good_early: "好表（前段）", good_late: "好表（後段）", retrigger_boost: "再觸發加成", dead_streak: "連續不中", multiplier_tier: "累積倍數" };
+    function fgSelPickTable(weights) {
+      const sel = Box.fg_table_select;
+      const names = sel.tables;
+      const row = names.map((name) => Number((weights || {})[name] || 0));
+      const total = row.reduce((a, b) => a + b, 0);
+      if (total <= 0) return null;
+      let r = Math.floor(Math.random() * total);
+      for (let i = 0; i < row.length; i += 1) {
+        if (r < row[i]) return Box.strip_name_map.indexOf(names[i]);
+        r -= row[i];
+      }
+      return Box.strip_name_map.indexOf(names[names.length - 1]);
+    }
+    function fgSelDrawSlot(slot) {
+      const pool = [];
+      for (let v = Number(slot.from); v <= Number(slot.to); v += 1) pool.push(v);
+      const count = Math.min(Number(slot.count), pool.length);
+      for (let k = 0; k < count; k += 1) {
+        const j = k + Math.floor(Math.random() * (pool.length - k));
+        [pool[k], pool[j]] = [pool[j], pool[k]];
+      }
+      return pool.slice(0, count);
+    }
+    function fgSelChoose(ctx) {
+      const sel = Box.fg_table_select;
+      for (const rule of sel.priority || []) {
+        if (rule === "good_slot") {
+          for (let i = 0; i < (sel.good_slots || []).length; i += 1) {
+            const slot = sel.good_slots[i];
+            const isEnd = String(slot.anchor).toLowerCase() === "end";
+            if (ctx.slotPicks[i].includes(isEnd ? ctx.remaining : ctx.spinNo)) {
+              const id = fgSelPickTable(slot.weights);
+              if (id !== null) return { tableId: id, rule: isEnd ? "good_late" : "good_early" };
+            }
+          }
+        } else if (rule === "retrigger_boost") {
+          if (ctx.boostLeft > 0) {
+            const id = fgSelPickTable(sel.retrigger_boost?.weights);
+            if (id !== null) return { tableId: id, rule: "retrigger_boost" };
+          }
+        } else if (rule === "dead_streak") {
+          const row = (sel.dead_streak || []).find((x) => ctx.deadStreak >= Number(x.min) && ctx.deadStreak <= Number(x.max));
+          if (row) {
+            const id = fgSelPickTable(row.weights);
+            if (id !== null) return { tableId: id, rule: "dead_streak" };
+          }
+        } else {
+          return { tableId: null, rule: "multiplier_tier" };
+        }
+      }
+      return { tableId: null, rule: "multiplier_tier" };
+    }
+
+    function chooseTable(sceneMode, fgMultiplierSum = 0, forcedTableRng = null, forcedTableId = null) {
       let pick;
       let tableId;
       let weights;
+      if (sceneMode === Box.scene_fg && forcedTableId !== null && forcedTableId >= 0) {
+        return { table_id: forcedTableId, table_name: Box.strip_name_map[forcedTableId], rng_value: 0, rng_total: 1, forced: false, weights: [] };
+      }
       if (sceneMode === Box.scene_bg) {
         pick = pickByCum(Box.weight_cum_table_bg, forcedTableRng);
         tableId = pick.index;
@@ -3834,8 +3900,8 @@
       return dropEvents;
     }
 
-    function runSpin(sceneMode, fgMultiplierSum, betMulti, cardSystemInfo = null, reelStopOverrides = null, forcedTableRng = null) {
-      const table = chooseTable(sceneMode, fgMultiplierSum, forcedTableRng);
+    function runSpin(sceneMode, fgMultiplierSum, betMulti, cardSystemInfo = null, reelStopOverrides = null, forcedTableRng = null, forcedTableId = null) {
+      const table = chooseTable(sceneMode, fgMultiplierSum, forcedTableRng, forcedTableId);
       const eliminateMode = chooseEliminateMode(sceneMode);
       const useDropA = eliminateMode.use_drop_a;
       const generated = generateBoard(table.table_id, reelStopOverrides);
@@ -3930,16 +3996,36 @@
       let freeSpinsPlayed = 0;
       let fgMultiplierSum = 0;
       let remainingFreespins = Math.min(freeSpinsAwarded, FG_SPIN_CAP);
+      const sel = Box.fg_table_select || null;
+      const ctx = sel ? { spinNo: 0, remaining: 0, deadStreak: 0, boostLeft: 0, slotPicks: (sel.good_slots || []).map(fgSelDrawSlot) } : null;
 
       while (remainingFreespins > 0) {
         const before = remainingFreespins;
-        const spin = runSpin(Box.scene_fg, fgMultiplierSum, getBetMulti(), fgCardSystemInfo);
+        let fgRule = null;
+        let forcedTableId = null;
+        if (ctx) {
+          ctx.spinNo += 1;
+          ctx.remaining = remainingFreespins;
+          const choice = fgSelChoose(ctx);
+          fgRule = choice.rule;
+          forcedTableId = choice.tableId;
+          if (ctx.boostLeft > 0) ctx.boostLeft -= 1;
+        }
+        const spin = runSpin(Box.scene_fg, fgMultiplierSum, getBetMulti(), fgCardSystemInfo, null, null, forcedTableId);
+        spin.fg_rule = fgRule;
+        spin.fg_rule_label = fgRule ? FG_RULE_LABEL[fgRule] : "";
         fgMultiplierSum = spin.multiplier_sum_after_spin;
         remainingFreespins -= 1;
+        if (ctx) ctx.deadStreak = spin.final_pay > 0 ? 0 : ctx.deadStreak + 1;
         let retriggerAwarded = 0;
         if (spin.scatter_count >= FEATURE_TRIGGER_SCATTER_MIN) {
           retriggerAwarded = FG_TRIGGER_BASE_SPINS + (spin.scatter_count - FEATURE_TRIGGER_SCATTER_MIN) * FG_EXTRA_SPINS_PER_SCATTER;
           remainingFreespins = Math.min(remainingFreespins + retriggerAwarded, FG_SPIN_CAP);
+          if (ctx) {
+            // 再觸發：最後五把依新的剩餘場次重抽；接著 N 把用再觸發加成
+            (sel.good_slots || []).forEach((slot, i) => { if (String(slot.anchor).toLowerCase() === "end") ctx.slotPicks[i] = fgSelDrawSlot(slot); });
+            ctx.boostLeft = Number(sel.retrigger_boost?.spins || 0);
+          }
         }
         freeSpinsPlayed += 1;
         spin.remaining_free_spins_before = before;
@@ -4292,7 +4378,7 @@
     // 彩金列、四階寶箱、金幣飛行、選幣小遊戲都在 demogame_common.js「op-jackpot」段（window.demogameJackpot，彩金列 #m2-jp）；
     // 這裡只留系列／解鎖判定、盤面 C1 格子。參數一律讀目前層級 config 的 jackpot 區塊（JP0100 第 28 組＋工作簿 OP Jackpot 頁的 SCR），不寫死。
     // 觸發符號＝C1：每一轉盤面停定後有 C1 就判一次（BG／購買進場盤、FG 每轉），同 SCR 口徑。
-    // 系列同模擬程式規範 1.2.3：卡片關／新手 → A（不得中 GRAND／MAJOR）；NB／EB 看實際押注、BF 看底注，未滿 unlock_bet → C，否則 B。金額單位一律「元」。
+    // 系列同模擬程式規範 1.2.3：卡片關／新手 → A（不得中 GRAND／MAJOR）；NB／EB 看實際押注、BF 看底注，≤ unlock_bet（$1）→ C（小 Bet，沒有 Link），> $1 → B（2026-12-09 unlock_bet 2 → 1）。金額單位一律「元」。
     function jpContext(betMode, betMoney = getBetMoney()) {
       const mode = betMode === Box.mode_featurebuy ? 2 : betMode === Box.mode_extrabet ? 1 : 0;
       const set = window.H026_BOX_SET || {};
@@ -4304,7 +4390,7 @@
       const wager = betMoney * (mode === 2 ? Number(Box.featurebuy) / Number(Box.normalbet || 1) : mode === 1 ? getExtraBetMultiplier() : 1);
       const tierAmount = mode === 2 ? betMoney : wager;
       const cardOn = CARD_SYSTEM_ENABLED && state.cardProfile !== "newbie";
-      const series = !cardOn ? "A" : tierAmount < Number(J?.unlock_bet ?? 2) ? "C" : "B";
+      const series = !cardOn ? "A" : Math.round(tierAmount * 100) <= Math.round(Number(J?.unlock_bet ?? 1) * 100) ? "C" : "B";
       return { jackpot: J, mode, wager, betUnit: betMoney, series, unlocked: series === "B", newbie: series === "A" };
     }
     // 盤面上 C1 的位置（不含頂端只露半格的 peek 列）
@@ -4623,7 +4709,7 @@
         spinResultListEl.appendChild(row);
         return;
       }
-      const stages = [{ label: "Init", board: spin.board_init, meta: `${spin.scene_name} | ${spin.table_name}` }];
+      const stages = [{ label: "Init", board: spin.board_init, meta: `${spin.scene_name} | ${spin.table_name}${spin.fg_rule_label ? `（${spin.fg_rule_label}）` : ""}` }];
       spin.board_steps.forEach((step) => {
         stages.push({
           label: `Cascade ${step.cascade_index}`,
@@ -5068,7 +5154,7 @@
           await animateReels(spin.board_init);
           await playbackSpin(round, spin);
           await jpSettle(round);   // FG 每轉出現 C1 也判一次彩金
-          appendLiveLog(`FG ${state.pendingSpinIndex}/${round.spins.length - 1} | ${spin.table_name} | Cascade ${spin.board_steps.length} | C1 ${spin.scatter_count} | Win ${formatMoney(spin.final_pay)}`, spin.board_steps.length ? "cascade" : "info");
+          appendLiveLog(`FG ${state.pendingSpinIndex}/${round.spins.length - 1} | ${spin.table_name}${spin.fg_rule_label ? `（${spin.fg_rule_label}）` : ""} | Cascade ${spin.board_steps.length} | C1 ${spin.scatter_count} | Win ${formatMoney(spin.final_pay)}`, spin.board_steps.length ? "cascade" : "info");
           writeMessage(fgSpinText(round, state.pendingSpinIndex));
           state.pendingSpinIndex += 1;
           if (state.pendingSpinIndex >= round.spins.length) {
@@ -5371,7 +5457,7 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-09 08:34"; window.DEMOGAME_TUNING_CODE = "4JTCVG";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-11 16:18"; window.DEMOGAME_TUNING_CODE = "H66556";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "主遊戲 R3 有機會整輪金框；免費遊戲 R3 必定整輪金框", "3／4／5 個 Scatter 觸發 12／14／16 場免費遊戲，FG 倍數不重置", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>

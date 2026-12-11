@@ -6,9 +6,9 @@ window.H026_CONFIG_01A = {
   "series": "A",
   "game_id": "H026",
   "description": "H026 彩罐熱舞 Config：產線 01（菲律賓主流遊戲）、系列 A。一個市場一份 config；base 為共用欄位，tiers 只放各押注層級不同的欄位，使用時 base 疊上 tiers[層級]。由 Source/01/H026197A_2W_NP.xlsx、H026197A_2W.xlsx、H026197A_1K.xlsx 轉出（AI 轉檔；2026-11-26 命名改 97，原 H026194A／H026192A／H026192A_Bet100，權重不變）。",
-  "default_tier": "97A_Bet2",
-  "tier_rule": "小 Bet 97A_Bet1（NB／EB 實際押注 $1 以下；BF 看底注）、大 Bet 97A_Bet300（底注超過 $300）、其餘中 Bet 97A_Bet2（2026-11-26 新分級與命名，原 94A／92A／92A_Bet100、門檻 未滿 $2／超過 $100）；新手（Newbie）卡組與新手 SCR 只放 97A_Bet2，小 Bet／大 Bet 層級不放，新手不分押注一律讀 97A_Bet2（2026-12-02，數學模型規範 1.8.1／2.2 節）",
-  "newbie_tier": "97A_Bet2",
+  "default_tier": "97A_2W",
+  "tier_rule": "小 Bet 97A_2W_NP（NB／EB 實際押注 $1 以下；BF 看底注）、大 Bet 97A_1K（底注超過 $300）、其餘中 Bet 97A_2W；層級代號＝來源 XLSX 檔名去掉 H0261（2026-12-09 由 97A_Bet1／Bet2／Bet300 改名，數學模型規範 §1.2）；新手（Newbie）卡組與新手 SCR 只放 97A_2W，小 Bet／大 Bet 層級不放，新手不分押注一律讀 97A_2W（2026-12-02，數學模型規範 1.8.1／2.2 節）；彩金：小 Bet（≤ $1）用 C 檔、沒有 Link，> $1 用 B 檔（unlock_bet＝1，2026-12-09）",
+  "newbie_tier": "97A_2W",
   "base": {
     "source_box": "Project.Slots.Source.H026_Box",
     "game_name": "彩罐熱舞",
@@ -35272,12 +35272,12 @@ window.H026_CONFIG_01A = {
     "bg_trigger_cap": true
   },
   "tiers": {
-    "97A_Bet1": {
+    "97A_2W_NP": {
       "source": "Source/01/H026197A_2W_NP.xlsx",
       "game_id": "H026197A",
       "parsheet_id": "H026197",
-      "config_code": "97A_Bet1",
-      "rtp_label": "97A_Bet1",
+      "config_code": "97A_2W_NP",
+      "rtp_label": "97A_2W_NP",
       "excel_version": "4.1.2.0",
       "ceiling_bet": 1,
       "generated_at": "2026-12-02T14:27:00",
@@ -51052,7 +51052,7 @@ window.H026_CONFIG_01A = {
           "MINOR",
           "MINI"
         ],
-        "unlock_bet": 2,
+        "unlock_bet": 1,
         "bet_key": [
           1,
           2,
@@ -51060,8 +51060,8 @@ window.H026_CONFIG_01A = {
           300
         ],
         "seed": [
-          1000.0,
-          200.0
+          500000.0,
+          100000.0
         ],
         "fixed_x": {
           "1": [
@@ -51349,12 +51349,12 @@ window.H026_CONFIG_01A = {
         }
       }
     },
-    "97A_Bet2": {
+    "97A_2W": {
       "source": "Source/01/H026197A_2W.xlsx",
       "game_id": "H026197A",
       "parsheet_id": "H026197",
-      "config_code": "97A_Bet2",
-      "rtp_label": "97A_Bet2",
+      "config_code": "97A_2W",
+      "rtp_label": "97A_2W",
       "excel_version": "4.1.2.0",
       "ceiling_bet": 300,
       "generated_at": "2026-12-02T14:27:00",
@@ -54895,7 +54895,7 @@ window.H026_CONFIG_01A = {
           "MINOR",
           "MINI"
         ],
-        "unlock_bet": 2,
+        "unlock_bet": 1,
         "bet_key": [
           1,
           2,
@@ -54903,8 +54903,8 @@ window.H026_CONFIG_01A = {
           300
         ],
         "seed": [
-          1000.0,
-          200.0
+          500000.0,
+          100000.0
         ],
         "fixed_x": {
           "1": [
@@ -55194,12 +55194,12 @@ window.H026_CONFIG_01A = {
         }
       }
     },
-    "97A_Bet300": {
+    "97A_1K": {
       "source": "Source/01/H026197A_1K.xlsx",
       "game_id": "H026197A",
       "parsheet_id": "H026197",
-      "config_code": "97A_Bet300",
-      "rtp_label": "97A_Bet300",
+      "config_code": "97A_1K",
+      "rtp_label": "97A_1K",
       "excel_version": "4.1.2.0",
       "ceiling_bet": 5000,
       "generated_at": "2026-12-02T14:27:00",
@@ -57174,7 +57174,7 @@ window.H026_CONFIG_01A = {
           "MINOR",
           "MINI"
         ],
-        "unlock_bet": 2,
+        "unlock_bet": 1,
         "bet_key": [
           1,
           2,
@@ -57182,8 +57182,8 @@ window.H026_CONFIG_01A = {
           300
         ],
         "seed": [
-          1000.0,
-          200.0
+          500000.0,
+          100000.0
         ],
         "fixed_x": {
           "1": [
