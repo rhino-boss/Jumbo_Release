@@ -4211,13 +4211,15 @@
     if (!valid.length) return;
     if (getComputedStyle(container).position === "static") container.style.position = "relative";
     const box = container.getBoundingClientRect();
+    // 盤面在手機框內被 transform 縮放時，螢幕座標要除以縮放倍率才對得上 viewBox（未縮放的 client 尺寸）（2026-12-16）
+    const sx = box.width / (container.offsetWidth || box.width || 1), sy = box.height / (container.offsetHeight || box.height || 1);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "demogame-win-lines");
     svg.setAttribute("viewBox", `0 0 ${container.clientWidth} ${container.clientHeight}`);
     valid.forEach((cells, index) => {
       const points = cells.map((cell) => {
         const r = cell.getBoundingClientRect();
-        return `${(r.left + r.width / 2 - box.left - container.clientLeft).toFixed(1)},${(r.top + r.height / 2 - box.top - container.clientTop).toFixed(1)}`;
+        return `${((r.left + r.width / 2 - box.left) / sx - container.clientLeft).toFixed(1)},${((r.top + r.height / 2 - box.top) / sy - container.clientTop).toFixed(1)}`;
       }).join(" ");
       const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
       line.setAttribute("points", points);
@@ -5174,6 +5176,8 @@
   }
   @media (max-width: 760px) {
     #m2 { height: 100svh; gap: clamp(6px, 0.9svh, 9px); padding: max(6px, env(safe-area-inset-top)) 2px max(6px, env(safe-area-inset-bottom)); }
+    /* 2026-12-16 使用者：直立模式也不變形——寬度最多到高度的 0.6 倍（手機比例），視窗更寬時置中、不跟著拉寬；真的手機（更瘦長）不受影響 */
+    html body.slot-simulator.m2 #m2 { width: 100%; max-width: calc(100svh * 0.6); margin-left: auto !important; margin-right: auto !important; }
   }
   html body.slot-simulator.m2 #right-panel > #feature-bar, html body.slot-simulator.m2 #m2 > #feature-bar { flex: 0 0 auto; width: auto !important; margin: 0 !important; }
   html body.slot-simulator.m2 #m2 > #feature-bar { min-height: 40px !important; padding: 6px 12px !important; }
@@ -5936,21 +5940,29 @@
     // 桌機：遊玩區固定在畫面上（右欄捲動時不動）；左右位置對齊左欄，上下置中（2026-11-27 使用者「手機畫面上下置中就好、不用左右」），畫面不夠高時等比縮小
     const pin = () => {
       placeNote();
-      if (isMobile()) { root.classList.remove("m2-fixed"); root.style.cssText = ""; col.style.minHeight = ""; if (note) note.style.cssText = ""; baseTop = null; return; }
-      const r = col.getBoundingClientRect();
-      const gap = 6, w = r.width - gap * 2;
+      if (isMobile()) { root.classList.remove("m2-fixed"); root.style.cssText = ""; col.style.minHeight = ""; shell.style.removeProperty("grid-template-columns"); if (note) note.style.cssText = ""; baseTop = null; return; }
+      // 2026-12-16 使用者：手機框固定長寬（418×800），視窗怎麼變都不變形、只等比縮放（視窗太矮或太窄時整台縮小）；
+      // 左欄寬度跟著縮放後的手機框走，右欄吃剩下的寬度（原本手機框寬＝左欄寬，視窗一拉寬手機就變胖）
+      const gap = 6, w = 418, rightMin = 360;
       root.classList.add("m2-fixed");
       root.style.width = w + "px";
       root.style.transform = "none";
-      const noteCss = `position:fixed;z-index:20;margin:0 !important;text-align:center;box-sizing:border-box;left:${r.left + gap}px;width:${w}px;`;
-      if (note) note.style.cssText = noteCss + "top:0;visibility:hidden;";   // 先用最終寬度量高度
-      const h = root.offsetHeight, nh = note ? note.offsetHeight + 10 : 0;
-      const s = Math.min(1, (window.innerHeight - 24 - nh) / h);
+      const h = root.offsetHeight;
+      const colGap = parseFloat(getComputedStyle(shell).columnGap) || 0;
+      const sW = (shell.clientWidth - rightMin - colGap - gap * 2) / w;
+      // 更新資訊的高度：先用未縮放寬度估，算出縮放比後再用最終寬度量一次
+      const measure = (ww) => { if (!note) return 0; note.style.cssText = `position:fixed;z-index:20;margin:0 !important;text-align:center;box-sizing:border-box;left:0;width:${ww}px;top:0;visibility:hidden;`; return note.offsetHeight + 10; };
+      let nh = measure(w);
+      let s = Math.max(0.3, Math.min(1, (window.innerHeight - 24 - nh) / h, sW));
+      nh = measure(w * s);
+      s = Math.max(0.3, Math.min(1, (window.innerHeight - 24 - nh) / h, sW));
+      shell.style.setProperty("grid-template-columns", `${Math.round(w * s + gap * 2)}px minmax(0, 1fr)`, "important");
+      const r = col.getBoundingClientRect();
       const top = Math.max(12, (window.innerHeight - h * s - nh) / 2);
       root.style.top = top + "px";
-      root.style.left = (r.left + gap + w * (1 - s) / 2) + "px";
+      root.style.left = (r.left + gap) + "px";
       root.style.transform = s < 1 ? `scale(${s})` : "none";
-      if (note) note.style.cssText = noteCss + `top:${top + h * s + 10}px;`;
+      if (note) note.style.cssText = `position:fixed;z-index:20;margin:0 !important;text-align:center;box-sizing:border-box;left:${r.left + gap}px;width:${w * s}px;top:${top + h * s + 10}px;`;
       col.style.minHeight = (h * s + nh + gap * 2) + "px";
     };
 

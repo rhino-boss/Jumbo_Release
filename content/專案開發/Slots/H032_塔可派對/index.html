@@ -2086,7 +2086,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-171442" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h032-no-border">
     /* 2026-11-12 區域拿掉外框：區塊底色不變，改用更深的背景＋陰影把區塊和背景分開（放在共用 css 之後，只影響本款） */
     body.slot-simulator, body.slot-simulator.fg-mode { background: #010409; }
@@ -2837,10 +2837,10 @@
   let lastBoardRender = null;
   // 符號圖示（亡靈節主題，系統內建 emoji，離線可用）：比照 Sugar Rush 2，符號直接擺在盤面上、不畫方框底板，字獎也用圖示
   // 2026-11-17：符號換正式美術（Source/Image/PanaloTaco/*.png，來源：公告區暫存「To 柚子／亡靈節／Symbol」）；emoji 版備份在 index_20261117_emoji.html
-  const H032_IMAGE_ROOT = "./Source/Image/PanaloTaco/";
+  const H032_IMAGE_ROOT = "./Source/Image/Taco/";   // 2026-12-16：符號換 dev 站 PanaloTaco 實機美術（舊的亡靈節美術留在 Source/Image/PanaloTaco）
   // 2026-12-02：改用 WebP（Demogame規範 §2.3，quality 90、保留透明；原 PNG 保留）
   const SYMBOL_ASSET = { WW: "WW.webp", C1: "C1.webp", M1: "M1.webp", M2: "M2.webp", M3: "M3.webp", M4: "M4.webp", A: "A.webp", K: "K.webp", Q: "Q.webp", J: "J.webp" };
-  const FRAME_ASSET = ["Gold_Frame_Bg.webp", "Gold_Frame.webp", "Gold_Frame_Multiplier.webp"];
+  const FRAME_ASSET = ["Gold_Frame_Bg.webp", "Gold_Frame.webp"];
   const SYMBOL_ICON = Object.fromEntries(Object.entries(SYMBOL_ASSET).map(([code, file]) => [code, `<img src="${H032_IMAGE_ROOT}${file}" alt="${code}" draggable="false">`]));
   let useSymbolImages = true;
   window.DEMOGAME_IMAGE_TOGGLE = {
@@ -2934,6 +2934,7 @@
       background:linear-gradient(180deg,#ffe49a 0%,#e0a82a 45%,#9a6406 100%);border:1.6px solid #ffd468;box-shadow:inset 0 1px 0 rgba(255,248,220,.55),0 8px 24px rgba(0,0,0,.6);color:#fffaf0;text-shadow:0 1px 2px rgba(80,50,0,.6)}
     #board .fg-banner-icon{display:grid;place-items:center;width:72px;height:72px;font-size:44px;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
     #board .fg-banner-icon img,#board .fg-banner-icon svg{width:100%;height:100%;object-fit:contain}
+    #board .fg-banner-icon img{transform:scale(1.3)}
     #board .fg-banner-title{font:800 22px/1.2 system-ui,sans-serif;letter-spacing:.06em}
     #board .fg-banner-count{font:800 30px/1.1 system-ui,sans-serif}
     #board .fg-banner-sub{font:700 14px/1.2 system-ui,sans-serif;opacity:.92}
@@ -2975,11 +2976,11 @@
       border-radius:5px;box-shadow:0 0 12px rgba(255,210,90,.9)}
     /* 2026-11-17 正式美術：符號圖滿格、金色符號用 Gold_Frame_Bg、倍數框用 Gold_Frame、框倍數用 Gold_Frame_Multiplier（紫色膠囊） */
     #board .cell .sym-icon img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;transform:scale(1.4)}   /* 美術圖四周留白多，放大 1.4 倍讓符號接近滿格 */
-    body #board .cell.yellow:not(#h099-y1):not(#h099-y2):not(#h099-y3){background:url("./Source/Image/PanaloTaco/Gold_Frame_Bg.webp") center/160% 160% no-repeat!important}   /* 2026-11-20：底板放大（圖四周留白多，160% 才接近滿格） */
+    body #board .cell.yellow:not(#h099-y1):not(#h099-y2):not(#h099-y3){background:url("./Source/Image/Taco/Gold_Frame_Bg.webp") center/160% 160% no-repeat!important}   /* 2026-11-20：底板放大（圖四周留白多，160% 才接近滿格） */
     body #board .cell.yellow:not(.hit):not(#h099-y1):not(#h099-y2):not(#h099-y3){border:0!important;box-shadow:none!important}
-    #board .frame-layer{border:0;border-radius:0;box-shadow:none;background:url("./Source/Image/PanaloTaco/Gold_Frame.webp") center/122% 122% no-repeat}
-    #board .frame-badge{bottom:-6px;width:56px;height:17px;padding:0;border:0;border-radius:0;box-shadow:none;text-align:center;line-height:17px;font-size:12px;
-      background:url("./Source/Image/PanaloTaco/Gold_Frame_Multiplier.webp") -23px -66.5px/102px 102px no-repeat;text-shadow:0 1px 2px rgba(30,0,60,.9)}
+    #board .frame-layer{border:0;border-radius:0;box-shadow:none;background:url("./Source/Image/Taco/Gold_Frame.webp") center/116% 116% no-repeat}
+    #board .frame-badge{bottom:2%;min-width:62%;width:auto;height:auto;padding:1px 6px 2px;border:1.5px solid #ffb38a;border-radius:9px;box-shadow:0 2px 3px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);
+      background:linear-gradient(180deg,#f2392b,#b9140f);color:#ffe14a;font:900 15px/1 "Arial Black","Segoe UI",sans-serif;text-align:center;-webkit-text-stroke:.6px #7a1000;text-shadow:0 1px 0 #7a1000}   /* 2026-12-16：dev 的紅底板＋金字（5X） */
     #board .frame-layer.bump{animation:h099FrameBump 360ms ease-out}
     @keyframes h099FrameBump{from{transform:scale(1.18);filter:brightness(2)}to{transform:scale(1);filter:brightness(1)}}
     #board .frame-layer.score{animation:h099FrameScore 260ms ease-in-out infinite alternate}
@@ -3417,7 +3418,7 @@
       frame.className = `frame-layer${bumped.has(key) ? " bump" : ""}${scoring ? " score" : ""}`;
       frame.style.cssText = `left:${cell.offsetLeft}px;top:${cell.offsetTop}px;width:${cell.offsetWidth}px;height:${cell.offsetHeight}px`;
       frame.dataset.value = frames[reel][row]; frame.dataset.key = key;
-      frame.innerHTML = `<span class="frame-badge">x${frames[reel][row]}</span>`;
+      frame.innerHTML = `<span class="frame-badge">${frames[reel][row]}X</span>`;
       root.append(frame);
     }
   }
@@ -3535,7 +3536,9 @@
       await wait(hold * 1.4); return;
     }
     const layerRect = layer.getBoundingClientRect();
+    const sc = layerRect.width / (layer.offsetWidth || layerRect.width || 1) || 1;   // 外層被 zoom／transform 縮放時，螢幕座標要除回來（2026-12-16：Dev 直立模式整體 zoom 後飛行位置跑掉）
     const fly = (fromRect, toX, toY, html, className, delayMs = 0) => {
+      fromRect = { left: layerRect.left + (fromRect.left - layerRect.left) / sc, top: layerRect.top + (fromRect.top - layerRect.top) / sc, width: fromRect.width / sc, height: fromRect.height / sc };
       const ghost = document.createElement("div");
       ghost.className = className; ghost.innerHTML = html;
       ghost.style.cssText = `left:${fromRect.left - layerRect.left}px;top:${fromRect.top - layerRect.top}px;width:${fromRect.width}px;height:${fromRect.height}px`;
@@ -3546,20 +3549,21 @@
       // 分頁在背景時 Web Animations 不會推進 → 以計時器保底
       return Promise.race([animation.finished.catch(() => {}), wait(flight + delayMs + 60)]).then(() => ghost.remove());
     };
-    const centerOf = el => { const r = el.getBoundingClientRect(); return { x: r.left - layerRect.left + r.width / 2, y: r.top - layerRect.top + r.height / 2 }; };
+    const centerOf = el => { const r = el.getBoundingClientRect(); return { x: (r.left - layerRect.left + r.width / 2) / sc, y: (r.top - layerRect.top + r.height / 2) / sc }; };
+    const tacoNum = () => { const t = document.querySelector('#m2.dv #h32-taco .t-num'); return t && t.getBoundingClientRect().width ? t : null; };   // Dev 模式：倍數總和顯示在塔可上（上方倍數條隱藏）
 
     // ② 框倍數收集到上方倍數總和（由 0 開始累加）
     renderFrameTotal(0);
     const stepEl = () => $("multiplierWindow").querySelector(".multiplier-step");
     stepEl().innerHTML = `<span class="ft-k">${tr("frameTotal")}</span> x1`;
-    const target = centerOf(stepEl());
+    const target = centerOf(tacoNum() || stepEl());
     const badges = [...$("board").querySelectorAll(".frame-layer")].map(frame => ({ frame, badge: frame.querySelector(".frame-badge"), value: Number(frame.dataset.value) || 0 }));
     let running = 1;
     await Promise.all(badges.map((item, index) => {
       const rect = item.badge.getBoundingClientRect();
       item.frame.classList.add("score");
       item.badge.style.visibility = "hidden";
-      return fly(rect, target.x, target.y, `x${item.value}`, "fx-fly-badge", index * gap).then(() => {
+      return fly(rect, target.x, target.y, `${item.value}X`, "fx-fly-badge", index * gap).then(() => {
         running += item.value;
         const step = stepEl(); step.innerHTML = `<span class="ft-k">${tr("frameTotal")}</span> x${running}`;
         step.classList.remove("fx-hit"); void step.offsetWidth; step.classList.add("fx-hit");
@@ -3571,9 +3575,9 @@
     // ③ 倍數總和飛到贏分列，贏分 = 基礎贏分 × 倍數總和
     const bar = centerOf(barEl);
     // 只打下倍數本身（小徽章從總和數字的位置落下），不是整條倍數框
-    const from = stepEl().getBoundingClientRect(), size = { w: 52, h: 28 };
+    const from = (tacoNum() || stepEl()).getBoundingClientRect(), size = { w: 52 * sc, h: 28 * sc };
     const origin = { left: from.left + from.width / 2 - size.w / 2, top: from.top + from.height / 2 - size.h / 2, width: size.w, height: size.h };
-    await fly(origin, bar.x, bar.y, `x${snapshot.mult}`, "fx-fly-badge result");
+    await fly(origin, bar.x, bar.y, `${snapshot.mult}X`, "fx-fly-badge result");
     hitBar(`WIN ${money(snapshot.rawPay)} × ${snapshot.mult} = ${money(snapshot.cascadePay)}`);
     badges.forEach(item => { item.badge.style.visibility = ""; item.frame.classList.remove("score"); });
     await wait(hold * 1.4);
@@ -3586,14 +3590,15 @@
     const speed = Number($("speedRange").value || 1);
     // 2026-11-12：字放大 2 倍，從框倍數位置跳出後浮到該格符號正中間再淡出
     const layerRect = fxLayer.getBoundingClientRect(), dur = Math.max(420, 1000 / speed);
+    const sc = layerRect.width / (fxLayer.offsetWidth || layerRect.width || 1) || 1;
     $("board").querySelectorAll(".frame-layer").forEach(frame => {
       if (!keys.includes(frame.dataset.key)) return;
       const badge = frame.querySelector(".frame-badge").getBoundingClientRect();
       const cell = frame.getBoundingClientRect();
-      const cx = cell.left - layerRect.left + cell.width / 2, cy = cell.top - layerRect.top + cell.height / 2;
+      const cx = (cell.left - layerRect.left + cell.width / 2) / sc, cy = (cell.top - layerRect.top + cell.height / 2) / sc;
       const pop = document.createElement("div");
       pop.className = "fx-plus-one"; pop.textContent = "+1";
-      const x = badge.left - layerRect.left + badge.width / 2, y = badge.top - layerRect.top;
+      const x = (badge.left - layerRect.left + badge.width / 2) / sc, y = (badge.top - layerRect.top) / sc;
       pop.style.cssText = `left:${x}px;top:${y}px`;
       fxLayer.appendChild(pop);
       const dx = cx - x, dy = cy - y;
@@ -4020,8 +4025,8 @@
   window.DEMOGAME_REPORT_URL = "";   // 標題列 Report 按鈕（共用 demogame_common.js）
   window.DEMOGAME_LAST_TUNING = "2026-12-16 11:47";
   window.DEMOGAME_TUNING_CODE = "CO6Z9Y";
-  window.DEMOGAME_LAST_CODE = "2026-12-16 11:47";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-16 11:47";
+  window.DEMOGAME_LAST_CODE = "2026-12-16 17:57";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-16 17:57";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 較容易出現）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game more often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
@@ -4048,7 +4053,178 @@
     })();
     });
   </script>
-  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
+  <!-- 2026-12-16：Dev 模式（設定 →「Dev 模式」）：dev 站 PanaloTaco 的美術，素材在 Source/Dev；版面覆寫見 #h032-dev-skin -->
+  <script>window.DEMOGAME_DEV_SKIN = "./Source/Dev/";</script>
+  <!-- ==== H032 Dev 模式版面（2026-12-16）：共用 dev-skin 是宙斯的版面，這裡覆寫成 PanaloTaco 的（盤面滿寬＋木框、塔可倍數區、藥丸按鈕）；選擇器多一個 #m2 蓋過共用 ==== -->
+  <style id="h032-dev-skin">
+    /* 背景：上天空、中街景、下青綠木板（木板上緣接在盤面下緣；--h32-wood 由程式依盤面位置設定） */
+    html body.slot-simulator.m2 #m2.dv#m2 { background: url("./Source/Dev/Base_BG_Down.webp") center var(--h32-wood, 70%) / 100% calc(100% - var(--h32-wood, 70%)) no-repeat,
+      url("./Source/Dev/Base_BG_Mid.webp") center var(--h32-street, 40%) / 100% auto no-repeat, url("./Source/Dev/Base_BG.webp") center top / 100% calc(var(--h32-street, 40%) + 6px) no-repeat, #7ec3ee !important; }
+    html body.slot-simulator.m2.fg-mode #m2.dv#m2 { background: url("./Source/Dev/Free_BG_Down.webp") center var(--h32-wood, 70%) / 100% calc(100% - var(--h32-wood, 70%)) no-repeat,
+      url("./Source/Dev/Free_BG_Mid.webp") center var(--h32-street, 40%) / 100% auto no-repeat, url("./Source/Dev/Free_BG.webp") center top / 100% calc(var(--h32-street, 40%) + 6px) no-repeat, #a56bd0 !important; }
+    /* 倍數總和條收起來（改顯示在塔可上） */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-top { display: none !important; }
+    /* 盤面：5 輪深咖啡底（每輪一條）＋青綠木框（九宮格，框疊在符號上面）；格子正方、輪與輪不留縫 */
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel { padding: 9px 8px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2:not(.m2-fixed) #m2-stage { margin-left: 0 !important; margin-right: 0 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::before { inset: 7px 6px !important; border-radius: 12px; background: url("./Source/Dev/BG_ReelBG.webp") left top / 20% 100% repeat-x !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::after { inset: -3px -4px -5px !important; box-sizing: border-box; background: none !important; border: 30px solid transparent;
+      border-image: url("./Source/Dev/BG_ReelFrame.webp") 84 / 30px stretch; }
+    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #grid-panel::before { background-image: url("./Source/Dev/FG_ReelBG.webp") !important; }
+    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #grid-panel::after { border-image-source: url("./Source/Dev/FG_ReelFrame.webp"); }
+    /* 2026-12-16 使用者：BG／FG 盤面的邊要貼到手機的邊。格子＝（盤面框寬 − 內距）÷ 5、正方形，盤面高度跟著寬度走；版面程式不再縮放盤面，多的高度給塔可區 */
+    html body.slot-simulator.m2 #m2.dv#m2 .board-shell { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel { transform: none !important; width: 100% !important; max-width: none !important; margin: 0 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 > #m2-stage { flex: 0 0 auto !important; position: relative; z-index: 4; overflow: visible !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel { overflow: visible !important; }   /* 倍數要飛到下面的塔可，盤面框不能裁切、要疊在塔可區上面 */
+    html body.slot-simulator.m2 #m2.dv#m2 #board { width: 100% !important; gap: 0 !important; padding: 0 !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-template-rows: none !important; grid-auto-rows: auto !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #board > .cell { width: auto !important; height: auto !important; min-width: 0 !important; aspect-ratio: 1 / 1 !important; }   /* 只管真格子：輪帶滾動的複本（.dg-reel-window 內）靠 inline 寬高定位，蓋掉會讓滾動動畫消失 */
+    html body.slot-simulator.m2 #m2.dv#m2 #board .cell { border: 0 !important; border-radius: 0 !important; }
+    /* 符號、金色火焰底、辣椒倍數框：一般模式已是 dev 的圖（Source/Image/Taco），這裡不用再換 */
+    /* 訊息條：木框（左右端蓋維持比例、中間花紋重複鋪）；待機顯示 dev 的文字圖 */
+    html body.slot-simulator.m2 #m2.dv#m2 #messageBar { position: relative; z-index: 3; align-self: center; width: 80% !important; height: 46px !important; margin: -1px 0 0 !important; background: none !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #messageBar::before { content: "" !important; display: block !important; position: absolute; inset: -4px 0 0; z-index: -1; width: auto; height: auto; box-sizing: border-box; background: none !important;
+      -webkit-mask: none !important; mask: none !important; transform: none; animation: none; border-style: solid; border-color: transparent; border-width: 0 88px; border-image: url("./Source/Dev/Win_Frame.webp") 0 235 fill / 0 88px / 0 round; }
+    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #messageBar::before { border-image-source: url("./Source/Dev/Win_Frame_FG.webp"); }
+    html body.slot-simulator.m2 #m2.dv#m2 #messageBar.h32-idle { color: transparent !important; text-shadow: none !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #messageBar.h32-idle::after { content: "" !important; display: block !important; position: absolute; inset: 0; width: auto; height: auto; transform: none; animation: none; -webkit-mask: none !important; mask: none !important;
+      background: url("./Source/Dev/GameIdle_MSG1.webp") center 62% / 72% auto no-repeat !important; }
+    /* 塔可倍數區：左辣椒、中間塔可＋倍數（位圖字）、右廚師 */
+    #h32-taco { display: none; }
+    /* 高度跟著寬度走（dev 約是畫面寬的 27%）；塔可上緣塞在訊息條後面，廚師右邊超出畫面一點（同 dev） */
+    html body.slot-simulator.m2 #m2.dv#m2 > #h32-taco { display: block; position: relative; z-index: 1; flex: 1 1 26cqw; max-height: 36cqw; min-height: 80px; margin: 0; pointer-events: none; container-type: size; }
+    html body.slot-simulator.m2 #m2.dv#m2 { container-type: inline-size; }
+    html body.slot-simulator.m2 #m2.dv#m2.m2-fixed #bet-mode-panel { margin-bottom: 2px !important; } html body.slot-simulator.m2 #m2.dv#m2.m2-fixed #m2-dock { margin-top: 0 !important; }
+    #h32-taco > i { position: absolute; bottom: 0; background: center bottom / contain no-repeat; }
+    #h32-taco .t-taco { left: 49%; bottom: 2%; height: 35cqw; aspect-ratio: 474 / 312; transform: translateX(-50%); background-image: url("./Source/Dev/Taco.webp"); }
+    #h32-taco .t-chili { left: 6%; bottom: 3%; height: 23cqw; aspect-ratio: 184 / 275; background-image: url("./Source/Dev/Chili.webp"); animation: h32Bob 2.4s ease-in-out infinite; }
+    #h32-taco .t-chef { left: 71%; bottom: 2%; height: 27cqw; aspect-ratio: 387 / 265; background-image: url("./Source/Dev/Chef.webp"); animation: h32Bob 2.8s ease-in-out -.9s infinite; }
+    @keyframes h32Bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-3px) rotate(1.5deg); } }
+    #h32-taco .t-num { position: absolute; left: 50%; bottom: 2.6cqw; display: flex; transform: translateX(-50%); filter: drop-shadow(0 2px 2px rgba(60, 20, 0, .7)); }
+    #h32-taco .t-num b { width: 14cqw; height: 19.9cqw; margin: 0 -1cqw;   /* 2026-12-16 使用者：放大 1.4 倍 */ background: url("./Source/Dev/Mult_Num.webp") 0 0 / 1100% 100% no-repeat; }
+    #h32-taco .t-num.fx { animation: h32Pop .32s ease-out; }
+    @keyframes h32Pop { from { transform: translateX(-50%) scale(1.45); filter: brightness(1.8); } to { transform: translateX(-50%) scale(1); } }
+    /* 押注模式：dev 的藥丸按鈕（綠／藍／紅）＋英文字圖，不顯示價格（同 dev）；按鈕壓在木檯上，額外押注的開關在鈕內右側 */
+    html body.slot-simulator.m2 #m2.dv#m2 { gap: 4px !important; }   /* 各區貼緊一點（同 dev），省下的高度給盤面 */
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel { position: relative; z-index: 2; min-height: 0 !important; margin: -9px 0 auto !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body { gap: 3px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button:is(#extraBetBtn, #buyFeatureBtn, #superFeatureBtn) { position: relative; height: auto !important; min-height: 0 !important; aspect-ratio: 199 / 71; overflow: visible !important;
+      border: 0 !important; border-image: none !important; border-radius: 999px !important; box-shadow: none !important; outline: 0 !important; filter: none !important; padding: 0 !important; font-size: 0 !important; color: transparent !important; text-shadow: none !important; background: center / auto 62%, center / 100% 100% !important; background-repeat: no-repeat !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#extraBetBtn { background-image: url("./Source/Dev/Txt_ExtraBet.webp"), url("./Source/Dev/Btn_ExtraBet.webp") !important; background-position: 36% 50%, center !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#buyFeatureBtn { background-image: url("./Source/Dev/Txt_BuyFeature.webp"), url("./Source/Dev/Btn_BuyFeature.webp") !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#superFeatureBtn { background-image: url("./Source/Dev/Txt_SuperFeature.webp"), url("./Source/Dev/Btn_SuperFeature.webp") !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button > * { font-size: 0 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button .mode-price { display: none !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .m2-sw { display: block !important; position: absolute; right: 10%; top: 50%; width: 21% !important; height: auto !important; aspect-ratio: 60 / 37; transform: translateY(-50%); }
+    /* 彩金列：只留一排（GRAND／MAJOR 與 MINOR／MINI 輪流顯示），盤面緊接在下面；數字金色 */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp { flex: 0 0 auto !important; height: auto !important; grid-template-columns: 1fr 84px 1fr !important; grid-template-rows: 36px !important; gap: 0 6px !important; padding: 16px 0 4px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2:has(> #feature-bar) #m2-jp { padding-top: 14px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-minor { grid-area: 1 / 1 !important; } html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-mini { grid-area: 1 / 3 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp:not(.h32-alt) :is(.jp-minor, .jp-mini), html body.slot-simulator.m2 #m2.dv#m2 #m2-jp.h32-alt :is(.jp-grand, .jp-major) { display: none !important; }   /* 每 5 秒由程式切換（h32-alt） */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-box.is-locked { filter: none !important; opacity: 1 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-box { height: 36px !important; gap: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; justify-content: center !important; border-width: 0 19px !important; border-image-width: 0 19px !important; overflow: visible !important; }   /* 照實機：彩金牌伸出手機左右邊、標題壓在牌上緣 */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-grand, .jp-minor) { margin-left: -28px !important; padding-left: 12px !important; } html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-major, .jp-mini) { margin-right: -28px !important; padding-right: 12px !important; }   /* 外側圓角整個伸出手機邊（看不到圓角），數字往內補回 */
+    html body.slot-simulator.m2 #m2.dv#m2.m2-fixed #m2-jp :is(.jp-grand, .jp-minor) { margin-left: -40px !important; padding-left: 24px !important; } html body.slot-simulator.m2 #m2.dv#m2.m2-fixed #m2-jp :is(.jp-major, .jp-mini) { margin-right: -40px !important; padding-right: 24px !important; }   /* 桌機手機框左右多 10px 內距 */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-k { top: -17px !important; left: 19px !important; width: 70% !important; height: 23px !important; z-index: 2; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-major, .jp-mini) .jp-k { left: auto !important; right: 19px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-v { margin: 0 -14px !important; max-width: calc(100% + 28px) !important; padding: 0 2px !important; overflow: visible !important; color: #ffd21a !important; font: 900 19px/1 "Arial Black", "Segoe UI", sans-serif !important; letter-spacing: .6px; -webkit-text-stroke: 3px #4a1600; paint-order: stroke fill; text-shadow: 0 2px 0 #2a0c00 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op { grid-area: 1 / 2 / 2 / 3 !important; width: 84px !important; height: 46px !important; align-self: end !important; margin: 0 0 5.6px !important;   /* 2026-12-16 使用者：照實機——JACKPOT 金牌與兩邊彩金牌上下置中，拱形疊在金牌上方 */ background-size: 72.2% auto, 100% auto !important; background-position: center top, center bottom !important; }   /* 照原圖比例（牌 227×67、拱形 164×85），不拉伸 */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op::after { content: "" !important; left: 0; right: 0; top: auto; bottom: 0; height: 24.8px; background: url("./Source/Dev/Txt_Jackpot.webp") center 46% / 76% auto no-repeat !important; -webkit-text-stroke: 0; text-shadow: none; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-stage { margin-top: -4px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #board .cell .sym-icon img { transform: scale(1.5) !important; }
+    /* 消除特效（Dev）：用 dev 素材的爆光（Ef_Bloom）＋擴散光環（Ef_Bloom_aperture）＋星光，蓋過一般模式的漸層火光 */
+    @keyframes h32Bloom { 0% { transform: scale(.25) rotate(0deg); opacity: 0; } 18% { opacity: 1; } 55% { transform: scale(1.25) rotate(35deg); opacity: 1; } 100% { transform: scale(1.6) rotate(60deg); opacity: 0; } }
+    @keyframes h32Ring { 0% { transform: scale(.2); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.45); opacity: 0; } }
+    html body.slot-simulator.m2 #m2.dv#m2 #board > .cell.symbol-cleared { overflow: visible !important; z-index: 5; }
+    html body.slot-simulator.m2 #m2.dv#m2 #board > .cell.symbol-cleared::after { inset: -35% !important; z-index: 6 !important; background: url("./Source/Dev/Fx_Star.webp") 16% 22% / 22% auto no-repeat, url("./Source/Dev/Fx_Star.webp") 84% 74% / 16% auto no-repeat, url("./Source/Dev/Fx_Bloom.webp") center / contain no-repeat, radial-gradient(closest-side at 50% 50%, rgba(255,246,190,.95), rgba(255,190,60,.8) 32%, rgba(255,120,20,.3) 55%, transparent 70%) !important; filter: drop-shadow(0 0 6px #ff9a10); animation: h32Bloom 480ms ease-out both !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #board > .cell.symbol-cleared::before { content: "" !important; position: absolute !important; inset: -20% !important; z-index: 5 !important; pointer-events: none; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: url("./Source/Dev/Fx_Ring.webp") center / contain no-repeat !important; filter: drop-shadow(0 0 4px #ffb020); opacity: 0; animation: h32Ring 440ms ease-out 40ms both !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #credit-bar { margin-bottom: 0 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-dock { margin-top: auto !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #credit-bar { margin-top: 0 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #spinBtn { transform: scale(1.12); }
+    /* SPIN：青綠圓鈕＋金色箭頭（dev 沒有外環圖） */
+    html body.slot-simulator.m2 #m2.dv#m2 #spinBtn { background: url("./Source/Dev/UiBtn_Start.webp") center / 100% 100% no-repeat !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #spinBtn::before { width: 62% !important; height: 62% !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #credit-bar .credit-cell { background: rgba(0, 38, 42, .62) !important; }
+    /* 買特色確認框：dev 的看板（924×1192，花費框與兩個加減框畫在圖上，文字照位置疊上去） */
+    html body #m2.dv#m2 #m2-buy .bc-card { width: 86%; aspect-ratio: 924 / 1192; padding: 0; display: block; background: url("./Source/Dev/FeatureBoard.webp") center / 100% 100% no-repeat; }
+    html body[data-h32-buy="super"] #m2.dv#m2 #m2-buy .bc-card { background-image: url("./Source/Dev/SuperFeatureBoard.webp"); }
+    html body #m2.dv#m2 #m2-buy .bc-card > *, html body #m2.dv#m2 #m2-buy .bc-title { position: absolute; margin: 0; }
+    html body #m2.dv#m2 #m2-buy .bc-title { left: 0; right: 0; top: 12.5%; height: 8%; justify-content: center; color: #ffe27a; font: 900 clamp(17px, 6.4cqw, 28px)/1 Georgia, "Microsoft JhengHei", serif; text-shadow: 0 2px 0 #7a1d00, 0 0 6px rgba(0, 0, 0, .7); }
+    html body #m2.dv#m2 #m2-buy .bc-desc { left: 10%; right: 10%; top: 29%; color: #8fe6d6; font: 700 clamp(13px, 4.4cqw, 19px)/1.45 Georgia, "Microsoft JhengHei", serif; }
+    html body[data-h32-buy="super"] #m2.dv#m2 #m2-buy .bc-desc { color: #ffc9a8; }
+    html body #m2.dv#m2 #m2-buy .bc-k { left: 0; right: 0; top: 47.5%; color: #ffd28a; font: 900 clamp(14px, 4.8cqw, 21px)/1 Georgia, "Microsoft JhengHei", serif; }
+    html body #m2.dv#m2 #m2-buy .bc-cost { left: 13.4%; right: 13.4%; top: 52.9%; height: 8.3%; width: auto; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; background: none; box-shadow: none;
+      color: #fff; font: 900 clamp(18px, 6.2cqw, 28px)/1 "Segoe UI", sans-serif; }
+    html body #m2.dv#m2 #m2-buy .bc-row { left: 10%; right: 18.4%; width: auto; height: 7.9%; display: flex; justify-content: space-between; align-items: center; gap: 0; }
+    html body #m2.dv#m2 #m2-buy .bc-cost + .bc-row { top: 66%; margin: 0; } html body #m2.dv#m2 #m2-buy .bc-row + .bc-row { top: 78.5%; }
+    html body #m2.dv#m2 #m2-buy .bc-rk { color: #ffd28a; font: 900 clamp(13px, 4.6cqw, 20px)/1 Georgia, "Microsoft JhengHei", serif; }
+    html body #m2.dv#m2 #m2-buy .bc-step { position: relative; width: 51.4%; height: 100%; aspect-ratio: auto; background: none; overflow: visible; }
+    html body #m2.dv#m2 #m2-buy .bc-step button { position: absolute; top: 50%; width: 30px !important; height: 29px !important; transform: translateY(-50%); background: center / contain no-repeat !important; }
+    html body #m2.dv#m2 #m2-buy .bc-step .bc-minus { left: -15px; background-image: url("./Source/Dev/Btn_Minus.webp") !important; }
+    html body #m2.dv#m2 #m2-buy .bc-step .bc-plus { right: -15px; background-image: url("./Source/Dev/Btn_Add.webp") !important; }
+    html body #m2.dv#m2 #m2-buy .bc-step button::before { content: none !important; }
+    html body #m2.dv#m2 #m2-buy .bc-btns { left: 2%; right: 2%; top: 97%; bottom: auto; display: flex; gap: 4%; }
+    html body #m2.dv#m2 #m2-buy .bc-btns button { aspect-ratio: 319 / 111 !important; background: center / 100% 100% no-repeat !important; color: #fff3c4 !important; font-size: clamp(16px, 5.6cqw, 24px) !important; }
+    html body #m2.dv#m2 #m2-buy .bc-btns .bc-cancel { background-image: url("./Source/Dev/Btn_Cancel.webp") !important; }
+    html body #m2.dv#m2 #m2-buy .bc-btns .bc-ok { background-image: url("./Source/Dev/Btn_Buy.webp") !important; }
+  </style>
+  <script>
+    // H032 Dev 模式：塔可倍數區（倍數總和搬到塔可上）、訊息條待機圖、背景接縫位置；只在 #m2.dv 時顯示，關掉 Dev 模式不影響原版面
+    window.addEventListener("load", function () { setTimeout(function () {
+      const root = document.getElementById("m2"), bar = document.getElementById("messageBar"), win = document.getElementById("multiplierWindow");
+      if (!root || !bar || document.getElementById("h32-taco")) return;
+      const taco = document.createElement("div");
+      taco.id = "h32-taco";
+      taco.innerHTML = '<i class="t-chili"></i><i class="t-chef"></i><i class="t-taco"></i><span class="t-num"></span>';
+      bar.after(taco);
+      const numEl = taco.querySelector(".t-num");
+      let last = "";
+      const syncNum = () => {   // 位圖字：0-9、X 共 11 格
+        const v = (((win && win.textContent) || "").match(/x\s*(\d+)/i) || [, "1"])[1];
+        if (v === last) return;
+        numEl.innerHTML = (v + "X").split("").map(c => `<b style="background-position:${(c === "X" ? 10 : +c) * 10}% 0"></b>`).join("");
+        if (last) { numEl.classList.remove("fx"); void numEl.offsetWidth; numEl.classList.add("fx"); }
+        last = v;
+      };
+      if (win) new MutationObserver(syncNum).observe(win, { childList: true, characterData: true, subtree: true });
+      syncNum();
+      setInterval(() => { const jp = document.getElementById("m2-jp"); if (jp) jp.classList.toggle("h32-alt"); }, 5000);   // 彩金列兩組輪流
+      const READY = /ready|press spin|準備|请按|請按/i;
+      const syncBar = () => { const on = READY.test(bar.textContent) || !bar.textContent.trim(); if (bar.classList.contains("h32-idle") !== on) bar.classList.toggle("h32-idle", on); };
+      new MutationObserver(syncBar).observe(bar, { childList: true, characterData: true, subtree: true });
+      syncBar();
+      // 背景接縫：木板上緣接在盤面下緣、街景下緣落在盤面上半（寫在樣式表，遊玩區 inline style 會被版面程式清掉）
+      const pos = document.createElement("style"); document.head.appendChild(pos);
+      const place = () => {
+        const gp = document.getElementById("grid-panel");
+        if (!gp || !root.classList.contains("dv")) return;
+        const rr = root.getBoundingClientRect(), g = gp.getBoundingClientRect(), sc = rr.width / Math.max(1, root.offsetWidth);
+        if (rr.width < 10 || g.height < 10) return;
+        const t = taco.getBoundingClientRect(), w = root.clientWidth;
+        const wood = Math.round((t.bottom - rr.top) / sc - w * 0.03), street = Math.round((g.bottom - rr.top) / sc - w * 0.1);
+        // 直立模式（手機）：以 375px 寬為設計稿整個等比放大／縮小（zoom），最寬到 9:16；不同手機寬度看到的比例都一樣、不跑版
+        const de = document.documentElement, vw = de.clientWidth, vh = de.clientHeight;   // 不用 innerWidth：手機上內容一溢出它會跟著變大、越算越大
+        const aw = Math.min(vw, vh * 0.5625), z = aw / 375;
+        const pl = root.parentElement ? root.parentElement.getBoundingClientRect().left + (parseFloat(getComputedStyle(root.parentElement).paddingLeft) || 0) : 0, ml = ((vw - aw) / 2 - pl) / z;
+        const css = `html body.slot-simulator.m2 #m2.dv#m2 { --h32-wood: ${wood}px; --h32-street: ${street}px; }`
+          + `\n@media (max-width: 760px) { html body.slot-simulator.m2 #m2.dv#m2:not(.m2-fixed) { zoom: ${z.toFixed(4)}; width: 375px !important; max-width: none !important; height: ${(vh / z).toFixed(1)}px !important; padding: 0 !important; gap: 2px !important; overflow: hidden !important; margin-left: ${ml.toFixed(2)}px !important; margin-right: 0 !important; } html, body.slot-simulator.m2 { overflow-x: clip !important; } }`;
+        if (pos.textContent !== css) pos.textContent = css;
+      };
+      let tm = 0; const later = () => { clearTimeout(tm); tm = setTimeout(place, 30); };   // 不用 requestAnimationFrame：分頁在背景時不會跑
+      const ro = new ResizeObserver(later); ro.observe(root); ro.observe(taco); const gp0 = document.getElementById("grid-panel"); if (gp0) ro.observe(gp0);
+      addEventListener("resize", later); later(); setInterval(place, 500);
+      // 塔可區是後來才插進版面的：請共用版面程式重算一次盤面大小（否則畫面不夠高時盤面底部被蓋住）
+      const refit = () => dispatchEvent(new Event("resize"));
+      refit(); setTimeout(refit, 300);
+      let wasDv = root.classList.contains("dv");   // 只在切換 Dev 模式時重算（不能每次 class 變動都重算：版面程式自己也會改 class，會無限循環）
+      new MutationObserver(() => { const dv = root.classList.contains("dv"); if (dv !== wasDv) { wasDv = dv; setTimeout(refit, 0); } }).observe(root, { attributes: true, attributeFilter: ["class"] });
+      // 買特色確認框：記住按的是哪一顆（超級特色換紅色看板）
+      // （用 pointerdown：共用確認框在 click 捕獲階段就攔掉事件，click 聽不到）
+      addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("#buyFeatureBtn, #superFeatureBtn"); if (b) document.body.dataset.h32Buy = b.id === "superFeatureBtn" ? "super" : "buy"; }, true);
+    }, 60); });
+  </script>
+  <script src="../共用資料/demogame_common.js?v=20261216-172034"></script>
 </body>
 
 </html>
