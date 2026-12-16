@@ -1897,7 +1897,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="symbol-size-fix">
     /* 符號圖放大（2026-10-19）：圖填滿整格；A／K／Q／J 素材留白多再放大 1.25 倍 */
     #board .cell .h015-symbol-img { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
@@ -2247,22 +2247,34 @@
   </script>
 
   <script>
-    // 2026-11-20 使用者：Config 選單只選系列（本作只有 A）；小／中／大 Bet 依押注自動切換（$1 以下 97A_Bet1、$1 < x <= $300 97A_Bet2、底注超過 $300 97A_Bet300（2026-12-04 新增）；2026-11-26 前為未滿 $2 用 94A、其餘 92A）。
+    // 2026-11-20 使用者：Config 選單只選系列（本作只有 A）；小／中／大 Bet 依押注自動切換（$1 以下 97A_2W_NP、$1 < x <= $300 97A_2W、底注超過 $300 97A_3K；層級代號＝來源 XLSX 檔名去掉 H0151，2026-12-09 前為 97A_Bet1／97A_Bet2／97A_Bet300，2026-11-26 前為未滿 $2 用 94A、其餘 92A）。
     // 所以三個層級都展開（window.H015_RTP_SET = { small, mid, big }），執行時依押注換卡片權重；舊網址 ?config=config_92A.js／94A 與 localStorage 舊值一律對應系列 A。
     // 2026-11-20：一個市場一份 config（config_01A.js）；各層級＝base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲）；Config 選單顯示 01-A-Base／01-A
     window.H015_ACTIVE_SERIES = "A";
-    window.H015_ACTIVE_CONFIG = "97A_Bet2";   // 目前套用的 RTP config（出局前依押注更新）
+    window.H015_ACTIVE_CONFIG = "97A_2W";   // 目前套用的 RTP config（出局前依押注更新）
     window.H015_RTP_SET = {};
     try { localStorage.setItem("h015ConfigSeries", "A"); } catch (_) {}
-    document.write(`<script src="./config_01A.js?v=20261208a"><\/script>`);   // ?v＝config 改版時換碼避免快取（2026-11-26 命名改 97）
+    document.write(`<script src="./config_01A.js?v=20261210seed"><\/script>`);   // ?v＝config 改版時換碼避免快取（2026-12-09 層級代號改檔名格式）
   </script>
   <script>
     (() => {
       const set = window.H015_CONFIG_01A;
       if (!set || !set.base || !set.tiers) throw new Error("H015 config_01A.js 未載入");
-      // 每個層級展開後記進 H015_RTP_SET（demo_code＝層級代號）；97A_Bet2＝預設，Box 用其副本（換卡片權重時不動 RTP_SET）
-      for (const [tier, code] of [["small", "97A_Bet1"], ["mid", "97A_Bet2"], ["big", "97A_Bet300"]]) {
+      // 每個層級展開後記進 H015_RTP_SET（demo_code＝層級代號）；97A_2W＝預設，Box 用其副本（換卡片權重時不動 RTP_SET）
+      // tierOf：層級代號 → small／mid／big，同時認現行代號（97A_2W_NP／97A_2W／97A_3K）與舊代號（97A_Bet1／Bet2／Bet300、94A／92A）
+      const TIER_CODE = { small: "97A_2W_NP", mid: "97A_2W", big: "97A_3K" };
+      window.H015_TIER_CODE = TIER_CODE;
+      window.H015_TIER_OF = (code) => {
+        const c = String(code || "").replace(/-newbie$/i, "").toUpperCase();
+        const hit = Object.keys(TIER_CODE).find((k) => TIER_CODE[k].toUpperCase() === c);
+        if (hit) return hit;
+        if (/_BET1$/.test(c) || /^94[A-Z]$/.test(c)) return "small";
+        if (/_BET(100|300)$/.test(c)) return "big";
+        if (/_BET2$/.test(c) || /^92[A-Z]$/.test(c)) return "mid";
+        return null;
+      };
+      for (const [tier, code] of Object.entries(TIER_CODE)) {
         if (!set.tiers[code]) throw new Error("config_01A.js 缺少層級 " + code);
         const { source, ...override } = set.tiers[code];
         window.H015_RTP_SET[tier] = { ...set.base, ...override, demo_code: code };
@@ -2570,7 +2582,7 @@
   }
 
   // 2026-11-20：依押注自動套用 RTP config（同 Simulator／H032 規則）：NB 看實際押注、BF 看底注（本作沒有 EB，NB 實際押注＝底注）；
-  // $1 以下 → 小 Bet（97A_Bet1）；底注 > $300 → 大 Bet（97A_Bet300，2026-12-04 新增）；其餘中 Bet（97A_Bet2）。只換卡片權重，不動權重內容（2026-11-26 新分級，原未滿 $2／> $100）
+  // $1 以下 → 小 Bet（97A_2W_NP）；底注 > $300 → 大 Bet（97A_3K）；其餘中 Bet（97A_2W）。只換卡片權重，不動權重內容（2026-11-26 新分級，原未滿 $2／> $100）
   const RTP_SET = window.H015_RTP_SET || {};
   Box.rtp_config = RTP_SET.mid || null;
   function h015RtpTier(mode = MODE_NORMAL) {
@@ -2589,7 +2601,7 @@
   // ===== OP Jackpot（2026-12-01）：接共用模板 window.demogameJackpot（彩金列 #m2-jp、四階寶箱、金幣飛行、選幣小遊戲都在 demogame_common.js）
   // 參數讀 config_01A.js 各層級的 jackpot（JP0100 第 28 組＋Source/H015197A_*.xlsx 的 OP Jackpot 頁 SCR，A 版）。Demo 彩金只是示意。
   // 觸發符號 C1：每一轉（BG／購買進場盤、FG 每轉）所有消除結束後，盤面（有效格）有 C1 就判一次。
-  // 系列：卡片關或新手＝A；老手且押注（NB 實際押注、BF 底注，本作兩者都是 activeBet）< unlock_bet＝C；其餘＝B（只有 B 可中 GRAND／MAJOR）。
+  // 系列：卡片關或新手＝A；老手且押注（NB 實際押注、BF 底注，本作兩者都是 activeBet）<= unlock_bet（$1，小 Bet 無 Link）＝C；其餘（> $1）＝B（2026-12-09 規範，原 < $2）（只有 B 可中 GRAND／MAJOR）。
   // 共用模板金額單位＝元；本作內部是 credit（$1 ＝ default_coin_in × normalbet credit），傳入前換成元、回傳彩金換回 credit。
   const JP_CREDIT = Number(Box.default_coin_in) * Number(Box.normalbet) || 100;
   const jpConfig = () => { const J = Box.rtp_config?.jackpot || Box.jackpot; return J && J.enabled ? J : null; };
@@ -2598,7 +2610,7 @@
   function jpSeries() {
     const J = jpConfig();
     if (!J || !h015CardSystemActive() || h015CardProfile() === "newbie") return "A";
-    return activeBet() < Number(J.unlock_bet) ? "C" : "B";
+    return activeBet() <= Number(J.unlock_bet) ? "C" : "B";
   }
   // 彩金列顯示：FG 中（含 BF 整局）維持該局模式，其餘一般押注；換底注／卡片開關時更新
   function jpView() {
@@ -2621,12 +2633,10 @@
   window.addEventListener("load", () => jpView());
   document.addEventListener("demogame:card-system-change", () => jpView());
   document.addEventListener("change", () => setTimeout(jpView, 0));   // 新老手（Config 選單）切換後更新系列
-  // RNG 碼的 Config（例 97A_Bet1、97A_Bet1-Newbie）→ 已載入的 RTP config；2026-11-26 前的舊碼 94A／92A 對應 97A_Bet1／97A_Bet2；其他舊碼（H015192A 等）找不到回 null
-  const H015_LEGACY_CODE = { "94A": "97A_BET1", "92A": "97A_BET2" };
+  // RNG 碼的 Config（例 97A_2W_NP、97A_2W_NP-Newbie）→ 已載入的 RTP config；舊碼（2026-12-09 前 97A_Bet1／Bet2／Bet300、2026-11-26 前 94A／92A）經 tierOf 對應現行層級；其他舊碼（H015192A 等）找不到回 null
   function h015RtpByCode(label) {
-    let code = String(label || "").replace(/-newbie$/i, "").toUpperCase();
-    code = H015_LEGACY_CODE[code] || code;
-    return Object.values(RTP_SET).find((rtp) => String(rtp.demo_code).toUpperCase() === code) || null;
+    const tier = window.H015_TIER_OF?.(label);
+    return (tier && RTP_SET[tier]) || null;
   }
 
   function h015CardMatches(card, multiplier) {
@@ -2766,7 +2776,7 @@
   };
   function simulateH015Round(mode) {
     const simMode = Number(mode) === MODE_BUY ? MODE_BUY : MODE_NORMAL;
-    applyH015RtpTier(simMode);   // 依模擬押注套用 97A_Bet1／97A_Bet2
+    applyH015RtpTier(simMode);   // 依模擬押注套用 97A_2W_NP／97A_2W／97A_3K
     // 模擬在 demogameRng.run() 之外執行：用一般 Math.random，不讀也不清 #rngInput，不吃畫面那局的種子
     {
       const round = simulateH015AcceptedRound(simMode);
@@ -3099,9 +3109,9 @@
     state.snapshotMessages[state.snapshots.length - 1] = el.messageBar.textContent;   // 最後一步＝本轉結束訊息
   }
 
-  // 可重現 RNG 的 Config 標籤：實際套用的 RTP config 代號（例 97A_Bet1、97A_Bet2），不讀選單文字（2026-11-20）
+  // 可重現 RNG 的 Config 標籤：實際套用的 RTP config 代號（例 97A_2W_NP、97A_2W），不讀選單文字（2026-11-20）
   function h015ConfigLabel() {
-    return window.H015_ACTIVE_CONFIG || "97A_Bet2";
+    return window.H015_ACTIVE_CONFIG || "97A_2W";
   }
 
   async function playPaid(mode) {
@@ -3109,7 +3119,7 @@
     const code = window.demogameRng.takeInput();
     if (code) {
       mode = code.mode === "BF" ? MODE_BUY : MODE_NORMAL;
-      // 重跑：套用碼裡記錄的 RTP config（例 97A_Bet1）；舊碼找不到就依押注套用並提示
+      // 重跑：套用碼裡記錄的 RTP config（例 97A_2W_NP，舊碼 97A_Bet1 亦可）；舊碼找不到就依押注套用並提示
       const replayRtp = h015RtpByCode(code.config);
       if (replayRtp) applyH015Rtp(replayRtp);
       else { applyH015RtpTier(mode); addLog(`RNG Config ${code.config} ≠ ${h015ConfigLabel()}`, "error"); }
@@ -3413,7 +3423,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-04 20:46"; window.DEMOGAME_TUNING_CODE = "6ZOLR3";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "PG Soft Wild Bounty Showdown", "expect": "金框中獎轉 Wild 接續連消，把乘數階梯一路推高。", "changes": ["6 輪 3-4-5-5-4-3 盤面、3,600 Ways，中獎消除掉落", "R3、R4 符號可帶金框，中獎後原位轉 Wild", "每次中獎連消倍數升一級（x1、x2、x4…最高 x1024），閃電可再額外升級", "3／4／5 個 C1 觸發 10／12／14 場免費遊戲，FG 倍數從 x8 起跳", "Buy Feature 為 75 倍押注"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
 </body>
 
 </html>

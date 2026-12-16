@@ -5173,7 +5173,7 @@
     html body.slot-simulator.m2 #m2 #grid-panel { transform-origin: center center; }
   }
   @media (max-width: 760px) {
-    #m2 { height: 100dvh; gap: clamp(6px, 0.9dvh, 9px); padding: max(6px, env(safe-area-inset-top)) 2px max(6px, env(safe-area-inset-bottom)); }
+    #m2 { height: 100svh; gap: clamp(6px, 0.9svh, 9px); padding: max(6px, env(safe-area-inset-top)) 2px max(6px, env(safe-area-inset-bottom)); }
   }
   html body.slot-simulator.m2 #right-panel > #feature-bar, html body.slot-simulator.m2 #m2 > #feature-bar { flex: 0 0 auto; width: auto !important; margin: 0 !important; }
   html body.slot-simulator.m2 #m2 > #feature-bar { min-height: 40px !important; padding: 6px 12px !important; }
@@ -5210,10 +5210,24 @@
   html body.slot-simulator.m2 #m2-stage > #grid-panel > * { flex: 0 0 auto !important; min-height: auto !important; }
   html body.slot-simulator.m2 #m2 #board[style*="--m2-cell-h"] .cell:not([style*="span 2"]):not([style*="span 3"]):not([style*="span 4"]):not([style*="span 5"]) { height: var(--m2-cell-h) !important; min-height: 0 !important; max-height: none !important; }
   html body.slot-simulator.m2 #m2 #bet-mode-panel { min-height: 64px; }
-  @media (max-width: 760px) { html body.slot-simulator.m2 #m2 #bet-mode-panel { min-height: clamp(60px, 8.4dvh, 74px); } }
+  @media (max-width: 760px) { html body.slot-simulator.m2 #m2 #bet-mode-panel { min-height: clamp(60px, 8.4svh, 74px); } }
   /* 桌機手機框：不固定比例，高度跟內容（盤面填滿寬度），避免框太長留白（2026-11-27 使用者） */
   #m2-top { flex: 0 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; padding: 0 6px; }
   #m2-top:empty { display: none; }
+  /* 主題區（2026-12-16 使用者選 B）：盤面框貼齊格子，上方剩下的高度放遊戲 Logo（window.DEMOGAME_LOGO；沒有就用遊戲名稱字樣） */
+  /* 寬度同彩金列（同為 #m2 的子元素、不加左右內距），高度＝盤面上下剩下的空間（2026-12-16 使用者） */
+  #m2-logo { display: none; position: relative; flex: 1 1 0; min-height: 0; align-items: center; justify-content: center; overflow: hidden; padding: 0 10px; border-radius: 12px;
+    background: linear-gradient(90deg, #030b17 0, #06152b 50%, #030b17 100%); border: 1px solid rgba(120, 170, 230, .16); box-shadow: inset 0 2px 10px rgba(0, 0, 0, .7); }
+  #m2-logo.on { display: flex; }
+  #m2-logo > .lg-bg, #m2-logo > .lg-fg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #m2-logo > .lg-fg { inset: 4px 6px; }
+  #m2-logo > .lg-bg > svg { width: 100%; height: 100%; display: block; }
+  #m2-logo > .lg-fg > svg, #m2-logo > .lg-fg > img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  /* 名稱區樣式 D（2026-12-16 使用者選）：彩金列同款底板＋頂邊亮線＋「DEMO GAME」小標＋白字藍光 */
+  #m2-logo::before { content: ""; position: absolute; left: 18%; right: 18%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(98, 185, 255, .7), transparent); }
+  #m2-logo > .m2-logo-name { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  #m2-logo .m2-logo-tag { font-size: 11px; font-weight: 800; letter-spacing: .3em; color: #62b9ff; line-height: 1; }
+  #m2-logo .m2-logo-txt { font-weight: 800; font-size: 30px; white-space: nowrap; line-height: 1.1; color: #f2f7ff; text-shadow: 0 0 10px rgba(90, 180, 255, .5); }
   #m2-top > * { margin: 0 !important; max-width: 100%; box-sizing: border-box; }
   #m2-mult:not(:has(#demogame-info-bar:not([hidden]))) { display: none; }
   #m2-mult::before, #m2-mult::after { content: ""; flex: 1 1 0; height: 1px; }
@@ -5334,7 +5348,7 @@
   html body.slot-simulator.m2 #m2 .bet-stepper { position: static !important; display: block !important; width: auto !important; min-width: 0 !important; }
   html body.slot-simulator.m2 #m2 #betMinusBtn, html body.slot-simulator.m2 #m2 #betPlusBtn { display: none !important; }
   html body.slot-simulator.m2 #m2 #betMenu { position: absolute !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: calc(100% + 8px) !important; width: auto !important; transform: none !important;
-    max-height: 48dvh; overflow: auto; z-index: 60; padding: 12px !important; border: 1px solid var(--sim-blue, #33bbff) !important; border-radius: 12px !important;
+    max-height: 48svh; overflow: auto; z-index: 60; padding: 12px !important; border: 1px solid var(--sim-blue, #33bbff) !important; border-radius: 12px !important;
     background: var(--sim-surface, #0c2240) !important; box-shadow: 0 0 0 1px rgba(51, 187, 255, .35), 0 0 24px rgba(51, 187, 255, .25), 0 16px 40px rgba(0, 0, 0, .7) !important;
     display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   /* 押注選單與設定同一套樣式：亮框＋光暈，打開時遊玩區其他部分壓暗（2026-11-27 使用者） */
@@ -5420,9 +5434,9 @@
     border: 1px solid rgba(51, 187, 255, .22) !important; border-radius: 8px !important; background-color: rgba(2, 10, 22, .55) !important; color: var(--sim-text) !important; font: 700 13px/1 "Segoe UI", sans-serif !important; }
 
   @media (max-width: 760px) {
-    #m2-jp { height: clamp(54px, 7.4dvh, 64px); }
-    html body.slot-simulator.m2 #m2 #messageBar { height: clamp(34px, 5dvh, 42px) !important; }
-    html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > button, html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > .m2-mode-empty, #m2-wins, #m2-fgbox, #m2-buybox { height: clamp(60px, 8.4dvh, 74px) !important; }
+    #m2-jp { height: clamp(54px, 7.4svh, 64px); }
+    html body.slot-simulator.m2 #m2 #messageBar { height: clamp(34px, 5svh, 42px) !important; }
+    html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > button, html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > .m2-mode-empty, #m2-wins, #m2-fgbox, #m2-buybox { height: clamp(60px, 8.4svh, 74px) !important; }
   }
   /* 矮螢幕（手機瀏覽器扣掉網址列後約 760px）：下半部壓扁一點，空間留給盤面（2026-11-27 使用者「宙斯畫面會變小」） */
   @media (max-width: 760px) and (max-height: 860px) {
@@ -5482,6 +5496,7 @@
         <div class="jp-box jp-minor" data-jp="2"><span class="jp-k">MINOR</span><span class="jp-v"></span></div>
         <div class="jp-box jp-mini" data-jp="3"><span class="jp-k">MINI</span><span class="jp-v"></span></div>
       </div>` : ""}
+      <div id="m2-logo" aria-hidden="true"></div>
       <div id="m2-mult"></div>
       <div id="m2-top"></div>
       <div id="m2-stage"></div>
@@ -5824,6 +5839,7 @@
     const stage = $("m2-stage");
     const fitBoard = () => {
       gp.style.transform = ""; gp.style.minHeight = ""; ["width", "max-width", "margin-left", "margin-right"].forEach((k) => gp.style.removeProperty(k)); stage.style.flex = "";
+      const logo = $("m2-logo"); if (logo) logo.classList.remove("on");
       [$("m2-mult"), $("m2-top"), stage].forEach((n) => { if (n) n.style.marginTop = ""; });
       // 桌機的手機框也用同一套（2026-11-27 使用者「手機的大小沒有一樣」）：外框固定手機比例，盤面一樣縮放填滿
       // 2026-11-27 使用者：下方 SPIN 區每款位置固定，上方空的地方用盤面填滿。
@@ -5882,7 +5898,28 @@
         if (Math.abs(sh - avail) > 1) { stage.style.setProperty("flex", `0 0 ${sh.toFixed(1)}px`, "important"); avail = stage.clientHeight; }
       }
       const s = Math.min(1.8, avail / Math.max(1, h), w / Math.max(1, gw));
-      if (h * s < avail - 1) gp.style.minHeight = (avail / s) + "px";
+      // 盤面上下有剩（≥ 48px）時框貼齊格子，剩下的高度給主題區 Logo（2026-12-16 使用者：盤面太空，選方案 B）；Dev 模式照舊
+      if (logo && !root.classList.contains("dv") && avail - h * s >= 48) {
+        if (!logo.firstChild) {
+          // window.DEMOGAME_LOGO：{ bg: 底板 SVG（拉伸填滿整塊）, fg: 標題 SVG（等比置中） }；也可只給一個 SVG 字串／圖片網址（當 fg）
+          const art = window.DEMOGAME_LOGO, layer = (cls, v) => {
+            const d = document.createElement("div"); d.className = cls;
+            if (/^\s*<svg/i.test(v)) d.innerHTML = v; else { const im = new Image(); im.src = v; im.alt = ""; d.appendChild(im); }
+            logo.appendChild(d); return d.querySelector("svg");
+          };
+          if (art && typeof art === "object") {
+            if (art.bg) { const b = layer("lg-bg", art.bg); if (b) b.setAttribute("preserveAspectRatio", "none"); }
+            if (art.fg) { const f = layer("lg-fg", art.fg); if (f) f.setAttribute("preserveAspectRatio", "xMidYMid meet"); }
+          } else if (art) layer("lg-fg", art);
+          else { const n = document.createElement("div"); n.className = "m2-logo-name"; n.innerHTML = '<span class="m2-logo-tag">DEMO GAME</span><span class="m2-logo-txt"></span>'; logo.appendChild(n); }
+        }
+        // 沒有 Logo 圖時寫遊戲英文名稱（2026-12-16 使用者：不用設計，開一個區域寫英文名稱就好）；取 DEMOGAME_NAME_EN，沒有就取 <title> 的「— Demo Game」前面
+        const t = logo.querySelector(".m2-logo-txt");
+        if (t) t.textContent = (window.DEMOGAME_NAME_EN || document.title.split(/\s+[—–-]\s+Demo/i)[0]).trim();
+        logo.classList.add("on");
+        stage.style.setProperty("flex", `0 0 ${(h * s).toFixed(1)}px`, "important");
+        if (t) { t.style.fontSize = "30px"; const k = Math.min(1, (logo.clientWidth - 40) / Math.max(1, t.scrollWidth), (logo.clientHeight - 26) / Math.max(1, t.offsetHeight)); t.style.fontSize = Math.max(12, 30 * k).toFixed(1) + "px"; }
+      } else if (h * s < avail - 1) gp.style.minHeight = (avail / s) + "px";
       if (Math.abs(s - 1) > 0.001) gp.style.transform = `scale(${s})`;
     };
 
@@ -6153,14 +6190,14 @@
   ${F} > #m2-dock { display: none !important; }
   ${F} #bet-mode-panel .zone-body > button, ${F} #bet-mode-panel .zone-body > .m2-mode-empty { display: none !important; }
   ${F} #bet-mode-panel .zone-body { justify-content: flex-end !important; }
-  ${F} > #m2-fg { display: block; position: relative; flex: 1 1 auto; min-height: 150px; margin-bottom: calc(-8px - clamp(66px, 9dvh, 80px)) !important; }
+  ${F} > #m2-fg { display: block; position: relative; flex: 1 1 auto; min-height: 150px; margin-bottom: calc(-8px - clamp(66px, 9svh, 80px)) !important; }
   #m2-fg .fg-orb { position: absolute; left: 50%; top: 0; width: 46%; aspect-ratio: 308 / 296; transform: translateX(-50%); isolation: isolate;
     background: ${img("Free_BG_Golden")} center / 100% 100% no-repeat; display: grid; place-items: center; }
   #m2-fg .fg-orb::before { content: ""; position: absolute; inset: 13% 18% 22%; z-index: -1; border-radius: 50%; background: ${img("Free_BG_Ball")} center / 100% 100% no-repeat; }
   #m2-fg .fg-x, ${P} #m2-fx .fx-num, #m2-fg .fg-n { font: 900 34px/1 Georgia, "Times New Roman", serif; background: linear-gradient(180deg, #fff6b0 0%, #ffd23a 45%, #ff9a00 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.2px #8a1d00; filter: drop-shadow(0 2px 0 #5a0d00) drop-shadow(0 0 6px rgba(0, 0, 0, .6)); }
   #m2-fg .fg-x { font-size: 40px; margin-top: -10%; }
-  #m2-fg .fg-left { position: absolute; left: 0; bottom: 0; width: calc((100% - 12px) / 3); height: clamp(66px, 9dvh, 80px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  #m2-fg .fg-left { position: absolute; left: 0; bottom: 0; width: calc((100% - 12px) / 3); height: clamp(66px, 9svh, 80px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     border: 14px solid transparent; border-image: ${img("FG_FreespinLeft_Board")} 30 fill / 14px stretch; }
   #m2-fg .fg-k { color: #ffe9a8; font: 900 13px/1 Georgia, serif; letter-spacing: .5px; text-shadow: 0 2px 0 #3a1c00; white-space: nowrap; }
   #m2-fg .fg-n { font-size: 32px; background: linear-gradient(180deg, #e8fbff 0%, #6fd8ff 45%, #1b7fe0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1.2px #0b2a66;
@@ -6262,7 +6299,7 @@
   ${P} #messageBar::before, ${P} #messageBar::after { display: none !important; }
   ${P} #messageBar.win { color: #ffffff !important; }
   /* 押注模式：dev 的額外押注（青）／購買特色（藍）按鈕圖，開關用 dev 的 on／off 圖 */
-  ${P} #bet-mode-panel .zone-body > button, ${P} #m2-wins { height: clamp(66px, 9dvh, 80px) !important; }
+  ${P} #bet-mode-panel .zone-body > button, ${P} #m2-wins { height: clamp(66px, 9svh, 80px) !important; }
   ${P} #bet-mode-panel .zone-body > button { gap: 2px !important; padding: 4px 6px !important; border: 0 !important; box-shadow: none !important; background: center / 100% 100% no-repeat !important; color: #fff2c4 !important;
     font: 900 13px/1.05 "Segoe UI", sans-serif !important; text-shadow: 0 2px 0 #1a2a3a, 0 0 4px rgba(0, 0, 0, .8) !important; }
   ${P} #bet-mode-panel .zone-body > button.is-active { filter: brightness(1.12); }

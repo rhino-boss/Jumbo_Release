@@ -1,6 +1,6 @@
 # H013 Sugar Bonanza 1000 — Help Draft
 
-本文件為 Demo Game 內遊戲說明的繁體中文／英文對照稿。賠率與模式成本以目前 `config_01A.js`（層級 97A_Bet1／97A_Bet2）及 `simulator.py` 實際執行值為準；網頁會依玩家目前選擇的押注即時換算派彩金額。
+本文件為 Demo Game 內遊戲說明的繁體中文／英文對照稿。賠率與模式成本以目前 `config_01A.js`（層級 97A_8K_NP／97A_8K）及 `simulator.py` 實際執行值為準；網頁會依玩家目前選擇的押注即時換算派彩金額。
 
 ## Game Meta
 

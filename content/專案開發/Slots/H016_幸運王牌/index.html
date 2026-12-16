@@ -1957,7 +1957,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -2062,7 +2062,7 @@
           </label>
           <label class="debug-rng-field" for="rngInput">
             RNG
-            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2/NB/on/-/8f3a21b0">
+            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_3K/NB/on/-/8f3a21b0">
           </label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
@@ -2241,7 +2241,7 @@
 | --- | --- |
 | 遊戲名稱（內部代號） | 幸運王牌（H016） |
 | Game ID | H016 |
-| PARsheet ID | H016197（2026-11-26 由 H016192／H016194 改名；層級 97A_Bet1／97A_Bet2） |
+| PARsheet ID | H016197（2026-11-26 由 H016192／H016194 改名；層級 97A_3K_NP／97A_3K，2026-12-09 由 97A_Bet1／97A_Bet2 改名） |
 | 遊戲英文名 | Lucky Ace |
 | 遊戲類型 | Video Slot - 1,024 Ways / Cascade / Cascade Multiplier |
 | 盤面規格 | 5 輪盤、每輪 4 列固定盤面 |
@@ -2256,7 +2256,7 @@
 
 * 遊戲設定、賠率與購買價格沿用 H016；玩法執行順序、權重使用、消除補位與金框處理採 101003。
 * 來源中的 Coin / Credit 基準為 100；Help 顯示賠率亦以 100 Credit Bet 為基準。
-* H016197A_3000X（中 Bet）與 H016197A_3K_NP（小 Bet）分別提供 92% 與 94% 設定；押注 $1 以下用 97A_Bet1、其餘用 97A_Bet2。
+* H016197A_3K（中 Bet）與 H016197A_3K_NP（小 Bet）分別提供 92% 與 94% 設定；押注 $1 以下用 97A_3K_NP、其餘用 97A_3K。
 
 ---
 
@@ -2546,7 +2546,7 @@
 * GRAND、MAJOR 為連機累進彩金；單場遊戲中，投注選項選擇 2.00 以上即可解鎖 GRAND、MAJOR。
 * MINOR、MINI 為紅利彩金，依照投注選項改變（NB 50／10 倍底注；Buy Feature 50／10 倍底注；Buy Super Feature 250／50 倍底注）。
 * 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。
-* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組（押注鍵 NB 1、Buy Feature 40.5、Buy Super Feature 250）；SCR 取自 `Source/H016197A_3K_NP／3000X.xlsx` 的 OP Jackpot 頁；參數寫在 `config_01A.js` 各層級的 `jackpot`。
+* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組（押注鍵 NB 1、Buy Feature 40.5、Buy Super Feature 250）；SCR 取自 `Source/H016197A_3K_NP／3K.xlsx` 的 OP Jackpot 頁；參數寫在 `config_01A.js` 各層級的 `jackpot`。
 * 系列：卡片系統關閉用 JP0100A；底注未滿 $2 用 JP0100C（GRAND／MAJOR 不開放）；$2 以上用 JP0100B。
 
 ---
@@ -2608,13 +2608,24 @@
       || H016_VERSION_MANIFEST.versions[0];
     if (!H016_VERSION_ENTRY) throw new Error("H016 version manifest has no usable version.");
     const H016_CURRENT_VERSION = H016_VERSION_ENTRY.version;
-    // 2026-11-20 使用者：Config 選單只選系列（本作只有 A）；小／中 Bet 依押注自動切換（本作沒有 _Bet300：$1 以下用 97A_Bet1，其餘 97A_Bet2；2026-11-26 前為未滿 $2 用 94A、其餘 92A）。
+    // 2026-11-20 使用者：Config 選單只選系列（本作只有 A）；小／中 Bet 依押注自動切換（本作沒有大 Bet 層級：$1 以下用 97A_3K_NP，其餘 97A_3K；2026-12-09 前為 97A_Bet1／97A_Bet2，2026-11-26 前為未滿 $2 用 94A、其餘 92A）。
     // 所以兩個層級都展開（window.H016_RTP_SET = { small, mid }），執行時依押注換卡片權重；
     // 2026-11-20：一個市場一份 config（各版本的 config_01A.js）；層級＝base 疊上 tiers[層級]（淺層覆蓋，source 不疊入），卡片關（Base）只用 base。
     // 舊網址 ?config=92／94／config_94A.js 與 localStorage 舊值（h016ConfigCode）一律對應系列 A。
     const H016_ACTIVE_SERIES = "A";
-    // 層級代號：2026-11-26 起 97x_Bet1／97x_Bet2／97x_Bet300；Versions 封存版仍是 94x／92x／92x_Bet100（相容）
-    const H016_TIER_OF = code => /bet(100|300)$/i.test(code) ? "big" : (/^94|bet1$/i.test(code) ? "small" : "mid");
+    // 層級代號：2026-12-09 起＝來源 XLSX 檔名去掉 H0161（97x_3K_NP＝小 Bet、97x_3K＝中 Bet）；2026-11-26～12-08 為 97x_Bet1／97x_Bet2／97x_Bet300；Versions 封存版仍是 94x／92x／92x_Bet100（相容）
+    // tierOf：同時認新舊代號，回傳 small／mid／big；認不得回 null（H016_TIER_OF 展開 config 時認不得當 mid）
+    window.H016_TIER_CODE = { small: `97${H016_ACTIVE_SERIES}_3K_NP`, mid: `97${H016_ACTIVE_SERIES}_3K` };   // 本作無大 Bet 層級
+    window.H016_TIER_OF_STRICT = (label) => {
+      const code = String(label || "").replace(/-(newbie|oldhand)$/i, "").toUpperCase();
+      const hit = Object.keys(window.H016_TIER_CODE).find(k => window.H016_TIER_CODE[k].toUpperCase() === code);
+      if (hit) return hit;
+      if (/^97[A-Z]_\d+[KW]_NP$/.test(code) || /^97[A-Z]_BET1$/.test(code) || /^94[A-Z]$/.test(code)) return "small";
+      if (/^97[A-Z]_BET300$/.test(code) || /^92[A-Z]_BET100$/.test(code)) return "big";
+      if (/^97[A-Z]_\d+[KW]$/.test(code) || /^97[A-Z]_BET2$/.test(code) || /^92[A-Z]$/.test(code)) return "mid";
+      return null;
+    };
+    const H016_TIER_OF = code => window.H016_TIER_OF_STRICT(code) || "mid";
     const H016_CONFIG_FILE = (H016_VERSION_ENTRY.configs || {})["01A"];
     if (!H016_CONFIG_FILE) throw new Error("H016 version entry is missing config_01A.js.");
     try {
@@ -2624,10 +2635,10 @@
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲）；Config 選單顯示 01-A-Base／01-A
     window.H016_VERSION_ENTRY = H016_VERSION_ENTRY;
     window.H016_ACTIVE_SERIES = H016_ACTIVE_SERIES;
-    window.H016_ACTIVE_CONFIG = "97A_Bet2";   // 目前套用的 RTP config（出局前依押注更新）
+    window.H016_ACTIVE_CONFIG = "97A_3K";   // 目前套用的 RTP config（出局前依押注更新）
     window.H016_RTP_SET = {};
     window.H016_CONFIG = undefined;   // 共用模組依建立順序找第一個帶 card_system 的 *_CONFIG：H016_CONFIG 要排在 H016_BASE_CONFIG（卡片關）前面
-    document.write(`<script src="./${H016_CONFIG_FILE}?v=${encodeURIComponent(H016_CURRENT_VERSION)}-jp1201"><\/script>`);   // -jp1201：12/01 config 加 jackpot，換碼避免快取
+    document.write(`<script src="./${H016_CONFIG_FILE}?v=${encodeURIComponent(H016_CURRENT_VERSION)}-tier1209"><\/script>`);   // -tier1209：12/09 層級代號改檔名格式、unlock_bet 1，換碼避免快取（前次 -jp1201）
     document.write(`<script>
       (() => {
         const pack = window.H016_CONFIG_01A;
@@ -3635,12 +3646,12 @@
   // play() 每局以種子（rand() 走 demogameRng.seeded）一次算完整局（BG＋消除＋整場 FG＋卡片重抽），Log 印「RNG <碼>」，貼回 #rngInput 按 Spin 重跑同一局。
   // 本作的選項欄：r<Card BG Range 索引>（只 Normal Bet），沒有則「-」。表演（轉輪動畫等）不吃種子。
   let replay = null;   // 重跑時暫時覆寫 Card System 與 Card Range，不改畫面選項
-  // RNG 碼的 Config 標籤：實際套用的 RTP config 代號（例 97A_Bet1、97A_Bet2；封存版為 94A、92A），不讀選單文字（2026-11-20）
+  // RNG 碼的 Config 標籤：實際套用的 RTP config 代號（例 97A_3K_NP、97A_3K；封存版為 94A、92A），不讀選單文字（2026-11-20）
   function configLabel() {
-    return window.H016_ACTIVE_CONFIG || "97A_Bet2";
+    return window.H016_ACTIVE_CONFIG || "97A_3K";
   }
   // 2026-11-20：依押注自動套用 RTP config（同 Simulator／H032 規則）：NB 看實際押注、BF／SF 看底注（本作沒有 EB，NB 實際押注＝底注）；
-  // $1 以下 → 小 Bet（97A_Bet1）；底注 > $300 → 大 Bet（_Bet300，本作沒有 → 97A_Bet2）；其餘中 Bet（97A_Bet2）。只換卡片權重（2026-11-26 新分級，原未滿 $2／> $100）
+  // $1 以下 → 小 Bet（97A_3K_NP）；底注 > $300 → 大 Bet（本作沒有 → 97A_3K）；其餘中 Bet（97A_3K）。只換卡片權重（2026-11-26 新分級，原未滿 $2／> $100）
   function rtpTier(mode = state.mode) {
     const set = cfg.rtp_set || {}, amount = BET_LEVELS[state.betIndex];   // NB：實際押注（＝底注）；BF／SF：底注
     if (amount <= 1) return set.small ? "small" : "mid";
@@ -3654,16 +3665,11 @@
     return true;
   }
   function applyRtpTier(mode) { const set = cfg.rtp_set || {}; return applyRtp(set[rtpTier(mode)] || set.mid); }
-  // RNG 碼的 Config（例 97A_Bet1）→ 已載入的 RTP config；新舊代號互通（94A↔97A_Bet1、92A↔97A_Bet2、92A_Bet100↔97A_Bet300），封存版與根目錄版都能重跑；其他舊碼（H016192A 等）找不到回 null
-  function canonicalRtpCode(label) {
-    const code = String(label || "").toUpperCase();
-    const legacy = code.match(/^(9[24])([A-Z])(_BET100)?$/);
-    if (!legacy) return code;
-    return `97${legacy[2]}${legacy[3] ? "_BET300" : (legacy[1] === "94" ? "_BET1" : "_BET2")}`;
-  }
+  // RNG 碼的 Config（例 97A_3K_NP）→ 已載入的 RTP config；新舊代號互通（以 tierOf 比層級：97A_3K_NP↔97A_Bet1↔94A、97A_3K↔97A_Bet2↔92A），封存版與根目錄版都能重跑；其他舊碼（H016192A 等）找不到回 null
   function rtpByCode(label) {
-    const code = canonicalRtpCode(label);
-    return Object.values(cfg.rtp_set || {}).find(rtp => canonicalRtpCode(rtp.demo_code) === code) || null;
+    const tier = window.H016_TIER_OF_STRICT(label);
+    if (!tier) return null;
+    return Object.values(cfg.rtp_set || {}).find(rtp => window.H016_TIER_OF_STRICT(rtp.demo_code) === tier) || null;
   }
   function buildCardRangeOptions() {
     const select = $("cardRangeSelect"); if (!select) return;
@@ -3756,11 +3762,11 @@
   function modePrice(mode) { return mode === 2 ? Number(cfg.buy_price) : mode === 3 ? Number(cfg.super_buy_price) : 1; }
 
   // ===== OP Jackpot（2026-12-01，共用模板 demogame_common.js「op-jackpot」段，彩金列 #m2-jp；觸發符號 C1）
-  // 參數讀目前層級 config 的 jackpot（Source/H016197A_3K_NP／3000X.xlsx OP Jackpot 頁 SCR＋JP0100A／B／C 第 28 組，押注鍵 NB 1、BF 40.5、SF 250）
-  // 系列：卡片關＝A；老手底注 < unlock_bet（$2）＝C（無 GRAND／MAJOR），其餘 B。本作 Demo 沒有新手分支（newbie＝false）
+  // 參數讀目前層級 config 的 jackpot（Source/H016197A_3K_NP／3K.xlsx OP Jackpot 頁 SCR＋JP0100A／B／C 第 28 組，押注鍵 NB 1、BF 40.5、SF 250）
+  // 系列：卡片關＝A；老手底注 <= unlock_bet（$1，小 Bet）＝C（無 GRAND／MAJOR），其餘（> $1）B（2026-12-09 規範，原 < $2）。本作 Demo 沒有新手分支（newbie＝false）
   // 共用模板金額單位是「元」，本作內部是 credit（× BASE_BET）：傳入前 ÷ BASE_BET、回傳 × BASE_BET
   const jpConfig = () => (cfg.rtp_config?.jackpot?.enabled ? cfg.rtp_config.jackpot : null);
-  const jpSeries = () => { const J = jpConfig(); return !cardSystemActive() ? "A" : (BET_LEVELS[state.betIndex] < Number(J?.unlock_bet ?? 2) ? "C" : "B"); };   // NB 實際押注＝底注；BF／SF 看底注
+  const jpSeries = () => { const J = jpConfig(); return !cardSystemActive() ? "A" : (BET_LEVELS[state.betIndex] <= Number(J?.unlock_bet ?? 1) ? "C" : "B"); };   // NB 實際押注＝底注；BF／SF 看底注
   const jpUnlocked = () => jpSeries() === "B";
   function jpView(mode = state.fg.index < state.fg.spins.length ? state.fg.mode : 0) {
     window.demogameJackpot?.setView({ jackpot: jpConfig(), mode, betUnit: BET_LEVELS[state.betIndex], unlocked: jpUnlocked() });
@@ -3802,7 +3808,7 @@
     retryTrace.count = 0; retryTrace.exceeded = 0;
     try {
       const simMode = state.mode === 2 || state.mode === 3 ? state.mode : 0;
-      applyRtpTier(simMode);   // 依模擬押注套用 97A_Bet1／97A_Bet2
+      applyRtpTier(simMode);   // 依模擬押注套用 97A_3K_NP／97A_3K
       const superMode = simMode === 3;
       const base = simMode === 0
         ? (cardSystemActive() ? cardSpin(pickCard("base_game")) : naturalBaseSpin())
@@ -4237,7 +4243,7 @@
         state.mode = mode; const bet = BET_LEVELS[state.betIndex], cost = BASE_BET * bet * (mode === 2 ? Number(cfg.buy_price) : mode === 3 ? Number(cfg.super_buy_price) : 1);
         if (state.balance < cost) throw new Error("Insufficient balance");
         state.balance -= cost; state.totalBet += cost; state.rounds++; updateStats();
-        // 重跑：套用碼裡記錄的 RTP config（例 97A_Bet1）；舊碼找不到就依押注套用並提示
+        // 重跑：套用碼裡記錄的 RTP config（例 97A_3K_NP，舊碼 97A_Bet1／94A 亦可）；舊碼找不到就依押注套用並提示
         const replayRtp = code ? rtpByCode(code.config) : null;
         if (replayRtp) applyRtp(replayRtp);
         else if (applyRtpTier(mode) && !code) appendLog(`Config 自動切換：${configLabel()}（押注 ${format(bet)}）`, "info");
@@ -4435,7 +4441,7 @@
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:03"; window.DEMOGAME_TUNING_CODE = "CW1Q0T";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Super Ace", "expect": "金框中獎翻成大鬼，複製 Wild 帶出一波接一波的連消。", "changes": ["5×4 盤面、1,024 Ways，中獎消除掉落", "連消倍數：主遊戲 x1→x2→x3→x5，免費遊戲 x2→x4→x6→x10", "R2～R4 金框符號中獎轉 Wild，有機會變大鬼，再複製 2～4 顆 Wild 到 R2～R5", "3 個以上 C1 觸發 10 場免費遊戲，FG 中 3 個以上 C1 加 5 場，免費遊戲中也會出大鬼", "提供 Buy Feature（40.5 倍）與 Buy Super Feature（250 倍，金框轉換必出大鬼）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
 </body>
 
 </html>

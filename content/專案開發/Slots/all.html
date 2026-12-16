@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <base href="../../../">
-<!-- 私人版完整頁（文件總覽/docs/專案開發/Slots/，路徑同公開站 content/專案開發/Slots/）；<base> 指回 文件總覽 根目錄，相對路徑（assets、docs/…、index.html）一律以根為基準。Jumbo_release 的 sync_content.py 複製時只拿掉標 private 的行 -->
+<!-- 私人版完整頁（文件總覽/docs/all.html；公開站在 content/專案開發/Slots/all.html，sync_content.py 複製時把 <base> 改成 ../../../）；<base> 指回 文件總覽 根目錄，相對路徑（assets、docs/…、index.html）一律以根為基準。Jumbo_release 的 sync_content.py 複製時只拿掉標 private 的行 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
-<link rel="stylesheet" href="assets/style.css?v=20261209s">
+<link rel="stylesheet" href="assets/style.css?v=20261210e">
 <title>Omniplay</title>
 </head>
 <body>
@@ -49,8 +49,8 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="assets/catalog.js?v=20261209v"></script>
-<script src="assets/app.js?v=20261209x"></script>
+<script src="assets/catalog.js?v=20261210b"></script>
+<script src="assets/app.js?v=20261216a"></script>
 <script>
 (function () {
   /* 四個分類共用這一頁，用 ?cat= 決定內容。
@@ -95,7 +95,7 @@
       def: { key: "date", desc: true }
     },
     docs: {
-      label: "報告", sub: "數值報告、競品分析、機制研究，用標籤篩選（分類同首頁）",
+      label: "報告", sub: "數值報告、競品分析、設計討論，用標籤篩選（分類同首頁）",
       placeholder: "搜尋標題、說明、標籤…",
       unit: "份",
       sorts: [{ key: "date", label: "日期" }, { key: "title", label: "名稱" }],
@@ -192,12 +192,12 @@
   }
 
   /* 合併頁（cat=docs／cat=games）與專案須知（專案須知／對外文件）的標籤篩選：null＝全部 */
-  var MERGED = { docs: true, games: true, spec: true };
+  var MERGED = { docs: true, games: true, spec: true, other: true };   // 2026-12-10 使用者：其他也要篩選（筆記／對外）
   var kindSel = null;
   var KIND_COLOR = { "正式專案": "--cat-demo", "遊戲發想": "--cat-idea", "克隆遊戲": "--cat-clone",
                      "競品分析": "--cat-analysis", "專案須知": "--cat-spec", "對外文件": "--cat-external",
                      "數值報告": "--cat-numeric", "其他": "--cat-report",
-                     "開發": "--cat-spec", "產線": "--cat-line", "區域": "--cat-external", "對外": "--cat-clone", "機制研究": "--cat-report" };
+                     "開發": "--cat-spec", "產線": "--cat-line", "區域": "--cat-external", "對外": "--cat-clone", "設計討論": "--cat-report", "筆記": "--cat-idea" };
   // 開發規範／報告的篩選標籤＝首頁的欄／分頁（_group／_tab，見 app.js classifyDocs）
   function kindOf(it) {
     if ((cat === "spec" && it._group) || (cat === "docs" && it._tab)) return Omni.groupLabel(it._group || it._tab);
@@ -283,7 +283,7 @@
     // 卡片模式：Demogame／遊戲發想用遊戲卡、常用連結用連結列、其餘用一般卡
     if (cat === "demo" || cat === "idea" || cat === "games") {
       var byUrl = {};
-      games.forEach(function (g) { byUrl[g.playUrl] = g; });
+      games.forEach(function (g) { byUrl[g.href || g.playUrl] = g; });
       var newest = {};
       games.slice().sort(function (a, b) { return (b.sortDate || b.updated || 0) - (a.sortDate || a.updated || 0); })
         .slice(0, 3).forEach(function (g) { if (g.sortDate || g.updated) newest[g.folder] = true; });
@@ -338,7 +338,7 @@
     Promise.all([Omni.loadSpecs(), cat === "docs" ? Omni.loadAnalysis() : Promise.resolve([])]).then(function (r) {
       var d = Omni.classifyDocs(r[0], manualOf("report"), r[1]);
       items = cat === "spec" ? d.spec : cat === "docs" ? d.report : d.other;
-      items.forEach(function (it, n) { it._i = n; if (cat !== "other") it._showKind = true; });
+      items.forEach(function (it, n) { it._i = n; it._showKind = true; });   // 2026-12-10 使用者：其他也顯示分類（筆記／對外）
       loading = false; render();
     });
   } else {

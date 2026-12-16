@@ -14,7 +14,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h040-by-game">
     *, *::before, *::after { box-sizing: border-box; }
     #feature-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; }
@@ -164,7 +164,7 @@
           </label>
           <label class="debug-rng-field" for="rngInput">
             RNG
-            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2/NB/on/-/8f3a21b0">
+            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_2W/NB/on/-/8f3a21b0">
           </label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
@@ -395,7 +395,7 @@
   }
 
   // ===== Config 載入與檢查（不得靜默使用舊值）=====
-  // config_01A.js（產線 01：97A_Bet1／97A_Bet2）；層級＝base 疊上 tiers[層級]
+  // config_01A.js（產線 01：97A_2W_NP／97A_2W）；層級＝base 疊上 tiers[層級]
   const SET = window.H040_CONFIG_01A;
   if (!SET || !SET.base || !SET.tiers) fatal("config_01A.js（window.H040_CONFIG_01A）未載入");
   if (SET.game_id !== "H040" || SET.base.game_id !== "H040") fatal("config_01A.js 的 game_id 必須為 H040");
@@ -509,7 +509,7 @@
   // ===== 卡片（Oldhand；Demo 不提供 Newbie）=====
   const RETRY_LIMIT = 10000;
   const CARD_KEY = { 0: "base_game", 3: "buy_feature" };
-  const CARD = {};   // CARD["97A_Bet2"][mode]
+  const CARD = {};   // CARD["97A_2W"][mode]
   for (const [code, t] of Object.entries(SET.tiers)) {
     CARD[code] = {};
     for (const mode of MODES) {
@@ -530,11 +530,15 @@
   const costMult = (mode = state.mode) => PACK[mode].cost;
   const configValue = () => $("demogameConfigSelect").value;   // "01|base"、"01|A"
   const cardOn = () => !configValue().endsWith("|base");
-  // 產線 01 依押注自動分層（2026-11-26 新分級）：NB 押注 <= $1、BF 基礎押注（購買價 ÷ 50）<= $1 → 97A_Bet1，其餘 97A_Bet2（無 Bet300 檔，> $300 也用 97A_Bet2）
+  // 產線 01 依押注自動分層：NB 押注 <= $1、BF 基礎押注（購買價 ÷ 50）<= $1 → 小 Bet 97A_2W_NP，其餘中 Bet 97A_2W（無大 Bet 檔，> $300 也用 97A_2W）
+  // 層級代號＝檔名格式（2026-12-09，Demogame規範 §2.3）；tierOf 同時認現行代號（_NP＝小 Bet）與舊代號（97x_Bet1／97x_Bet2；更早 94A／92A）
+  const tierOf = (code) => (/_NP$/i.test(code) || /bet1$/i.test(code) || /^94/.test(code) ? "small" : /bet(100|300)$/i.test(code) ? "big" : "mid");
+  const TIER_KEY = { small: Object.keys(SET.tiers).find((c) => tierOf(c) === "small"), mid: Object.keys(SET.tiers).find((c) => tierOf(c) === "mid") };
+  const legacyTier = (c) => (SET.tiers[c] ? c : /^(9[24]A|97A_Bet\d+)$/i.test(String(c)) ? TIER_KEY[tierOf(c)] || TIER_KEY.mid : c);
   const tierAmount = (mode = state.mode, bet = curBet()) => (PACK[mode].buy ? bet : bet * PACK[mode].cost);
-  const autoTier = (mode = state.mode, bet = curBet()) => (Math.round(tierAmount(mode, bet) * 100) <= 100 && SET.tiers["97A_Bet1"] ? "97A_Bet1" : "97A_Bet2");
+  const autoTier = (mode = state.mode, bet = curBet()) => (Math.round(tierAmount(mode, bet) * 100) <= 100 && TIER_KEY.small ? TIER_KEY.small : TIER_KEY.mid);
   const tierCode = (mode = state.mode, bet = curBet()) => (cardOn() ? autoTier(mode, bet) : "base");
-  const cardTier = (mode = state.mode, bet = curBet()) => (cardOn() ? autoTier(mode, bet) : "97A_Bet2");
+  const cardTier = (mode = state.mode, bet = curBet()) => (cardOn() ? autoTier(mode, bet) : TIER_KEY.mid);
   const activeCard = (mode = state.mode, bet = curBet(), code = cardTier(mode, bet)) => CARD[code][mode];
   const fmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtX = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -553,10 +557,10 @@
 
   // ===== OP Jackpot（2026-12-01：共用模板 window.demogameJackpot，彩金列 #m2-jp；觸發符號 WW）=====
   // Demo 彩金只是示意（批次模擬不含彩金）；參數讀目前層級 config 的 jackpot（SCR＝Parameter-卡片A Scatter Combo Rate、其餘 JP0100 第 28 組）；選 Base（卡片關）沒有 jackpot → 彩金列隱藏、不判定。
-  // 本作模式 0 NB／3 BF 對應共用模板的 0 NB／2 BF；BF 以底注判斷檔位，NB 以實際押注；< unlock_bet → C（無 GRAND／MAJOR），否則 B；卡片關 → A。Demo 無新手分支。
+  // 本作模式 0 NB／3 BF 對應共用模板的 0 NB／2 BF；BF 以底注判斷檔位，NB 以實際押注；<= unlock_bet（$1，小 Bet）→ C（無 GRAND／MAJOR），否則 B（2026-12-09）；卡片關 → A。Demo 無新手分支。
   const JP_MODE = { 0: 0, 3: 2 };
   const jpCfg = (mode = state.mode, bet = curBet()) => { const code = tierCode(mode, bet); return code === "base" ? null : (SET.tiers[code].jackpot?.enabled ? SET.tiers[code].jackpot : null); };
-  const jpSeries = (mode = state.mode, bet = curBet()) => { const J = jpCfg(mode, bet); return !cardOn() || !J ? "A" : (tierAmount(mode, bet) < Number(J.unlock_bet) ? "C" : "B"); };
+  const jpSeries = (mode = state.mode, bet = curBet()) => { const J = jpCfg(mode, bet); return !cardOn() || !J ? "A" : (Math.round(tierAmount(mode, bet) * 100) <= Math.round(Number(J.unlock_bet) * 100) ? "C" : "B"); };
   const jpArgs = (mode = state.mode, bet = curBet()) => {
     const series = jpSeries(mode, bet);
     return { jackpot: jpCfg(mode, bet), mode: JP_MODE[mode] ?? 0, wager: bet * PACK[mode].cost, betUnit: bet, series, unlocked: series === "B", newbie: false };
@@ -826,7 +830,7 @@
   const versionText = () => { const code = tierCode(0); return code === "base" ? BASE.excel_version : SET.tiers[code].excel_version; };
 
   // ===== 可重現 RNG（共用 demogameRng）=====
-  // 碼的 Config 欄＝實際套用的層級（97A_Bet1／97A_Bet2／01-Base）；模式欄 NB／BF；選項欄 r<卡片索引>（只限 NB 卡組）
+  // 碼的 Config 欄＝實際套用的層級（97A_2W_NP／97A_2W／01-Base）；模式欄 NB／BF；選項欄 r<卡片索引>（只限 NB 卡組）
   function parseOpts(opts) {
     const out = { iv: null };
     for (const tok of String(opts || "").split(".").filter(Boolean)) {
@@ -846,7 +850,7 @@
         mode = rng.mode === "NB" ? 0 : rng.mode === "BF" ? 3 : NaN;
         if (!PACK[mode]) throw new Error(`RNG 模式 ${rng.mode} 本作不支援`);
         cardActive = rng.card && cardOn();
-        if (cardActive && CARD[rng.config]) code = rng.config;
+        if (cardActive && CARD[legacyTier(rng.config)]) code = legacyTier(rng.config);
         else { code = cardTier(mode, bet); if (rng.config !== configLabel(mode, bet)) liveLog(`RNG Config ${rng.config} ≠ ${configLabel(mode, bet)}`, "error"); }
         if (opts.iv != null) {
           if (!cardActive) throw new Error("RNG 指定卡片區間需 Card on");
@@ -919,7 +923,7 @@
   };
   window.H040Demo = {
     playRound,
-    simulate(mode, rounds, code = "97A_Bet2", useCard = true) {
+    simulate(mode, rounds, code = TIER_KEY.mid, useCard = true) {
       let win = 0, hits = 0, retry = 0, exceeded = 0, feat = 0, ww = 0;
       const card = CARD[code][mode];
       for (let n = 0; n < rounds; n++) {
@@ -1027,7 +1031,7 @@
     jpView(0);
   }
 
-  // Setting：Config（產線編號在前；Base＝卡片關；01-A 依押注切 97A_Bet1／97A_Bet2）
+  // Setting：Config（產線編號在前；Base＝卡片關；01-A 依押注切 97A_2W_NP／97A_2W）
   window.DEMOGAME_PRODUCT_LINE = "01";
   const OPTIONS = [["01|base", "01-A-Base", "01"], ["01|A", "01-A", "01"]];
   $("demogameConfigSelect").innerHTML = OPTIONS.map(([v, t, l]) => `<option value="${v}" data-line="${l}">${t}</option>`).join("");
@@ -1084,7 +1088,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:53"; window.DEMOGAME_TUNING_CODE = "B682OQ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "—", "expect": "得分線帶到第 3 輪的 WW 就進足球特色，5 球連中把盤面贏分一路乘上去。", "changes": ["3×3 盤面 5 條線，WW 只出現在第 3 輪", "得分線含 WW 觸發足球特色：以盤面總贏分為底踢 5 球", "每球球門出現 6 個倍數（2X～500X），踢中就把累積倍數乘上去", "Buy Feature（50 倍）保證觸發足球特色", "OP Jackpot 由盤面上的 WW 觸發"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
   <script>
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: window.DEMOGAME_CARD_SYSTEM_ENABLED } }));
   </script>

@@ -14,7 +14,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h024-by-game">
     *, *::before, *::after { box-sizing: border-box; }
     #feature-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; }
@@ -170,7 +170,7 @@
           </label>
           <label class="debug-rng-field" for="rngInput">
             RNG
-            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2/NB/on/-/8f3a21b0">
+            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_5K/NB/on/-/8f3a21b0">
           </label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
@@ -409,7 +409,7 @@
 | 規則說明 | ▪ 遊戲出現故障時，所有賠付與遊戲結果均視為無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
 | 規則說明 | ▪ 若玩家在遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE GAME, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
-  <script src="./config_01A.js?v=20261126a"></script>
+  <script src="./config_01A.js?v=20261210seed"></script>
   <script src="./config_02A.js?v=20261201a"></script>
   <script>
 (() => {
@@ -425,7 +425,7 @@
   }
 
   // ===== Config 載入與檢查（不得靜默使用舊值）=====
-  // config_01A.js（產線 01：97A_Bet1／97A_Bet2）與 config_02A.js（產線 02 Reskin：92A／94A／96A）；層級＝base 疊上 tiers[層級]
+  // config_01A.js（產線 01：97A_5K_NP／97A_5K）與 config_02A.js（產線 02 Reskin：92A／94A／96A）；層級＝base 疊上 tiers[層級]
   const SETS = { "01": window.H024_CONFIG_01A, "02": window.H024_CONFIG_02A };
   for (const [line, set] of Object.entries(SETS)) {
     const fn = `config_${line}A.js`;
@@ -537,7 +537,7 @@
 
   // ===== 卡片（Oldhand；Demo 不提供 Newbie）=====
   const RETRY_LIMIT = 10000;
-  const CARD = {};   // CARD["01|97A_Bet2"][mode]
+  const CARD = {};   // CARD["01|97A_5K"][mode]
   for (const [line, set] of Object.entries(SETS)) {
     for (const [code, t] of Object.entries(set.tiers)) {
       CARD[`${line}|${code}`] = {};
@@ -554,7 +554,7 @@
   // ===== OP Jackpot（2026-12-01 使用者：所有 Demo 統一用 demogame_common.js 共用模板，外觀＝H032；彩金列 #m2-jp、選幣小遊戲都由共用程式負責）=====
   // 觸發（Demogame規範 §9、game_rule §5.5）：特色轉輪 R4 可見 3 格出現 C2／C3（輪盤）時判一次（同一局多格也只判一次，與 SCR＝出現局數 ÷ 局數 × 10¹⁰ 口徑相同）。
   // 參數一律讀目前層級 config 的 jackpot：01＝JP0100 第 28 組＋H024197A_5K OP Jackpot SCR；02 Reskin＝Bonus 2%＋Progressive 2%（新手 Progressive 鎖住）＋02 工作簿 SCR。
-  // 檔：卡片關（Base）不開彩金、彩金列隱藏；老手且 NB／EB 實際押注 <= unlock_bet（01＝$1，即 97A_Bet1）→ C（無 GRAND／MAJOR）；其餘 B。Demo 無新手。
+  // 檔：卡片關（Base）不開彩金、彩金列隱藏；老手且 NB／EB 實際押注 <= unlock_bet（01＝$1，即 97A_5K_NP）→ C（無 GRAND／MAJOR）；其餘 B。Demo 無新手。
   const JP_TRIGGER = new Set(BASE.jackpot_trigger_ids.map(Number));
   const jpCfg = (key) => { const [line, code] = key.split("|"); const j = SETS[line].tiers[code]?.jackpot; return j && j.enabled ? j : null; };
   function jpArgs(mode, bet, key, active = cardOn()) {
@@ -597,22 +597,24 @@
   const configValue = () => $("demogameConfigSelect").value;   // "01|base"、"01|A"、"02|base"、"02|92A"…
   const lineOf = (v = configValue()) => v.split("|")[0];
   const cardOn = () => !configValue().endsWith("|base");
-  // 產線 01 依押注自動分層（2026-11-26 新分級）：NB／EB 實際押注 <= $1 → 97A_Bet1，其餘 97A_Bet2（無 Bet300 檔，> $300 也用 97A_Bet2）
-  // 舊層級名（94A／92A）相容：Versions 封存或舊 localStorage 選到時也對到新名稱
-  const LEGACY = { "94A": "97A_Bet1", "92A": "97A_Bet2" };
+  // 產線 01 依押注自動分層：NB／EB 實際押注 <= $1 → 小 Bet 97A_5K_NP，其餘中 Bet 97A_5K（無大 Bet 檔，> $300 也用 97A_5K）
+  // 層級代號＝檔名格式（2026-12-09，Demogame規範 §2.3）；tierOf 同時認現行代號（_NP＝小 Bet）與舊代號（97x_Bet1／97x_Bet2；更早 94A／92A）
+  const tierOf = (code) => (/_NP$/i.test(code) || /bet1$/i.test(code) || /^94/.test(code) ? "small" : /bet(100|300)$/i.test(code) ? "big" : "mid");
+  const tier01 = (want) => Object.keys(SETS["01"].tiers).find((c) => tierOf(c) === want);
+  const LEGACY = Object.fromEntries(["94A", "92A", "97A_Bet1", "97A_Bet2"].map((c) => [c, tier01(tierOf(c)) || tier01("mid")]));   // 舊代號 → 現行代號（Versions 封存、舊 localStorage／RNG 碼）
   const tierCode = (mode = state.mode, bet = curBet(), v = configValue()) => {
     const [line, sel] = v.split("|");
     if (sel === "base") return "base";
     if (line === "01") {
       if (sel !== "A") return LEGACY[sel] || sel;
       const amount = bet * PACK[mode].cost;
-      return Math.round(amount * 100) <= 100 && SETS["01"].tiers["97A_Bet1"] ? "97A_Bet1" : "97A_Bet2";
+      return Math.round(amount * 100) <= 100 && tier01("small") ? tier01("small") : tier01("mid");
     }
     return sel;
   };
   const cardKey = (mode = state.mode, bet = curBet(), v = configValue()) => {
     const code = tierCode(mode, bet, v);
-    return `${lineOf(v)}|${code === "base" ? (lineOf(v) === "01" ? "97A_Bet2" : "92A") : code}`;
+    return `${lineOf(v)}|${code === "base" ? (lineOf(v) === "01" ? tier01("mid") : "92A") : code}`;
   };
   const activeCard = (mode = state.mode, bet = curBet(), key = cardKey(mode, bet)) => CARD[key][mode];
   const fmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -869,7 +871,7 @@
   const versionText = () => { const code = tierCode(); return code === "base" ? SETS[lineOf()].base.excel_version : SETS[lineOf()].tiers[code].excel_version; };
 
   // ===== 可重現 RNG（共用 demogameRng）=====
-  // 碼的 Config 欄＝實際套用的層級（97A_Bet1／97A_Bet2／92A／94A／96A／01-Base／02-Base）；選項欄 r<卡片索引>
+  // 碼的 Config 欄＝實際套用的層級（97A_5K_NP／97A_5K／92A／94A／96A／01-Base／02-Base）；選項欄 r<卡片索引>
   function parseOpts(opts) {
     const out = { iv: null, jp: null };
     for (const tok of String(opts || "").split(".").filter(Boolean)) {
@@ -958,7 +960,7 @@
   };
   window.H024Demo = {
     playRound,
-    simulate(mode, rounds, key = "01|97A_Bet2", useCard = true) {
+    simulate(mode, rounds, key = `01|${tier01("mid")}`, useCard = true) {
       let win = 0, hits = 0, retry = 0, exceeded = 0, wheel = 0;
       const card = CARD[key][mode];
       for (let n = 0; n < rounds; n++) {
@@ -1074,7 +1076,7 @@
     updateStats();
   }
 
-  // Setting：Config（產線編號在前；Base＝卡片關；01-A 依押注切 97A_Bet1／97A_Bet2；02 Reskin 只放 RTP 最高的 96A，名稱 02-A（2026-11-30 使用者））
+  // Setting：Config（產線編號在前；Base＝卡片關；01-A 依押注切 97A_5K_NP／97A_5K；02 Reskin 只放 RTP 最高的 96A，名稱 02-A（2026-11-30 使用者））
   window.DEMOGAME_PRODUCT_LINE = "01";
   const OPTIONS = [
     ["01|base", "01-A-Base", "01"], ["01|A", "01-A", "01"],
@@ -1132,7 +1134,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:57"; window.DEMOGAME_TUNING_CODE = "VKLBLT";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "YB Dragon Gems", "expect": "等特色轉輪停在輪盤，外圈大倍數乘上內圈加乘一次爆分。", "changes": ["3×3 盤面 5 條線＋右側特色轉輪，中線倍數 1X～15X 乘上線獎", "特色轉輪停在輪盤時轉幸運輪盤：外圈 1X～1000X × 內圈 1X～10X，沒中線也有獎", "有線獎時線獎再乘內圈倍數，與輪盤獎相加", "Extra Bet（1.5 倍）移除 1X、換豪華輪盤，內圈 5X～50X", "OP Jackpot 由特色轉輪上的輪盤（C2／C3）觸發"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
   <script>
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: window.DEMOGAME_CARD_SYSTEM_ENABLED } }));
   </script>

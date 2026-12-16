@@ -14,7 +14,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h041-by-game">
     *, *::before, *::after { box-sizing: border-box; }
     /* ===== By Game：#feature-bar / #strip-bar / #grid-panel / #board ===== */
@@ -186,7 +186,7 @@
           </label>
           <label class="debug-rng-field" for="rngInput">
             RNG
-            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2/NB/on/-/8f3a21b0">
+            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_2W/NB/on/-/8f3a21b0">
           </label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
@@ -270,7 +270,7 @@
 | Field | Value |
 | --- | --- |
 | game_id | 101024 |
-| parsheet_id | H041197A（層級 97A_Bet1／97A_Bet2） |
+| parsheet_id | H041197A（層級 97A_2W_NP／97A_2W） |
 | name_zh | 超級寶石 1000 |
 | name_en | Super Gems 1000 |
 | game_type | Video Slot - 5 Lines / Feature Reel / Respin / Boost / OP Jackpot |
@@ -430,8 +430,8 @@
 | 規則說明 | ▪ 遊戲出現故障時，所有賠付與遊戲結果均視為無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
 | 規則說明 | ▪ 若玩家在特色遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FEATURE GAME, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
-  <!-- 一個產線的一個系列一份 config：config_01A.js（產線 01、系列 A；window.H041_CONFIG_01A），層級 97A_Bet1／97A_Bet2 -->
-  <script src="./config_01A.js?v=20261201a"></script>
+  <!-- 一個產線的一個系列一份 config：config_01A.js（產線 01、系列 A；window.H041_CONFIG_01A），層級 97A_2W_NP／97A_2W -->
+  <script src="./config_01A.js?v=20261210seed"></script>
   <script>
 (() => {
   "use strict";
@@ -452,7 +452,9 @@
   if (SET.game_id !== "H041") fatal("config_01A.js 的 game_id 必須為 H041");
   const BASE = SET.base;
   const TIER = Object.fromEntries(Object.entries(SET.tiers).map(([code, { source, ...override }]) => [code, { ...BASE, ...override }]));
-  const T_SMALL = "97A_Bet1", T_MID = "97A_Bet2";
+  // 層級代號＝檔名去 H0411 前綴（2026-12-09）；tierOf 同時認舊代號 97A_Bet1／97A_Bet2（舊 config 仍可載入）
+  const tierOf = (...codes) => codes.find(c => TIER[c]) || codes[0];
+  const T_SMALL = tierOf("97A_2W_NP", "97A_Bet1"), T_MID = tierOf("97A_2W", "97A_Bet2");
   for (const code of [T_SMALL, T_MID]) if (!TIER[code]) fatal(`config_01A.js 缺少層級 ${code}`);
   for (const [code, c] of Object.entries(TIER)) {
     if (String(c.game_id || "").slice(0, 4) !== "H041") fatal(`tiers.${code} 的 game_id 必須為 H041197A`);
@@ -648,13 +650,13 @@
   };
   const curBet = () => BET_LEVELS[state.betIndex];
   const costMult = (mode = state.mode) => PACK[mode].cost;
-  const configCode = () => $("demogameConfigSelect").value;   // base／A（A＝依押注自動切 97A_Bet1／97A_Bet2）
+  const configCode = () => $("demogameConfigSelect").value;   // base／A（A＝依押注自動切 97A_2W_NP／97A_2W）
   const cardOn = () => {
     const input = $("cardSystemInput");
     const on = input ? input.checked && !input.disabled : window.DEMOGAME_CARD_SYSTEM_ENABLED !== false;
     return on && configCode() !== "base";
   };
-  // 產線 01 分級（2026-11-26）：NB／EB 看實際押注（底注 × 成本倍數）、SF 看底注；<= $1 → 97A_Bet1，其餘 → 97A_Bet2（無大 Bet 檔）
+  // 產線 01 分級（2026-11-26）：NB／EB 看實際押注（底注 × 成本倍數）、SF 看底注；<= $1 → 97A_2W_NP，其餘 → 97A_2W（無大 Bet 檔）
   const tierCode = (mode = state.mode, bet = curBet()) => {
     if (configCode() === "base") return "base";
     const amount = bet * (mode === SF ? 1 : PACK[mode].cost);
@@ -669,7 +671,7 @@
   // ===== OP Jackpot（2026-12-01 使用者：所有 Demo 統一用 demogame_common.js 共用模板，外觀＝H032；Demo 彩金只是示意）=====
   // 觸發（Demogame規範 §9、game_rule §5.7）：每一轉盤面停定後，R4 可見 3 格（上、中、下）的重轉球每顆各判一次（同 H020），不論有無得分；SF 5 轉每轉都判。
   // 參數讀目前層級 config 的 jackpot（H032 第 28 組＋工作簿 Scatter Combo Rate）。共用模組 mode：0 NB／1 EB／2 BF／3 SF；本作 EB1／EB2 SCR 不同，傳入前把 scr.EB 換成該模式的值。
-  // 檔：卡片關（Base）不開彩金、彩金列隱藏；老手且實際押注（SF 看底注）<= unlock_bet（$1，即 97A_Bet1）→ C（無 GRAND／MAJOR）；其餘 B。Demo 無新手。
+  // 檔：卡片關（Base）不開彩金、彩金列隱藏；老手且實際押注（SF 看底注）<= unlock_bet（$1，即 97A_2W_NP）→ C（無 GRAND／MAJOR）；其餘 B。Demo 無新手。
   const JP_MODE = { 0: 0, 1: 1, 2: 1, 4: 3 };
   function jpArgs(mode, bet, code, active = cardOn()) {
     const J = active && code !== "base" ? TIER[code]?.jackpot : null;
@@ -996,8 +998,8 @@
   }
 
   // ===== 可重現 RNG（共用 demogameRng）=====
-  // 選項欄：e1／e2（Extra Bet 1／2）、r<卡片區間索引>，以「.」連接，例 97A_Bet2/EB/on/e2.r12/8f3a21b0。
-  // RNG 碼／Log 的 Config＝實際套用的層級（97A_Bet1／97A_Bet2／Base），不用選單文字
+  // 選項欄：e1／e2（Extra Bet 1／2）、r<卡片區間索引>，以「.」連接，例 97A_2W/EB/on/e2.r12/8f3a21b0。
+  // RNG 碼／Log 的 Config＝實際套用的層級（97A_2W_NP／97A_2W／Base），不用選單文字
   const configLabel = (mode = state.mode, bet = curBet()) => { const code = tierCode(mode, bet); return code === "base" ? "Base" : code; };
   function parseOpts(opts) {
     const out = { eb: null, iv: null, jp: null };
@@ -1226,12 +1228,12 @@
     if (state.busy) return;
     const before = configLabel();
     state.betIndex = Math.max(0, Math.min(BET_LEVELS.length - 1, index));
-    rebuildCardSelect(); jpSync();   // 押注換層（97A_Bet1／97A_Bet2）時卡片區間選單跟著換
+    rebuildCardSelect(); jpSync();   // 押注換層（97A_2W_NP／97A_2W）時卡片區間選單跟著換
     updateStats();
     if (configLabel() !== before) liveLog(`Tier ${before} → ${configLabel()}（Bet ${fmt(curBet())}）`, "mode");
   }
 
-  // Setting：Version（本作只有現行版本）／Config（01-A-Base＝卡片關；01-A＝卡片開 Oldhand，依押注自動切 97A_Bet1／97A_Bet2）
+  // Setting：Version（本作只有現行版本）／Config（01-A-Base＝卡片關；01-A＝卡片開 Oldhand，依押注自動切 97A_2W_NP／97A_2W）
   const VERSION = TIER[T_MID].excel_version;
   $("versionSelect").innerHTML = `<option value="${VERSION}">${VERSION}</option>`;
   window.DEMOGAME_PRODUCT_LINE = "01";
@@ -1307,7 +1309,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "01JYGB";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG 最大倍數；SF 記在 FG）</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Fortune Gems 500（同系列 H020 超級寶石）", "expect": "線獎配上特色轉輪的 BOOST，倍數升級到 1000X，重轉中再升級一路累加。", "changes": ["3×3 盤面 5 條線＋右側特色轉輪，線獎乘上中央倍數 1X～500X", "有線獎且停在重轉球觸發重轉，收集的倍數相加後乘上線獎", "BOOST：倍數升級為 5X～1000X；重轉中抽到 BOOST 不扣次數，之後倍數全部升級", "Extra Bet 1（1.5 倍）移除 1X、Extra Bet 2（8 倍）只出 10X 以上", "Super Feature 用 250 倍押注購買 5 轉，倍數逐轉累加", "OP Jackpot 由特色轉輪上的重轉球觸發"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
   <script>
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: document.getElementById("cardSystemInput")?.checked } }));
   </script>

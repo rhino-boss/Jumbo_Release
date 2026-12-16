@@ -258,7 +258,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator tc2">
@@ -495,9 +495,9 @@
         "supported_bet_modes", "extrabet", "featurebuy", "bet_options", "initial_balance"
       ];
       // 一個產線的一個系列一份 config：config_01A.js（產線 01、系列 A；window.H039_CONFIG_01A）。
-      // base＝基礎數學；base 疊上 tiers.97A_Bet2（淺層覆蓋，source 不疊入）＝97A_Bet2 層級（2026-11-26 改名，原 92A）；取其卡片權重、四碼版本合併成執行用的 CFG
+      // base＝基礎數學；base 疊上 tiers.97A_4K（淺層覆蓋，source 不疊入）＝97A_4K 層級（2026-12-09 改檔名格式，原 97A_Bet2／92A）；取其卡片權重、四碼版本合併成執行用的 CFG
       const CFG_SET = window.H039_CONFIG_01A;
-      const CFG_TIER = "97A_Bet2";   // 目前只有 97A_Bet2（Oldhand，原 92A；沒有 _Bet1／_Bet300，所有押注都用它），沒有押注分層
+      const CFG_TIER = Object.keys(CFG_SET?.tiers || {}).find((c) => c === "97A_4K" || /^97A_Bet2$|^92A$/.test(c)) || "97A_4K";   // 目前只有 97A_4K（Oldhand；舊代號 97A_Bet2／92A 也認），沒有押注分層
       const CFG = CFG_SET && CFG_SET.base && CFG_SET.tiers && CFG_SET.tiers[CFG_TIER]
         ? (() => {
             const { source, ...override } = CFG_SET.tiers[CFG_TIER];
@@ -506,11 +506,11 @@
                      excel_version: tier.excel_version, profile: (tier.profiles || ["Oldhand"])[0] };
           })()
         : null;
-      window.H039_CONFIG = CFG;   // 共用 demogame_common.js 用它判斷有沒有卡片系統、長出 Config 選單（Base／97A_Bet2）
+      window.H039_CONFIG = CFG;   // 共用 demogame_common.js 用它判斷有沒有卡片系統、長出 Config 選單（Base／97A_4K）
       const missing = CFG ? REQUIRED_FIELDS.filter((k) => !(k in CFG)) : REQUIRED_FIELDS;
       if (!CFG || missing.length) {
         const bar = $("messageBar");
-        bar.textContent = !CFG ? "Config load failed: ./config_01A.js（tiers.97A_Bet2）" : `Config missing fields: ${missing.join(", ")}`;
+        bar.textContent = !CFG ? "Config load failed: ./config_01A.js（tiers.97A_4K）" : `Config missing fields: ${missing.join(", ")}`;
         bar.classList.add("error");
         throw new Error(bar.textContent);
       }
@@ -533,7 +533,7 @@
                         M4: "Source/Image/sym_M4.png", M5: "Source/Image/sym_M5.png", M6: "Source/Image/sym_M6.png",
                         C1: "Source/Image/sym_C1.png" };
       window.DEMOGAME_SYMBOL_ART = SYM_ART;         // 共用 demogame_common.js：Help 賠率表的符號圖
-      window.DEMOGAME_PRODUCT_LINE = "01";          // 產線編號（01＝菲律賓主流）；共用 Config 選單顯示 01-A-Base／01-97A_Bet2
+      window.DEMOGAME_PRODUCT_LINE = "01";          // 產線編號（01＝菲律賓主流）；共用 Config 選單顯示 01-A-Base／01-97A_4K
       let useSymArt = true;                         // Settings 的「Image」開關（見下方 DEMOGAME_IMAGE_TOGGLE）
 
       // 把圖掛到格子上；關閉圖片模式或圖載不到時，退回原本的代號色塊
@@ -1411,8 +1411,8 @@
       const JP_MODE = { [MODE_NORMAL]: 0, [MODE_EXTRA]: 1, [MODE_BUY]: 2 };
       const jpOn = () => Boolean(JPC) && cardOn();
       const jpTierAmount = (mode) => (mode === MODE_BUY ? bet() : modeCost(mode));   // BF 用底注判檔位，NB／EB 用實際押注
-      const jpSeries = (mode) => (jpTierAmount(mode) < Number(JPC.unlock_bet) ? "C" : "B");
-      const jpUnlocked = (mode) => jpTierAmount(mode) >= Number(JPC.unlock_bet);
+      const jpSeries = (mode) => (jpUnlocked(mode) ? "B" : "C");   // <= unlock_bet（$1）用 C 檔無 Link（2026-12-09）
+      function jpUnlocked(mode) { return Math.round(jpTierAmount(mode) * 100) > Math.round(Number(JPC.unlock_bet) * 100); }   // 大於 unlock_bet 才可中 Link
       const jpCells = () => [...boardEl.children].filter((cell) => cell.classList.contains("cell") && cell.querySelector('img[alt="C1"]'));
       function jpAccrue(mode) {
         if (jpOn()) window.demogameJackpot?.accrue({ jackpot: JPC, series: jpSeries(mode), wager: modeCost(mode), betUnit: bet(), mode: JP_MODE[mode] });
@@ -1517,7 +1517,7 @@
       // 碼：<Config>/<NB|EB|BF>/<on|off>/-/<種子>；card 記錄該局是否套卡片系統，無遊戲專屬選項（opts 為 -）。
       // 碼內模式只套用於該局，不改畫面押注模式；Config 或 Card 開關與目前不同時 Log 警告。
       const RNG_MODE_TOKEN = { [MODE_NORMAL]: "NB", [MODE_EXTRA]: "EB", [MODE_BUY]: "BF" };
-      // RNG 碼的 Config 欄位用實際 config 代號（不讀選單文字：選單已改成帶產線的 01-A-Base／01-97A_Bet2）；卡片開關另記在 card 欄位
+      // RNG 碼的 Config 欄位用實際 config 代號（不讀選單文字：選單已改成帶產線的 01-A-Base／01-97A_4K）；卡片開關另記在 card 欄位
       const configLabel = () => String(CFG.config_code || CFG.rtp_label || "Base").trim().replace(/\s+/g, "");
       function takeRngCode() {
         const code = window.demogameRng.takeInput();   // 格式錯誤會丟 Error；填了一直沿用，按重置才清
@@ -1697,7 +1697,7 @@
         { value: MODE_EXTRA, label: "Extra Bet" },
         { value: MODE_BUY, label: "Buy Feature" }
       ];
-      // 模擬區押注大小選單（共用面板）：選定的押注只用在這次模擬，不動玩家目前押注（只有 config_01A 的 97A_Bet2 一層，不換 config）
+      // 模擬區押注大小選單（共用面板）：選定的押注只用在這次模擬，不動玩家目前押注（只有 config_01A 的 97A_4K 一層，不換 config）
       window.demogameSimulationBets = BET_LEVELS.map((level) => ({ value: level, label: `Bet ${Number(level).toFixed(2)}` }));
       window.demogameSimulationBetDefault = () => bet();
       window.demogameSimulateRound = ({ mode, bet: simBet } = {}) => {
@@ -1929,7 +1929,7 @@
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:42"; window.DEMOGAME_TUNING_CODE = "2YD4ZK";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "糖果轟炸 1000（H022）", "expect": "同一格反覆消除讓位置倍數累加，整盤得分一起放大。", "changes": ["5×5 盤面 Cluster，上下左右相連 4 個以上即中獎，中獎消除掉落", "中獎時盤面上所有相同符號一併消除", "每格每消除一次位置倍數 +1，群集得分乘上全盤位置倍數總和；FG 中位置倍數整場保留", "3／4／5 個 C1 觸發 10／15／20 場免費遊戲，FG 中可再加局", "Extra Bet 為 10 倍押注，開場隨機 3 格放 5～50 倍數底板；另有 Buy Feature"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
   <script>window.tc2BindCommonControls();</script>
 </body>
 

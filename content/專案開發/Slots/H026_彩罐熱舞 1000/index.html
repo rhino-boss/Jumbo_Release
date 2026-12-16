@@ -1884,7 +1884,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -2052,6 +2052,40 @@
     <section id="change-log-wrap" class="diagnostic-region debug-only debug-hidden">
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
+      <article class="change-log-entry">
+        <h4>01 A 版 v8（8.0.0.1）</h4>
+        <ol>
+          <li>01A 升 8.0.0.1（與 01B 共用版本號；使用者 12/16：程式數學邏輯同 8.0.0.0、調性全部回到 4.1.2.0）：config_01A.js 加 F4／F5 表（同 01B）與 fg_table_select；A 版選表只啟用原累積倍數規則（&lt;10 F1、&lt;20 F2、其餘 F3），good_slots、dead_streak 為空、retrigger_boost 0 把，F4／F5 不會被選到；F2／F3 停輪權重、卡片權重都維持 4.1.2.0。4.1.2.0 的 config、Demo、規則、模擬程式、Source/01 封存在 Versions/4.1.2.0/；simulator.py 未改（已含 8.0.0.0 選表程式）。（12/16）</li>
+          <li>調性與 4.1.2.0 相同：本機同種子（threads 1）比對 97A_2W 老手 NB 20 萬局、EB／Card-Off NB／新手 NB 各 10 萬局、BF 2 萬局，報表數字逐項相同（只差版本字串），不另跑正式驗證；Overview RTP 沿用 4.1.2.0，Demo 唯一碼不變（H71694）。Source/01/version.txt 改 A 8.0.0.1。（12/16）</li>
+          <li>Source/01 A 三份與 PARsheet/01 A 三份更新到 8.0.0.1 結構：新增 FG_Symbol (4)／(5)（同 01B）；Parameter 五張倍數權重表補 F4、F5 列，新增 FG 選表規則區塊（Special Spins 權重全 0、Good Spin Slots 與 Dead Streak「無」、Retrigger Boost 0 把、Multiplier Tier 與 Priority 同 B）；Description 8.1 改寫成 A 的選表說明。F2／F3 停輪、卡片權重、Overview 都沒動（其他工作表改前改後 0 差異）。config_01A.js 的 97A_2W_NP 層級自帶 arr_reels／drop_weight（只有 BF 與 base 不同），一併補上 F4／F5，97A_2W_NP／97A_1K 同種子比對也與 4.1.2.0 相同。逐項比對 config_01A.js 一致，樣式檢查 ERROR 0；2W_NP 舊 PARsheet 有 3,535 格空字串殘留，這次重出已清掉。（12/16）</li>
+          <li>對外文件（12/16）：其他/math_document_description.md 與對外文件/101014_Math Document Description.docx（英文）更新到 8.0.0.1——基本資訊（Version、config_01A.js、三份 Math files）、FG_Symbol (4)／(5)、新增 2-7 FG Table Selection（A 版只走 Multiplier Tier）、Overview／OP Jackpot 照現行版面重寫並補 Ptheory／Pscatter／Phit；另依程式修正 FG 場次上限（剩餘場次 50 封頂）、重抽上限達到時採用最後一次結果。交 SPS：對外文件/To SPS/101014_8001.zip 重包（config_01A.js＋config_01B.js＋simulator.py＋說明，B 內容不變）。SVN 工作目錄 D:\SVN\Slot／Math_Release\IGaming\H026\01 放入 A、B 8.0.0.1 的 Source 與 PARsheet R 檔，待使用者上傳。（12/16）</li>
+          <li>A、B config 結構對齊（使用者 12/16：要給 SPS，A、B 架構一模一樣、只差參數）：fg_table_select 改成與 01B 同筆數——good_slots 兩筆 count 0、retrigger_boost 0 把、dead_streak 一筆 min／max 999，權重全 0（前三條不成立，一律走累積倍數規則）；三個層級都帶 arr_reels／drop_weight_a／drop_weight_b（含累積權重），只有 97A_2W_NP 的 BF 與 base 不同（＝線上 4.1.2.0），其餘＝base；新手卡組照規範只放中押注。A 對 B 逐欄比對結構差異 0；同種子比對改前改後逐項相同。A 三份 xlsx 的 FG 選表區塊、Description、MDD 同步；SPS：101014_8001.zip 重包（第三版）。（12/16）</li>
+          <li>Source/01/H026197A_2W_NP.xlsx 的 BF_Symbol 改照 config_01A.js 97A_2W_NP 層級的 BF（使用者 12/16；＝線上 4.1.2.0，至少 11/20 起 xlsx 與 config 不一致）：第 4、5 輪各 9 格 M4 → C1，掉落權重 A／B 的 C1 列第 4、5 輪 0 → 9；連動只在 BF_Symbol 內（符號張數、Normal Symbol 比例），Overview、Multiplier_Weight 等其他工作表 0 變動，數學不變。三份 A 逐項比對 config 全部一致，PARsheet/01 H026197AR_2W_NP 重出；SVN 工作目錄的 A 三份 Source／PARsheet 同步更新。（12/16）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
+        <h4>01 B 版 v8（8.0.0.1）</h4>
+        <ol>
+          <li>01B 升 8.0.0.1（只有 B 版；01A 維持 4.1.2.0、02 維持 7.0.0.1）：8.0.0.0 原權重的 config、Demo、規則、模擬程式封存在 Versions/8.0.0.0/；simulator.py 未改。（12/16）</li>
+          <li>8.0.0.0 正式驗證（模擬機；老手 NB／EB 與新手 10⁸、BF 10⁷）有 7 組不合格：三個層級老手 NB／EB 全部偏高（z +2.0～+6.7），97B_3K BF 偏高（z +4.84）。合格的是 97B_2W_NP／97B_2W BF（z −1.35／+0.22）和新手 NB／EB（z +0.89／+0.49）。新手重抽超上限 NB 47、EB 136（每 10⁸ 局）。（12/12）</li>
+          <li>失敗原因：FG 卡片固定一張後只重轉 FG，新 FG 表（F4／F5、F2／F3 停輪改 02）下 10～20x 的卡很難開出，重抽 5,000 次失敗就保留最後一場自然結果（有時 2 萬 x 以上），FG 平均倍數被墊高 0.3～0.6x。97B_3K BF 是因為 c6 用 97B_2W 的區間均倍解，3K 實際均倍較高。（12/12）</li>
+          <li>補償（數學模型規範 2.4 節，同 02 的 7.0.0.1）：老手 NB／EB FG 卡片 50x 以上區間整段縮放，讓「卡片均倍＋重抽失敗多出的部分」等於原目標均倍，50x 以下與區間不動；縮放係數 97B_2W_NP NB 0.9631、EB 0.9710，97B_2W NB 0.9611、EB 0.9708，97B_3K NB 0.9690、EB 0.9796。97B_3K BF 以 3K 實測區間均倍重解，平均倍數 69.375x（92.5% × 75）、贏錢率 30%。新手卡組、其他 BF 與 BG 卡片不動。（12/12）</li>
+          <li>97B_2W EB 第一次補償（0.9588）重跑 91.660%（z −3.94）不合格；兩次實測依變異數加權估計後改 0.9708 重跑。（12/13）</li>
+          <li>驗證完成（11 組全部合格）：老手 NB 97B_2W_NP／97B_2W／97B_3K 93.960／92.133／92.083%（z −0.32／+1.03／+1.03）、EB 93.934／92.018／92.104%（z −0.68／+0.19／+1.38）、97B_3K BF 92.505%（z +0.12）；其餘 4 組權重未動、沿用第 2 條。重抽超上限每 10⁸ 局老手 NB 1116～1207、EB 1636～1685，BF 每 10⁷ 局 1～3。Demo 唯一碼 H71694。交 SPS：對外文件/To SPS/101014_8001.zip（取代 101014_8000.zip）。（12/16）</li>
+          <li>Source/01 B 三份與 PARsheet/01 B 三份更新到 8.0.0.1（使用者 12/16）：新增 FG_Symbol (4)／(5) 工作表；FG_Symbol (2)／(3) 停輪權重改填 config 值；Parameter 的特殊池、Reel3 Before／After、Before／After Eliminate 倍數權重各表補 F4、F5 列，並新增 FG 選表規則區塊（選表權重、Good Spin Slots、Retrigger Boost、Dead Streak、Multiplier Tier、Priority）；Multiplier_Weight_Oldhand 的 NB／EB FG 與 BF 卡改成 8.0.0.1 權重；Description 8.1～8.4 改寫選表規則。Overview 的 Pay Back 與 Total RTP 填有效理論值：NB 93.9995%／91.9995%／91.9995%、EB 93.9997%／91.9997%／91.9997%、BF 92.5%（97B_2W_NP／97B_2W／97B_3K），11 組已正式驗證，不標「待驗證」。2W_NP 的 Model 名稱由 H026197B_20000X_NP 修正為 H026197B_2W_NP。逐項比對 config_01B.js 全部一致，樣式檢查 ERROR 0。卡片區塊的自然次數與派彩仍是 4.1.x 舊 FG 表的資料（8.0.0.x 尚無 Card-Off 自然報表）。Source/01/version.txt 改成 A、B 兩行（A 4.1.2.0、B 8.0.0.1）。（12/16）</li>
+          <li>8.0.0.1 自然報表（模擬機 Card-Off，97B_2W）：Record/H026197B_8001_2612152121_betmode0_109（NB 10⁹）、…2122_betmode1_108（EB 10⁸）、…2126_betmode2_108（BF 10⁸）。Source/01 B 三份的 NB FG 卡片區塊（EB FG 連 NB）與 BF 卡片區塊的自然次數、派彩換成這兩份報表，11 個區塊的 Fix Num 重算，卡片權重不變；FG 自然均倍 538.6x → 694.5x、BF 557.3x → 674.0x。Overview（使用者 12/16）：NB／EB 維持第 7 條的有效理論值（規範 2.4 節公式算不到 FG 重抽沿用觸發盤場數，預測重抽超上限每 10⁸ 局約 3 次、實測 1116～1207 次，用新資料重算會低 0.20～0.44pp）；BF 維持 92.5%（新資料重算 97B_2W_NP／97B_2W 92.5952%、97B_3K 92.5076%，不採用）。PARsheet/01 B 三份重出；逐項比對 config_01B.js 一致，樣式檢查 ERROR 0。（12/16）</li>
+          <li>config_01B.js 三個層級補上 arr_reels／drop_weight_a／drop_weight_b（含累積權重），值＝base，讓結構與 01A 一致（使用者 12/16）；B 數學不變（97B_2W_NP NB／BF、97B_2W NB／EB、97B_3K NB／BF 同種子比對逐項相同），版號不變，逐項比對 Source B 三份一致。（12/16）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
+        <h4>01 B 版 v8（8.0.0.0）</h4>
+        <ol>
+          <li>FG 選表機制（照 H032 塔可派對；config base.fg_table_select，simulator.py 與 Demo 同步）：每把 FG 依優先序找第一個成立的規則選表——好表把數（開場第 1～3 把抽 1 把用 F5、最後 5 把抽 2 把用 F4）→ 再觸發後 2 把 F4／F5 各半 → 連續沒中 ≥ 2 把用 F4 → 原累積倍數規則（&lt;10 F1、&lt;20 F2、其餘 F3）。產線 02 沒有這個設定，行為不變。（12/11）</li>
+          <li>新增兩張 FG 表：F4 易得分表（輪帶、停輪、掉落同 02 的 F1，金框與倍數同 01 的 F1）、F5 倍數框表（同 01 的 F1，金框倍數的「無倍數」權重降為 2000）；F2、F3 停輪權重改成同 02，讓累積倍數高時的 FG Hit Rate 接近累積 0x 時。（12/11）</li>
+          <li>老手 BF 卡片改 c6：贏錢率（贏分 &gt; 購買價 75x）約 20% → 30%、平均倍數不變，80x 以下形狀同 01A 的 BF；三個層級 NB／EB 卡片與新手卡組不改。（12/11）</li>
+          <li>交 SPS：對外文件/To SPS/101014_8000.zip（正式驗證前版本，已由 8.0.0.1 取代）。（12/11）</li>
+        </ol>
+      </article>
       <article class="change-log-entry">
         <h4>02 Reskin v7（7.0.0.1）</h4>
         <ol>
@@ -2449,7 +2483,7 @@
       : { A: { mid: "97A_2W", small: "97A_2W_NP", big: "97A_1K" }, B: { mid: "97B_2W", small: "97B_2W_NP", big: "97B_3K" } }[H026_ACTIVE_CONFIG];
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261211a"><\/script>`);   // ?v=：2026-12-11 01-B 8.0.0.0 FG 選表機制＋FG_Symbol (2)／(3) 停輪改 02（a）；2026-12-09 01-A／01-B 層級代號改檔名寫法、unlock_bet 1（c）；2026-12-09 02-A 7.0.0.1 96A 老手 NB 補償 0.889（b）／改回 0.873（a）；2026-12-08 02-A 7.0.0.1 老手 FG／BF 卡片重抽失敗補償；2026-12-04 02-A B 版卡片依新自然機率重解；02-A FG 改 01B 線型＋FG 停輪／掉落同 6.0.0.0；模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261216d"><\/script>`);   // ?v=：2026-12-16 01-A／01-B config 結構對齊（fg_table_select 同筆數、三層級帶輪帶／掉落欄位，數學不變）（d）；2026-12-16 01-A 97A_2W_NP 層級輪帶／掉落補 F4／F5（c）；2026-12-16 01-A 升 8.0.0.1（加 F4／F5 表與中性 fg_table_select，數學同 4.1.2.0）（b）；2026-12-16 01-B 升 8.0.0.1（excel_version，權重同 20261212b）（a）；2026-12-12 01-B 2W 老手 EB 補償 0.9588→0.9708（b）；2026-12-12 01-B 老手 NB／EB FG 重抽失敗補償（≥50x 縮放）＋3K BF 依 3K 實測重解（a）；2026-12-11 01-B BF 卡片改 c6（<80x 同 A 版形狀、贏錢率 30%）（c）；2026-12-11 01-B BF 卡片改 c2（贏錢率 30%）（b）；2026-12-11 01-B 8.0.0.0 FG 選表機制＋FG_Symbol (2)／(3) 停輪改 02（a）；2026-12-09 01-A／01-B 層級代號改檔名寫法、unlock_bet 1（c）；2026-12-09 02-A 7.0.0.1 96A 老手 NB 補償 0.889（b）／改回 0.873（a）；2026-12-08 02-A 7.0.0.1 老手 FG／BF 卡片重抽失敗補償；2026-12-04 02-A B 版卡片依新自然機率重解；02-A FG 改 01B 線型＋FG 停輪／掉落同 6.0.0.0；模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_CONFIG_KEY + ".js";
@@ -5457,11 +5491,11 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-11 16:18"; window.DEMOGAME_TUNING_CODE = "H66556";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-12 16:43"; window.DEMOGAME_TUNING_CODE = "H71694";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "主遊戲 R3 有機會整輪金框；免費遊戲 R3 必定整輪金框", "3／4／5 個 Scatter 觸發 12／14／16 場免費遊戲，FG 倍數不重置", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
 </body>
 
 </html>

@@ -6,8 +6,8 @@ window.H015_CONFIG_01A = {
   "series": "A",
   "game_id": "H015",
   "description": "H015 賞金列車 Config：產線 01（菲律賓主流遊戲）、系列 A。一個市場一份 config；base＝原基礎 config.js（基礎數學），tiers＝原 config_94A.js／config_92A.js（卡片權重、RTP 目標與版本），只放與 base 不同的欄位；使用時 base 疊上 tiers[層級]。由 Source/H015197A_2W_NP.xlsx、Source/H015197A_2W.xlsx、Source/H015197A_3K.xlsx 轉出（AI 轉檔）。",
-  "default_tier": "97A_Bet2",
-  "tier_rule": "老手：小 Bet 97A_Bet1（NB 實際押注 $1 以下；BF 看底注 $1 以下）、中 Bet 97A_Bet2（$1 < x <= $300）、大 Bet 97A_Bet300（底注超過 $300）；新手各層用各自層級的新手卡組（97A_Bet300 新手卡組與 97A_Bet2 相同）。本作無 EB。（2026-12-04 新增 97A_Bet300、押注開到 $5000、天花板新配置；2026-11-26 命名改 97）",
+  "default_tier": "97A_2W",
+  "tier_rule": "老手：小 Bet 97A_2W_NP（NB 實際押注 $1 以下；BF 看底注 $1 以下）、中 Bet 97A_2W（$1 < x <= $300）、大 Bet 97A_3K（底注超過 $300）；新手各層用各自層級的新手卡組（97A_3K 新手卡組與 97A_2W 相同）。本作無 EB。層級代號＝來源 XLSX 檔名去掉 H0151（2026-12-09 改名，原 97A_Bet1／97A_Bet2／97A_Bet300）",
   "base": {
     "parsheet_id": "H0151",
     "game_name": "賞金列車",
@@ -26392,7 +26392,7 @@ window.H015_CONFIG_01A = {
     }
   },
   "tiers": {
-    "97A_Bet1": {
+    "97A_2W_NP": {
       "jackpot": {
         "enabled": true,
         "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組（Bet 1＝NB、75＝BF）＋Jackpot Game Script.xlsx v1（籤箱同 H032）＋Source/H015197A_2W_NP.xlsx OP Jackpot SCR（A 版）",
@@ -26402,15 +26402,15 @@ window.H015_CONFIG_01A = {
           "MINOR",
           "MINI"
         ],
-        "unlock_bet": 2,
+        "unlock_bet": 1,
         "bet_key": [
           1,
           1,
           75
         ],
         "seed": [
-          1000,
-          200
+          500000,
+          100000
         ],
         "fixed_x": {
           "1": [
@@ -28629,7 +28629,7 @@ window.H015_CONFIG_01A = {
       "game_version": "2.1.0.1",
       "config_type": "rtp_variant"
     },
-    "97A_Bet2": {
+    "97A_2W": {
       "jackpot": {
         "enabled": true,
         "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組（Bet 1＝NB、75＝BF）＋Jackpot Game Script.xlsx v1（籤箱同 H032）＋Source/H015197A_2W.xlsx OP Jackpot SCR（A 版）",
@@ -28639,15 +28639,15 @@ window.H015_CONFIG_01A = {
           "MINOR",
           "MINI"
         ],
-        "unlock_bet": 2,
+        "unlock_bet": 1,
         "bet_key": [
           1,
           1,
           75
         ],
         "seed": [
-          1000,
-          200
+          500000,
+          100000
         ],
         "fixed_x": {
           "1": [
@@ -30866,7 +30866,7 @@ window.H015_CONFIG_01A = {
       "game_version": "2.1.0.1",
       "config_type": "rtp_variant"
     },
-    "97A_Bet300": {
+    "97A_3K": {
       "jackpot": {
         "enabled": true,
         "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組（Bet 1＝NB、75＝BF）＋Jackpot Game Script.xlsx v1（籤箱同 H032）＋Source/H015197A_3K.xlsx OP Jackpot SCR（A 版）",
@@ -30876,15 +30876,15 @@ window.H015_CONFIG_01A = {
           "MINOR",
           "MINI"
         ],
-        "unlock_bet": 2,
+        "unlock_bet": 1,
         "bet_key": [
           1,
           1,
           75
         ],
         "seed": [
-          1000,
-          200
+          500000,
+          100000
         ],
         "fixed_x": {
           "1": [

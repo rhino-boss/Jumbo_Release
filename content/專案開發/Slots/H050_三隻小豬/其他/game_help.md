@@ -10,7 +10,7 @@
 | game_id | 101032 |
 | parsheet_id | H0501 |
 | name_zh | 三隻小豬 |
-| name_en | Piggy Wins 2500 |
+| name_en | Wolf Blast 2500 |
 | game_type | Video Slot - 20 Lines / Cascade |
 
 ---

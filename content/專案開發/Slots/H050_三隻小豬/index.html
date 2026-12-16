@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Piggy Wins 2500 — Demo Game</title>
+  <title>Wolf Blast 2500 — Demo Game</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='54' font-size='56' text-anchor='middle'%3E%F0%9F%90%B7%3C/text%3E%3C/svg%3E">   <!-- 分頁圖示（依遊戲主題） -->
   <style>
     :root {
@@ -1898,7 +1898,7 @@
     #multPill.pig-bump,#demogame-info-bar .dib-item.pig-bump{animation:pigBump 260ms ease-out}
     @keyframes pigBump{0%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -2199,7 +2199,7 @@
 | game_id | 101032 |
 | parsheet_id | H0501 |
 | name_zh | 三隻小豬 |
-| name_en | Piggy Wins 2500 |
+| name_en | Wolf Blast 2500 |
 | game_type | Video Slot - 20 Lines / Cascade |
 
 ---
@@ -2353,12 +2353,14 @@
 
   <script src="./Versions/version_manifest.js?v=20261202a"></script>
   <script>
-    const H026_CONFIG_FILES = ["config_01A.js"];   // 三隻小豬：產線 01 系列 A 一份（層級 97A_Bet1／Bet2／Bet300 依押注自動切換）
+    const H026_CONFIG_FILES = ["config_01A.js"];   // 三隻小豬：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
     const H026_ACTIVE_CONFIG = H026_CONFIG_FILES.includes(configFromQuery) ? configFromQuery : H026_CONFIG_FILES[0];
-    // 2026-12-02：層級拆成 97A_Bet1（小 Bet）／97A_Bet2（中 Bet，＝原 92A）／97A_Bet300（大 Bet），依押注自動切換（同 H026）；
-    // 舊版本（Versions/ 封存的 config 只有一層 92A）只有 mid。H026_ACTIVE_TIER＝實際套用的層級代號（RNG 碼 Config 欄、載入行）
-    let H026_TIER_CODE = { small: "97A_Bet1", mid: "97A_Bet2", big: "97A_Bet300" };
+    // 2026-12-02：層級拆成小／中（＝原 92A）／大 Bet，依押注自動切換（同 H026）；2026-12-09 層級代號改＝檔名去 H0501 前綴：97A_2W_NP／97A_2W／97A_3K。
+    // tierOf 同時認新舊代號（12-09 前 97A_Bet1／97A_Bet2／97A_Bet300）；舊版本（Versions/ 封存的 config 只有一層 92A）只有 mid。H026_ACTIVE_TIER＝實際套用的層級代號（RNG 碼 Config 欄、載入行）
+    const H050_TIER_NAMES = { small: ["97A_2W_NP", "97A_Bet1"], mid: ["97A_2W", "97A_Bet2"], big: ["97A_3K", "97A_Bet300"] };
+    const tierOf = (tiers, key) => H050_TIER_NAMES[key].find(code => tiers[code]) || H050_TIER_NAMES[key][0];
+    let H026_TIER_CODE = { small: "97A_2W_NP", mid: "97A_2W", big: "97A_3K" };
     let H026_ACTIVE_TIER = "";
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（01）；Config 選單顯示 01-A-Base／01-A
     // 一個產線一個系列一份 config（config_01A.js）：base 疊上 tiers[層級]（source 不疊入）展開成 H026_BOX_DATA
@@ -2367,7 +2369,7 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261202g"><\/script>`);
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261209t"><\/script>`);
     // config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）→ 引擎沿用的舊欄位
     // （arr_reels、pay_table、drop_weight_a…）；與 simulator.py 的 engine_box() 同一套對照。舊格式（沒有 tables）原樣傳回。
     function toEngineBox(box) {
@@ -2453,6 +2455,7 @@
       (() => {
         const set = window.H050_CONFIG_01A || window.H026_CONFIG_01A;   // 1.2.0.0 起 H050_CONFIG_01A；封存舊版沿用 H026_CONFIG_01A
         if (!set || !set.tiers) throw new Error("config_01A.js 未載入");
+        H026_TIER_CODE = { small: tierOf(set.tiers, "small"), mid: tierOf(set.tiers, "mid"), big: tierOf(set.tiers, "big") };
         if (!set.tiers[H026_TIER_CODE.mid]) H026_TIER_CODE = { mid: Object.keys(set.tiers)[0] };
         window.H026_BOX_SET = {};
         for (const [key, code] of Object.entries(H026_TIER_CODE)) {
@@ -2473,7 +2476,7 @@
     // Demo 彩金只是示意（2026-12-01 使用者）：介面有彩金列、觸發邏輯正確即可；參數讀 config 的 jackpot 區塊（JP0100 第 28 組＋暫定 SCR），批次模擬不含彩金。
     // 舊版本 config 沒有 jackpot 區塊時只播金幣飛向寶箱、不判定。
     // 判定時機同 Simulator：每一轉盤面停定後有 C1（BG／BF 進場盤、FG 每一轉）各判一次；FG 中途中彩金也立刻進選幣小遊戲。
-    // 系列：卡片關／新手＝A（不可中 GRAND／MAJOR）、老手檔位金額 < unlock_bet＝C（不可中）、其餘＝B；檔位金額＝實際押注，購買類看底注（同 H032）。
+    // 系列：卡片關／新手＝A（不可中 GRAND／MAJOR）、老手檔位金額 <= unlock_bet（$1）＝C（不可中）、其餘＝B；檔位金額＝實際押注，購買類看底注（同 H032）。
     const JPC = Box.jackpot && Box.jackpot.enabled ? Box.jackpot : null;
     const JP_SCRIPTS = [
       { key: "jp", zh: "OP 彩金（隨機）", en: "OP Jackpot (random)" },
@@ -2488,7 +2491,7 @@
       const wager = toMoney(round.coin_in);
       const tierAmount = round.bet_mode === Box.mode_featurebuy ? betUnit : wager;
       const newbie = CARD_SYSTEM_ENABLED && state.cardProfile === "newbie";
-      const series = !CARD_SYSTEM_ENABLED || newbie ? "A" : tierAmount < Number(JPC?.unlock_bet ?? 2) ? "C" : "B";
+      const series = !CARD_SYSTEM_ENABLED || newbie ? "A" : Math.round(tierAmount * 100) <= Math.round(Number(JPC?.unlock_bet ?? 1) * 100) ? "C" : "B";   // ≤ $1 用 C 檔、無 Link（2026-12-09）
       return { jackpot: JPC, mode, wager, betUnit, series, newbie, unlocked: series === "B" };
     }
     // 盤面上計分格（不含頂端半格）的 C1 格子元素：金幣從這些格子飛向寶箱
@@ -2513,7 +2516,7 @@
       const mode = state.extraBetEnabled ? 1 : 0;
       const betUnit = getBetMoney();
       const newbie = CARD_SYSTEM_ENABLED && state.cardProfile === "newbie";
-      const unlocked = CARD_SYSTEM_ENABLED && !newbie && getSelectedBetCostMoney() >= Number(JPC?.unlock_bet ?? 2);
+      const unlocked = CARD_SYSTEM_ENABLED && !newbie && Math.round(getSelectedBetCostMoney() * 100) > Math.round(Number(JPC?.unlock_bet ?? 1) * 100);
       const key = `${mode}|${betUnit}|${unlocked}`;
       if (!force && key === jpBarKey) return;
       jpBarKey = key;
@@ -3057,7 +3060,7 @@
       document.documentElement.lang = state.language === "zh" ? "zh-Hant" : "en";
       languageSelectEl.value = state.language;
       cardProfileSelectEl.value = state.cardProfile;
-      setText(gameNameEl, state.language === "zh" ? "三隻小豬" : "Piggy Wins 2500");
+      setText(gameNameEl, state.language === "zh" ? "三隻小豬" : "Wolf Blast 2500");
       document.querySelectorAll("[data-i18n]").forEach((element) => {
         element.textContent = tr(element.dataset.i18n);
       });
@@ -5527,7 +5530,7 @@
     setText(gameNameEl, Box.game_name);
     setText(buyFeatureBtn, `Buy Feature (${Box.featurebuy}x)`);
     setText(extraBetBtn, `Extra Bet (${getExtraBetMultiplier()}x)`);
-    document.title = "Piggy Wins 2500 — Demo Game";
+    document.title = "Wolf Blast 2500 — Demo Game";
     resetDisplayState();
     renderBoard(sampleBoard());
     renderAll(null, null);
@@ -5541,7 +5544,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-02 14:45"; window.DEMOGAME_TUNING_CODE = "BW3JA8";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
 </body>
 
 </html>

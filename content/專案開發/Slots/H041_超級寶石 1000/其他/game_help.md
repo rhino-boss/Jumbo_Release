@@ -8,7 +8,7 @@
 | Field | Value |
 | --- | --- |
 | game_id | 101024 |
-| parsheet_id | H041197A（層級 97A_Bet1／97A_Bet2） |
+| parsheet_id | H041197A（層級 97A_2W_NP／97A_2W） |
 | name_zh | 超級寶石 1000 |
 | name_en | Super Gems 1000 |
 | game_type | Video Slot - 5 Lines / Feature Reel / Respin / Boost / OP Jackpot |

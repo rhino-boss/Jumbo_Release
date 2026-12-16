@@ -1837,7 +1837,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -1977,7 +1977,7 @@
           </label>
           <label class="debug-rng-field" for="rngInput">
             RNG
-            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2/NB/on/-/8f3a21b0">
+            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_2W/NB/on/-/8f3a21b0">
           </label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
@@ -2249,11 +2249,15 @@
     const H026_CONFIG_FILES = ["config_01A.js"];   // 彩罐熱舞 收集版 發想：只有一套；一個市場一份 config（base＋tiers，模擬程式規範 §2.1）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
     const H026_ACTIVE_CONFIG = H026_CONFIG_FILES.includes(configFromQuery) ? configFromQuery : H026_CONFIG_FILES[0];
-    const H026_ACTIVE_TIER = "97A_Bet2";   // 使用的層級（RNG 碼與載入行顯示的 Config 代號；2026-11-26 命名改 97，原 92A／舊制 config_92A.js）
-    document.write(`<script src="./${H026_ACTIVE_CONFIG}?v=20261201-jp"><\/script>`);   // 改 config 時換 ?v= 避免吃舊快取
+    // 使用的層級（RNG 碼與載入行顯示的 Config 代號）：2026-12-09 起＝檔名格式 97A_2W（本作尚無 XLSX，依卡片上限 20,000x）；tierOf 同時認舊代號 97A_Bet2（2026-11-26～12-09；更早 92A）
+    const H051_TIER_NAMES = ["97A_2W", "97A_Bet2"];
+    const tierOf = tiers => H051_TIER_NAMES.find(code => tiers?.[code]) || H051_TIER_NAMES[0];
+    let H026_ACTIVE_TIER = H051_TIER_NAMES[0];
+    document.write(`<script src="./${H026_ACTIVE_CONFIG}?v=20261209-tier"><\/script>`);   // 改 config 時換 ?v= 避免吃舊快取
     document.write(`<script>
       (() => {
         const set = window.H051_CONFIG_${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "").toUpperCase()};
+        if (set) H026_ACTIVE_TIER = tierOf(set.tiers);
         if (!set || !set.base || !set.tiers?.[H026_ACTIVE_TIER]) throw new Error("H051 ${H026_ACTIVE_CONFIG} 未載入或缺層級 " + H026_ACTIVE_TIER);
         const { source, ...override } = set.tiers[H026_ACTIVE_TIER];
         window.H026_BOX_DATA = { ...set.base, ...override };   // base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）
@@ -2973,9 +2977,9 @@
       const mode = betMode === Box.mode_featurebuy ? 2 : betMode === Box.mode_extrabet ? 1 : 0;
       const betUnit = toMoney(baseCredit), wager = toMoney(wagerCredit);
       const newbie = state.cardProfile === "newbie";
-      // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF 用底注；卡片關／新手 → A，< unlock_bet → C，其餘 B；只有 B 可中 GRAND／MAJOR
+      // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF 用底注；卡片關／新手 → A，<= unlock_bet（$1）→ C，其餘 B；只有 B 可中 GRAND／MAJOR（2026-12-09）
       const tierAmount = mode === 2 ? betUnit : wager;
-      const series = !CARD_SYSTEM_ENABLED || newbie ? "A" : tierAmount < Number(JP?.unlock_bet ?? 2) ? "C" : "B";
+      const series = !CARD_SYSTEM_ENABLED || newbie ? "A" : Math.round(tierAmount * 100) <= Math.round(Number(JP?.unlock_bet ?? 1) * 100) ? "C" : "B";
       return { jackpot: JP, mode, wager, betUnit, series, unlocked: series === "B", newbie };
     }
     const jpRoundContext = (round) => jpContext(round.bet_mode, roundBaseBet(round), round.coin_in);
@@ -5138,7 +5142,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:46"; window.DEMOGAME_TUNING_CODE = "5VWFXN";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label":"base","competitor":"彩罐熱舞 1000（H026）","expect":"盤面倍數越堆越多，等消到「收集」金框時一次全部收走。","changes":["5×3、20 線，R2～R4 金框符號中獎後原位轉 Wild，中獎消除掉落", "金框帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分（FG 不重置）", "盤面有 2 個以上倍數金框時可能出現「收集」（最多同時 1 個），消到時把整個盤面的倍數收起來", "主遊戲 R3 有機會整輪金框；免費遊戲 R3 必定整輪金框", "3／4／5 個 Scatter 觸發 12／14／16 場免費遊戲", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
 </body>
 
 </html>

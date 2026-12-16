@@ -15,7 +15,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h014-by-game">
     /* 文件層級 box-sizing 基準（與既有 Demogame 相同；共用 CSS 未宣告） */
     *, *::before, *::after { box-sizing: border-box; }
@@ -212,7 +212,7 @@
           </label>
           <label class="debug-rng-field" for="rngInput">
             RNG
-            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2/NB/on/b1/8f3a21b0">
+            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_1W/NB/on/b1/8f3a21b0">
           </label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
@@ -462,7 +462,7 @@
   </script>
   <script>
     // Version 選單：現行版本讀根目錄 Config，其他版本讀 manifest 指定的 Versions/ 路徑（?ver=1.0.0.2）
-    // 一個產線的一個系列一份 config：config_01A.js（產線 01，window.H014_CONFIG_01A，層級 97A_Bet2）＋config_02A.js（產線 02 Reskin，window.H014_CONFIG_02A，層級 92A／94A／96A）
+    // 一個產線的一個系列一份 config：config_01A.js（產線 01，window.H014_CONFIG_01A，層級 97A_1W；2026-12-09 前為 97A_Bet2）＋config_02A.js（產線 02 Reskin，window.H014_CONFIG_02A，層級 92A／94A／96A）
     // Versions/ 封存版（5.0.1.0 以前）只有一份 config_02A.js，內容其實是產線 01 的數學（層級 92A）：載入後當成產線 01 舊名稱相容
     (() => {
       const m = window.H014_VERSION_MANIFEST;
@@ -489,7 +489,7 @@
   }
 
   // ===== Config 載入與檢查（不得靜默使用舊值）=====
-  // 產線 01：config_01A.js（97A_Bet2，只有中 Bet 一份，小／大 Bet 也用它）；產線 02：config_02A.js（92A／94A／96A，平台指定版本；Demo 只用老手卡片 card_system）
+  // 產線 01：config_01A.js（97A_1W＝來源 XLSX 檔名去掉 H0141，只有中 Bet 一份，小／大 Bet 也用它）；產線 02：config_02A.js（92A／94A／96A，平台指定版本；Demo 只用老手卡片 card_system）
   // BASE＝base（自然機率，兩產線相同）；RTPC＝base 疊上 tiers[TIER]（淺層覆蓋，source 不疊入）。選擇存在 localStorage h014DemoConfig（"<產線>|<層級>"），換產線／層級時重新載入
   const SETS = window.H014_ARCHIVE_CONFIG
     ? { "01": window.H014_CONFIG_02A }   // 封存版：舊 config_02A.js（產線 01 數學，舊名稱 92A）
@@ -736,14 +736,14 @@
 
   // ===== OP Jackpot（2026-12-01：共用模板 window.demogameJackpot，外觀＝H032；Demogame規範 §9）=====
   // Demo 彩金只是示意（12/01 使用者）：彩金列＋觸發邏輯，批次模擬不含彩金。參數讀目前層級 config 的 jackpot（JP0100A／B／C 第 28 組，Bet 1＝NB、1.5＝EB；SCR 逐押注 scr_by_bet）；Card off（Base）不開彩金、隱藏彩金列
-  // 檔位：老手 NB／EB 看實際押注，< unlock_bet（$2）用 C（無 GRAND／MAJOR）、≥ $2 用 B；Demo 只用老手卡片（A＝新手不會出現）
+  // 檔位：老手 NB／EB 看實際押注，<= unlock_bet（$1，小 Bet）用 C（無 GRAND／MAJOR）、> $1 用 B（2026-12-09 規範，原 < $2）；Demo 只用老手卡片（A＝新手不會出現）
   // 觸發：R4 停在 C1／C2（scatter_g／scatter_r）或 RESPIN（同 Simulator special_symbol_cnt／SCR 口徑），每局最多判一次
   const JPC = RTPC.jackpot && RTPC.jackpot.enabled ? RTPC.jackpot : null;
   const JP_TRIGGER = new Set([S_SC_G, S_SC_R, S_RESPIN]);
   function jpContext(mode, bet, card) {
     if (!JPC || !card) return null;
     const name = mode === 1 ? "EB" : "NB", wager = bet * costMult(mode);
-    const series = wager < Number(JPC.unlock_bet) ? "C" : "B";
+    const series = wager <= Number(JPC.unlock_bet) ? "C" : "B";
     const jackpot = { ...JPC, scr: { [name]: Number(JPC.scr_by_bet?.[name]?.[String(bet)] || JPC.threshold) } };
     return { jackpot, series, unlocked: series === "B" };
   }
@@ -1158,11 +1158,13 @@
   }
   // ===== 可重現 RNG（共用 demogameRng，Set RNG 的 #rngInput）=====
   // 每局以一組種子在 demogameRng.run() 內算完整局（含卡片 Retry、RESPIN、轉盤）；Log 印「RNG <碼>」。
-  // 選項 opts：b<押注>[.r<卡片區間>][.t<Natural 表>]，例 97A_Bet2/NB/on/b10.r3/8f3a21b0、94A/EB/on/b5/1a2b3c4d、Base/EB/off/b50.tB/0c1d2e3f。
+  // 選項 opts：b<押注>[.r<卡片區間>][.t<Natural 表>]，例 97A_1W/NB/on/b10.r3/8f3a21b0、94A/EB/on/b5/1a2b3c4d、Base/EB/off/b50.tB/0c1d2e3f。
   const MODE_CODE = { 0: "NB", 1: "EB" };
   const MODE_NAME = { 0: "Normal Bet", 1: "Extra Bet" };
-  // RNG 碼／Log 的 Config＝實際 config 代號（97A_Bet2／92A／94A／96A／Base），不用選單文字（選單為 01-A／02-A）
+  // RNG 碼／Log 的 Config＝實際 config 代號（97A_1W／92A／94A／96A／Base），不用選單文字（選單為 01-A／02-A）
   const configLabel = () => (/\|base$/.test($("demogameConfigSelect")?.value || "") ? "Base" : RTPC.config_code);
+  // tierOf：產線 01 只有中 Bet 一層，舊代號（2026-12-09 前 97x_Bet1／Bet2／Bet300）一律視同現行層級 97x_1W
+  const tierOf = (code) => String(code || "").replace(/^97([A-Z])_BET(1|2|300)$/i, (_, s) => `97${s.toUpperCase()}_1W`);
   function parseRngOpts(opts) {
     const out = { bet: null, iv: null, sheet: null };
     for (const tok of String(opts || "").split(".").filter(Boolean)) {
@@ -1189,7 +1191,7 @@
         const codeMode = Number(Object.keys(MODE_CODE).find((k) => MODE_CODE[k] === code.mode));
         if (!Number.isInteger(codeMode) || !PACK[codeMode]) throw new Error(`RNG 模式 ${code.mode} 本作不支援（只有 NB／EB）`);
         if (opts.bet == null || !PACK[codeMode][opts.bet]) throw new Error(`RNG 押注 b${opts.bet ?? "?"} 不存在`);
-        if (code.config !== configLabel()) liveLog(`RNG Config ${code.config} ≠ ${configLabel()}`, "error");
+        if (tierOf(code.config) !== tierOf(configLabel())) liveLog(`RNG Config ${code.config} ≠ ${configLabel()}`, "error");
         if (opts.bet !== bet) { state.betIndex = BET_LEVELS.indexOf(opts.bet); changeBetOrMode(); bet = opts.bet; }
         mode = codeMode; cardActive = code.card;
         if (opts.iv != null) {
@@ -1397,7 +1399,7 @@
     if (MANIFEST && $("versionSelect").value === MANIFEST.current) params.delete("ver"); else params.set("ver", $("versionSelect").value);
     location.search = params.toString();
   });
-  // Config 選單同時列產線 01 與 02（option 帶 data-line）：01-A-Base／01-A（97A_Bet2）、02-A-Base／02-A（96A，同 config 多 RTP 版只列最高版）；NB／EB 兩本 XLSX 綁成同一層級，押注由下方押注按鈕切換
+  // Config 選單同時列產線 01 與 02（option 帶 data-line）：01-A-Base／01-A（97A_1W）、02-A-Base／02-A（96A，同 config 多 RTP 版只列最高版）；NB／EB 兩本 XLSX 綁成同一層級，押注由下方押注按鈕切換
   // 卡片系統開關由 Config 決定：Base＝自然機率（卡片關）、其餘＝卡片開（Demo 只用老手卡片）。換產線或層級時存 localStorage 後重新載入（PACK 於載入時建立）
   {
     const opts = [];
@@ -1489,7 +1491,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 11:22"; window.DEMOGAME_TUNING_CODE = "F5WK71";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG 最大倍數；本作無 FG）</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "TaDa Gaming Money Coming", "expect": " R4 停在倍數或轉盤，把前三輪的數字分一口氣放大。", "changes": ["3 輪數字轉輪由左至右組成的數字即為贏分，右側特色轉輪不需連線", "特色轉輪停在 2X／5X／10X 把數字贏分乘上倍數，停在 RESPIN 前三輪免費重轉", "特色轉輪停在紅／綠 BONUS 進幸運轉盤，必定獲獎", "押注越高解鎖越多特色（10、00 數字與紅轉盤），最大贏分也越高", "Extra Bet 為 1.5 倍押注，特色轉輪每把都有特色", "OP Jackpot 由特色轉輪上的 RESPIN 或紅／綠 BONUS 觸發"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
   <script>
     // 共用模組載入後，依 Card System 開關狀態同步 Natural Table 欄位
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: document.getElementById("cardSystemInput")?.checked } }));

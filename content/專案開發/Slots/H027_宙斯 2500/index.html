@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slot Demo Game</title>
+  <title>Zeus 2500 — Demo Game</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ctext%20x%3D%2732%27%20y%3D%2754%27%20font-size%3D%2756%27%20text-anchor%3D%27middle%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">   <!-- 分頁圖示（依遊戲主題） -->
 <style id="h027-by-game">
     body.h027,
@@ -237,7 +237,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator h027">
@@ -339,7 +339,7 @@
               <option value="">Auto</option>
             </select>
           </label>
-          <label class="debug-rng-field" for="rngInput">RNG<input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2/NB/on/-/8f3a21b0"></label>
+          <label class="debug-rng-field" for="rngInput">RNG<input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_2W/NB/on/-/8f3a21b0"></label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
       </div>
@@ -378,6 +378,7 @@
             <li>config 同步（數學模型規範 §2.2）：config_01A／01B 的 Bet1、Bet300 層級拿掉 <code>card_system.newbie</code>、<code>fg_entry_cycle_target.newbie</code>、<code>rtp_target.newbie</code>、<code>multiplier_cap.newbie</code> 與彩金 SCR 的 NB_Newbie／EB_Newbie（原本都與 Bet2 相同）；Bet2 的 newbie 拿掉 <code>buy_feature</code>（與 Bet2 老手 BF 相同）。simulator.py 新手不分押注讀同系列 Bet2 的 newbie 卡組與新手 SCR，新手購買 BF 照該押注層級老手 BF；大 Bet 新手 BF 因此由舊的 1000x 卡組（7.4.1.0 漏改）改為大 Bet 老手 BF（3000x），與工作簿 Weight_BF 一致。產線 02 不變、Demo 無新手、版本號不變。（12/02）</li>
             <li>Overview 押注表補 <code>Total RTP</code> 欄（數學模型規範 Overview 表，使用者 12/02）：產線 01 A／B × Bet1／Bet2／Bet300 六份 Source 與 PARsheet R 改為 Coin in｜Price(x)｜Total RTP｜Bet Type；Total RTP＝模型理論 RTP（Pay Back 該模式 BG＋FG，有效均倍，NB／EB 94%／92%、BF 92.5%，全部等於目標），經老手 Card-On 正式驗證在 ±1.96σ 內才填（Bet1／Bet2 取 7.4.0.0 報表，B 小 Bet EB 取複驗 +0.77σ；Bet300 取 7.4.1.0 報表）；A 大 Bet EB +2.55σ 未通過，標「待驗證」，含天花板的 6 組重跑通過後再填。Pay Back 與 Total RTP 改顯示 0.0000%。只動 Overview 版面，權重不變、版本號不變。（12/02）</li>
             <li>含天花板 6 組 Card-On 重跑（7.4.1.0 大 Bet，A／B × NB、EB 10⁸、BF 10⁷，新種子 20261202；σ = 標準差 ÷ 模式成本 ÷ √n）：A NB 91.99%（−0.06σ）、EB 92.07%（+0.97σ）、BF 92.51%（+0.15σ）；B NB 91.89%（−1.32σ）、EB 92.02%（+0.24σ）、BF 92.51%（+0.29σ），6／6 在 1.96σ 內。最大倍數 A NB 2947x、EB 2979x、BF 3002x，B NB／EB 3000x、BF 3002x；老手重抽超上限 A NB 2,042／EB 3,911、B NB 1,395／EB 1,856、BF 0；天花板重骰 A EB FG 1 次、B NB BG 2 次、B EB BG 1 次，其餘 0。A 大 Bet EB 通過，<code>H027197A_Bet300</code> 與 <code>H027197AR_Bet300</code> Overview 的「待驗證」改填 Total RTP 92.0000%。報表 <code>Record/*_07040100_261203*</code>（6 份）取代 12/01 的 6 份。（12/03）</li>
+            <li>規範重構（使用者 12/09）：config_01A／01B 層級代號改成來源 XLSX 檔名去掉 <code>H0271</code> 前綴——<code>97A_Bet1</code> → <code>97A_2W_NP</code>、<code>97A_Bet2</code> → <code>97A_2W</code>、<code>97A_Bet300</code> → <code>97A_3K</code>（B 版同理）；彩金 <code>unlock_bet</code> 2 → 1（小 Bet <code>&lt;= $1</code> 用 JP0100C、無 Link，<code>&gt; $1</code> 用 JP0100B）。simulator.py 與 Demo 同步，Demo 同時認新舊代號。game_id、Record 檔名、權重與 RTP 不變，版本號不變、不重新驗證；產線 02 不動。（12/09）</li>
           </ol>
         </article>
         <article class="change-log-entry">
@@ -808,8 +809,8 @@
     const H027_CONFIG_FILES = Object.fromEntries(Object.entries(H027_VERSION_ENTRY.configs || {})
       .filter(([key]) => /^\d+[A-Z]$/i.test(key))
       .map(([key, value]) => [String(key).toUpperCase(), String(value).replace(/^\.\.\//, "")]));
-    // 2026-11-20 使用者：Config 選單只選系列（A／B）；小／中／大 Bet（97x_Bet1／97x_Bet2／97x_Bet300；2026-11-26 以前 94x／92x／92x_Bet100）依押注＋模式自動切換（同 H032）。
-    // ?config= 與 localStorage 的舊值（92A、94B、92A_BET100、config_94B.js、config_01A.js、base:92A…）一律對應到系列字母；開頁先用中 Bet（97x_Bet2；封存版 92x）。
+    // 2026-11-20 使用者：Config 選單只選系列（A／B）；小／中／大 Bet（97x_2W_NP／97x_2W／97x_3K；2026-12-09 前 97x_Bet1／_Bet2／_Bet300，2026-11-26 以前 94x／92x／92x_Bet100）依押注＋模式自動切換（同 H032）。
+    // ?config= 與 localStorage 的舊值（92A、94B、92A_BET100、config_94B.js、config_01A.js、base:92A…）一律對應到系列字母；開頁先用中 Bet（97x_2W；封存版 97x_Bet2／92x）。
     const H027_SERIES_OF = (code) => (String(code).toUpperCase().replace(/^(BASE:|CONFIG_)/, "").match(/^\d+([A-Z])/) || ["", ""])[1];
     const H027_SERIES_LIST = [...new Set(Object.keys(H027_CONFIG_FILES).map(H027_SERIES_OF).filter(Boolean))].sort();
     let H027_ASKED = H027_QUERY.get("config");
@@ -837,11 +838,11 @@
         message.className = "message-bar error";
       }
     };
-    if (H027_ACTIVE_CONFIG) document.write(`<script src="./${H027_ACTIVE_CONFIG}?v=${H027_CONFIG_VERSION}&c=20261202-nb" onerror="h027ConfigLoadFailed()"><\/script>`);
+    if (H027_ACTIVE_CONFIG) document.write(`<script src="./${H027_ACTIVE_CONFIG}?v=${H027_CONFIG_VERSION}&c=20261209-tier" onerror="h027ConfigLoadFailed()"><\/script>`);
   </script>
   <script>
 // 一個市場一份 config：base 疊上 tiers[層級]（淺層覆蓋、source 不疊入），每個層級展開成一份完整 Box（代號大寫，例 97A_BET300）。
-// data＝開頁層級（中 Bet 97x_Bet2）；其他層級的卡片由 applyRtpCode 依押注＋模式切換。
+// data＝開頁層級（中 Bet 97x_2W）；其他層級的卡片由 applyRtpCode 依押注＋模式切換。
 const H027_CONFIG_SET = window[H027_CONFIG_GLOBAL];
 if (!H027_CONFIG_SET || typeof H027_CONFIG_SET.base !== "object" || typeof H027_CONFIG_SET.tiers !== "object") {
   window.h027ConfigLoadFailed();
@@ -851,8 +852,18 @@ const H027_TIER_SET = Object.fromEntries(Object.entries(H027_CONFIG_SET.tiers).m
   const { source, ...override } = values;
   return [tier.toUpperCase(), { ...H027_CONFIG_SET.base, ...override }];
 }));
-const H027_SERIES_CODES = Object.keys(H027_TIER_SET);   // 本系列全部層級（97A_BET1、97A_BET2、97A_BET300；Versions 封存版為 94A、92A、92A_BET100）
-const H027_MID_CODE = [`97${H027_SERIES}_BET2`, `92${H027_SERIES}`].find((code) => H027_SERIES_CODES.includes(code));   // 中 Bet：新名優先、舊名相容
+const H027_SERIES_CODES = Object.keys(H027_TIER_SET);   // 本系列全部層級（97A_2W_NP、97A_2W、97A_3K；Versions 封存版為 97A_BET1／_BET2／_BET300 或 94A、92A、92A_BET100）
+// 層級代號 → small／mid／big：2026-12-09 起代號＝來源 XLSX 檔名去掉 H0271 前綴（97A_2W_NP＝小、97A_2W＝中、97A_3K＝大；上限倍數依版本而定，中 Bet 以 config default_tier 為準），
+// 舊代號 97A_Bet1／_Bet2／_Bet300（2026-11-26～12-08）與 94A／92A／92A_Bet100（更早）照舊相容（同 H032 tierOf）。
+const H027_DEFAULT_TIER = String(H027_CONFIG_SET.default_tier || "").toUpperCase();
+const H027_TIER_OF = (code) => {
+  const c = String(code).toUpperCase();
+  if (/_NP$|_BET1$|^94[A-Z]$/.test(c)) return "small";
+  if (/_BET2$|^92[A-Z]$/.test(c) || c === H027_DEFAULT_TIER) return "mid";
+  return "big";
+};
+window.H027_TIER_OF = H027_TIER_OF;
+const H027_MID_CODE = H027_SERIES_CODES.find((code) => H027_TIER_OF(code) === "mid");   // 中 Bet（開頁層級）
 const H027_CONFIG_CODE = H027_MID_CODE || H027_SERIES_CODES[0] || "";
 window.H027_CONFIG_CODE = H027_CONFIG_CODE;
 const data = H027_TIER_SET[H027_CONFIG_CODE];
@@ -2042,7 +2053,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   }
 
   // ===== RTP Config 依押注自動分層（同 H032 rtpTier／applyRtpTier）=====
-  // NB／EB 看實際押注（EB＝底注×倍數）、BF 看底注；$1 以下 → 97x_Bet1；底注 > $300 → 97x_Bet300；其餘 → 97x_Bet2（2026-11-26 新分級）。
+  // NB／EB 看實際押注（EB＝底注×倍數）、BF 看底注；$1 以下 → 小 Bet（97x_2W_NP）；底注 > $300 → 大 Bet（97x_3K）；其餘 → 中 Bet（97x_2W）（2026-11-26 新分級；2026-12-09 代號改檔名寫法）。
   // 門檻讀 config 的 bet_tier_thresholds；Versions 封存版仍是 94x／92x／92x_Bet100＋未滿 $2／超過 $100，照舊名稱相容。
   // 註：simulator.py 的大 Bet 看 bet_tier_amount（EB 為實際押注），與此不同；Demo 照使用者規則看底注。
   // 同一份 config（config_01A.js）已含本系列全部層級，開頁時就展開在 H027_TIER_SET，不用再另外載入各層。
@@ -2057,9 +2068,9 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     const medium = Number(th.medium_bet_lte ?? 300);
     const amount = mode === MODE_BUY ? bet : bet * (mode === MODE_EXTRA ? Number(Box.extrabet) : Number(Box.normalbet));
     const isSmall = th.small_bet_lte != null ? amount <= Number(th.small_bet_lte) : amount < Number(th.small_bet_lt ?? 2);
-    const pick = (...codes) => codes.find((code) => Boolean(RTP_PATHS[code]));   // 新名優先、舊名相容
-    const small = pick(`97${series}_BET1`, `94${series}`);
-    const big = pick(`97${series}_BET300`, `92${series}_BET100`);
+    const pick = (tier) => Object.keys(RTP_PATHS).find((code) => H027_SERIES_OF(code) === series && H027_TIER_OF(code) === tier);   // 新舊代號都認
+    const small = pick("small");
+    const big = pick("big");
     if (isSmall && small) return small;
     if (bet > medium && big) return big;
     return H027_MID_CODE || H027_CONFIG_CODE;
@@ -2073,9 +2084,9 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     activeRtpCode = used;
     if (announce) appendLog(`Config 自動切換：${rtpLabel(used)}（押注 ${money(betMoney())}）`, "info");
   }
-  // 重播：RNG 碼帶的 Config（97A_Bet1、97A_Bet300；舊碼 94A、92A_Bet100…）在本系列有檔就照用
+  // 重播：RNG 碼帶的 Config（97A_2W_NP、97A_3K；舊碼 97A_Bet1、94A、92A_Bet100…）在本系列有檔就照用
   function replayRtpCode(config) {
-    const found = String(config || "").match(/97[A-Z]_BET\d+|9[24][A-Z](?:_BET100)?/i);
+    const found = String(config || "").match(/97[A-Z]_\d+[KW](?:_NP)?|97[A-Z]_BET\d+|9[24][A-Z](?:_BET100)?/i);
     return found ? Object.keys(RTP_PATHS).find((code) => code.toUpperCase() === found[0].toUpperCase()) || "" : "";
   }
 
@@ -2267,10 +2278,16 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   window.demogameSimulationBetDefault = () => BET_OPTIONS[state.betIndex];
   // ===== OP Jackpot（2026-12-01 使用者：所有遊戲接共用模板 window.demogameJackpot，外觀＝H032；觸發符號 C1）=====
   // 參數讀目前層級 config 的 jackpot（Source 工作簿 OP Jackpot 頁 SCR＋JP0100 第 28 組，押注鍵 NB 1／EB 2／BF 100）；金額單位＝元
-  // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF 用底注；< unlock_bet → C（無 GRAND／MAJOR），≥ → B；卡片系統關 → A（本作 Demo 無新手選單）
+  // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF 用底注；<= unlock_bet（$1）→ C（無 GRAND／MAJOR），> → B；卡片系統關 → A（本作 Demo 無新手選單）
   const jpCfg = () => (H027_TIER_SET[activeRtpCode] || data).jackpot || null;
   const jpTierAmount = (mode = state.selectedMode) => mode === MODE_BUY ? betMoney() : betMoney() * (mode === MODE_EXTRA ? Number(Box.extrabet) : Number(Box.normalbet));
-  const jpSeries = (mode = state.selectedMode) => !cardSystemActive() ? "A" : (jpTierAmount(mode) < Number(jpCfg()?.unlock_bet ?? 2) ? "C" : "B");
+  // 2026-12-09：unlock_bet 改 1，小 Bet（<= $1）→ C、> $1 → B（與層級／Link 同一組邊界）；封存版 unlock_bet 2 仍照舊 < $2 → C
+  const jpSeries = (mode = state.selectedMode) => {
+    if (!cardSystemActive()) return "A";
+    const unlock = Number(jpCfg()?.unlock_bet ?? 1);
+    const amount = jpTierAmount(mode);
+    return (unlock >= 2 ? amount < unlock : amount <= unlock + 1e-9) ? "C" : "B";
+  };
   const jpUnlocked = (mode = state.selectedMode) => jpSeries(mode) === "B";
   let jpViewKey = "";
   function jpView() {   // 彩金列跟著押注模式、底注、卡片開關即時更新（BF 局中顯示 BF 的 MINOR／MINI）
@@ -2298,7 +2315,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     const simBetIndex = BET_OPTIONS.indexOf(Number(bet));
     if (mode !== undefined) state.selectedMode = mode;
     if (simBetIndex >= 0) state.betIndex = simBetIndex;
-    applyRtpCode(rtpCodeFor());   // 模擬也依該局押注＋模式套用 97x_Bet1／97x_Bet2／97x_Bet300
+    applyRtpCode(rtpCodeFor());   // 模擬也依該局押注＋模式套用 97x_2W_NP／97x_2W／97x_3K
     try {
       const result = generateRound(false, null);
       const totalCredits = result.base.finalPay + Number(result.session?.winCredits || 0);
@@ -2707,7 +2724,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   <script>window.DEMOGAME_DEV_HERO = { img: "Zeus_Idle.webp", x0: -320, x1: 320, y0: 130, y1: 690, yBottom: 292, yTop: 660, width: 571, anims: { show: ["Zeus_Show.webp", 1167], win: ["Zeus_Win.webp", 667] } };   // Dev 模式的宙斯（dev 骨架動畫逐格算成的動畫圖：待機、舉手放雷電、握拳）
     window.DEMOGAME_DEV_FEATURE = { idle: ["GameIdle_MSG1", "GameIdle_MSG2"], idleFg: ["GameIdle_MSG1_FG", "GameIdle_MSG2_FG", "GameIdle_MSG3_FG"], heroWin: true };   // 買特色確認、進 FG 轉場、FG 結算、FG 自動接續（兩種模式都有）；Dev 模式另有緞帶待機圖、FG 下半部、宙斯動作（同 dev）</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "Pragmatic Play Gates of Olympus 1000", "expect": "倍數球落下並在連消中升級，免費遊戲倍數越疊越高。", "changes": ["6×5 盤面，同一符號在任意位置出現 8 個以上即得分，中獎消除掉落", "倍數球 x2～x2500，連消結束後盤面倍數相加乘上該轉得分", "C3 超級倍數球每次中獎消除升一級，最高 2500X", "4 個以上 C1 觸發 15 場免費遊戲，倍數整場累積，FG 中 3 個以上 C1 加 5 場", "提供 Extra Bet（2 倍）與 Buy Feature（100 倍）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
   <script>window.h027BindCommonControls();</script>
 </body>
 

@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
-<link rel="stylesheet" href="assets/style.css?v=20261209s">
+<link rel="stylesheet" href="assets/style.css?v=20261210e">
 <title>Omniplay</title>
 </head>
 <body>
@@ -121,8 +121,8 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="assets/catalog.js?v=20261209v"></script>
-<script src="assets/app.js?v=20261209x"></script>
+<script src="assets/catalog.js?v=20261210b"></script>
+<script src="assets/app.js?v=20261216a"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -262,12 +262,14 @@
     var e = Omni.esc, hero = list[0], rest = list.slice(1);
     var shown = q ? rest : rest.slice(0, 5), extra = rest.length - shown.length;
     var heroHtml = '<a class="feat-hero" href="' + e(hero.url) + '">' +
-      '<span class="fh-lab">' + (hero.pinned ? "置頂" : "最新") + ((hero.tag || hero.game) ? "・" + e(shortTag(hero.tag || hero.game)) : "") + '</span>' +
+      // 2026-12-10 使用者：置頂的不顯示「置頂」字樣，只顯示分類
+      (function () { var t = (hero.tag || hero.game) ? e(shortTag(hero.tag || hero.game)) : "", lab = hero.pinned ? t : "最新" + (t ? "・" + t : "");
+        return lab ? '<span class="fh-lab">' + lab + '</span>' : ''; })() +
       '<b>' + e(hero.title) + '</b>' + (hero.desc ? '<p>' + e(hero.desc) + '</p>' : '') +
       (hero.date ? '<span class="fh-date">更新 ' + e(hero.date) + '</span>' : '') + '</a>';
     var rows = shown.map(function (it) {
       return '<a class="feat-row" href="' + e(it.url) + '"' + (it.desc ? ' title="' + e(it.desc) + '"' : '') + '>' +
-        ((it.tag || it.game) ? '<span class="fr-tag">' + e(shortTag(it.tag || it.game)) + '</span>' : '') + '<b>' + e(it.title) + '</b><small>' + e(mmdd(it.date)) + '</small></a>';
+        ((it.tag || it.game) ? '<span class="fr-tag" data-tag="' + e(it.tag || it.game) + '">' + e(shortTag(it.tag || it.game)) + '</span>' : '') + '<b>' + e(it.title) + '</b><small>' + e(mmdd(it.date)) + '</small></a>';
     }).join("");   // 2026-12-07 使用者：不放「還有 N 份 →」，看全部走區塊右上的「完整頁 →」
     body.innerHTML = '<div class="feat tone-' + tone + (rest.length ? '' : ' solo') + '">' + heroHtml +
       (rest.length ? '<div class="feat-list">' + rows + '</div>' : '<div class="feat-empty"></div>') + '</div>';   // 2026-12-07 使用者：資料太少時右邊用不明顯的框補位

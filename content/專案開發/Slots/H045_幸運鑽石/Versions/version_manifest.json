@@ -183,12 +183,12 @@
       },
       "configs": {
         "base": "config_01A.js",
-        "97A_Bet2": "config_01A.js",
-        "97A_Bet1": "config_01A.js",
-        "97A_Bet300": "config_01A.js",
-        "97B_Bet2": "config_01B.js",
-        "97B_Bet1": "config_01B.js",
-        "97B_Bet300": "config_01B.js",
+        "97A_2W": "config_01A.js",
+        "97A_2W_NP": "config_01A.js",
+        "97A_3K": "config_01A.js",
+        "97B_2W": "config_01B.js",
+        "97B_2W_NP": "config_01B.js",
+        "97B_3K": "config_01B.js",
         "120A_Demo": "config_01A_demo.js"
       },
       "changes": [
@@ -232,22 +232,22 @@
       "base_config": "config_01A.js",
       "sources": {
         "base": "Source/H0451.xlsx",
-        "97A_Bet1": "Source/H045197A_20000X_NP.xlsx",
-        "97A_Bet2": "Source/H045197A_20000X.xlsx",
-        "97A_Bet300": "Source/H045197A_3000X.xlsx",
-        "97B_Bet1": "Source/H045197B_20000X_NP.xlsx",
-        "97B_Bet2": "Source/H045197B_20000X.xlsx",
-        "97B_Bet300": "Source/H045197B_3000X.xlsx",
+        "97A_2W_NP": "Source/H045197A_2W_NP.xlsx",
+        "97A_2W": "Source/H045197A_2W.xlsx",
+        "97A_3K": "Source/H045197A_3K.xlsx",
+        "97B_2W_NP": "Source/H045197B_2W_NP.xlsx",
+        "97B_2W": "Source/H045197B_2W.xlsx",
+        "97B_3K": "Source/H045197B_3K.xlsx",
         "120A_Demo": "Source/H0451120_Demo.xlsx"
       },
       "configs": {
         "base": "config_01A.js",
-        "97A_Bet2": "config_01A.js",
-        "97A_Bet1": "config_01A.js",
-        "97A_Bet300": "config_01A.js",
-        "97B_Bet2": "config_01B.js",
-        "97B_Bet1": "config_01B.js",
-        "97B_Bet300": "config_01B.js",
+        "97A_2W": "config_01A.js",
+        "97A_2W_NP": "config_01A.js",
+        "97A_3K": "config_01A.js",
+        "97B_2W": "config_01B.js",
+        "97B_2W_NP": "config_01B.js",
+        "97B_3K": "config_01B.js",
         "120A_Demo": "config_01A_demo.js"
       },
       "changes": [

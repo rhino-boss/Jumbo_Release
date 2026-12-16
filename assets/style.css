@@ -345,6 +345,7 @@ nav .current { color: #fff; font-weight: 600; font-size: .85rem; }
 .badge {
   padding: 2px 8px; font-size: .66rem; font-weight: 800;
   letter-spacing: .3px; border-radius: 99px;
+  white-space: nowrap; flex-shrink: 0;   /* 2026-12-10 使用者：分類標籤不換行 */
 }
 .badge.demo { color: #2f5f9e; background: #e8f0fb; }
 .badge.idea { color: #6d4fa3; background: #f1ebfa; }
@@ -624,3 +625,10 @@ footer {
 /* 滑鼠拖曳中（app.js）：不選字、不吸附 */
 .rail.dragging, .spec-cols.dragging, .lgroups.dragging { cursor: grabbing; user-select: none; scroll-snap-type: none; }
 .rail.dragging *, .spec-cols.dragging *, .lgroups.dragging * { pointer-events: none; }
+
+/* 完整頁報告列的第二標籤：配色同首頁報告分頁（.feat.tone-*）（2026-12-10 使用者） */
+.row .r-tag.tone-rose  { color: #a8566e; background: #f7ecef; border-color: #f0dce2; }
+.row .r-tag.tone-blue  { color: #2f5470; background: #eaf1f6; border-color: #d6e3ec; }
+.row .r-tag.tone-beige { color: #8a6630; background: #f6efe3; border-color: #ecdfc8; }
+/* 設計討論的「正式」標籤：綠色（2026-12-10 使用者） */
+.row .r-tag[data-tag="正式"], .feat-row .fr-tag[data-tag="正式"] { color: #1e7f4f; background: #e8f4ee; border-color: #cfe6da; }

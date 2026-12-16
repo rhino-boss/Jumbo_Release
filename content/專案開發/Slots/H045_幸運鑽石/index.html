@@ -2082,7 +2082,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -2208,7 +2208,7 @@
           </label>
           <label class="debug-rng-field" for="rngInput">
             RNG
-            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_Bet2-Oldhand/NB/on/-/8f3a21b0">
+            <input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="97A_2W-Oldhand/NB/on/-/8f3a21b0">
           </label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
@@ -2648,13 +2648,18 @@
       try { localStorage.removeItem("h045RuleMode"); } catch (_) {}
       window.H045_RULE_MODE = "mul";
       window.H045_BASE_DIR = "./";
-      document.write(`<script src="${window.H045_BASE_DIR}Versions/version_manifest.js?v=20261202-7030"><\/script>`);
+      document.write(`<script src="${window.H045_BASE_DIR}Versions/version_manifest.js?v=20261209-7030"><\/script>`);
     })();
   </script>
   <script>
-    // 2026-11-26：系列 s 的 [小, 中, 大] 層級代號；codes 有新名（97x_Bet1／97x_Bet2／97x_Bet300）用新名，否則用舊名（94x／92x／92x_Bet100，Versions 封存版）
-    window.H045_TIER_TRIPLE = (s, codes) => (codes || []).includes(`97${s}_Bet2`)
-      ? [`97${s}_Bet1`, `97${s}_Bet2`, `97${s}_Bet300`] : [`94${s}`, `92${s}`, `92${s}_Bet100`];
+    // 系列 s 的 [小, 中, 大] 層級代號（tierOf 同時認新舊代號）：2026-12-09 起＝檔名去 H0451 前綴（97x_2W_NP／97x_2W／97x_3K）；
+    // Versions 封存版：2026-11-26～12-09 為 97x_Bet1／97x_Bet2／97x_Bet300，更早為 94x／92x／92x_Bet100
+    window.H045_TIER_TRIPLE = (s, codes) => {
+      const has = c => (codes || []).includes(c);
+      if (has(`97${s}_2W`)) return [`97${s}_2W_NP`, `97${s}_2W`, `97${s}_3K`];
+      if (has(`97${s}_Bet2`)) return [`97${s}_Bet1`, `97${s}_Bet2`, `97${s}_Bet300`];
+      return [`94${s}`, `92${s}`, `92${s}_Bet100`];
+    };
     (() => {
       const manifest = window.H045_VERSION_MANIFEST;
       if (!manifest) throw new Error("H045 version manifest was not loaded.");
@@ -2667,7 +2672,7 @@
       window.H045_VERSION_ENTRY = entry;
       // 目前版本讀根目錄；舊版本讀 Versions/<版本>/ 的封存 config（2026-10-13：選舊版本時不再讀到目前版本的 config）
       const folder = window.H045_BASE_DIR + (entry.version === manifest.current ? "" : `Versions/${entry.version}/`);
-      const stamp = `${encodeURIComponent(entry.version)}-20261202-bg950`;   // 權重或 config 更新時改尾碼避免快取
+      const stamp = `${encodeURIComponent(entry.version)}-20261209-tier`;   // 權重或 config 更新時改尾碼避免快取
       // RTP／Variant config（卡片權重）：manifest entry.configs 列出的非 base 項目，由 query / localStorage 選擇
       const available = Object.keys(entry.configs || {}).filter(code => code !== "base");
       // 2026-10-22：有 94A／92A／92A_Bet100 三套時預設 AUTO＝依押注自動選（模擬程式規範 §1.2.3：小 Bet 94A、中 Bet 92A、大 Bet 92A_Bet100；新手共用 92A）
@@ -2681,7 +2686,7 @@
       const seriesOfCode = code => {
         if (code === "AUTO" || code === "A") return "A";
         if (code === "AUTO_B" || code === "B") return "B";
-        const m = code.match(/^97([A-Z])_Bet\d+$/i) || code.match(/^(?:92|94)([A-Z])(?:_Bet100)?$/i);   // 新名 97A_Bet2、舊名 92A／92A_Bet100
+        const m = code.match(/^97([A-Z])_(?:\d+[KW](?:_NP)?|Bet\d+)$/i) || code.match(/^(?:92|94)([A-Z])(?:_Bet100)?$/i);   // 新名 97A_2W／97A_2W_NP／97A_3K、舊名 97A_Bet2、92A／92A_Bet100
         return m ? m[1].toUpperCase() : "";
       };
       const wantedSeries = seriesOfCode(wanted);
@@ -2733,7 +2738,7 @@
           window.H045_RTP_BY_CODE = byCode;   // AUTO：依押注切換（applyTierConfig）
           window.H045_BOX_SET = { small: byCode[smallCode], mid: byCode[midCode], big: byCode[bigCode] };
         }
-        const rtp = byCode[tierCodes[tierCodes.length - 1]];   // 起始層級：AUTO 為中 Bet（97A_Bet2／97B_Bet2），其他為所選層級
+        const rtp = byCode[tierCodes[tierCodes.length - 1]];   // 起始層級：AUTO 為中 Bet（97A_2W／97B_2W），其他為所選層級
         window.H045_CONFIG_RTP = rtp;
         base.card_system = rtp.card_system;
         base.rtp_label = rtp.rtp_label || rtp.config_code;
@@ -2801,7 +2806,7 @@
     return caps.length ? Math.max(...caps) : Infinity;
   }
   let MAX_WIN = Infinity;
-  // AUTO：依押注層級切換卡片（NB／EB 用實際押注、BF 用基礎押注判；small <= $1 < medium <= $300 < big，2026-11-26 新分級）；新手各版共用中 Bet（97x_Bet2）
+  // AUTO：依押注層級切換卡片（NB／EB 用實際押注、BF 用基礎押注判；small <= $1 < medium <= $300 < big，2026-11-26 新分級）；新手各版共用中 Bet（97x_2W）
   // 小 Bet（<= $1）看實際押注（EB × 2）；大 Bet（> $300）看基礎押注（對齊 SPS isHighBet()，2026-10-27）；BF 皆看基礎押注
   function tierConfigCode(mode) {
     const base = BET_LEVELS[state.betIndex];
@@ -2962,7 +2967,7 @@
   let rngNext = Math.random;
   const rand = () => rngNext();
   let replay = null;   // 重跑時暫時覆寫 Card System、Profile、腳本與 Card Range
-  // RNG 碼的 Config 欄＝實際套用的 config 代號（AUTO 時為 97A_Bet1／97A_Bet2／97A_Bet300…，卡片關為 Base），不用選單文字（2026-11-20）
+  // RNG 碼的 Config 欄＝實際套用的 config 代號（AUTO 時為 97A_2W_NP／97A_2W／97A_3K…，卡片關為 Base），不用選單文字（2026-11-20）
   // 重跑時 play() 以此欄第一段強制套用該 config，所以不同押注貼回也是同一份卡片
   function configLabel() {
     if (!cardSystemActive()) return "Base";
@@ -3457,7 +3462,7 @@
     const buy = mode === 2, cost = buy ? Number(BUY.cost_multiplier) : mode === 1 ? Number(EB.cost_multiplier) : 1;
     const level = BET_LEVELS[state.betIndex], tierAmount = buy ? level : level * cost;   // 解鎖判定：BF 用底注、NB／EB 用實際押注（數學模型規範 §1.7.1）
     const newbie = cardSystemActive() && cardProfile() === "newbie";
-    const series = !cardSystemActive() || newbie ? "A" : tierAmount < Number(J.unlock_bet || 2) ? "C" : "B";
+    const series = !cardSystemActive() || newbie ? "A" : Math.round(tierAmount * 100) <= Math.round(Number(J.unlock_bet ?? 1) * 100) ? "C" : "B";   // 小 Bet（<= unlock_bet＝$1）用 C 檔、無 Link（2026-12-09）
     return { J, series, unlocked: series === "B", newbie, wager: level * cost, betUnit: level };
   }
   function jpAccrue(mode) {
@@ -4321,7 +4326,7 @@
     versionSelect.value = entry?.version || "";
     // 只列實際存在的 Config：base（卡片關）＋ manifest entry.configs 的 RTP／Variant（Demogame規範 §1：<Config>-<Profile>）
     configSelect.innerHTML = "";
-    // 2026-11-20 使用者：有完整三檔的系列只列 A／B（AUTO／AUTO_B，依押注自動切 Bet1／Bet2／Bet300；封存版 94／92／92_Bet100），三檔本身不再單列；其他（120A_Demo）放最後
+    // 2026-11-20 使用者：有完整三檔的系列只列 A／B（AUTO／AUTO_B，依押注自動切 2W_NP／2W／3K；封存版 Bet1／Bet2／Bet300、94／92／92_Bet100），三檔本身不再單列；其他（120A_Demo）放最後
     let rtpCodes = Object.keys(entry?.configs || {}).filter(code => code !== "base");
     const triple = s => window.H045_TIER_TRIPLE(s, rtpCodes);
     const series = ["A", "B"].filter(s => triple(s).every(code => rtpCodes.includes(code)));
@@ -4377,7 +4382,7 @@
   <script>window.DEMOGAME_LAST_CODE = "2026-12-02 12:01";   // 程式最後調整（index／Simulator／共用程式）
   window.DEMOGAME_LAST_UPDATE = "2026-12-02 14:32";   // 任何東西最後調整（數學、程式、文件）</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Super Ace", "expect": "連消推高倍數階梯，金框翻出帶倍數的 Wild 接連得分。", "changes": ["5×4 盤面、1,024 Ways，中獎消除後原地補牌", "連消倍數：主遊戲 x1→x2→x3→x5→x10，免費遊戲 x2→x4→x6→x10→x20", "R2～R4 金框符號中獎轉 Wild 或大鬼（再複製 2～4 顆 Wild），Wild 可帶 x2／x3／x5 倍數", "3 個以上 C1 觸發 10 場免費遊戲，FG 中 3 個以上 C1 加 5 場，免費遊戲也會出大鬼", "Extra Bet 為 2 倍押注（FG 出現率 5 倍）；Buy Feature 為 50 倍押注"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
 </body>
 
 </html>

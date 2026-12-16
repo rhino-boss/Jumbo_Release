@@ -51,18 +51,33 @@ window.Omni = (function () {
 
   /* ── 私人版（工作區/專案開發/文件總覽，2026-12-09 使用者）──
      assets/private_docs.js（tools/sync_docs.py 產生）只在私人版有；Jumbo_release 同步時不複製、script 行也拿掉。
-     有它時：顯示開發規範區、報告多「機制研究」分頁，兩者都連 文件總覽/docs/ 的副本；
+     有它時：顯示開發規範區、報告多「設計討論」分頁，兩者都連 文件總覽/docs/ 的副本；
      catalog.js 的 content/… 相對網址（公開站路徑）改連公開站。 */
   var PRIV = window.PRIVATE_DOCS || null;
   var PRIVATE = !!PRIV;
   // 私人版網站根目錄（由 app.js 自己的網址推回），給 docs/ 連結用
   var SITE_ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/assets\/app\.js.*$/, "");
+  // 私人版：公開站網址若在 docs/ 有副本（private_docs.js 的 map：來源路徑 → docs 路徑）就改連本機（2026-12-10 使用者）
+  function localUrl(url) {
+    if (!PRIVATE || !PRIV.map || !url) return url;
+    var u = url.split("?")[0], pre = PAGES_BASE + "/" + CONTENT, rel;
+    if (u.indexOf(pre) === 0) rel = u.slice(pre.length);
+    else if (u.indexOf(CONTENT) === 0) rel = u.slice(CONTENT.length);
+    else return url;
+    try { rel = decodeURIComponent(rel); } catch (e) { return url; }
+    var d = PRIV.map[rel];
+    return d ? SITE_ROOT + "docs/" + encPath(d) : url;
+  }
   if (PRIVATE) {
     window.CATALOG = window.CATALOG || [];
-    window.CATALOG.forEach(function (c) { if (c.url && /^content\//.test(c.url)) c.url = PAGES_BASE + "/" + c.url; });
+    window.CATALOG.forEach(function (c) {
+      if (!c.url || !/^content\//.test(c.url)) return;
+      var loc = localUrl(c.url);
+      c.url = loc !== c.url ? loc : PAGES_BASE + "/" + c.url;
+    });
     (PRIV.reports || []).forEach(function (r) {
-      // 檔名 數據分析_* 的報告標「數據」（2026-12-09 使用者）
-      var tag = /^數據分析_/.test(r.path.split("/").pop()) ? "數據" : "";
+      // 標籤由 sync_docs.py 給：數據分析_* 標「數據」、其餘標「正式」、額外單頁不標（2026-12-10 使用者）
+      var tag = r.tag != null ? r.tag : /^數據分析_/.test(r.path.split("/").pop()) ? "數據" : "";
       window.CATALOG.push({ title: r.title, url: "docs/" + encPath(r.path), cat: "report", game: tag, tags: tag ? [tag] : [], desc: r.desc || "", date: r.date || "" });
     });
     var showPrivate = function () { document.querySelectorAll("[data-private]").forEach(function (el) { el.style.display = ""; }); };
@@ -273,7 +288,7 @@ window.Omni = (function () {
 
   /* 最後一次成功掃到的遊戲清單。API 額度用完時拿它頂著，
      總比讓整個 Demogame 區變空白好。 */
-  var LIST_KEY = "omniplay-games-v2";   // 2026-12-09 Demo 網址改到本 repo，換 key 丟掉舊快取
+  var LIST_KEY = "omniplay-games-v3";   // 2026-12-16 加 href（私人版連本機 Demo），換 key 丟掉舊快取
   var LIST_TTL = 24 * 60 * 60 * 1000;
   function saveGameList(games) {
     try { localStorage.setItem(LIST_KEY, JSON.stringify({ at: Date.now(), games: games })); }
@@ -384,6 +399,8 @@ window.Omni = (function () {
               dateFrom: logDate ? "修改紀錄" : (rule.docDate ? "撰寫日期" : ""),
               hasDemo: !!hasDemo[folder],
               playUrl: demoBase + "/",
+              // 點擊連結：私人版（文件總覽）連本機 工作區/專案開發/Slots 的 Demo，公開站連 Pages（2026-12-16 使用者）
+              href: PRIVATE ? SITE_ROOT + "../Slots/" + encPath(folder) + "/index.html" : demoBase + "/",
               coverUrl: hasCover[info.id]
                 ? COVER_BASE + "/" + encodeURIComponent(info.id) + ".png" : "",
               ruleUrl: rule.hasRule
@@ -391,9 +408,9 @@ window.Omni = (function () {
                 : "",
               // 「遊戲資訊」選單：規範（git 上的 spec）／自己寫的 game_rule／數值報告，沒有的檔不列
               docs: [
-                PRIVATE ? { label: "開發規範 (Spec)", url: SITE_ROOT + "docs/" + encPath("專案開發/專案需知") + "/specification_igaming.html" } : null,   // 規範只在私人版
+                PRIVATE ? { label: "開發規範 (Spec)", url: SITE_ROOT + "docs/" + encPath("開發規範/開發") + "/specification_igaming.html" } : null,   // 規範只在私人版
                 rule.hasRule ? { label: "Game Rule", url: BLOB_BASE + "/" + encPath(SLOTS_PATH + "/" + folder) + "/" + encodeURIComponent(ruleFile[folder] || "game_rule.md") } : null,
-                numReport[folder] ? { label: "數值報告", url: gameBase + "/" + encPath(numReport[folder]) } : null
+                numReport[folder] ? { label: "數值報告", url: localUrl(gameBase + "/" + encPath(numReport[folder])) } : null
               ].filter(Boolean)
             };
           });
@@ -537,7 +554,7 @@ window.Omni = (function () {
           }
           return {
             title: info.name + " 競品分析",
-            url: ANALYSIS_BASE + "/" + encodeURIComponent(f.name),
+            url: localUrl(ANALYSIS_BASE + "/" + encodeURIComponent(f.name)),
             cat: "analysis", game: info.vendor || "",
             desc: analysisDesc(info, meta), date: info.date || "",
             tags: info.vendor ? [info.vendor] : []
@@ -558,7 +575,7 @@ window.Omni = (function () {
   /* ---------- 專案須知：只列 專案需知/ 裡編譯好的 *.html 完整規範
      （各 .md 是它的來源章節，由 其他/_build_html.py 合併成網頁版，不另外列） ---------- */
   // 顯示名稱；沒列到的檔案就用檔名（底線換空白）
-  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "PHP 開發規範", specification_casino: "PHP 開發規範 (Casino)", specification_sws: "SWS 開發規範", specification_mex: "MEX 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C2版 (詳細規格)" };
+  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "PHP 開發規範", specification_casino: "開發規範 (Landbase轉製)", specification_sws: "SWS 開發規範", specification_mex: "MEX 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C2版 (詳細規格)" };
   // 給其他人看的網頁：標籤改「對外文件」（另一種顏色）
   var SPEC_EXTERNAL = ["development_process", "specification_casino", "specification_oldhand_rescue"];   // 2026-12-09 使用者：Casino 給外團隊看，放「對外」
   // 各區域規範（2026-12-09 使用者：拿掉產線欄，Online＋Casino 合併成 PHP，與 SWS／MEX 同列「區域」）
@@ -584,6 +601,8 @@ window.Omni = (function () {
   var EXTERNAL_PATH = CONTENT + "專案開發/對外文件";
   // 2026-12-08 使用者：面試小抄常駐「其他」最前面（首頁大卡＋完整頁都排第一，標「置頂」）
   var EXTERNAL_PIN = ["面試小抄"];
+  // 2026-12-10 使用者：分類標「筆記」的對外文件單頁（其餘標「對外」）
+  var EXTERNAL_NOTE = ["面試小抄"];
   function loadExternalDocs() {
     var ref = encodeURIComponent("main:" + EXTERNAL_PATH);
     return fetchJson(API_BASE + "/git/trees/" + ref + "?recursive=1").then(function (tree) {
@@ -593,13 +612,14 @@ window.Omni = (function () {
         var folder = n.path.split("/")[0], name = n.path.split("/")[1];
         var m = /^(\d{2})(\d{2})(\d{2})_/.exec(folder);
         var d = m ? "20" + m[1] + "-" + m[2] + "-" + m[3] : "";
+        var note = EXTERNAL_NOTE.indexOf(name.replace(/\.html?$/i, "")) >= 0;
         return {
           title: name.replace(/\.html?$/i, "").replace(/_/g, " "),
-          url: PAGES_BASE + "/" + encPath(EXTERNAL_PATH + "/" + n.path) + "?v=" + n.sha.slice(0, 8),
+          url: localUrl(PAGES_BASE + "/" + encPath(EXTERNAL_PATH + "/" + n.path) + "?v=" + n.sha.slice(0, 8)),
           // 2026-11-11 使用者：對外文件資料夾裡的單頁標「其他」（與規範類的「對外文件」分開）
-          cat: "spec", kind: "其他", game: "", desc: "對外文件（網頁版）", _path: EXTERNAL_PATH.split("/").pop() + "/" + n.path,
+          cat: "spec", kind: note ? "筆記" : "對外", tag: note ? "筆記" : "對外", game: "", desc: "對外文件（網頁版）", _path: EXTERNAL_PATH.split("/").pop() + "/" + n.path,
           pinned: EXTERNAL_PIN.indexOf(name.replace(/\.html?$/i, "")) >= 0,
-          date: d, tags: ["其他"], _order: 100 - (m ? +("" + m[1] + m[2] + m[3]) / 1e6 : 0)
+          date: d, tags: [note ? "筆記" : "對外"], _order: 100 - (m ? +("" + m[1] + m[2] + m[3]) / 1e6 : 0)
         };
       });
     }).catch(function (e) { if (e && e.rateLimited) throw e; return []; });
@@ -612,7 +632,7 @@ window.Omni = (function () {
         it.url = "docs/" + encPath(d.path) + (d.v ? "?v=" + d.v : "");
         if (d.title) it.title = d.title;
         if (d.kind) it.kind = d.kind;   // 例：System 的詳細規格放「對外」欄
-        it.date = d.date || ""; it._path = d.path; it.tags = [d.path.split("/").slice(-2, -1)[0] || "Slot"];
+        it.date = d.date || ""; it._path = d.path; it.tags = [d.tag || d.path.split("/").slice(-2, -1)[0] || "Slot"];
         return it;
       }).concat(ext);
       out.sort(function (a, b) { return a._order - b._order || a.title.localeCompare(b.title); });
@@ -687,7 +707,7 @@ window.Omni = (function () {
             ? '<a class="btn btn-info" href="' + esc(g.docs[0].url) + '">' + esc(g.docs[0].label) + ' <span class="ico">›</span></a>'
             : '<div class="btn disabled">無文件</div>') +
         (g.hasDemo
-          ? '<a class="btn btn-play" href="' + esc(g.playUrl) + '">開始遊玩 <span class="ico">🎮</span></a>'
+          ? '<a class="btn btn-play" href="' + esc(g.href || g.playUrl) + '">開始遊玩 <span class="ico">🎮</span></a>'
           : '<div class="btn disabled">製作中</div>') +
       '</div>' +
     '</div>';
@@ -723,7 +743,7 @@ window.Omni = (function () {
   }
 
   // 圖4 的一般卡；標題開頭已是代號時不重複顯示
-  // 卡片／列表上的分類標籤：開發規範、報告的文件顯示首頁的欄名／分頁名（開發、區域、對外、數值報告、競品分析、機制研究）
+  // 卡片／列表上的分類標籤：開發規範、報告的文件顯示首頁的欄名／分頁名（開發、區域、對外、數值報告、競品分析、設計討論）
   function labelOf(it) {
     if (it._group || it._tab) return groupLabel(it._group || it._tab);
     return it.kind || CAT_LABEL[it.cat] || it.cat;
@@ -778,7 +798,9 @@ window.Omni = (function () {
     } else {
       // 其他分類維持原本規則：標題開頭已是那個代號就不重複顯示
       var showGid = it.game && String(it.title || "").indexOf(it.game) !== 0;
-      tag = showGid ? tagSpan("r-tag", it.game) : "";
+      // 報告的第二標籤配色跟首頁分頁一樣（數值報告玫瑰、競品分析藍、設計討論米；2026-12-10 使用者）
+      var tone = { numeric: "rose", analysis: "blue", research: "beige" }[it._tab];
+      tag = showGid ? tagSpan("r-tag" + (tone ? " tone-" + tone : ""), it.game) : "";
     }
     // 合併頁（_showKind）清單列開頭放分類／標籤 badge，混在一起才認得出來
     var kindBadge = it._showKind
@@ -799,7 +821,7 @@ window.Omni = (function () {
   // 遊戲轉成圖4 那種卡的資料形狀
   function gameAsItem(g) {
     return {
-      title: (g.id ? g.id + " " + g.name : g.name), url: g.playUrl, cat: g.idea ? "idea" : "demo", kind: g.kind,
+      title: (g.id ? g.id + " " + g.name : g.name), url: g.href || g.playUrl, cat: g.idea ? "idea" : "demo", kind: g.kind,
       promoted: !!g.promoted,
       // 完整頁的「調性日期」排序用：調性最後編輯日期（台北時間），沒有就退回文件日期
       game: g.id, desc: g.play,
@@ -843,7 +865,7 @@ window.Omni = (function () {
 
   /* ---------- 文件分類（2026-12-07 使用者）：首頁與完整頁共用同一套，內容一定一致 ----------
      開發規範：開發（開發需知、開發流程）／區域（PHP、SWS、MEX）／對外（給外部看的規格：PHP (Casino)、老手救援 C2版）；2026-12-09 拿掉產線欄
-     報告：數值報告（kind＝數值報告）／競品分析（自動掃描）／機制研究（其餘 catalog report）
+     報告：數值報告（kind＝數值報告）／競品分析（自動掃描）／設計討論（其餘 catalog report；2026-12-10 由機制研究改名）
      其他：上面都對不到的（例：對外文件資料夾的 2027 年遊戲） */
   var SPEC_GROUPS = [
     { key: "dev", label: "開發", sub: "先看這裡" },
@@ -852,7 +874,7 @@ window.Omni = (function () {
   ];
   var REGIONS = [{ name: "PHP", re: /specification_online/i }, { name: "SWS", re: /specification_sws/i }, { name: "MEX", re: /specification_mex/i }];
   var REPORT_TABS = [{ key: "numeric", label: "數值報告" }, { key: "analysis", label: "競品分析" }]
-    .concat(PRIVATE ? [{ key: "research", label: "機制研究" }] : []);   // 2026-12-09 使用者：機制研究分頁與其報告從網頁拿掉
+    .concat(PRIVATE ? [{ key: "research", label: "設計討論" }] : []);   // 2026-12-09 使用者：機制研究分頁與其報告從網頁拿掉
   function specGroupOf(it) {
     var u = it.url || "";
     if (/specification_igaming|development_process/i.test(u) || it.kind === "進度追蹤") return "dev";
@@ -874,7 +896,7 @@ window.Omni = (function () {
     });
     reports.filter(function (r) { return r.kind !== "進度追蹤"; }).concat(analysis).forEach(function (it) {
       it._tab = reportTabOf(it);
-      if (it._tab !== "research" || PRIVATE) out.report.push(it);   // 機制研究只在私人版
+      if (it._tab !== "research" || PRIVATE) out.report.push(it);   // 設計討論只在私人版
     });
     return out;
   }

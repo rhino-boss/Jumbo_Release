@@ -1792,7 +1792,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-161335" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -2117,12 +2117,12 @@
 
   <script>
     // 2026-11-20 使用者：Config 選單只選系列（本作只有 A）。本作 Demo 不支援卡片系統（DEMOGAME_CARD_SYSTEM_SUPPORTED = false），
-    // 只跑自然機率，97A_Bet2／97A_Bet1（2026-11-26 前為 92A／94A）的差別只在卡片權重 → 不必依押注分層；固定展開層級 97A_Bet2。舊網址 ?config=config_94A.js 一律對應到 A。
+    // 只跑自然機率，97A_1W／97A_1W_NP（層級代號＝來源 XLSX 檔名去掉 H0191；2026-12-09 前為 97A_Bet2／97A_Bet1，2026-11-26 前為 92A／94A）的差別只在卡片權重 → 不必依押注分層；固定展開層級 97A_1W。舊網址 ?config=config_94A.js 一律對應到 A。
     // 2026-11-20：一個市場一份 config（config_01A.js）；層級＝base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。
     const H019_SERIES = "A";
-    const H019_ACTIVE_TIER = "97A_Bet2";
+    const H019_ACTIVE_TIER = "97A_1W";
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（01＝菲律賓主流）；共用 Config 選單顯示 01-A-Base
-    document.write(`<script src="./config_01A.js?v=20261201jp"><\/script>`);   // ?v＝config 改版時換碼避免快取（2026-11-26 命名改 97）
+    document.write(`<script src="./config_01A.js?v=20261210seed"><\/script>`);   // ?v＝config 改版時換碼避免快取（2026-12-09 層級代號改檔名格式）
   </script>
   <script>
     // 展開成全域 data（遊戲程式與共用模組沿用 data）
@@ -2331,7 +2331,7 @@
   }
 
   // ===== OP Jackpot（2026-12-01，共用模板 demogame_common.js「op-jackpot」段，彩金列 #m2-jp；觸發符號 C1）
-  // Demo 彩金只是示意。參數讀 config_01A.js 層級 97A_Bet2 的 jackpot（Source/H019197A_1W_NP／10000X.xlsx OP Jackpot 頁 SCR＋JP0100A／B／C 第 28 組，押注鍵 NB 1、BF 100、SF 500）
+  // Demo 彩金只是示意。參數讀 config_01A.js 層級 97A_1W 的 jackpot（Source/H019197A_1W_NP／1W.xlsx OP Jackpot 頁 SCR＋JP0100A／B／C 第 28 組，押注鍵 NB 1、BF 100、SF 500）
   // 本作 Config 只有自然機率（01-A-Base，沒有卡片 config）→ 系列一律 A、GRAND／MAJOR 不開放（unlocked＝false）；金額單位＝元（本作 Credit 欄即元）
   const jpConfig = () => (Box.jackpot?.enabled ? Box.jackpot : null);
   function jpView() {
@@ -3517,7 +3517,7 @@
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數）</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:03"; window.DEMOGAME_TUNING_CODE = "7IGJYP";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": " Wild 中獎轉成倍數球，最終盤面倍數加總乘上整轉獎金。", "changes": ["6×5 盤面，符號任意位置達門檻即得分，中獎消除掉落", "Wild 中獎後轉成倍數球，倍數球 x2～x1000，連消結束後相加乘上整轉獎金", "4 個以上 C1 觸發 15 場免費遊戲，倍數整場累積，FG 中 3 個以上 C1 加 5 場", "提供 Buy Feature（100 倍）與 Super Feature（500 倍，倍數球最低 x10）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261209-111725"></script>
+  <script src="../共用資料/demogame_common.js?v=20261216-161335"></script>
 </body>
 
 </html>
