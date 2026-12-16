@@ -60,7 +60,7 @@ DATA_RULES = [re.compile("^" + p + "$") for p in [
     SLOTS + G + r"/其他/數值報告[^/]*\.html",
     r"專案開發/對外文件/[^/]+/[^/_][^/]*\.html",
     r"專案開發/進度追蹤/遊戲上線總表\.html",
-    r"其他任務/競品分析/(?:README\.md|索引\.html|report_[^/]+\.html|遊戲數據_[^/]+\.html)",
+    r"其他任務/競品分析/(?:_?README\.md|索引\.html|report_[^/]+\.html|遊戲數據_[^/]+\.html)",
     r"其他任務/261028_三款遊戲數值分析/熱門遊戲數值分析\.html",
 ]]
 

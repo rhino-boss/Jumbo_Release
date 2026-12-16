@@ -481,7 +481,7 @@ window.Omni = (function () {
       });
   }
 
-  /* ---------- 競品分析：解析 競品分析/README.md 的表格 ---------- */
+  /* ---------- 競品分析：解析 競品分析/_README.md 的表格（2026-12-11 起 README.md 改名 _README.md）---------- */
   function parseAnalysisReadme(text) {
     var out = { byFile: {}, rtp: {}, official: {} };
     var lines = text.split(/\r?\n/);
@@ -541,7 +541,7 @@ window.Omni = (function () {
   }
 
   function loadAnalysis() {
-    return Promise.all([fetchJson(ANALYSIS_API), fetchText(ANALYSIS_BASE + "/README.md" + bust())])
+    return Promise.all([fetchJson(ANALYSIS_API), fetchText(ANALYSIS_BASE + "/_README.md" + bust())])
       .then(function (res) {
         var meta = parseAnalysisReadme(res[1] || "");
         return res[0].filter(function (i) {
