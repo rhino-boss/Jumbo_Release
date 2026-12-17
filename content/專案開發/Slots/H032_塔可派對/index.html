@@ -4025,8 +4025,8 @@
   window.DEMOGAME_REPORT_URL = "";   // 標題列 Report 按鈕（共用 demogame_common.js）
   window.DEMOGAME_LAST_TUNING = "2026-12-16 11:47";
   window.DEMOGAME_TUNING_CODE = "CO6Z9Y";
-  window.DEMOGAME_LAST_CODE = "2026-12-16 17:57";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-16 17:57";
+  window.DEMOGAME_LAST_CODE = "2026-12-16 18:30";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-16 18:30";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 較容易出現）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game more often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
@@ -4120,7 +4120,7 @@
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp { flex: 0 0 auto !important; height: auto !important; grid-template-columns: 1fr 84px 1fr !important; grid-template-rows: 36px !important; gap: 0 6px !important; padding: 16px 0 4px !important; }
     html body.slot-simulator.m2 #m2.dv#m2:has(> #feature-bar) #m2-jp { padding-top: 14px !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-minor { grid-area: 1 / 1 !important; } html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-mini { grid-area: 1 / 3 !important; }
-    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp:not(.h32-alt) :is(.jp-minor, .jp-mini), html body.slot-simulator.m2 #m2.dv#m2 #m2-jp.h32-alt :is(.jp-grand, .jp-major) { display: none !important; }   /* 每 5 秒由程式切換（h32-alt） */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-minor, .jp-mini) { display: none !important; }   /* 2026-12-16 使用者：Dev 模式彩金區只有 GRAND／MAJOR（原每 5 秒與 MINOR／MINI 輪播） */
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-box.is-locked { filter: none !important; opacity: 1 !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-box { height: 36px !important; gap: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; justify-content: center !important; border-width: 0 19px !important; border-image-width: 0 19px !important; overflow: visible !important; }   /* 照實機：彩金牌伸出手機左右邊、標題壓在牌上緣 */
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-grand, .jp-minor) { margin-left: -28px !important; padding-left: 12px !important; } html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-major, .jp-mini) { margin-right: -28px !important; padding-right: 12px !important; }   /* 外側圓角整個伸出手機邊（看不到圓角），數字往內補回 */
@@ -4189,7 +4189,6 @@
       };
       if (win) new MutationObserver(syncNum).observe(win, { childList: true, characterData: true, subtree: true });
       syncNum();
-      setInterval(() => { const jp = document.getElementById("m2-jp"); if (jp) jp.classList.toggle("h32-alt"); }, 5000);   // 彩金列兩組輪流
       const READY = /ready|press spin|準備|请按|請按/i;
       const syncBar = () => { const on = READY.test(bar.textContent) || !bar.textContent.trim(); if (bar.classList.contains("h32-idle") !== on) bar.classList.toggle("h32-idle", on); };
       new MutationObserver(syncBar).observe(bar, { childList: true, characterData: true, subtree: true });

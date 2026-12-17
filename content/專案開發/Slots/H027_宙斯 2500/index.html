@@ -2721,11 +2721,49 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 16:31"; window.DEMOGAME_TUNING_CODE = "Q4K7BX";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_DEV_SKIN = "./Source/Dev/";   // Dev 模式：遊玩區用 dev 環境的美術（Source/Dev/，2026-11-27 使用者）</script>
+  <style id="h027-dev-jp">
+    /* Dev 模式彩金列：與 H032 塔可派對同一套（2026-12-16 使用者）——低押注不變淡、彩金牌外側圓角伸出手機邊、標題放大壓上緣、數字金字深邊置中、JACKPOT 圖示照原圖比例不拉伸 */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-minor, .jp-mini) { display: none !important; }   /* 2026-12-16 使用者：Dev 模式彩金區只有 GRAND／MAJOR */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp { grid-template-rows: 36px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op { grid-area: 1 / 2 / 2 / 3 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-box.is-locked { filter: none !important; opacity: 1 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-box { height: 36px !important; gap: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; justify-content: center !important; border-width: 0 19px !important; border-image-width: 0 19px !important; overflow: visible !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-grand, .jp-minor) { margin-left: -28px !important; padding-left: 12px !important; } html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-major, .jp-mini) { margin-right: -28px !important; padding-right: 12px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2.m2-fixed #m2-jp :is(.jp-grand, .jp-minor) { margin-left: -40px !important; padding-left: 24px !important; } html body.slot-simulator.m2 #m2.dv#m2.m2-fixed #m2-jp :is(.jp-major, .jp-mini) { margin-right: -40px !important; padding-right: 24px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-k { top: -13px !important; left: 19px !important; width: 66% !important; height: 18px !important; z-index: 2; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-major, .jp-mini) .jp-k { left: auto !important; right: 19px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-v { margin: 0 -14px !important; max-width: calc(100% + 28px) !important; padding: 0 2px !important; overflow: visible !important; color: #ffd21a !important; font: 900 19px/1 "Arial Black", "Segoe UI", sans-serif !important; letter-spacing: .6px; -webkit-text-stroke: 3px #4a1600; paint-order: stroke fill; text-shadow: 0 2px 0 #2a0c00 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op { width: 84px !important; height: 48px !important; align-self: center !important; margin: 0 !important; background-size: 75% auto, 100% auto !important; background-position: center top, center bottom !important; }   /* 牌 229×68、拱形 172×89，照原圖比例 */
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op::after { content: "" !important; left: 0; right: 0; top: auto; bottom: 0; height: 25px; background: url("./Source/Dev/Txt_Jackpot.webp") center 46% / 76% auto no-repeat !important; -webkit-text-stroke: 0; text-shadow: none; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel, html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body { flex-shrink: 0 !important; min-height: 64px !important; }   /* 2026-12-16 使用者：額外押注三行字（EXTRA BET／金額／開關）塞不下時框要變高，不裁字 */
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > * { min-height: 64px !important; }
+    /* 2026-12-17 使用者：盤面要推到最左右邊——格子直接貼齊手機邊，金框等比放大讓兩根柱子落在畫面外 */
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel { padding: 5.07% 0 3.69% !important; overflow: visible !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::after { inset: 0 -7.6% !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::before { inset: 3% -1.84% 2.5% !important; }
+  </style>
   <script>window.DEMOGAME_DEV_HERO = { img: "Zeus_Idle.webp", x0: -320, x1: 320, y0: 130, y1: 690, yBottom: 292, yTop: 660, width: 571, anims: { show: ["Zeus_Show.webp", 1167], win: ["Zeus_Win.webp", 667] } };   // Dev 模式的宙斯（dev 骨架動畫逐格算成的動畫圖：待機、舉手放雷電、握拳）
     window.DEMOGAME_DEV_FEATURE = { idle: ["GameIdle_MSG1", "GameIdle_MSG2"], idleFg: ["GameIdle_MSG1_FG", "GameIdle_MSG2_FG", "GameIdle_MSG3_FG"], heroWin: true };   // 買特色確認、進 FG 轉場、FG 結算、FG 自動接續（兩種模式都有）；Dev 模式另有緞帶待機圖、FG 下半部、宙斯動作（同 dev）</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "Pragmatic Play Gates of Olympus 1000", "expect": "倍數球落下並在連消中升級，免費遊戲倍數越疊越高。", "changes": ["6×5 盤面，同一符號在任意位置出現 8 個以上即得分，中獎消除掉落", "倍數球 x2～x2500，連消結束後盤面倍數相加乘上該轉得分", "C3 超級倍數球每次中獎消除升一級，最高 2500X", "4 個以上 C1 觸發 15 場免費遊戲，倍數整場累積，FG 中 3 個以上 C1 加 5 場", "提供 Extra Bet（2 倍）與 Buy Feature（100 倍）"]};</script>
   <script src="../共用資料/demogame_common.js?v=20261216-172034"></script>
   <script>window.h027BindCommonControls();</script>
+  <script>
+    /* Dev 模式直立模式（手機）：比照 H032 塔可派對——整個遊玩區以 375px 寬為設計稿等比縮放（zoom），左右貼齊手機邊（原本 body 內距讓兩側各留 8px），最寬 9:16（2026-12-16 使用者） */
+    window.addEventListener("load", () => {
+      const root = document.getElementById("m2"); if (!root) return;
+      const st = document.createElement("style"); st.id = "h027-dev-fit"; document.head.appendChild(st);
+      let last = "";
+      const place = () => {
+        if (!root.classList.contains("dv")) { if (last) { last = ""; st.textContent = ""; window.dispatchEvent(new Event("resize")); } return; }
+        const de = document.documentElement, vw = de.clientWidth, vh = de.clientHeight;   // 不用 innerWidth：手機上內容一溢出它會跟著變大
+        const aw = Math.min(vw, vh * 0.5625), z = aw / 375, par = root.parentElement;
+        const pl = par ? par.getBoundingClientRect().left + (parseFloat(getComputedStyle(par).paddingLeft) || 0) : 0, ml = ((vw - aw) / 2 - pl) / z;
+        const css = `@media (max-width: 760px) { html body.slot-simulator.m2 #m2.dv#m2:not(.m2-fixed) { zoom: ${z.toFixed(4)}; width: 375px !important; max-width: none !important; height: ${(vh / z).toFixed(1)}px !important; overflow: hidden !important; margin-left: ${ml.toFixed(2)}px !important; margin-right: 0 !important; } html, body.slot-simulator.m2 { overflow-x: clip !important; } }`;
+        if (css !== last) { last = css; st.textContent = css; window.dispatchEvent(new Event("resize")); }
+      };
+      place(); setInterval(place, 500);
+    });
+  </script>
 </body>
 
 </html>
