@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Zeus 2500 — Demo Game</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ctext%20x%3D%2732%27%20y%3D%2754%27%20font-size%3D%2756%27%20text-anchor%3D%27middle%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">   <!-- 分頁圖示（依遊戲主題） -->
 <style id="h027-by-game">
@@ -2737,6 +2737,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op::after { content: "" !important; left: 0; right: 0; top: auto; bottom: 0; height: 25px; background: url("./Source/Dev/Txt_Jackpot.webp") center 46% / 76% auto no-repeat !important; -webkit-text-stroke: 0; text-shadow: none; }
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel, html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body { flex-shrink: 0 !important; min-height: 64px !important; }   /* 2026-12-16 使用者：額外押注三行字（EXTRA BET／金額／開關）塞不下時框要變高，不裁字 */
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > * { min-height: 64px !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > :is(#extraBetBtn, #buyFeatureBtn, #normalBetBtn, #m2-wins).mode-btn, html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > :is(#extraBetBtn, #buyFeatureBtn, #normalBetBtn, #m2-wins) { border-top-width: 4px !important; border-bottom-width: 4px !important; }   /* 2026-12-17 使用者：押注區字被遮——框圖照畫（border-image-width 15px），內容區不再被上下 15px 邊框吃掉 */
     /* 2026-12-17 使用者：盤面要推到最左右邊——格子直接貼齊手機邊，金框等比放大讓兩根柱子落在畫面外 */
     html body.slot-simulator.m2 #m2.dv#m2 #grid-panel { padding: 5.07% 0 3.69% !important; overflow: visible !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::after { inset: 0 -7.6% !important; }
@@ -2752,13 +2753,16 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     window.addEventListener("load", () => {
       const root = document.getElementById("m2"); if (!root) return;
       const st = document.createElement("style"); st.id = "h027-dev-fit"; document.head.appendChild(st);
+      const probe = document.createElement("div"); probe.style.cssText = "position:fixed;left:0;top:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none"; document.body.appendChild(probe);
       let last = "";
       const place = () => {
         if (!root.classList.contains("dv")) { if (last) { last = ""; st.textContent = ""; window.dispatchEvent(new Event("resize")); } return; }
         const de = document.documentElement, vw = de.clientWidth, vh = de.clientHeight;   // 不用 innerWidth：手機上內容一溢出它會跟著變大
         const aw = Math.min(vw, vh * 0.5625), z = aw / 375, par = root.parentElement;
         const pl = par ? par.getBoundingClientRect().left + (parseFloat(getComputedStyle(par).paddingLeft) || 0) : 0, ml = ((vw - aw) / 2 - pl) / z;
-        const css = `@media (max-width: 760px) { html body.slot-simulator.m2 #m2.dv#m2:not(.m2-fixed) { zoom: ${z.toFixed(4)}; width: 375px !important; max-width: none !important; height: ${(vh / z).toFixed(1)}px !important; overflow: hidden !important; margin-left: ${ml.toFixed(2)}px !important; margin-right: 0 !important; } html, body.slot-simulator.m2 { overflow-x: clip !important; } }`;
+        // 2026-12-17 使用者「畫面要整個手機的比例，上下都還有空間」：高度改用 100lvh（含 Safari 浮動工具列底下），內容排在狀態列下～工具列上，多出來的上下都是遊戲背景
+        const lvh = Math.max(vh, probe.getBoundingClientRect().height || 0), extra = Math.max(0, lvh - vh);
+        const css = `@media (max-width: 760px) { html body.slot-simulator.m2 #m2.dv#m2:not(.m2-fixed) { zoom: ${z.toFixed(4)}; width: 375px !important; max-width: none !important; height: ${(lvh / z).toFixed(1)}px !important; box-sizing: border-box !important; padding-top: max(6px, calc(env(safe-area-inset-top, 0px) / ${z.toFixed(4)})) !important; padding-bottom: ${(6 + extra / z).toFixed(1)}px !important; overflow: hidden !important; margin-left: ${ml.toFixed(2)}px !important; margin-right: 0 !important; } html, body.slot-simulator.m2 { overflow-x: clip !important; } }`;
         if (css !== last) { last = css; st.textContent = css; window.dispatchEvent(new Event("resize")); }
       };
       place(); setInterval(place, 500);
