@@ -2761,8 +2761,8 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
         const aw = Math.min(vw, vh * 0.5625), z = aw / 375, par = root.parentElement;
         const pl = par ? par.getBoundingClientRect().left + (parseFloat(getComputedStyle(par).paddingLeft) || 0) : 0, ml = ((vw - aw) / 2 - pl) / z;
         // 2026-12-17 使用者「畫面要整個手機的比例，上下都還有空間」：高度改用 100lvh（含 Safari 浮動工具列底下），內容排在狀態列下～工具列上，多出來的上下都是遊戲背景
-        const lvh = Math.max(vh, probe.getBoundingClientRect().height || 0), extra = Math.max(0, lvh - vh);
-        const css = `@media (max-width: 760px) { html body.slot-simulator.m2 #m2.dv#m2:not(.m2-fixed) { zoom: ${z.toFixed(4)}; width: 375px !important; max-width: none !important; height: ${(lvh / z).toFixed(1)}px !important; box-sizing: border-box !important; padding-top: max(6px, calc(env(safe-area-inset-top, 0px) / ${z.toFixed(4)})) !important; padding-bottom: ${(6 + extra / z).toFixed(1)}px !important; overflow: hidden !important; margin-left: ${ml.toFixed(2)}px !important; margin-right: 0 !important; } html, body.slot-simulator.m2 { overflow-x: clip !important; } }`;
+        const lvh = Math.max(vh, probe.getBoundingClientRect().height || 0), extra = Math.max(0, lvh - vh) + (vw <= 760 ? 160 : 0);   // iOS 26 Safari 浮動工具列底下也會露出頁面：多墊 160px 遊戲底圖，把下方「基本資訊」推到工具列外
+        const css = `@media (max-width: 760px) { html body.slot-simulator.m2 #m2.dv#m2:not(.m2-fixed) { zoom: ${z.toFixed(4)}; width: 375px !important; max-width: none !important; height: ${((vh + extra) / z).toFixed(1)}px !important; box-sizing: border-box !important; padding-top: max(6px, calc(env(safe-area-inset-top, 0px) / ${z.toFixed(4)})) !important; padding-bottom: ${(6 + extra / z).toFixed(1)}px !important; overflow: hidden !important; margin-left: ${ml.toFixed(2)}px !important; margin-right: 0 !important; } html, body.slot-simulator.m2 { overflow-x: clip !important; } html:has(#m2.dv), html:has(#m2.dv) body.slot-simulator.m2 { background-color: #1d13c5 !important; } }`;
         if (css !== last) { last = css; st.textContent = css; window.dispatchEvent(new Event("resize")); }
       };
       place(); setInterval(place, 500);
