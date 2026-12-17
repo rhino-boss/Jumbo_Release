@@ -2738,10 +2738,6 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel, html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body { flex-shrink: 0 !important; min-height: 64px !important; }   /* 2026-12-16 使用者：額外押注三行字（EXTRA BET／金額／開關）塞不下時框要變高，不裁字 */
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > * { min-height: 64px !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > :is(#extraBetBtn, #buyFeatureBtn, #normalBetBtn, #m2-wins).mode-btn, html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > :is(#extraBetBtn, #buyFeatureBtn, #normalBetBtn, #m2-wins) { border-top-width: 4px !important; border-bottom-width: 4px !important; }   /* 2026-12-17 使用者：押注區字被遮——框圖照畫（border-image-width 15px），內容區不再被上下 15px 邊框吃掉 */
-    /* 2026-12-17 使用者：盤面要推到最左右邊——格子直接貼齊手機邊，金框等比放大讓兩根柱子落在畫面外 */
-    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel { padding: 5.07% 0 3.69% !important; overflow: visible !important; }
-    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::after { inset: 0 -7.6% !important; }
-    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::before { inset: 3% -1.84% 2.5% !important; }
   </style>
   <script>window.DEMOGAME_DEV_HERO = { img: "Zeus_Idle.webp", x0: -320, x1: 320, y0: 130, y1: 690, yBottom: 292, yTop: 660, width: 571, anims: { show: ["Zeus_Show.webp", 1167], win: ["Zeus_Win.webp", 667] } };   // Dev 模式的宙斯（dev 骨架動畫逐格算成的動畫圖：待機、舉手放雷電、握拳）
     window.DEMOGAME_DEV_FEATURE = { idle: ["GameIdle_MSG1", "GameIdle_MSG2"], idleFg: ["GameIdle_MSG1_FG", "GameIdle_MSG2_FG", "GameIdle_MSG3_FG"], heroWin: true };   // 買特色確認、進 FG 轉場、FG 結算、FG 自動接續（兩種模式都有）；Dev 模式另有緞帶待機圖、FG 下半部、宙斯動作（同 dev）</script>
