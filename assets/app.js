@@ -350,6 +350,8 @@ window.Omni = (function () {
           m = n.path.match(/遊戲資源\/([A-Za-z0-9]+)\.png$/);
           if (m) hasCover[m[1]] = true;
         });
+        // 有封面圖但不想用（改顯示 emoji 佔位）的遊戲（2026-12-18 使用者：彩罐熱舞 收集版）
+        ["H051"].forEach(function (id) { delete hasCover[id]; });
 
         /* 三種遊戲資料夾：
              頂層 代號_名稱               → 正式專案（有代號的一律算正式專案）

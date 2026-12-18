@@ -2,8 +2,9 @@
    遊戲總覽大廳（docs/all.html?cat=games）— 2026-12-18 使用者指定版面
    ------------------------------------------------------------
    · 上方主打：進行中的遊戲（catalog.js 的 IN_PROGRESS）輪播
-   · 五個分類橫列：進行中（獨立，會與下面重複）／正式專案／遊戲發想／克隆遊戲（這三類不重複）／全部遊戲
-   · 點分類標題 → 分類頁（#hot／#pro／#idea／#clone／#all），該類遊戲全部列出，可搜尋、篩玩法、排序
+   · 五個分類橫列：已上線／進行中／遊戲發想／克隆遊戲（這四類不重複）／全部遊戲（2026-12-18 使用者：原「進行中＋正式專案」改成「已上線＋進行中」）
+   · 點分類標題 → 分類頁（#live／#dev／#idea／#clone／#all），該類遊戲全部列出，可搜尋、篩玩法、排序
+   · 上線情境模擬（assets/live_sim.js）：已上線卡片顯示「● N 在玩」，#sim 為玩家與逐把紀錄頁
    · 卡片：整張圖滿版＋標題＋遊戲商（一律 OMNIPLAY），下方漸層取圖片自己的色系
    資料沿用 app.js 的 Omni.loadGames()；樣式在 lobby.css（只在 body.lobby 生效）
    ============================================================ */
@@ -11,9 +12,14 @@
   if (!/[?&]cat=games(&|$)/.test(location.search || "")) return;
   window.OMNI_LOBBY = true;   // all.html 的共用程式看到這個就不跑原本的清單
   var esc = Omni.esc;
+  /* 2026-12-18 使用者：分類改「已上線」（01 最新版已驗證、虛擬玩家只玩這些，名單在 live_games.js）／「進行中」（其餘正式專案）；
+     主打輪播仍是 catalog.js 的 IN_PROGRESS */
+  var LS = window.LiveSim;
+  function isLive(g) { return !!(LS && g.id && LS.isLive(g.id)); }
+  function isHot(g) { return g.inProgress; }
   var CATS = [
-    { k: "hot", t: "🔥 進行中", f: function (g) { return g.inProgress; } },
-    { k: "pro", t: "🎰 正式專案", f: function (g) { return !g.idea && !g.clone; } },
+    { k: "live", t: "🚀 已上線", f: function (g) { return isLive(g); } },
+    { k: "dev", t: "🔧 進行中", f: function (g) { return !g.idea && !g.clone && !isLive(g); } },
     { k: "idea", t: "💡 遊戲發想", f: function (g) { return g.idea; } },
     { k: "clone", t: "🧬 克隆遊戲", f: function (g) { return g.clone; } },
     { k: "all", t: "🎮 全部遊戲", f: function () { return true; } }
@@ -21,6 +27,15 @@
   var TINT = ["#c8261b", "#d9801a", "#8a2fc4", "#1f7fd1", "#c4257e", "#1f9a5a", "#b8891a"];
   var BRIGHT = ["#ff9a6b,#c8261b", "#7fd0ff,#1f5fd1", "#d79bff,#6a1fc4", "#8be8b5,#1f7a4a", "#ffb1d6,#c4257e", "#ffe08a,#c9781a"];
   var games = [], loading = true, catKey = "", cur = 0, timer = 0;
+  /* 平台標籤（2026-12-18 使用者，樣式同 Stake 頂部標籤列）：CCC＝自家遊戲（目前這套大廳）；
+     WEIIII 之後接入其他平台的遊戲（模擬），還沒接前顯示占位。新增平台只要在這裡加一筆 */
+  var PLATS = [
+    { k: "ccc", t: "CCC", ico: "🪅" },
+    { k: "weiiii", t: "WEIIII", ico: "💎", soon: true }
+  ];
+  var plat = "ccc";
+  try { plat = localStorage.getItem("lobby-plat") || "ccc"; } catch (e) {}
+  if (!PLATS.some(function (p) { return p.k === plat; })) plat = "ccc";
   // all.html 有 <base href="../">，只寫「#hot」的連結會被解成上一層資料夾（點分類標題跳到資料夾列表）→ 站內錨點一律用本頁完整網址
   var SELF = location.href.split("#")[0];
 
@@ -32,6 +47,9 @@
       '<div class="lb-hero" id="lb-hero"></div>' +
       '<label class="lb-search">🔍<input id="lb-q" type="search" placeholder="搜尋遊戲名稱、代號、玩法、版本…" autocomplete="off"><kbd>Ctrl + K</kbd></label>' +
       '<div class="lb-notes" id="lb-notes" hidden></div>' +
+      '<div class="lb-tabs" id="lb-tabs">' + PLATS.map(function (p) {
+        return '<button type="button" data-plat="' + p.k + '"><span class="ico">' + p.ico + '</span>' + esc(p.t) + '</button>';
+      }).join("") + '</div>' +
       '<div id="lb-rails"></div>' +
     '</div>' +
     '<div class="lb-view" id="lb-cat">' +
@@ -44,7 +62,8 @@
         '<select id="lb-sort"><option value="date">調性日期（新→舊）</option><option value="launch">上線時間</option><option value="id">遊戲代號</option><option value="name">名稱</option></select>' +
       '</div>' +
       '<div class="lb-grid" id="lb-grid"></div>' +
-    '</div>';
+    '</div>' +
+    '<div class="lb-view" id="lb-simv"><a class="lb-back" href="' + esc(SELF) + '#">‹ 遊戲總覽</a><div id="lb-sim"></div></div>';
   var nav = document.querySelector("nav");
   nav.parentNode.insertBefore(root, nav.nextSibling);
   var crumb = document.getElementById("crumb"); if (crumb) crumb.textContent = "遊戲總覽";
@@ -76,7 +95,10 @@
           (rep ? '<a class="rep" href="' + esc(rep.url) + '">📊 數值報告</a>' : '') +
         '</div>' +
       '</div>' +
-      '<div class="lb-meta">' + (dateOf(g) ? '<i></i><b>' + dateOf(g) + '</b> 更新' : '&nbsp;') + (g.version ? '<span class="ver">　' + esc(g.version) + '</span>' : '') + '</div>' +
+      // 已上線：像 Stake 一樣顯示「● N 在玩」（上線情境模擬的虛擬玩家，每 5 秒更新）；其他遊戲照舊顯示更新日期
+      (isLive(g)
+        ? '<div class="lb-meta"><i></i><b data-live="' + esc(g.id) + '">' + (LS.online(g.id) || 0) + '</b> 在玩</div>'
+        : '<div class="lb-meta">' + (dateOf(g) ? '<i class="d"></i><b>' + dateOf(g) + '</b> 更新' : '&nbsp;') + (g.version ? '<span class="ver">　' + esc(g.version) + '</span>' : '') + '</div>') +
     '</div>';
   }
   function skel(n) { var s = ""; while (n--) s += '<div class="lb-card"><div class="lb-skel"></div><div class="lb-meta">&nbsp;</div></div>'; return s; }
@@ -121,7 +143,7 @@
     if (slides.length > 1) timer = setInterval(function () { show(cur + 1); }, 4500);
   }
   function drawHero() {
-    var hot = games.filter(CATS[0].f);
+    var hot = games.filter(isHot);
     if (!hot.length) { $("lb-hero").innerHTML = ""; return; }
     $("lb-hero").innerHTML = hot.map(function (g, i) {
       var c = g.coverUrl ? esc(g.coverUrl) : "";
@@ -139,6 +161,12 @@
   /* 首頁：五個分類橫列；搜尋列有字時改成搜尋結果 */
   function drawHome() {
     var q = $("lb-q").value.trim().toLowerCase(), box = $("lb-rails");
+    Array.prototype.forEach.call(root.querySelectorAll("#lb-tabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-plat") === plat); });
+    var P = PLATS.filter(function (p) { return p.k === plat; })[0];
+    if (P.soon) {
+      box.innerHTML = '<div class="lb-soon"><div class="ico">' + P.ico + '</div><b>' + esc(P.t) + '</b><p>其他平台的遊戲（模擬）即將接入</p></div>';
+      return;
+    }
     if (loading && !games.length) {
       // 載入中：與載入後同一個結構（主打區＋五個分類橫列），卡片先放同尺寸的占位
       $("lb-hero").classList.add("loading");
@@ -160,6 +188,8 @@
       var list = games.filter(c.f);
       if (!list.length) return "";
       return '<section class="lb-sec"><div class="lb-sec-h"><a href="' + esc(SELF) + '#' + c.k + '">' + c.t + '</a><span class="n">' + list.length + ' 款</span>' +
+        // 已上線：分類標題右邊顯示目前在線人數（點了看上線情境模擬的玩家與逐把紀錄，2026-12-18 使用者）
+        (c.k === "live" && LS ? '<a class="lb-on" href="' + esc(SELF) + '#sim" title="上線情境模擬：看玩家與逐把紀錄"><i></i><b data-live-total>' + LS.totalOnline() + '</b> 人在線</a>' : '') +
         '<div class="arrows"><button data-d="-1" type="button">‹</button><button data-d="1" type="button">›</button></div></div>' +
         '<div class="lb-rail">' + list.map(card).join("") + '</div></section>';
     }).join("");
@@ -180,8 +210,11 @@
   }
   function route() {
     catKey = (location.hash || "").slice(1);
-    var on = CATS.some(function (c) { return c.k === catKey; });
-    $("lb-home").classList.toggle("on", !on); $("lb-cat").classList.toggle("on", on);
+    var on = CATS.some(function (c) { return c.k === catKey; }), sim = catKey === "sim" && !!LS;
+    $("lb-home").classList.toggle("on", !on && !sim); $("lb-cat").classList.toggle("on", on); $("lb-simv").classList.toggle("on", sim);
+    if (sim) { document.title = "上線情境模擬 — Omniplay"; LS.ready(function () { LS.mount($("lb-sim")); }); window.scrollTo(0, 0); return; }
+    if (LS) LS.mount(null);
+    document.title = "遊戲總覽 — Omniplay";
     if (on) { $("lb-cq").value = ""; $("lb-mech").value = ""; $("lb-sort").value = "date"; drawCat(); } else drawHome();
     window.scrollTo(0, 0);
   }
@@ -192,10 +225,20 @@
   }
 
   window.addEventListener("hashchange", route);
+  // 在線人數更新：只改數字，不重畫卡片
+  document.addEventListener("livesim", function () {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-live]"), function (b) { b.textContent = LS.online(b.getAttribute("data-live")) || 0; });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-live-total]"), function (b) { b.textContent = LS.totalOnline(); });
+  });
   $("lb-q").addEventListener("input", drawHome);
   ["input", "change"].forEach(function (ev) { $("lb-cat").addEventListener(ev, drawCat); });
   root.addEventListener("click", function (e) {
     var t = e.target, a;
+    if ((a = t.closest("#lb-tabs button"))) {
+      plat = a.getAttribute("data-plat");
+      try { localStorage.setItem("lobby-plat", plat); } catch (err) {}
+      drawHome(); return;
+    }
     if ((a = t.closest(".arrows button"))) { var r = a.closest(".lb-sec").querySelector(".lb-rail"); r.scrollBy({ left: +a.getAttribute("data-d") * r.clientWidth * 0.8, behavior: "smooth" }); return; }
     if ((a = t.closest(".lb-hero .nav"))) { e.preventDefault(); show(cur + +a.getAttribute("data-s")); return; }
     if ((a = t.closest(".lb-dots i"))) { e.preventDefault(); show(+a.getAttribute("data-i")); return; }

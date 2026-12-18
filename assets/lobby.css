@@ -94,3 +94,47 @@ body.lobby footer { color: var(--lb-sub); background: none; border-color: var(--
   .lb-slide .mid { width: 78%; }
   .lb-meta .ver { display: none; }
 }
+
+/* 上線情境模擬（assets/live_sim.js，2026-12-18 使用者）：已上線卡片「● N 在玩」、首頁入口條、#sim 紀錄頁 */
+.lb-meta i { box-shadow: 0 0 0 3px rgba(31, 212, 135, .18); }
+.lb-meta i.d { background: var(--lb-sub); box-shadow: none; }
+#lobby .lb-live { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: linear-gradient(90deg, rgba(31, 212, 135, .14), rgba(31, 212, 135, .03)); border: 1px solid rgba(31, 212, 135, .35); font-size: 14px; }
+#lobby .lb-sec-h a.lb-on { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #1fd487; background: rgba(31, 212, 135, .12); }
+#lobby .lb-sec-h a.lb-on::after { content: none; }
+#lobby .lb-sec-h a.lb-on b { color: #fff; }
+#lobby .lb-sec-h a.lb-on i, #lobby .lb-live i, .ls-kpi .dot { width: 9px; height: 9px; border-radius: 50%; background: #1fd487; box-shadow: 0 0 0 4px rgba(31, 212, 135, .2); animation: lsPulse 1.6s ease-in-out infinite; flex: none; display: inline-block; }
+#lobby .lb-live em { margin-left: auto; font-style: normal; color: #1fd487; font-weight: 700; }
+@keyframes lsPulse { 50% { box-shadow: 0 0 0 7px rgba(31, 212, 135, 0); } }
+#lb-sim .ls-desc { color: var(--lb-sub); font-size: 13px; margin: 8px 0 0; }
+.ls-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+.ls-kpi { background: #1b2128; border: 1px solid var(--lb-line); border-radius: 10px; padding: 10px 12px; }
+.ls-kpi span { display: block; font-size: 12px; color: var(--lb-sub); }
+.ls-kpi b { display: flex; align-items: center; gap: 8px; font-size: 20px; margin-top: 4px; }
+.ls-kpi small { font-size: 11px; color: var(--lb-sub); }
+.ls-h { font-size: 17px; margin: 26px 0 10px; } .ls-h small { font-size: 12px; font-weight: 400; color: var(--lb-sub); margin-left: 6px; }
+.ls-tw { overflow-x: auto; border: 1px solid var(--lb-line); border-radius: 10px; }
+.ls-scroll { max-height: 460px; overflow-y: auto; }
+.ls-t { width: 100%; border-collapse: collapse; font-size: 12.5px; white-space: nowrap; }
+.ls-t th { position: sticky; top: 0; background: #1b2128; color: var(--lb-sub); font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--lb-line); }
+.ls-t td { padding: 7px 10px; border-bottom: 1px solid #222a32; }
+.ls-t .r { text-align: right; font-variant-numeric: tabular-nums; }
+.ls-t .pos { color: #1fd487; } .ls-t .neg { color: #ff6b6b; }
+.ls-t .on { color: #1fd487; font-weight: 700; }
+.ls-t tr.pr { cursor: pointer; } .ls-t tr.pr:hover td { background: #1f262d; }
+.ls-t tr.big td { background: rgba(255, 196, 0, .08); }
+.ls-none { text-align: center; color: var(--lb-sub); padding: 24px; }
+.ls-f { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ls-f select, .ls-f input, .ls-f button { font: inherit; font-size: 13px; color: var(--lb-fg); background: var(--lb-btn); border: 0; border-radius: 8px; padding: 8px 10px; color-scheme: dark; }
+#lobby .ls-f button { background: #1f7a4a; font-weight: 700; }
+.ls-sum { font-size: 12.5px; color: var(--lb-sub); margin-bottom: 8px; }
+
+/* 平台標籤列（樣式同 Stake 頂部標籤：深色條、選中的是淺一階的膠囊） */
+.lb-tabs { display: flex; gap: 6px; padding: 6px; margin-top: 16px; border-radius: 12px; background: #0f1317; overflow-x: auto; scrollbar-width: thin; }
+#lobby .lb-tabs button { display: inline-flex; align-items: center; gap: 9px; flex: none; padding: 10px 18px; border: 0; border-radius: 999px; background: none; font-size: 15px; font-weight: 700; color: #d3dbe2; transition: background .15s; }
+#lobby .lb-tabs button:hover { background: #1f262d; }
+#lobby .lb-tabs button.on { background: #2f3a44; color: #fff; }
+.lb-tabs .ico { font-size: 17px; line-height: 1; }
+.lb-soon { margin-top: 24px; padding: 70px 20px; text-align: center; border: 1px dashed var(--lb-line); border-radius: 14px; color: var(--lb-sub); }
+.lb-soon .ico { font-size: 48px; } .lb-soon b { display: block; margin-top: 10px; font-size: 22px; color: var(--lb-fg); } .lb-soon p { margin: 8px 0 0; }
+.ls-t tr.new td { animation: lsNew 2.5s ease-out; }
+@keyframes lsNew { from { background: rgba(31, 212, 135, .28); } }

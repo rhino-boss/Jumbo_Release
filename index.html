@@ -33,7 +33,7 @@
   <div class="stats">
     <div class="stat-card demo">
       <div class="stat-num"><span id="s-demo">0</span><span class="unit">款</span></div>
-      <div class="stat-label">Demogame</div>
+      <div class="stat-label">遊戲區</div>
     </div>
     <div class="stat-card spec" data-private style="display:none">
       <div class="stat-num"><span id="s-spec">0</span><span class="unit">份</span></div>
@@ -56,7 +56,7 @@
   <div class="section demo" id="sec-demo">
     <div class="sec-head">
       <span class="cdot"></span>
-      <h2>Demogame</h2>
+      <h2>遊戲區</h2>
       <span class="n" id="n-demo"></span>
       <div class="sec-actions">
         <a class="sec-link" href="content/專案開發/Slots/all.html?cat=games">完整頁 →</a>
@@ -122,7 +122,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261210b"></script>
-<script src="assets/app.js?v=20261218a"></script>
+<script src="assets/app.js?v=20261218b"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -182,7 +182,7 @@
     txt.textContent = busy
       ? "正在載入…"
       : "共 " + (games.length + (Omni.PRIVATE ? specN : 0) + reports.length + otherItems().length + links.length) +
-        " 筆：Demogame " + games.length + (Omni.PRIVATE ? " 款、開發規範 " + specN + " 份" : " 款") +
+        " 筆：遊戲區 " + games.length + (Omni.PRIVATE ? " 款、開發規範 " + specN + " 份" : " 款") +
         "、報告 " + reports.length + " 份、其他 " + otherItems().length + " 份、常用連結 " + links.length + " 個";
 
     var box = document.getElementById("notes");
