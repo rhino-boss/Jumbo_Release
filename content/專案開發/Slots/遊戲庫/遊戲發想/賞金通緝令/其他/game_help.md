@@ -49,10 +49,14 @@
 | --- | --- | --- |
 | 主要標題 | 金色嫌犯與 WW | GOLDEN SUSPECT & WW |
 | 規則說明 | ▪ 嫌犯牆（R2～R4）的嫌犯可能以金色出現，賠付值與一般嫌犯相同。 | ▪ SUSPECTS ON THE LINE-UP (R2-R4) MAY APPEAR IN GOLD, WITH THE SAME PAYOUT AS REGULAR SUSPECTS. |
-| 規則說明 | ▪ 金色嫌犯被抓到時不會消失，原地變成 WW。 | ▪ A CAUGHT GOLDEN SUSPECT IS NOT REMOVED; IT TURNS INTO A WW IN PLACE. |
+| 規則說明 | ▪ 金色嫌犯被抓到時不會消失，原地變成 WW，並帶一筆獎金（押注倍數，顯示在 WW 上）。 | ▪ A CAUGHT GOLDEN SUSPECT IS NOT REMOVED; IT TURNS INTO A WW IN PLACE CARRYING A PRIZE (A MULTIPLE OF THE BET, SHOWN ON THE WW). |
+| 規則說明 | ▪ WW 被抓捕用到時，它的獎金加進該次抓捕的賠付值，再一起乘上目前倍數。 | ▪ WHEN A WW IS USED IN A CATCH, ITS PRIZE IS ADDED TO THAT CATCH'S PAYOUT, AND THE TOTAL IS MULTIPLIED BY THE CURRENT MULTIPLIER. |
+| 規則說明 | ▪ 例：賠付值 2 倍押注＋WW 獎金 5 倍押注＝7 倍押注，目前 x8 時得 56 倍押注。 | ▪ EXAMPLE: A PAYOUT OF 2× BET PLUS A WW PRIZE OF 5× BET IS 7× BET; AT x8 IT PAYS 56× BET. |
+| 規則說明 | ▪ 一局結束時沒被用到的 WW，獎金不計。 | ▪ PRIZES ON WW NOT USED BY THE END OF THE SPIN ARE NOT PAID. |
 | 規則說明 | ▪ WW 可以代替任何通緝對象（在 R2 也可以），被抓捕用到後才消除。 | ▪ WW SUBSTITUTES FOR ANY TARGET (INCLUDING ON R2) AND IS REMOVED ONLY AFTER IT IS USED IN A CATCH. |
 | 規則說明 | ▪ 每次抓捕至少要有 {1} 個通緝對象本身才成立。 | ▪ EACH CATCH MUST INCLUDE AT LEAST {1} ACTUAL TARGET SUSPECT. |
 | 規則說明 | ▪ 警笛觸發時，R2 上的 WW 保持不變。 | ▪ WHEN THE SIREN TRIGGERS, ANY WW ON R2 STAYS AS WW. |
+| 規則說明 | ▪ 額外押注時兩個通緝對象可共用同一個 WW，獎金只計一次。 | ▪ WITH EXTRA BET, BOTH TARGETS MAY USE THE SAME WW; ITS PRIZE IS PAID ONCE. |
 
 ## MULTIPLIER
 

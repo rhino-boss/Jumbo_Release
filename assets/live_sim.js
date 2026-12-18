@@ -151,7 +151,8 @@ window.LiveSim = (function () {
   }
   function thinkLine(t) {
     return '<li class="th"><div class="th-h"><time>' + esc(String(t.時間).slice(11, 16)) + '</time><b data-id="' + esc(t.id) + '">' + esc(t.姓名) + '</b><span class="th-why">' + esc(t.觸發) + '</span>' +
-      '<span class="th-act">' + esc(actTxt(t)) + '</span></div><p>「' + esc(t.想法) + '」</p></li>';
+      '<span class="th-act">' + esc(actTxt(t)) + '</span>' + (t.參考榜單 ? '<span class="th-bd" title="看到排行榜，而且影響了這次決定">🏆 受榜單影響</span>' : t.看了榜單 ? '<span class="th-bd seen" title="看到排行榜，但沒受影響">👀 看了榜單</span>' : '') + '</div><p>「' + esc(t.想法) + '」</p>' +
+      (t.榜單想法 ? '<p class="th-bdn">🏆 ' + esc(t.榜單想法) + '</p>' : '') + '</li>';   // 參考榜單／榜單想法：AI 程式寫（2026-12-18）
   }
 
   /* ---- 總覽 ---- */
@@ -348,7 +349,8 @@ window.LiveSim = (function () {
     var g = (S.遊戲 || []).filter(function (x) { return x.code === code; })[0]; if (!g) return "";
     var a = todayAgg(), b = a.各遊戲[code] || { 押注: 0, 派彩: 0, 轉數: 0, 人數: 0 }, nw = b.押注 - b.派彩, br = gameBreak(code), on = S.在線.各遊戲[code] || 0;
     return '<div class="ls-prof"><div class="ls-gc-h"><b style="font-size:18px">' + esc(g.name) + '</b><small>' + esc(g.code) + '・v' + esc(g.ver) + '・報表 RTP ' + (g.rtp[0] * 100).toFixed(2) + '%</small><span class="ls-on ' + (on ? "" : "z") + '">' + (on ? '<i class="dot"></i>' : '') + on + ' 人在玩</span></div>' +
-      '<div class="ls-kv" style="margin-top:12px">' + ['押注|' + money(b.押注), '人數|' + b.人數, '轉數|' + b.轉數.toLocaleString(), 'RTP|' + pct(b.派彩, b.押注), 'Net Win|<span class="' + netCls(nw) + '">' + signed(nw) + '</span>'].map(function (s) { var p = s.split("|"); return '<div><span>' + p[0] + '</span><b>' + p[1] + '</b></div>'; }).join("") + '</div>' +
+      // 跟總覽同一排 6 格、同樣式（2026-12-18 使用者「這裡也要有中位數，對齊總覽」）；中位數＝近7日.各遊戲[code].轉數中位數（AI 程式寫）
+      '<div class="ls-kpis k5">' + todayKpis({ 押注: b.押注 || 0, 派彩: b.派彩 || 0, 轉數: b.轉數 || 0, 人數: b.人數 || 0, 中位數: b.人數 ? b.轉數中位數 : null }) + '</div>' +   /* 沒人玩時 AI 程式給 0 → 顯示「—」 */
       '<div class="ls-2col">' + breakTable("🎛 各押注模式", br.模式, false) + breakTable("💰 各押注額", br.押注額, true) + '</div>' +
       (br.full ? '' : '<p class="ls-note">各押注模式／押注額暫以最近 ' + (S.最近 || []).length + ' 把計</p>') + htmlComments(code) + '</div>';
   }

@@ -333,3 +333,7 @@ td.ls-pt i { display: inline-block; width: 10px; height: 10px; border-radius: 3p
 .ls-sbar input:focus { border-color: #338ced; }
 .ls-pc.me { border-color: #d28e05; box-shadow: 0 0 0 1px rgba(210, 142, 5, .5); }
 .ls-pc.me .ls-pc-top b::after { content: "我"; margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: #d28e05; color: #111; vertical-align: 2px; }
+/* 思考紀錄：有看排行榜 */
+.th-bd { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(240, 180, 41, .15); color: #ffd25e; border: 1px solid rgba(240, 180, 41, .45); }
+.ls-think p.th-bdn { color: #ffd25e; font-size: 12.5px; margin-top: 2px; }
+.th-bd.seen { background: rgba(255, 255, 255, .06); color: var(--lb-sub); border-color: var(--lb-line); }

@@ -70,12 +70,12 @@
   function R(r) { var bet = +r[7], win = +r[9]; return { t: r[0], id: r[1], name: r[2], code: r[3], game: r[4], mode: r[6], bet: bet, cost: +r[8], win: win, x: bet > 0 ? win / bet : +r[10], jp: String(r[12] == null ? "" : r[12]).trim() + (/^\d{3}(\.\d+)?$/.test(r[13]) ? "," + r[13] : ""), hasJp: r.length > 12 }; }   // r[13]：舊資料千分位逗號被切開的尾巴，接回去
   // 這一把有沒有中彩金：row 第 13 欄（AI 程式寫）；沒有時用 彩金池.最近中獎／最近Link中獎 比對（同玩家、同遊戲、時間差 ≤ 10 秒）
   function jpOf(S, o) {
-    if (o.jp || o.hasJp) { var m = String(o.jp).replace(/,/g, "").match(/^(\S+)\s+([\d.]+)$/); return m ? m[1] + " " + money(+m[2]) : String(o.jp); }   // "MINI 1000" → "MINI 1,000.00"   // 有第 13 欄就以它為準（贏分不含彩金；彩金另加到餘額）
+    if (o.jp || o.hasJp) { var m = String(o.jp).replace(/,/g, "").match(/^(\S+)\s+([\d.]+)$/); return m ? m[1] : String(o.jp).split(/\s+/)[0]; }   // 只顯示彩金名稱，不顯示金額（2026-12-18 使用者）   // "MINI 1000" → "MINI 1,000.00"   // 有第 13 欄就以它為準（贏分不含彩金；彩金另加到餘額）
     var J = S.彩金池; if (!J) return "";
     var t = Date.parse(String(o.t).replace(" ", "T")), hit = (J.最近中獎 || []).concat(J.最近Link中獎 || []).filter(function (h) {
       return h.id === o.id && (!h.遊戲 || h.遊戲 === o.game) && Math.abs(Date.parse(String(h.時間).replace(" ", "T")) - t) <= 10e3;
     })[0];
-    return hit ? hit.彩金 + " " + money(hit.金額) : "";
+    return hit ? String(hit.彩金) : "";
   }
   function medal(i) { return i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1; }
 
