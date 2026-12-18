@@ -71,7 +71,16 @@ body.lobby footer { color: var(--lb-sub); background: none; border-color: var(--
 .lb-poster { cursor: pointer; }
 #lobby .lb-poster .hover { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 0 10px; border-radius: inherit; background: rgba(10, 13, 17, .74); opacity: 0; pointer-events: none; transition: opacity .15s; }
 #lobby .lb-card.open .hover { opacity: 1; pointer-events: auto; }
-@media (hover: hover) { #lobby .lb-card:hover .hover { opacity: 1; pointer-events: auto; } .lb-card:hover .lb-poster { transform: translateY(-4px); } }
+/* 2026-12-18 使用者：滑動時不要有滑鼠經過的動畫，停駐一下（0.25 秒）才出現；橫列捲動中整排不吃滑鼠（.scrolling 由 lobby.js 加） */
+@media (hover: hover) {
+  #lobby .lb-card:hover .hover { opacity: 1; pointer-events: auto; transition-delay: .25s; }
+  .lb-card:hover .lb-poster { transform: translateY(-4px); transition-delay: .25s; }
+  .lb-rail { scroll-snap-type: none; }   /* 滑鼠／觸控板不吸附（吸附會跟滾輪搶，感覺卡）；觸控仍用上面的 proximity */
+}
+.lb-rail { will-change: scroll-position; }
+.lb-rail.scrolling .lb-card { pointer-events: none; }
+#lobby .lb-rail.scrolling .lb-card .hover { opacity: 0; transition: none; }
+.lb-rail.scrolling .lb-card .lb-poster { transform: none; transition: none; }
 #lobby .lb-poster .hover a, #lobby .lb-poster .hover .off { display: block; text-align: center; padding: clamp(6px, .8vw, 10px) 0; border-radius: 9px; font-size: clamp(11px, 1.05vw, 13px); font-weight: 700; white-space: nowrap; transition: transform .12s, filter .12s, background .12s; }
 #lobby .lb-poster .hover .play { background: linear-gradient(160deg, #ff5a4f, #c9141c); color: #fff; box-shadow: 0 4px 12px rgba(217, 32, 39, .45); }
 #lobby .lb-poster .hover .rep { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); color: #fff; }

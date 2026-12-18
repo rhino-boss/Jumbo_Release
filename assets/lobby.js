@@ -233,6 +233,12 @@
   }
 
   window.addEventListener("hashchange", route);
+  // 橫列捲動中：整排加 .scrolling（CSS 關掉滑鼠經過的效果），停下 0.2 秒後才恢復（2026-12-18 使用者「滑動不用有滑鼠一上去的動畫」）
+  root.addEventListener("scroll", function (e) {
+    var r = e.target; if (!r.classList || !r.classList.contains("lb-rail")) return;
+    if (!r._sc) r.classList.add("scrolling");
+    clearTimeout(r._sc); r._sc = setTimeout(function () { r._sc = 0; r.classList.remove("scrolling"); }, 200);
+  }, { capture: true, passive: true });
   // 在線人數更新：只改數字，不重畫卡片
   document.addEventListener("livesim", function () {
     Array.prototype.forEach.call(root.querySelectorAll("[data-live]"), function (b) { b.textContent = LS.online(b.getAttribute("data-live")) || 0; });
