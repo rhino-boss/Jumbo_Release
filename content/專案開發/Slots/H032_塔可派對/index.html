@@ -2911,7 +2911,9 @@
     return out;
   }
   // 每一轉盤面停定後：C1 金幣飛向寶箱 → 判定 → 選幣小遊戲（都在共用模板）；force＝腳本指定（true 隨機、數字指定彩金）
-  async function jpSettle(mode, wager, board, force = false) {
+  // 2026-12-18 使用者（Demogame規範 §6.4）：FG／BF／SF 中途中彩金照樣立刻播選彩金小遊戲，但獎金先暫存（state.jpHold），
+  // 不立即加進餘額與畫面得分，等 FG 結束結算時併入 FG 總得分一起入帳；BG 中彩金照舊當局入帳。只改 Demo，Simulator 不改。
+  async function jpSettle(mode, wager, board, force = false, hold = false) {
     const J = window.demogameJackpot; if (!J) return 0;
     const cells = jpC1Cells(board);
     if (!cells.length && force === false) return 0;
@@ -2919,7 +2921,8 @@
     const prize = BASE_BET * await J.settle({ jackpot: JP_ON ? JPC : null, mode, wager: wager / BASE_BET, betUnit: betUnit() / BASE_BET, unlocked: jpUnlocked(mode), series, newbie: series === "A", cells,
       auto: state.auto, speed: Number($("speedRange").value || 1), force: force === false ? undefined : force,
       log: text => appendLog(`${text} | JP0100${series}（第 28 組）`, "result") });
-    if (prize > 0) { state.totalWin += prize; state.balance += prize; state.lastWin += prize; }
+    if (prize > 0 && hold) { state.jpHold = (state.jpHold || 0) + prize; appendLog(`OP Jackpot ${money(prize)} 暫存，FG 結束時併入 FG 總得分入帳（暫存合計 ${money(state.jpHold)}）`, "info"); }
+    else if (prize > 0) { state.totalWin += prize; state.balance += prize; state.lastWin += prize; }
     updateStats();
     return prize;
   }
@@ -3788,7 +3791,7 @@
     state.fg.spinning = true; $("fgLeftValue").textContent = fgLeftText();   // 開轉就扣（只改顯示）
     await animateSnapshots(item.snapshots, carry + fgWinBase); state.fg.index++; state.fg.spinning = false;
     state.fg.win = fgWinBase + item.pay; state.lastWin = carry + state.fg.win; state.totalWin += item.pay; state.balance += item.pay;
-    await jpSettle(state.fg.mode, betUnit() * modeCost(state.fg.mode), item.snapshots?.at(-1)?.board);   // FG 每轉出現 C1 也判一次彩金（金幣飛向寶箱＋判定都在共用模板）
+    await jpSettle(state.fg.mode, betUnit() * modeCost(state.fg.mode), item.snapshots?.at(-1)?.board, false, true);   // FG 每轉出現 C1 也判一次彩金（金幣飛向寶箱＋判定都在共用模板）；獎金暫存到 FG 結束
     tallySpin(item, true);
     $("messageBar").textContent = `FG ${state.fg.index}/${state.fg.total} · ${item.pay > 0 ? `WIN ${money(item.pay)}` : tr("noWin")}${item.retrigger ? ` · +${item.retrigger} FG` : ""}`;
     appendLog(`FG ${state.fg.index}/${state.fg.total} | Cascade ${item.combo} | C1 ${item.scatter} | Frame ×${item.endFrame} | Win ${money(item.pay)}${item.retrigger ? ` | Retrigger +${item.retrigger}` : ""}`, item.combo ? "cascade" : "info");
@@ -3799,8 +3802,12 @@
       state.spinStats.fgSessions++; state.spinStats.fgFrameSum += state.fg.endFrame;
       state.maxMultiplier = Math.max(state.maxMultiplier, (state.fg.carry + state.fg.win) / betUnit());
       if (state.fg.line) recordLine(state.fg.line.mode, state.fg.carry + state.fg.win, state.fg.line.wager);
-      const baseRound = state.fg.baseRound;
-      await showFgEndBanner(state.fg.win);
+      const baseRound = state.fg.baseRound, jpHold = Number(state.jpHold || 0);
+      if (jpHold > 0) {   // 暫存的彩金併入 FG 總得分一起入帳（FG 統計／線型仍只算遊戲本身）
+        state.totalWin += jpHold; state.balance += jpHold; state.lastWin += jpHold; state.jpHold = 0;
+        appendLog(`OP Jackpot 暫存 ${money(jpHold)} 入帳（併入 FG 總得分 ${money(state.fg.win + jpHold)}）`, "result"); updateStats();
+      }
+      await showFgEndBanner(state.fg.win + jpHold);
       state.fg = { spins: [], index: 0, total: 0, win: 0, mode: 0 };
       restoreBaseRound(baseRound);
       document.dispatchEvent(new Event("dg-feature-end"));   // 購買鈕立刻恢復（共用 demogame_common.js）
@@ -3850,7 +3857,7 @@
         $("messageBar").textContent = base.pay > 0 ? `WIN ${money(base.pay)}` : tr("noWin");
         appendLog(`${isBuyMode(mode) ? modeTag(mode) + " Entry" : "BG"} | Cascade ${base.combo} | C1 ${base.scatter} | Peak frame ×${base.peakFrame} | Win ${money(base.pay)} (${(base.pay / betUnit()).toFixed(2)}x)`, base.pay > 0 ? "result" : "info");
         window.demogameHistory?.record({ bg: base.pay / betUnit() });
-        await jpSettle(mode, cost, base.snapshots?.at(-1)?.board, /^jp\d$/.test(script) ? Number(script[2]) : script === "jp");   // 每一轉出現 C1 都判一次（同 SCR 口徑）
+        await jpSettle(mode, cost, base.snapshots?.at(-1)?.board, /^jp\d$/.test(script) ? Number(script[2]) : script === "jp", isBuyMode(mode));   // 每一轉出現 C1 都判一次（同 SCR 口徑）；BF／SF 進場盤的彩金也暫存到 FG 結束
         const countLine = !script && !code;
         if (feature) {
           activateFeature(feature, mode, base);
@@ -4025,8 +4032,8 @@
   window.DEMOGAME_REPORT_URL = "";   // 標題列 Report 按鈕（共用 demogame_common.js）
   window.DEMOGAME_LAST_TUNING = "2026-12-17 11:02";
   window.DEMOGAME_TUNING_CODE = "QB5FXN";
-  window.DEMOGAME_LAST_CODE = "2026-12-17 11:02";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-18 09:53";
+  window.DEMOGAME_LAST_CODE = "2026-12-18 10:24";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-18 10:24";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 較容易出現）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game more often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
