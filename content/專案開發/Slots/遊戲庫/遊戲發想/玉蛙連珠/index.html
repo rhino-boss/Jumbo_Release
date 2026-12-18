@@ -912,10 +912,10 @@
           out.push({ getBoundingClientRect: () => ({ left: cx - w / 2, top: cy - w / 2, right: cx + w / 2, bottom: cy + w / 2, width: w, height: w, x: cx - w / 2, y: cy - w / 2 }) }); });
         return out;
       }
-      async function settleJp(arr, jpCtx, force, winBase) {
+      async function settleJp(arr, jpCtx, force, winBase, inFg = false) {
         const cells = c1Cells(arr);
         const jp = Number(await window.demogameJackpot?.settle({ ...jpCtx, cells, auto: st.auto, speed: speed(), force: force && cells.length ? true : undefined, log: (m) => appendLog(m, "result") })) || 0;
-        if (jp) { setWinShown(winBase + jp); sayHit(() => `OP JACKPOT · WIN ${fmt(jp)}`); }
+        if (jp) { if (!inFg) setWinShown(winBase + jp); sayHit(() => `OP JACKPOT · WIN ${fmt(jp)}`); }
         return jp;
       }
 
@@ -1066,23 +1066,24 @@
           for (const [i, r] of bon.spins.entries()) {
             await window.demogameRoundPause?.();
             st.fgLeft--; updateStats();
-            const base = bgMoney + fgPaid * b + fgJp;
+            const base = bgMoney + fgPaid * b;   // FG 中途中彩金：獎金先暫存，不加進畫面得分，FG 結束結算時併入 FG 總得分（Demogame規範 §6.4，2026-12-18 使用者）
             setWinShown(base);
             say(() => tr("fgSpin", i + 1, st.fgTotal));
             captureFrames(r, base, b);
             await animSpin(r, b, true);
-            fgJp += await settleJp(r.final, jpCtx, false, base + r.win * b);
+            fgJp += await settleJp(r.final, jpCtx, false, base + r.win * b, true);
             fgPaid = r2(fgPaid + r.win);
-            setWinShown(bgMoney + fgPaid * b + fgJp);
+            setWinShown(bgMoney + fgPaid * b);
             if (r.rune) { setRunes(r.rune, true); sayHit(() => (r.runeFull ? tr("runeFull", CFG.rune.extra_spins) : tr("rune", r.casc, r.rune))); if (r.runeFull) { V.eyesHold = 2; V.flash = .5; st.fgTotal += CFG.rune.extra_spins; } await wait(700); }
             else say(() => `${tr("fgSpin", i + 1, st.fgTotal)} · ${r.win > 0 ? `WIN ${fmt(r.win * b)}` : tr("noWin")}`);
             st.fgLeft = r.left; updateStats();
             appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${r.casc} | Max x${r.maxMult || MULTS[trackStart(true)]}${r.idol ? ` | Frog shot ${r.idol.length}` : ""}${r.rune ? ` | Rune ${r.rune}/${CFG.rune.count}${r.runeFull ? ` +${CFG.rune.extra_spins} spins` : ""}` : ""} | Win ${fmt(r.win * b)}`, r.win > 0 ? "cascade" : "info");
             if (r.win >= 5) { tierBanner(r.win); await wait(r.win >= 20 ? 900 : 450); }
           }
-          appendLog(`Lotus Festival complete | Runes ${bon.runes}/${CFG.rune.count} | Total ${fmt(bon.total * b)} (${bon.total.toFixed(2)}x)${bon.capped ? " | Max Win" : ""}`, "result");
+          appendLog(`Lotus Festival complete | Runes ${bon.runes}/${CFG.rune.count} | Total ${fmt(bon.total * b + fgJp)} (${(bon.total + fgJp / b).toFixed(2)}x)${bon.capped ? " | Max Win" : ""}`, "result");
           await window.demogameRoundPause?.();
-          jpMoney += fgJp;
+          jpMoney += fgJp;   // 暫存的 FG 彩金在 FG 結算時入帳
+          if (fgJp > 0) { setWinShown(bgMoney + fgPaid * b + fgJp); appendLog(`FG Jackpot ${fmt(fgJp)} → FG total`, "result"); }
           await window.demogameFgBanner?.end({ win: bon.total * b + fgJp, bet: b, format: fmt, auto: () => st.auto });
           window.demogameHistory?.record({ fg: bon.total });
           st.fgLeft = 0; st.fgTotal = 0; st.inFg = false;

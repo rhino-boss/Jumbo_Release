@@ -5,7 +5,7 @@ window.H026_CONFIG_01B = {
   "product_line": "01",
   "series": "B",
   "game_id": "H026",
-  "description": "H026 彩罐熱舞 Config：產線 01（菲律賓主流遊戲）、系列 B。一個市場一份 config；base 為共用欄位（與系列 A 相同），tiers 只放各押注層級不同的欄位，使用時 base 疊上 tiers[層級]。由 Source/01/H026197B_2W_NP.xlsx、H026197B_2W.xlsx、H026197B_3K.xlsx 轉出（AI 轉檔）。",
+  "description": "H026 彩罐熱舞 Config：產線 01（菲律賓主流遊戲）、系列 B。一個市場一份 config；base 為共用欄位（與系列 A 相同），tiers 只放各押注層級不同的欄位，使用時 base 疊上 tiers[層級]。由 Source/01/H026197B_2W_NP.xlsx、H026197B_2W.xlsx、H026197B_3K.xlsx 轉出（AI 轉檔）。 8.0.1.0（2026-12-17）：OP Jackpot SCR 改用 8.0.0.1 Card-On 正式驗證報表實測值（B 自己的報表，不再沿用 A 的 4.0.0.x 值），數學不變。",
   "default_tier": "97B_2W",
   "tier_rule": "小 Bet 97B_2W_NP（NB／EB 實際押注 $1 以下；BF 看底注）、大 Bet 97B_3K（底注超過 $300）、其餘中 Bet 97B_2W；層級代號＝來源 XLSX 檔名去掉 H0261（2026-12-09 由 97B_Bet1／Bet2／Bet300 改名，數學模型規範 §1.2）；新手（Newbie）卡組與新手 SCR 只放 97B_2W，小 Bet／大 Bet 層級不放，新手不分押注一律讀 97B_2W（2026-12-02，數學模型規範 1.8.1／2.2 節）；彩金：小 Bet（≤ $1）用 C 檔、沒有 Link，> $1 用 B 檔（unlock_bet＝1，2026-12-09）",
   "newbie_tier": "97B_2W",
@@ -45189,7 +45189,7 @@ window.H026_CONFIG_01B = {
       "parsheet_id": "H026197",
       "config_code": "97B_2W_NP",
       "rtp_label": "97B_2W_NP",
-      "excel_version": "8.0.0.1",
+      "excel_version": "8.0.1.0",
       "ceiling_bet": 1,
       "generated_at": "2026-12-01T11:19:40",
       "card_system": {
@@ -65032,9 +65032,9 @@ window.H026_CONFIG_01B = {
         },
         "threshold": 10000000000.0,
         "scr": {
-          "NB": 3371218200.0,
-          "EB": 3830025700.0,
-          "BF": 30000858400.0
+          "NB": 3363237500.0,
+          "EB": 3779903800.0,
+          "BF": 27968512000.0
         },
         "pick_lots": {
           "A": {
@@ -65206,7 +65206,7 @@ window.H026_CONFIG_01B = {
       "parsheet_id": "H026197",
       "config_code": "97B_2W",
       "rtp_label": "97B_2W",
-      "excel_version": "8.0.0.1",
+      "excel_version": "8.0.1.0",
       "ceiling_bet": 300,
       "generated_at": "2026-12-01T11:19:40",
       "card_system": {
@@ -86615,11 +86615,11 @@ window.H026_CONFIG_01B = {
         },
         "threshold": 10000000000.0,
         "scr": {
-          "NB_Newbie": 3368441800.0,
-          "EB_Newbie": 3830983800.0,
-          "NB": 3370654300.0,
-          "EB": 3829976500.0,
-          "BF": 30000858400.0
+          "NB_Newbie": 3359277400.0,
+          "EB_Newbie": 3785721500.0,
+          "NB": 3363038400.0,
+          "EB": 3780146200.0,
+          "BF": 27970254000.0
         },
         "pick_lots": {
           "A": {
@@ -86791,7 +86791,7 @@ window.H026_CONFIG_01B = {
       "parsheet_id": "H026197",
       "config_code": "97B_3K",
       "rtp_label": "97B_3K",
-      "excel_version": "8.0.0.1",
+      "excel_version": "8.0.1.0",
       "ceiling_bet": 5000,
       "generated_at": "2026-12-01T11:19:40",
       "card_system": {
@@ -106634,9 +106634,9 @@ window.H026_CONFIG_01B = {
         },
         "threshold": 10000000000.0,
         "scr": {
-          "NB": 3370654300.0,
-          "EB": 3829976500.0,
-          "BF": 30000858400.0
+          "NB": 3364079800.0,
+          "EB": 3780021500.0,
+          "BF": 27997462000.0
         },
         "pick_lots": {
           "A": {

@@ -1992,6 +1992,11 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     state.totalWin += fg.win;
     if (state.lastWin > 0) state.hitCount += 1;
     recordLineRound();   // 累積倍率線型：觸發局（BG＋FG）結束
+    const jpHold = Number(fg.jp || 0);
+    if (jpHold > 0) {   // 暫存的彩金併入 FG 總得分一起入帳（FG 歷史／線型仍只算遊戲本身；FG 結算看板讀 WIN 欄，會含彩金）
+      state.lastWin += jpHold; state.balance += jpHold; state.totalWin += jpHold; fg.jp = 0;
+      appendLog(`OP Jackpot 暫存 ${money(jpHold)} 入帳（併入 FG 總得分 ${money(fg.win + jpHold)}）`, "result");
+    }
     state.selectedMode = state.restoreMode ?? MODE_NORMAL;   // RNG 重跑局：還原按 Spin 前的押注模式
     state.restoreMode = null;
     refreshCardRangeOptions();
@@ -2298,6 +2303,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     J.setView({ jackpot: jpCfg(), mode, betUnit: betMoney(), unlocked: jpUnlocked(mode) });
   }
   // 每一轉盤面停定後（BG／購買進場盤、FG 每轉）：盤面有 C1 → 金幣飛向寶箱 → 判定 → 選幣小遊戲（共用模板）；獎金進餘額、得分、畫面 RTP
+  // 2026-12-18 使用者（Demogame規範 §6.4）：FG／BF 中途中彩金照樣立刻播選幣小遊戲，但獎金先暫存 pendingFg.jp，FG 結束結算（finishFreeGame）才併入 FG 總得分入帳
   async function jpSettle(mode = state.selectedMode) {
     const J = window.demogameJackpot; if (!J?.settle) return 0;
     const cells = [...document.querySelectorAll("#board .cell.symbol-c1")];
@@ -2305,7 +2311,11 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     const series = jpSeries(mode);
     const prize = Number(await J.settle({ jackpot: jpCfg(), mode, wager: wagerMoney(), betUnit: betMoney(), unlocked: jpUnlocked(mode), series, newbie: false, cells,
       auto: state.auto, speed: Number(state.speed) || 1, force: undefined, log: (text) => appendLog(`${text} | JP0100${series}（第 28 組）`, "result") })) || 0;
-    if (prize > 0) { state.balance += prize; state.totalWin += prize; state.lastWin += prize; }
+    const fg = state.pendingFg;
+    if (prize > 0 && fg) {
+      fg.jp = (fg.jp || 0) + prize;
+      appendLog(`OP Jackpot ${money(prize)} 暫存，FG 結束時併入 FG 總得分入帳（暫存合計 ${money(fg.jp)}）`, "info");
+    } else if (prize > 0) { state.balance += prize; state.totalWin += prize; state.lastWin += prize; }
     updateStats();
     return prize;
   }

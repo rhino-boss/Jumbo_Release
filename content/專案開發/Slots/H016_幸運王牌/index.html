@@ -4204,9 +4204,14 @@
     const fgWinBase = Number(state.fg.win || 0), carry = Number(state.fg.carry || 0);
     state.fg.spinning = true; $("fgLeftValue").textContent = fgLeftText();   // 開轉就扣（只改顯示）
     await animateSnapshots(item.snapshots, true, carry + fgWinBase); state.fg.index++; state.fg.spinning = false;   // Win 顯示＝觸發局 BG 得分＋FG 累計（Previous／Next 同一起點）
-    const fgJp = await jpSettle(state.fg.mode);   // OP Jackpot：FG 每一轉盤面有 C1 也判一次（中途中彩金立刻進選幣小遊戲）
-    if (fgJp > 0) { state.totalWin += fgJp; state.balance += fgJp; }
-    state.fg.win = fgWinBase + item.pay + fgJp; state.lastWin = carry + state.fg.win; state.totalWin += item.pay; state.balance += item.pay; state.maxMultiplier = Math.max(state.maxMultiplier, item.maxMultiplier);
+    const fgJp = await jpSettle(state.fg.mode);   // OP Jackpot：FG 每一轉盤面有 C1 也判一次（中途中彩金立刻進選幣小遊戲）；彩金先暫存，FG 結束結算才入帳（Demogame規範 §6.4）
+    if (fgJp > 0) state.fg.jpPending = (state.fg.jpPending || 0) + fgJp;
+    let fgJpPaid = 0;
+    if (state.fg.index >= state.fg.spins.length && state.fg.jpPending > 0) {   // FG 結算：暫存的 OP 彩金併入 FG 總得分，一起加進 Credit／總得分／Win
+      fgJpPaid = state.fg.jpPending; state.fg.jpPending = 0;
+      state.totalWin += fgJpPaid; state.balance += fgJpPaid;
+    }
+    state.fg.win = fgWinBase + item.pay + fgJpPaid; state.lastWin = carry + state.fg.win; state.totalWin += item.pay; state.balance += item.pay; state.maxMultiplier = Math.max(state.maxMultiplier, item.maxMultiplier);
     setMessage(`FG ${state.fg.index}/${state.fg.total} · ${item.pay > 0 ? `WIN ${money(item.pay)}` : "No Win"}${item.retrigger ? ` · +${item.retrigger} FG` : ""}`);
     appendLog(`FG ${state.fg.index}/${state.fg.total} | ${item.tableName} | Cascade ${item.combo} | C1 ${item.scatter} | Win ${money(item.pay)}`, item.combo ? "cascade" : "info");
     if (state.fg.index >= state.fg.spins.length) {

@@ -1013,7 +1013,7 @@
           const cells = c1Cells(sp.res.final);
           jp = Number(await window.demogameJackpot?.settle({ ...ctx.jp, cells, auto: st.auto, speed: speed(), force: ctx.jp.force && cells.length ? true : undefined,
             log: (m) => appendLog(m, "result") })) || 0;
-          if (jp) { setWinShown(winBase + paid * bet() + jp); sayHit(() => `OP JACKPOT · WIN ${fmt(jp)}`); }
+          if (jp) { if (!isFg) setWinShown(winBase + paid * bet() + jp); sayHit(() => `OP JACKPOT · WIN ${fmt(jp)}`); }
         }
         return { paid, jp };
       }
@@ -1171,19 +1171,20 @@
             await window.demogameRoundPause?.();
             st.fgLeft--;   // 開轉就扣：這一局轉完後的剩餘局數（Free Spins 框顯示第 i+1 局）
             updateStats();
-            const base = bgMoney + fgPaid * b + fgJp;
+            const base = bgMoney + fgPaid * b;   // FG 中途中彩金：獎金先暫存，不加進畫面得分，FG 結束結算時併入 FG 總得分（Demogame規範 §6.4，2026-12-18 使用者）
             captureFrames(sp, base);
             const fgPlay = await playSpin(sp, { isFg: true, winBase: base, jp: jpCtx });
             fgJp += fgPlay.jp;
             fgPaid = r2(fgPaid + sp.res.total);
-            setWinShown(bgMoney + fgPaid * b + fgJp);
+            setWinShown(bgMoney + fgPaid * b);
             appendLog(`FG ${i + 1}/${round.fgCount} | Cascade ${sp.res.cascades}${sp.force ? " | Frame guarantee" : ""}${sp.res.features ? ` | Super Wild ${sp.res.features}` : ""} | Frame x${FL[sp.res.multIdx]}${fgPlay.jp ? ` | OP Jackpot ${fmt(fgPlay.jp)}` : ""} | Win ${fmt(sp.res.total * b)}`, sp.res.total > 0 ? "cascade" : "info");
             say(() => `FG ${i + 1}/${round.fgCount} · ${sp.res.total > 0 ? `WIN ${fmt(sp.res.total * b)}` : tr("noWin")}`);
             updateStats();
           }
-          appendLog(`FG complete | Frame x${FL[round.fg.multIdx]} | Total ${fmt(round.fg.total * b)} (${round.fg.total.toFixed(2)}x) | Floor ${round.fg.minWin}x`, "result");
+          appendLog(`FG complete | Frame x${FL[round.fg.multIdx]} | Total ${fmt(round.fg.total * b + fgJp)} (${(round.fg.total + fgJp / b).toFixed(2)}x) | Floor ${round.fg.minWin}x`, "result");
           await window.demogameRoundPause?.();
-          jpMoney += fgJp;
+          jpMoney += fgJp;   // 暫存的 FG 彩金在 FG 結算時入帳
+          if (fgJp > 0) { setWinShown(bgMoney + fgPaid * b + fgJp); appendLog(`FG Jackpot ${fmt(fgJp)} → FG total`, "result"); }
           await window.demogameFgBanner?.end({ win: round.fg.total * b + fgJp, bet: b, format: fmt, auto: () => st.auto });
           window.demogameHistory?.record({ fg: round.fg.total });
           st.fgLeft = 0; st.fgTotal = 0;

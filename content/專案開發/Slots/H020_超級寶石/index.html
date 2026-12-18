@@ -901,7 +901,13 @@
         for (const i of jpBalls(round.pk, s)) {
           const cell = reelEls[3].querySelector(".reel-strip")?.children[i];
           const prize = await window.demogameJackpot.settle({ ...round.jp, cells: cell ? [cell] : [], auto: state.auto, speed: speed(), log: (t) => liveLog(t, "result") });
-          if (prize > 0) { round.jpWin += prize; acc += prize; showLiveWin(acc); hitMessage([`OP JACKPOT ${fmt(prize)}`, `OP 彩金 ${fmt(prize)}`]); snapshot(`Spin ${k + 1} jackpot`); }
+          // 2026-12-18 使用者（Demogame規範 §6.4）：SF（多轉特色）中彩金先暫存在 round.jpWin、畫面 Win 不加，SF 結束局末結算才併入總得分；BG 單轉照舊當局入帳
+          if (prize > 0) {
+            round.jpWin += prize;
+            if (round.spins.length > 1) liveLog(`OP Jackpot ${fmt(prize)} 暫存，SF 結束時併入總得分入帳（暫存合計 ${fmt(round.jpWin)}）`, "info");
+            else { acc += prize; showLiveWin(acc); }
+            hitMessage([`OP JACKPOT ${fmt(prize)}`, `OP 彩金 ${fmt(prize)}`]); snapshot(`Spin ${k + 1} jackpot`);
+          }
         }
       }
       if (round.spins.length > 1 && k < round.spins.length - 1) await window.demogameRoundPause?.();
@@ -1046,6 +1052,7 @@
     state.maxMultiplier = Math.max(state.maxMultiplier, win / cost);
     round.spins.forEach((s, k) => { if (round.spins.length > 1) liveLog(`FG ${k + 1}/${round.spins.length} | ×${s.acc} | Win ${fmt(s.pay10 / 10 * bet)}`, "info"); });
     if (mode === 3) {
+      if (round.jpWin > 0) liveLog(`OP Jackpot 暫存 ${fmt(round.jpWin)} 入帳（併入 SF 總得分 ${fmt(win)}）`, "result");
       liveLog(`FG complete | Total ${fmt(win)} (${(win / bet).toFixed(2)}x)`, "result");
       window.demogameHistory?.record({ fg: win / bet });
       window.demogameLineChart?.setMode?.(null);

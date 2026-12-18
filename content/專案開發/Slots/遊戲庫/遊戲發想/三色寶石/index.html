@@ -738,7 +738,7 @@
             if (s.award) {
               st.jpWins++;
               pulse(poolBox(s.tier), "tg-win", 1900);
-              setWinShown(s.jpWin * b);
+              // FG（重轉）中途中彩金：獎金先暫存，不加進畫面得分，重轉結束結算時併入總得分（Demogame規範 §6.4，2026-12-18 使用者）
               sayHit(() => tr("jpGet")(s.tier, fmt(s.award * b)));
               await pace(1500, 600);
               renderPools(s.pools, true);

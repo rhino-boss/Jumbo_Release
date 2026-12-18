@@ -1076,12 +1076,14 @@
             setWinShown(bgMoney + jpMoney + fgPaid * b);
             appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${sp.cascades} | C1 ${sp.c1}${potLog(sp)} | Mult x${sp.acc}${sp.collected ? "" : " (not applied)"} | Win ${fmt(sp.win * b)}${sp.retrigger ? ` | Retrigger +${sp.retrigger}` : ""}`, sp.win > 0 ? "cascade" : "info");
             const prize = await jpSettle(sp, mode, b);
-            jpMoney += prize; fgJp += prize;
+            fgJp += prize;   // FG 中途中彩金：獎金先暫存，不加進畫面得分，FG 結束結算時併入 FG 總得分（Demogame規範 §6.4，2026-12-18 使用者）
             setWinShown(bgMoney + jpMoney + fgPaid * b);
             say(() => `FG ${i + 1}/${st.fgTotal} · ${sp.win > 0 ? `WIN ${fmt(sp.win * b)}` : tr("noWin")}${sp.retrigger ? ` · ${tr("retrig")(sp.retrigger)}` : ""}`);
             updateStats();
           }
-          appendLog(`FG complete | Mult x${round.fg.acc} | Total ${fmt(round.fg.total * b)} (${round.fg.total.toFixed(2)}x)`, "result");
+          jpMoney += fgJp;   // 暫存的 FG 彩金在 FG 結算時入帳
+          if (fgJp > 0) { setWinShown(bgMoney + jpMoney + fgPaid * b); appendLog(`FG Jackpot ${fmt(fgJp)} → FG total`, "result"); }
+          appendLog(`FG complete | Mult x${round.fg.acc} | Total ${fmt(round.fg.total * b + fgJp)} (${(round.fg.total + fgJp / b).toFixed(2)}x)`, "result");
           await window.demogameRoundPause?.();
           await window.demogameFgBanner?.end({ win: round.fg.total * b + fgJp, bet: b, format: fmt, auto: () => st.auto });
           window.demogameHistory?.record({ fg: round.fg.total + fgJp / b });

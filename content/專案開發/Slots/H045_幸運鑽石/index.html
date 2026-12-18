@@ -3469,14 +3469,15 @@
     const info = jpInfo(mode); if (!info) return;
     window.demogameJackpot?.accrue({ jackpot: info.J, series: info.series, wager: info.wager, betUnit: info.betUnit, mode });
   }
-  async function jpSettle(mode, scatter) {
+  // 彩金入帳時機（Demogame規範 §6.4，12/18）：defer＝FG 中途（含 BF 購買進的 FG）中彩金只播小遊戲、回傳金額由呼叫端暫存到 state.fg.jp，FG 結束結算才入帳；BG／BF 進場盤當局入帳
+  async function jpSettle(mode, scatter, defer = false) {
     const info = jpInfo(mode); if (!info || !window.demogameJackpot || !(scatter > 0)) return 0;
     const cells = [...document.querySelectorAll("#board .cell.symbol-c1")];
     const prize$ = await window.demogameJackpot.settle({ jackpot: info.J, mode, wager: info.wager, betUnit: info.betUnit, unlocked: info.unlocked,
       series: info.series, newbie: info.newbie, cells: cells.length ? cells : [$("board")], auto: state.auto, speed: Number($("speedRange").value || 1),
       log: text => appendLog(text, "result") });
     const prize = Number(prize$ || 0) * BASE_BET;
-    if (prize > 0) { state.totalWin += prize; state.balance += prize; state.lastWin += prize; updateStats(); }
+    if (prize > 0 && !defer) { state.totalWin += prize; state.balance += prize; state.lastWin += prize; updateStats(); }
     return prize;
   }
   window.demogameSimulateRound = ({ mode, bet } = {}) => {
@@ -4042,7 +4043,7 @@
   function activateFeature(feature, mode, base) {
     appendLog(`${mode === 2 ? "Buy Feature" : "Free Game triggered"} | ${feature.spins.length} spins${feature.retriggers ? ` (Retrigger ×${feature.retriggers})` : ""}${feature.capped ? " | Max Win cap" : ""}`, "mode");
     // carry＝觸發局（含 BF 入場盤）BG 得分，只用於 Win 顯示；baseRound＝FG 結束時還原的 BG 最終盤面（BF 為入場盤）（10/13）
-    state.fg = { spins: feature.spins, index: 0, total: feature.spins.length, win: 0, mode, carry: Number(base?.pay || 0), baseRound: base || null };
+    state.fg = { spins: feature.spins, index: 0, total: feature.spins.length, win: 0, jp: 0, mode, carry: Number(base?.pay || 0), baseRound: base || null };   // jp＝FG 中暫存的彩金（結算才入帳）
     state.lastWin = state.fg.carry; state.fgTriggers++;
     showTable("");   // 進 FG：先清掉 BG 的表 2 標籤，第一把 Free Spin 起依 FG 當轉用的表顯示
     setFeatureStatus(mode === 2 ? "buyFeature" : "fgTriggered"); updateStats();
@@ -4090,8 +4091,12 @@
     tallySpin(item);
     $("messageBar").textContent = `FG ${state.fg.index}/${state.fg.total} · ${item.pay > 0 ? `WIN ${money(item.pay)}` : tr("noWin")}${item.retrigger ? ` · +${item.retrigger} FG` : ""}`;
     appendLog(`FG ${state.fg.index}/${state.fg.total} | ${item.tableName} | Cascade ${item.combo} | C1 ${item.scatter} | Win ${money(item.pay)}`, item.combo ? "cascade" : "info");
-    await jpSettle(state.fg.mode, item.scatter);   // FG 每轉出現 C1 也判一次 OP Jackpot（中了立刻進選幣小遊戲）
-    if (state.fg.index >= state.fg.spins.length) { appendLog(`FG complete | Total ${money(state.fg.win)} (${(state.fg.win / betUnit()).toFixed(2)}x)`, "result"); window.demogameHistory?.record({ fg: state.fg.win / betUnit() }); if (state.fg.line) recordLine(state.fg.line.mode, state.fg.carry + state.fg.win, state.fg.line.wager); if (state.fg.mode === 2) window.demogameLineChart?.setMode?.(null); const baseRound = state.fg.baseRound; state.fg = { spins: [], index: 0, total: 0, win: 0, mode: 0 }; restoreBaseRound(baseRound);
+    const jpFg = await jpSettle(state.fg.mode, item.scatter, true);   // FG 每轉出現 C1 也判一次 OP Jackpot（中了立刻進選幣小遊戲，獎金暫存）
+    if (jpFg > 0) { state.fg.jp = Number(state.fg.jp || 0) + jpFg; appendLog(`OP Jackpot ${money(jpFg)} | pending until FG ends`, "result"); }
+    if (state.fg.index >= state.fg.spins.length) {
+      const jpPend = Number(state.fg.jp || 0);   // FG 結算：暫存彩金併入 FG 總得分一起入帳
+      if (jpPend > 0) { state.fg.jp = 0; state.lastWin = state.fg.carry + state.fg.win + jpPend; state.totalWin += jpPend; state.balance += jpPend; $("messageBar").textContent = `FG ${state.fg.index}/${state.fg.total} · OP JACKPOT +${money(jpPend)} · TOTAL WIN ${money(state.lastWin)}`; updateStats(); }   // 歷史／倍率線型仍記不含彩金的 FG 得分（同 BG）
+      appendLog(`FG complete | Total ${money(state.fg.win + jpPend)} (${(state.fg.win / betUnit()).toFixed(2)}x${jpPend > 0 ? ` + OP Jackpot ${money(jpPend)}` : ""})`, "result"); window.demogameHistory?.record({ fg: state.fg.win / betUnit() }); if (state.fg.line) recordLine(state.fg.line.mode, state.fg.carry + state.fg.win, state.fg.line.wager); if (state.fg.mode === 2) window.demogameLineChart?.setMode?.(null); const baseRound = state.fg.baseRound; state.fg = { spins: [], index: 0, total: 0, win: 0, mode: 0 }; restoreBaseRound(baseRound);
       document.dispatchEvent(new Event("dg-feature-end"));   // 購買鈕立刻恢復（共用 demogame_common.js）
     }
   }

@@ -3084,8 +3084,8 @@
     if (!spin) { state.fg.remaining = 0; return; }
     state.fg.spinning = true; el.fgLeftValue.textContent = `${Math.max(0, state.fg.remaining - 1)}/${state.fg.total}`;   // 開轉就扣（只改顯示）
     await animateSpin(spin, (state.fg.bgWin || 0) + (state.fg.win || 0));   // Win＝觸發局 BG 得分＋FG 已得分（Previous／Next 同基準）
-    const jpWin = await jpSettle(spin, state.fg.mode);   // OP Jackpot：FG 每轉所有消除結束後有 C1 也判一次（盤面還原前）
-    state.fg.jpWin = (state.fg.jpWin || 0) + jpWin; state.totalWin += jpWin; state.balance += jpWin;
+    const jpWin = await jpSettle(spin, state.fg.mode);   // OP Jackpot：FG 每轉所有消除結束後有 C1 也判一次（盤面還原前）；彩金先暫存，FG 結束結算才入帳（Demogame規範 §6.4）
+    state.fg.jpPending = (state.fg.jpPending || 0) + jpWin;
     state.fg.spinning = false; state.fg.remaining--; state.fg.played++; state.totalWin += spin.total; state.balance += spin.total;   // FG 每轉得分加進 Credit
     let retrigger = 0;
     if (spin.scatter >= 3 && state.fg.played < Box.max_spin_free_game) {
@@ -3098,7 +3098,11 @@
     addLog(`FG ${state.fg.played}/${state.fg.spins.length} | ${tableName(spin.tableId)} | Cascade ${fgCascade} | C1 ${spin.scatter} | Win ${format(spin.total)}`, fgCascade ? "cascade" : "info");
     state.fg.lineWin = (state.fg.lineWin || 0) + spin.total;
     state.fg.win = (state.fg.win || 0) + spin.total;
-    state.lastWin = (state.fg.bgWin || 0) + state.fg.win + (state.fg.jpWin || 0);   // Win：觸發局 BG 得分＋FG 累計＋FG 中 OP 彩金（FG 結束＝整局總得分）
+    if (!state.fg.remaining && state.fg.jpPending > 0) {   // FG 結算：暫存的 OP 彩金併入 FG 總得分，一起加進 Credit／總得分
+      const jp = state.fg.jpPending; state.fg.jpPending = 0;
+      state.fg.win += jp; state.totalWin += jp; state.balance += jp;
+    }
+    state.lastWin = (state.fg.bgWin || 0) + state.fg.win;   // Win：觸發局 BG 得分＋FG 累計（FG 結束時含 FG 中 OP 彩金＝整局總得分）
     if (!state.fg.remaining) {
       const fgX = state.fg.win / coinIn(MODE_NORMAL);
       addLog(`FG complete | Total ${format(state.fg.win)} (${fgX.toFixed(2)}x)`, "result");

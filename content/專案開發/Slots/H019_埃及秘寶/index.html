@@ -3101,7 +3101,8 @@
     fg.spinning = spin; fg.spinRetrigger = retrigger; renderFgLeft();   // 開轉就扣（只改顯示）
     await playback(spin, state.lastWin + fg.win - toMoney(spin.finalPay));   // FG：BG 觸發局得分＋本段 FG 先前已累計得分
     fg.spinning = null; renderFgLeft();
-    fg.win += await jpSettle();   // OP Jackpot：FG 每一轉盤面有 C1 也判一次（中途中彩金立刻進選幣小遊戲），FG 結束時隨 FG 得分入帳
+    const jpWin = Number(await jpSettle()) || 0;   // OP Jackpot：FG 每一轉盤面有 C1 也判一次（中途中彩金立刻進選幣小遊戲）；彩金先暫存，FG 結束結算才併入 FG 得分入帳（Demogame規範 §6.4）
+    if (jpWin > 0) fg.jpPending = (fg.jpPending || 0) + jpWin;
     state.liveWin = state.lastWin + fg.win;
     writeMessage(`FG ${fg.played}/${fg.total} · ${spin.finalPay > 0 ? `WIN ${money(toMoney(spin.finalPay))}` : tr("No Win", "未中獎")}${retrigger ? ` · +${retrigger} FG` : ""}`, spin.finalPay > 0 ? "win" : "");
     appendLog(`FG ${fg.played}/${fg.allSpins} | ${spin.tableName} | Cascade ${spin.steps.length} | C1 ${spin.scatterCount} | Win ${money(toMoney(spin.finalPay))}`, spin.steps.length ? "cascade" : "info");
@@ -3114,6 +3115,7 @@
     if (!fg) return;
     state.pendingFg = null;
     state.liveWin = null;
+    if (fg.jpPending > 0) { fg.win += fg.jpPending; fg.jpPending = 0; }   // OP Jackpot：FG 中暫存的彩金於結算併入 FG 總得分一起入帳
     state.lastWin += fg.win;
     state.balance += fg.win;
     state.totalWin += fg.win;

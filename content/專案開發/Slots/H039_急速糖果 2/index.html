@@ -1417,19 +1417,32 @@
       function jpAccrue(mode) {
         if (jpOn()) window.demogameJackpot?.accrue({ jackpot: JPC, series: jpSeries(mode), wager: modeCost(mode), betUnit: bet(), mode: JP_MODE[mode] });
       }
-      // 回傳彩金金額（沒中＝0），並加進餘額、總得分與 Win 顯示
-      async function jpSettle(mode, hasC1) {
+      // 回傳彩金金額（沒中＝0）；BG／購買進場盤當局加進餘額、總得分與 Win 顯示
+      // hold＝FG 中（2026-12-18 使用者，Demogame規範 §6.4）：照樣播選彩金小遊戲，但獎金先暫存 st.fg.jp，FG 結束結算（jpRelease）才入帳
+      async function jpSettle(mode, hasC1, hold = false) {
         if (!jpOn() || !window.demogameJackpot || !hasC1) return 0;
         let cells = jpCells();
         if (!cells.length) cells = [boardEl];   // 符號圖片關閉等找不到 C1 圖時，金幣從盤面中央飛出，仍照常判定
         const prize = await window.demogameJackpot.settle({ jackpot: JPC, mode: JP_MODE[mode], wager: modeCost(mode), betUnit: bet(), unlocked: jpUnlocked(mode),
           series: jpSeries(mode), newbie: false, cells, auto: st.auto, speed: speed(), log: (text) => appendLog(text, "result") });
-        if (prize > 0) {
+        if (prize > 0 && hold) {
+          st.fg.jp = (st.fg.jp || 0) + prize;
+          appendLog(`OP Jackpot ${fmt(prize)} 暫存，FG 結束時併入 FG 總得分入帳（暫存合計 ${fmt(st.fg.jp)}）`, "info");
+        } else if (prize > 0) {
           st.balance += prize; st.totalWin += prize; st.lastWin += prize;
-          if (st.fg && st.fg.remaining > 0) st.fg.jp = (st.fg.jp || 0) + prize;   // FG 期間的 Win 顯示要一路帶著彩金
+          if (st.fg && st.fg.remaining > 0) st.fg.bgJp = (st.fg.bgJp || 0) + prize;   // 觸發局 BG 已入帳的彩金：FG 期間 Win 顯示要一路帶著
           setWinShown((st.winShown || 0) + prize); updateStats();
         }
         return prize;
+      }
+      // FG 結束結算：暫存彩金併入 FG 總得分一起入帳（FG 統計／線型／歷史仍只算遊戲本身）
+      function jpRelease() {
+        const jp = Number(st.fg.jp || 0);
+        if (jp <= 0) return;
+        st.fg.jp = 0;
+        st.balance += jp; st.totalWin += jp; st.lastWin += jp;
+        setWinShown((st.fg.base || 0) + (st.fg.bgJp || 0) + (st.fg.win || 0) + jp); updateStats();
+        appendLog(`OP Jackpot 暫存 ${fmt(jp)} 入帳（併入 FG 總得分 ${fmt((st.fg.win || 0) + jp)}）`, "result");
       }
       function cardsFor(mode, key) {
         const seg = CARD?.oldhand || {};
@@ -1642,7 +1655,7 @@
       async function playFreeSpin() {
         // FG 每局結果已在觸發當局的 demogameRng.run() 內算好，這裡只播放
         const spin = st.fg.spins[st.fg.played];
-        const fgBase = (st.fg.base || 0) + (st.fg.win || 0) + (st.fg.jp || 0);   // FG 期間 Win＝觸發局 BG 得分＋FG 累計（只影響顯示）
+        const fgBase = (st.fg.base || 0) + (st.fg.bgJp || 0) + (st.fg.win || 0);   // FG 期間 Win＝觸發局 BG 得分＋FG 累計（只影響顯示；暫存彩金 FG 結束才加）
         st.fg.spinning = true; $("fgLeftValue").textContent = `${Math.max(0, st.fg.remaining - 1)}/${st.fg.total}`;   // 開轉就扣（只改顯示）
         finishSpin(spin, fgBase);
         await playSpin(spin, fgBase);
@@ -1652,7 +1665,7 @@
           st.fg.remaining += spin.retrigger; st.fg.total += spin.retrigger;
         }
         st.fg.win = (st.fg.win || 0) + spin.total;
-        setWinShown((st.fg.base || 0) + st.fg.win + (st.fg.jp || 0));   // FG 結束時＝整局總得分（BG＋FG）
+        setWinShown((st.fg.base || 0) + (st.fg.bgJp || 0) + st.fg.win);   // FG 結束時＝整局總得分（BG＋FG；暫存彩金由 jpRelease 再加）
         appendLog(`FG ${st.fg.played}/${st.fg.spins.length} | Free | Cascade ${spin.cascadeCount} | C1 ${spin.scatterCount} | Win ${fmt(spin.total)}`, spin.cascadeCount ? "cascade" : "info");
         const played = st.fg.played, total = st.fg.total;
         const retrig = spin.retrigger;
@@ -1665,7 +1678,8 @@
           st.fg.spins = [];
         }
         if (spin.total > 0) { window.slotFx?.totalWin(fxLayer, tr("spinWin"), fmt(spin.total)); await wait(900); }
-        await jpSettle(st.fg.isBuy ? MODE_BUY : st.fg.mode, spin.scatterCount > 0);   // OP Jackpot：FG 每轉有 C1 也判一次（還原 BG 盤面之前）
+        await jpSettle(st.fg.isBuy ? MODE_BUY : st.fg.mode, spin.scatterCount > 0, true);   // OP Jackpot：FG 每轉有 C1 也判一次（還原 BG 盤面之前），獎金暫存
+        if (st.fg.remaining <= 0) jpRelease();   // FG 結束結算：暫存彩金併入 FG 總得分入帳
         if (st.fg.remaining <= 0 && st.fg.restore) { restoreBoard(st.fg.restore); st.fg.restore = null; }   // 回到 BG：還原觸發局最終盤面（BF 為入場盤）
         if (st.fg.remaining <= 0) document.dispatchEvent(new Event("dg-feature-end"));   // 購買鈕立刻恢復（共用 demogame_common.js）
         return true;   // 這一轉 FG 分數已結算

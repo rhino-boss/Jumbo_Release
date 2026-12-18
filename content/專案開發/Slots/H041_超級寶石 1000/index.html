@@ -898,7 +898,8 @@
     [0, 1, 2].forEach((c) => setHits(c, hits[c]));
     drawLines(s.lineWins.map((w) => w.line));
     s.jpWin = await jpSpin(round, s);
-    if (s.jpWin > 0) { round.jpWin = (round.jpWin || 0) + s.jpWin; showLiveWin(winBase + s.jpWin); hitMessage([`OP JACKPOT ${fmt(s.jpWin)}`, `OP 彩金 ${fmt(s.jpWin)}`]); snapshot(`Spin ${k + 1} jackpot`); }
+    // 彩金入帳時機（Demogame規範 §6.4，12/18）：SF（FG）中途中彩金只播小遊戲、暫存於 round.jpWin，畫面 Win 不含，SF 結束結算才併入總得分；NB／EB 當局入帳
+    if (s.jpWin > 0) { round.jpWin = (round.jpWin || 0) + s.jpWin; showLiveWin(winBase + (sf ? 0 : s.jpWin)); hitMessage(sf ? [`OP JACKPOT ${fmt(s.jpWin)} (paid after feature)`, `OP 彩金 ${fmt(s.jpWin)}（特色結束後入帳）`] : [`OP JACKPOT ${fmt(s.jpWin)}`, `OP 彩金 ${fmt(s.jpWin)}`]); snapshot(`Spin ${k + 1} jackpot`); }
     const lineMoney = s.line10 / 10 * bet;
     if (s.line10 === 0) {
       setMessage([`${sfTag[0]}No Win`, `${sfTag[1]}未中獎`]);
@@ -924,7 +925,7 @@
     if (sf) { setPill("sf", `${k + 1}/${pk.spins} · ×${s.acc}`); setR4Head(s.acc, true); }
     const m = sf ? s.acc : s.mult;
     const pay = s.pay10 / 10 * bet;
-    showLiveWin(winBase + (s.jpWin || 0) + pay);
+    showLiveWin(winBase + (sf ? 0 : (s.jpWin || 0)) + pay);
     const winText = m > 1 ? `WIN ${fmt(lineMoney)} × ${m} = ${fmt(pay)}` : `WIN ${fmt(pay)}`;
     hitMessage([`${sfTag[0]}${winText}`, `${sfTag[1]}${winText}`]);
     snapshot(`Spin ${k + 1} win`);
@@ -937,11 +938,12 @@
     for (let k = 0; k < round.spins.length; k++) {
       const s = round.spins[k];
       await animateSpin(round, s, k, acc, bet);
-      acc += s.pay10 / 10 * bet + (s.jpWin || 0);
+      acc += s.pay10 / 10 * bet + (round.mode === SF ? 0 : (s.jpWin || 0));   // SF 彩金暫存到結算才入帳
       if (round.spins.length > 1 && k < round.spins.length - 1) await window.demogameRoundPause?.();
     }
-    const win = round.total10 / 10 * bet + (round.jpWin || 0);   // 含 OP 彩金
-    if (!(round.spins.length === 1 && win > 0)) setMessage(win > 0 ? `WIN ${fmt(win)}` : ["No Win", "未中獎"], win > 0 ? "win" : "");
+    const win = round.total10 / 10 * bet + (round.jpWin || 0);   // 含 OP 彩金（SF 暫存的彩金在這裡併入總得分）
+    if (round.mode === SF && round.jpWin > 0) { showLiveWin(win); hitMessage([`FEATURE WIN ${fmt(round.total10 / 10 * bet)} + OP JACKPOT ${fmt(round.jpWin)} = ${fmt(win)}`, `特色總得分 ${fmt(round.total10 / 10 * bet)} ＋ OP 彩金 ${fmt(round.jpWin)} ＝ ${fmt(win)}`]); }
+    else if (!(round.spins.length === 1 && win > 0)) setMessage(win > 0 ? `WIN ${fmt(win)}` : ["No Win", "未中獎"], win > 0 ? "win" : "");
     state.view.liveWin = win;
     snapshot("Result");
   }

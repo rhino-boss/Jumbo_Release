@@ -2053,6 +2053,13 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
       <article class="change-log-entry">
+        <h4>01 B 版 v8（8.0.1.0）</h4>
+        <ol>
+          <li>01B 升 8.0.1.0（使用者 12/17；只有 B 版，01A 維持 8.0.0.1）：OP Jackpot SCR 改用 B 自己的 8.0.0.1 Card-On 正式驗證報表實測值（原本三份 B 沿用 A 的 4.0.0.x 報表值，8.0.0.x 改 FG 後沒重填）。新值：新手 NB 3,359,277,400、EB 3,785,721,500；老手 NB 3,363,237,500／3,363,038,400／3,364,079,800、EB 3,779,903,800／3,780,146,200／3,780,021,500、BF 27,968,512,000／27,970,254,000／27,997,462,000（97B_2W_NP／97B_2W／97B_3K）；比原值 NB 約 −0.2%、EB 約 −1.3%、BF 約 −6.8%（新 FG 表下 FG 出現 C1 的轉數變少）。報表權重與現行 config 逐項相同、程式同 simulator.py；數學不變，不另跑模擬。8.0.0.1 的 config、Demo、規則、模擬程式與 Source/01 B 三份封存在 Versions/8.0.0.1/。（12/17）</li>
+          <li>Source/01 B 三份 OP Jackpot 的 C1 次數與來源報表改填（SCR 公式不動）、PARsheet/01 B 三份重出；config_01B.js 三個層級 jackpot.scr 與 excel_version 改 8.0.1.0；逐項比對 config 一致、樣式檢查 ERROR 0；Source/01/version.txt 改 B 8.0.1.0。Demo 唯一碼不變（H71694）。交 SPS：對外文件/To SPS/101014_8010.zip（取代 101014_8001.zip；config_01A.js、simulator.py 同 8001，config_01B.js 換 8.0.1.0；說明加 SCR 新舊對照與「A、B 自然機率參數不同，自然報表要分開跑」）。（12/17）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
         <h4>01 A 版 v8（8.0.0.1）</h4>
         <ol>
           <li>01A 升 8.0.0.1（與 01B 共用版本號；使用者 12/16：程式數學邏輯同 8.0.0.0、調性全部回到 4.1.2.0）：config_01A.js 加 F4／F5 表（同 01B）與 fg_table_select；A 版選表只啟用原累積倍數規則（&lt;10 F1、&lt;20 F2、其餘 F3），good_slots、dead_streak 為空、retrigger_boost 0 把，F4／F5 不會被選到；F2／F3 停輪權重、卡片權重都維持 4.1.2.0。4.1.2.0 的 config、Demo、規則、模擬程式、Source/01 封存在 Versions/4.1.2.0/；simulator.py 未改（已含 8.0.0.0 選表程式）。（12/16）</li>
@@ -2483,7 +2490,7 @@
       : { A: { mid: "97A_2W", small: "97A_2W_NP", big: "97A_1K" }, B: { mid: "97B_2W", small: "97B_2W_NP", big: "97B_3K" } }[H026_ACTIVE_CONFIG];
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261216d"><\/script>`);   // ?v=：2026-12-16 01-A／01-B config 結構對齊（fg_table_select 同筆數、三層級帶輪帶／掉落欄位，數學不變）（d）；2026-12-16 01-A 97A_2W_NP 層級輪帶／掉落補 F4／F5（c）；2026-12-16 01-A 升 8.0.0.1（加 F4／F5 表與中性 fg_table_select，數學同 4.1.2.0）（b）；2026-12-16 01-B 升 8.0.0.1（excel_version，權重同 20261212b）（a）；2026-12-12 01-B 2W 老手 EB 補償 0.9588→0.9708（b）；2026-12-12 01-B 老手 NB／EB FG 重抽失敗補償（≥50x 縮放）＋3K BF 依 3K 實測重解（a）；2026-12-11 01-B BF 卡片改 c6（<80x 同 A 版形狀、贏錢率 30%）（c）；2026-12-11 01-B BF 卡片改 c2（贏錢率 30%）（b）；2026-12-11 01-B 8.0.0.0 FG 選表機制＋FG_Symbol (2)／(3) 停輪改 02（a）；2026-12-09 01-A／01-B 層級代號改檔名寫法、unlock_bet 1（c）；2026-12-09 02-A 7.0.0.1 96A 老手 NB 補償 0.889（b）／改回 0.873（a）；2026-12-08 02-A 7.0.0.1 老手 FG／BF 卡片重抽失敗補償；2026-12-04 02-A B 版卡片依新自然機率重解；02-A FG 改 01B 線型＋FG 停輪／掉落同 6.0.0.0；模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261217a"><\/script>`);   // ?v=：2026-12-17 01-B 8.0.1.0 SCR 換實測值（a）；2026-12-16 01-A／01-B config 結構對齊（fg_table_select 同筆數、三層級帶輪帶／掉落欄位，數學不變）（d）；2026-12-16 01-A 97A_2W_NP 層級輪帶／掉落補 F4／F5（c）；2026-12-16 01-A 升 8.0.0.1（加 F4／F5 表與中性 fg_table_select，數學同 4.1.2.0）（b）；2026-12-16 01-B 升 8.0.0.1（excel_version，權重同 20261212b）（a）；2026-12-12 01-B 2W 老手 EB 補償 0.9588→0.9708（b）；2026-12-12 01-B 老手 NB／EB FG 重抽失敗補償（≥50x 縮放）＋3K BF 依 3K 實測重解（a）；2026-12-11 01-B BF 卡片改 c6（<80x 同 A 版形狀、贏錢率 30%）（c）；2026-12-11 01-B BF 卡片改 c2（贏錢率 30%）（b）；2026-12-11 01-B 8.0.0.0 FG 選表機制＋FG_Symbol (2)／(3) 停輪改 02（a）；2026-12-09 01-A／01-B 層級代號改檔名寫法、unlock_bet 1（c）；2026-12-09 02-A 7.0.0.1 96A 老手 NB 補償 0.889（b）／改回 0.873（a）；2026-12-08 02-A 7.0.0.1 老手 FG／BF 卡片重抽失敗補償；2026-12-04 02-A B 版卡片依新自然機率重解；02-A FG 改 01B 線型＋FG 停輪／掉落同 6.0.0.0；模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_CONFIG_KEY + ".js";
@@ -3046,7 +3053,7 @@
     }
     // FG 結算看板：整場 FG 總贏分（不含觸發那一把的 BG 得分）與倍數（÷ 底注）
     function showFgEndBanner(round) {
-      const win = Number(round.free_total_win) || 0;
+      const win = (Number(round.free_total_win) || 0) + (Number(round.jp_fg_total) || 0);   // FG 總得分含 FG 中的彩金（§6.4）
       return showBoardBanner(`<span class="fg-banner-title">${tr("fgEndTitle")}</span><span class="fg-banner-sub">${tr("fgEndTotal")}</span><span class="fg-banner-count">${formatMoney(win)}</span><span class="fg-banner-sub">${(win / roundBaseBet(round)).toFixed(2)}x</span>`, true);
     }
     // Auto 1 秒後自動關；非 Auto 點盤面／看板或按 Spin 關。holdStop：長按連續 Spin 時不被關掉並終止連續 Spin（共用 demogame_common.js 看 [data-hold-stop]）
@@ -4459,18 +4466,25 @@
     }
     window.addEventListener("load", () => { state.jpViewKey = ""; renderJp(); });
     // 每一轉盤面停定後：C1 金幣飛向寶箱 → 判定 → 選幣小遊戲（都在共用模板）；force＝腳本指定（true＝隨機一種彩金）
-    async function jpSettle(round, force = false) {
+    // defer＝FG 中（含 BF／SF 的 FG）：照樣立刻播選彩金小遊戲，但獎金先累加到 round.jp_pending，
+    // 不動餘額與畫面得分，等 FG 結束結算時由 jpCommitPending 併入 FG 總得分一起入帳（Demogame規範 §6.4，2026-12-18）；BG／BF 進場盤照舊當局入帳。
+    async function jpSettle(round, force = false, defer = false) {
       const J = window.demogameJackpot, ctx = round?.jp_ctx;
       if (!J || !ctx) return 0;
       const cells = jpC1Cells();
       if (!cells.length && !force) return 0;
       let jpText = "";
       const prize = await J.settle({ ...ctx, cells, auto: state.autoEnabled || state.debugSkipPlayback, speed: Number(speedRangeEl?.value || 1), force: force ? true : undefined,
-        log: (text) => { jpText = text; appendLiveLog(`${text} | JP0100${ctx.series}（第 28 組）`, "result"); } });
+        log: (text) => { jpText = text; appendLiveLog(`${text} | JP0100${ctx.series}（第 28 組）${defer ? " | FG 結算時入帳" : ""}`, "result"); } });
       if (prize > 0) {
         const credit = prize / DENOM;   // 共用模板回傳「元」，本作內部是 credit
+        round.jackpot_win = Number(round.jackpot_win || 0) + credit;   // 倍率線型扣掉用（含暫存）
+        if (defer) {
+          round.jp_pending = Number(round.jp_pending || 0) + credit;
+          writeMessage(jpText || "OP Jackpot");
+          return prize;
+        }
         state.balance += credit; state.totalWin += credit;
-        round.jackpot_win = Number(round.jackpot_win || 0) + credit;
         round.total_win = Number(round.total_win) + credit;   // 彩金算進這一局的得分（畫面 Win、餘額、RTP 都含彩金；倍率線型另外扣掉）
         state.displayRoundWin += credit; state.displayWin = state.displayRoundWin;
         state.displayBalance = state.balance - round.total_win + state.displayRoundWin;
@@ -4478,6 +4492,20 @@
         updateSessionCards();
       }
       return prize;
+    }
+    // FG 結束結算：FG 中暫存的彩金一次加進餘額、總得分、這一局得分與畫面 Win，結算看板的 FG 總得分也含它
+    function jpCommitPending(round) {
+      const credit = Number(round?.jp_pending || 0);
+      if (!(credit > 0)) return 0;
+      round.jp_pending = 0;
+      round.jp_fg_total = Number(round.jp_fg_total || 0) + credit;
+      state.balance += credit; state.totalWin += credit;
+      round.total_win = Number(round.total_win) + credit;
+      state.displayRoundWin += credit; state.displayWin = state.displayRoundWin;
+      state.displayBalance = state.balance - round.total_win + state.displayRoundWin;
+      appendLiveLog(`FG Jackpot settled | ${formatMoney(credit)} 併入 FG 總得分入帳`, "result");
+      updateSessionCards();
+      return credit;
     }
     // 批次模擬（Simulation 面板）不含彩金（2026-12-01 使用者：Demo 彩金只是示意，介面有彩金列、觸發邏輯正確即可）
     // ==== /OP Jackpot ====
@@ -5187,7 +5215,7 @@
           }
           await animateReels(spin.board_init);
           await playbackSpin(round, spin);
-          await jpSettle(round);   // FG 每轉出現 C1 也判一次彩金
+          await jpSettle(round, false, true);   // FG 每轉出現 C1 也判一次彩金；中獎先暫存，FG 結算時入帳（§6.4）
           appendLiveLog(`FG ${state.pendingSpinIndex}/${round.spins.length - 1} | ${spin.table_name}${spin.fg_rule_label ? `（${spin.fg_rule_label}）` : ""} | Cascade ${spin.board_steps.length} | C1 ${spin.scatter_count} | Win ${formatMoney(spin.final_pay)}`, spin.board_steps.length ? "cascade" : "info");
           writeMessage(fgSpinText(round, state.pendingSpinIndex));
           state.pendingSpinIndex += 1;
@@ -5196,6 +5224,7 @@
             state.jpViewMode = null;
             appendLiveLog(`FG complete | Total ${formatMoney(round.free_total_win)} (${(round.free_total_win / roundBaseBet(round)).toFixed(2)}x)`, "result");
             window.demogameHistory?.record({ fg: round.free_total_win / roundBaseBet(round) });   // 共用歷史紀錄：FG 最大倍數（整段 FG ÷ 底注）
+            jpCommitPending(round);   // FG 中暫存的彩金：結算時併入 FG 總得分一起入帳
             recordLineChartRound(round);   // 有 FG 的局：FG 結束才記
             await showFgEndBanner(round);   // 結算看板關閉後才回主遊戲
             // 規範 §4：FG 結束回到 BG，盤面還原成觸發局 BG 最終盤面（BF 為入場盤），Feature Status 回 Base Game；只改顯示

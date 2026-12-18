@@ -2995,7 +2995,7 @@
       window.demogameJackpot.setView({ jackpot: JP, mode: ctx.mode, betUnit: ctx.betUnit, unlocked: ctx.unlocked });
     }
     window.addEventListener("load", () => jpSetView());
-    async function jpSettleSpin(round, spin) {
+    async function jpSettleSpin(round, spin, inFg = false) {
       if (!JP || !window.demogameJackpot || !(spin.scatter_count > 0)) return;
       const cells = [];
       spin.board_final.forEach((row, r) => row.forEach((cell, c) => {
@@ -3008,8 +3008,10 @@
       });
       if (!(prizeMoney > 0)) return;
       const prize = prizeMoney / DENOM;   // 彩金計入餘額、得分與畫面 RTP
-      state.balance += prize; state.totalWin += prize;
+      state.balance += prize; if (!inFg) state.totalWin += prize;
       round.total_win += prize; round.jp_win = (round.jp_win || 0) + prize;
+      // FG 中途中彩金：獎金先暫存，不加進畫面餘額與得分，FG 結束結算時併入 FG 總得分（Demogame規範 §6.4，2026-12-18 使用者）
+      if (inFg) { round.jp_fg_pending = (round.jp_fg_pending || 0) + prize; return; }
       applyDisplaySpinWin(round, prize);
       updateSessionCards();
     }
@@ -4705,13 +4707,15 @@
           }
           await animateReels(spin.board_init);
           await playbackSpin(round, spin);
-          await jpSettleSpin(round, spin);   // FG 每轉出現 C1 也判一次彩金
+          await jpSettleSpin(round, spin, true);   // FG 每轉出現 C1 也判一次彩金（獎金暫存到 FG 結束）
           appendLiveLog(`FG ${state.pendingSpinIndex}/${round.spins.length - 1} | ${spin.table_name} | Cascade ${spin.board_steps.length} | C1 ${spin.scatter_count} | Win ${formatMoney(spin.final_pay)}`, spin.board_steps.length ? "cascade" : "info");
           writeMessage(fgSpinText(round, state.pendingSpinIndex));
           state.pendingSpinIndex += 1;
           if (state.pendingSpinIndex >= round.spins.length) {
             state.pendingRound = null;
-            appendLiveLog(`FG complete | Total ${formatMoney(round.free_total_win)} (${(round.free_total_win / roundBaseBet(round)).toFixed(2)}x)`, "result");
+            const fgJp = round.jp_fg_pending || 0;   // FG 中暫存的彩金：結算時併入 FG 總得分一起入帳
+            if (fgJp > 0) { round.jp_fg_pending = 0; state.totalWin += fgJp; applyDisplaySpinWin(round, fgJp); updateSessionCards(); appendLiveLog(`FG Jackpot ${formatMoney(fgJp)} → FG total`, "result"); }
+            appendLiveLog(`FG complete | Total ${formatMoney(round.free_total_win + fgJp)} (${((round.free_total_win + fgJp) / roundBaseBet(round)).toFixed(2)}x)`, "result");
             window.demogameHistory?.record({ fg: round.free_total_win / roundBaseBet(round) });   // 共用歷史紀錄：FG 最大倍數（整段 FG ÷ 底注）
             recordLineChartRound(round);   // 有 FG 的局：FG 結束才記
             // 規範 §4：FG 結束回到 BG，盤面還原成觸發局 BG 最終盤面（BF 為入場盤），Feature Status 回 Base Game；只改顯示

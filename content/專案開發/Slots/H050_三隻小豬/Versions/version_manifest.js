@@ -1,5 +1,5 @@
 window.H050_VERSION_MANIFEST = {
-  "current": "1.2.0.0",
+  "current": "2.0.0.0",
   "version_rule": {
     "format": "遊戲參數.卡片權重.SCR.其他文件",
     "retention": "只有第 1、2 碼不同的數學版本分開保留；第 1、2 碼相同時只保留第 3、4 碼最新版本。"
@@ -51,7 +51,7 @@ window.H050_VERSION_MANIFEST = {
       "version": "1.2.0.0",
       "math_key": "1.2",
       "date": "2026-12-02",
-      "working": true,
+      "working": false,
       "configs": {
         "A": "config_01A.js"
       },
@@ -62,6 +62,20 @@ window.H050_VERSION_MANIFEST = {
         "規範對齊：新手只在 97A_Bet2 且沒有 BF 表、天花板加單把總派彩 $20,000,000、BF 只開到底注 $1,000、BF 代號 3、config 改規範通用欄位（修改紀錄第 45 條）。",
         "自然機率報表重跑（NB／EB 10⁹、BF 10⁸）後各層卡片重解：老手額外押注 BG 最高 300x → 140x、一般押注 BG 補到 72%（修改紀錄第 46 條）。",
         "1.1.0.0 的最後狀態（老手 EB BG／BF 卡片重解，未驗證）封存在 Versions/1.1.0.0/。"
+      ]
+    },
+    {
+      "version": "2.0.0.0",
+      "math_key": "2.0",
+      "date": "2026-12-17",
+      "working": true,
+      "configs": {
+        "A": "config_01A.js"
+      },
+      "changes": [
+        "試調（未重解卡片、未驗證）：BG 表 2 改成「茅草表」，BG 選表 表 0／表 2＝6000／4000；茅草表盤面容易出 4 框以上、且框只停在茅草（修改紀錄第 48 條）。",
+        "97A_2W 老手一般押注 BG／FG 卡片重解（BG 70%／FG 22%、4 框以上每 60 場，修改紀錄第 49 條）。",
+        "1.2.0.0 的最後狀態封存在 Versions/1.2.0.0/。"
       ]
     }
   ]

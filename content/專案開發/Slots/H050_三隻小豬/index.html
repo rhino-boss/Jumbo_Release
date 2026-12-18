@@ -2067,6 +2067,13 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
         <article class="change-log-entry">
+          <h4>v2（2.0.0.0）試調</h4>
+          <ol start="48">
+            <li>BG 茅草表（2026-12-17 使用者：BG 平均每 30 場要看到一次 4 框以上的結算）：BG 表 2 改成茅草表，BG 選表 表 0／表 2＝6000／4000；茅草表第 3 輪全金色 A、第 4 輪 20% 金色 A，第 1 輪 A／K 交錯、第 2 輪 A 後接 3 個 Q，補牌分軸不重疊，讓框只停在茅草（不升木頭）。卡片沿用 1.2.0.0（Card-On 10 萬局：4 框以上約 1/139、平均 11x，BG RTP 73.2%），要達到 1/30 需重解 BG 卡片。腳本新增「BG 4 框以上結算」。（12/17）</li>
+            <li>BG／FG 卡片重解（試調，使用者 12/18 選方案 E：BG 70%／FG 22%、BG 4 框以上結算平均每 60 場一次）：97A_2W 老手一般押注 BG 卡片用新自然報表（本機 10⁶ 局）以「RTP＋4 框以上占比」兩個約束傾斜，權重往 7～15x 集中（7～15x 0.59% → 1.84%，15x 以上 0.94% → 0.60%），BG Trigger Cap 140x → 120x；FG 卡片由 20% 傾斜到 22%（FG 平均 54x → 59.4x）。Card-On 本機 30 萬局：BG RTP 69.95%、BG Hit 24.8%、4 框以上 1/59.5（平均 9.9x）、FG 週期 1/263（FG RTP 受單把 19,634x 影響不準）。其他層級、Extra Bet、新手未動；正式自然報表與驗證待排模擬機。（12/18）</li>
+          </ol>
+        </article>
+        <article class="change-log-entry">
           <h4>v1（1.2.0.0）</h4>
           <ol start="42">
             <li>新手 BG 上限開放（數學模型規範 §1.7.2，2026-12-02 使用者）：一般押注 30x → 100x、額外押注 60x → 200x（觸發把 BG Trigger Cap 跟著變）。新手 NB／EB BG 卡片改用自然機率形狀（Card Off 3×10⁷ 局）× exp(t × 區間平均倍數 ÷ 最大區間平均倍數) 傾斜配平，自然機率 < 0.05% 的區間不配權重；觸發把 BG 平均用截斷平均（NB ≤ 100x 0.967x；EB 140～200x 自然機率 < 0.05% 不配，最高有權重 140x，≤ 140x 1.036x）。Hit Rate 25%、FG 週期與 FG 卡片不變。精算：新手一般押注 BG 72.0000%（原 71.9146%，23 格）、額外押注 BG 40.5000%（原 40.1632%，25 格）；有得分 BG 局 ≥ 30x 占比 NB 0% → 1.67%、EB 0.41% → 2.29%。正式驗證待跑。（12/2）</li>
@@ -2351,7 +2358,7 @@
 | 規則說明 | ▪ 若玩家在免費遊戲特色期間中斷遊戲，系統將會自動計算遊戲結果，並將獲獎金額加入至餘額中。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261202a"></script>
+  <script src="./Versions/version_manifest.js?v=20261217-1000"></script>
   <script>
     const H026_CONFIG_FILES = ["config_01A.js"];   // 三隻小豬：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
@@ -2369,7 +2376,7 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261209t"><\/script>`);
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261218a"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
     // config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）→ 引擎沿用的舊欄位
     // （arr_reels、pay_table、drop_weight_a…）；與 simulator.py 的 engine_box() 同一套對照。舊格式（沒有 tables）原樣傳回。
     function toEngineBox(box) {
@@ -2524,7 +2531,8 @@
     }
     window.addEventListener("load", () => jpSyncBar(true));
     // 一轉停定後判彩金；force＝腳本指定（true 隨機一種、0～3 指定彩金）。回傳彩金金額（顯示幣值），並計入餘額、本局贏分與畫面 RTP
-    async function jpSettleSpin(round, spin, force = null) {
+    // defer＝FG（含 BF）中途：照樣立刻播選彩金小遊戲，但獎金先暫存在 round.jp_pending，FG 結束結算時才併入 FG 總得分入帳（Demogame規範 §6.4，2026-12-18 使用者）
+    async function jpSettleSpin(round, spin, force = null, defer = false) {
       const jackpot = window.demogameJackpot;
       if (!jackpot) return 0;
       const cells = spin.scatter_count > 0 ? jpScatterCells() : [];
@@ -2536,7 +2544,10 @@
       };
       if (force !== null) options.force = force;
       const prize = Number(await jackpot.settle(options)) || 0;
-      if (prize > 0) {
+      if (prize > 0 && defer) {
+        round.jp_pending = (round.jp_pending || 0) + prize / DENOM;
+        appendLiveLog(`OP Jackpot ${formatMoney(prize / DENOM)} 暫存，FG 結束併入 FG 總得分入帳`, "result");
+      } else if (prize > 0) {
         const credit = prize / DENOM;
         round.jp_win = (round.jp_win || 0) + credit;
         state.balance += credit;
@@ -2547,6 +2558,21 @@
         updateSessionCards();
       }
       return prize;
+    }
+    // FG 結束：暫存的彩金一次入帳（餘額、本局贏分、畫面 RTP），回傳入帳金額
+    function jpCreditPending(round) {
+      const credit = round.jp_pending || 0;
+      if (!credit) return 0;
+      round.jp_pending = 0;
+      round.jp_win = (round.jp_win || 0) + credit;
+      state.balance += credit;
+      state.totalWin += credit;
+      state.displayRoundWin += credit;
+      state.displayWin = state.displayRoundWin;
+      state.displayBalance = state.balance - round.total_win - round.jp_win + state.displayRoundWin;
+      updateSessionCards();
+      appendLiveLog(`OP Jackpot 暫存 ${formatMoney(credit)} 併入 FG 總得分入帳`, "result");
+      return credit;
     }
     // ===== /OP Jackpot =====
     const INITIAL_BALANCE_MONEY = 10000;
@@ -4200,6 +4226,7 @@
       { key: "straw", zh: "有茅草框", en: "Straw frame", bg: (spin) => spin.raw_pay > 0 && frameKindCount(spin, ["straw", "wood", "brick"]) > 0 },
       { key: "wood", zh: "有木頭框", en: "Wood frame", bg: (spin) => spin.raw_pay > 0 && frameKindCount(spin, ["wood", "brick"]) > 0 },
       { key: "brick", zh: "有磚頭框", en: "Brick frame", bg: (spin) => spin.raw_pay > 0 && frameKindCount(spin, ["brick"]) > 0 },
+      { key: "frame4", zh: "BG 4 框以上結算", en: "BG 4+ frames", bg: (spin) => spin.raw_pay > 0 && frameKindCount(spin, ["straw", "wood", "brick"]) >= 4 },
       { key: "fg", zh: "有觸發 FG", en: "FG trigger", fg: 0 },
       { key: "fgbig", zh: "FG 100x 以上", en: "FG 100x+", fg: 100 }
     ];
@@ -5214,7 +5241,7 @@
           }
           await animateReels(spin.board_init, spin.frames_initial);
           await playbackSpin(round, spin);
-          await jpSettleSpin(round, spin);   // OP 彩金：FG 每一轉停定後有 C1 也判一次
+          await jpSettleSpin(round, spin, null, true);   // OP 彩金：FG 每一轉停定後有 C1 也判一次；獎金暫存到 FG 結束（§6.4）
           appendLiveLog(`FG ${state.pendingSpinIndex}/${round.spins.length - 1} | ${spin.table_name} | Cascade ${spin.board_steps.length} | C1 ${spin.scatter_count} | Win ${formatMoney(spin.final_pay)}`, spin.board_steps.length ? "cascade" : "info");
           writeMessage(fgSpinText(round, state.pendingSpinIndex));
           state.pendingSpinIndex += 1;
@@ -5223,7 +5250,9 @@
             appendLiveLog(`FG complete | Total ${formatMoney(round.free_total_win)} (${(round.free_total_win / roundBaseBet(round)).toFixed(2)}x)`, "result");
             window.demogameHistory?.record({ fg: round.free_total_win / roundBaseBet(round) });   // 共用歷史紀錄：FG 最大倍數（整段 FG ÷ 底注）
             recordLineChartRound(round);   // 有 FG 的局：FG 結束才記
-            await showFgEndBanner(round.free_total_win, roundBaseBet(round));   // 結算看板：整場 FG 總贏分（不含觸發局 BG）
+            const fgJackpot = jpCreditPending(round);   // FG 中的彩金在結算時併入 FG 總得分一起入帳（§6.4）
+            renderAll(round, spin);
+            await showFgEndBanner(round.free_total_win + fgJackpot, roundBaseBet(round));   // 結算看板：整場 FG 總贏分（不含觸發局 BG，含 FG 中暫存的彩金）
             // 規範 §4：FG 結束回到 BG，盤面還原成觸發局 BG 最終盤面（BF 為入場盤），Feature Status 回 Base Game；只改顯示
             const restoreMessage = state.lastMessage;   // 留著最後一轉 FG 的結果（同 H032）
             const renderBgRestore = () => {
@@ -5541,7 +5570,7 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-02 14:45"; window.DEMOGAME_TUNING_CODE = "BW3JA8";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-18 10:33"; window.DEMOGAME_TUNING_CODE = "65Q653";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
   <script src="../共用資料/demogame_common.js?v=20261216-172034"></script>
