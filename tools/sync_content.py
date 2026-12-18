@@ -48,6 +48,7 @@ DEMO_RULES = [re.compile("^" + p + "$") for p in [
     G + r"/Source/Dev/[^/]+(?:" + IMG + r"|\.json)",
     G + r"/Source/Image/.+" + IMG,
     r"共用資料/demogame_common\.(?:js|css)",
+    r"共用資料/demogame_live\.js",   # 正式遊玩模式（?mode=live，2026-12-18）
     r"共用資料/遊戲資源/[^/]+" + IMG,
 ]]
 
@@ -144,6 +145,15 @@ def portal_files():
     for fn in sorted(os.listdir(os.path.join(PORTAL, "assets"))):
         if fn not in PORTAL_SKIP and os.path.isfile(os.path.join(PORTAL, "assets", fn)):
             out["assets/" + fn] = open(os.path.join(PORTAL, "assets", fn), "rb").read()
+    # 上線情境模擬（2026-12-18 使用者）：AI 玩家狀態快照＋逐把紀錄 CSV（網頁讀 docs/遊戲區/live_state.js，匯出讀 逐把紀錄/）
+    gz = os.path.join(PORTAL, "docs", "遊戲區")
+    if os.path.isfile(os.path.join(gz, "live_state.js")):
+        out["docs/遊戲區/live_state.js"] = open(os.path.join(gz, "live_state.js"), "rb").read()
+    rec = os.path.join(gz, "逐把紀錄")
+    if os.path.isdir(rec):
+        for fn in sorted(os.listdir(rec)):
+            if fn.endswith(".csv"):
+                out["docs/遊戲區/逐把紀錄/" + fn] = open(os.path.join(rec, fn), "rb").read()
     return out
 
 
