@@ -1827,7 +1827,7 @@
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
   <style id="pig-style">
-    /* 三隻小豬：消除過的格子加框（茅草 → 木頭 → 磚頭），連消結束刷出倍數 */
+    /* 狼來了：消除過的格子加框（茅草 → 木頭 → 磚頭），連消結束刷出倍數 */
     /* 框美術：Gemini（gemini-2.5-flash）設計的 SVG，4 階 框 ≪ 茅草屋 ≪ 木頭 ≪ 磚頭，2026-11-18 */
     html body #board{position:relative}   /* 框圖層、風圖層以盤面為定位基準 */
     /* FG 看板（規範 §5）：觸發「免費遊戲 N 場」、結算「免費遊戲結束／總贏分」；Auto 1 秒後消失，非 Auto 點盤面或按 Spin 關閉。C1 圖固定 72px */
@@ -1878,7 +1878,7 @@
     html body #board .cell.pig-sway{animation:pigSway 520ms ease-out var(--sway-delay,0ms) both !important}
     @keyframes pigSway{0%{transform:none}30%{transform:skewX(-9deg) translateX(5px)}60%{transform:skewX(4deg) translateX(-2px)}100%{transform:none}}
 
-    /* 三隻小豬 icon；金色符號＝原 icon 墊金色底版（取代彩罐的金框美術） */
+    /* 狼來了 icon；金色符號＝原 icon 墊金色底版（取代彩罐的金框美術） */
     #board .cell .pig-icon{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font-size:calc(var(--cell-size,72px) * .56);line-height:1;
       font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
     #board .cell.peek-row .pig-icon{inset:auto 0 0 0;height:var(--full-cell-ph,100%)}
@@ -1902,10 +1902,10 @@
 </head>
 
 <body class="slot-simulator">
-  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請用瀏覽器開啟網頁版：https://rhino-boss.github.io/Jumbo/專案開發/Slots/H050_三隻小豬/</div>
+  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請用瀏覽器開啟網頁版：https://rhino-boss.github.io/Jumbo/專案開發/Slots/H050_狼來了/</div>
   <main class="phone">
     <div id="feature-bar">
-      <span id="game-title"><span id="gameId" hidden></span><span id="gameName">三隻小豬</span></span>
+      <span id="game-title"><span id="gameId" hidden></span><span id="gameName">狼來了</span></span>
     </div>
 
     <div id="strip-bar" aria-label="Feature status">
@@ -2101,7 +2101,7 @@
         <article class="change-log-entry">
           <h4>v0（0.1.0.0）</h4>
           <ol>
-            <li>三隻小豬改用彩罐熱舞（H026 92A）的規格重做：5×3、20 線、Cascade、金色符號（原金框符號）中獎在原位轉 Wild；金色符號不帶倍數；Card System 關。（11/18）</li>
+            <li>狼來了改用彩罐熱舞（H026 92A）的規格重做：5×3、20 線、Cascade、金色符號（原金框符號）中獎在原位轉 Wild；金色符號不帶倍數；Card System 關。（11/18）</li>
             <li>框：金色符號中獎（轉 Wild）的位置加茅草框，同一格之後再有金色符號中獎升一層（茅草 → 木頭 → 磚頭，最多 3 層）；連消結束每個框刷出倍數（茅草 1～5x、木頭 5～20x、磚頭 20～2500x），加總乘該局得分。BG 每局重置，FG 框跨局保留。（11/18）</li>
             <li>FG 第 3 輪不再必定金色：F1～F3 的 R3 輪帶與補牌金色比例改成同表 R4（輪帶 22.5～25%、補牌 28.8%）。結果（自然機率，10⁶ 局）：一般押注 1,399.7%（BG 412.6%、FG 987.0%）、Extra Bet 689.2%。（11/18）</li>
             <li>框改 4 階：1 階只有框（沒有倍數）→ 2 階茅草屋 1～5x → 3 階木頭 5～20x → 4 階磚頭 20～2500x；1 階與茅草屋框美術由 Gemini 重畫。金色比例不動時：一般押注 444.1%（10⁶ 局）。（11/18）</li>
@@ -2195,9 +2195,9 @@
   </dialog>
 
   <script id="embeddedGameHelpMarkdown" type="text/plain">
-# 三隻小豬 Game Help Draft
+# 狼來了 Game Help Draft
 
-這份 md 是三隻小豬（Game ID 101032）Help 的前置確認稿。
+這份 md 是狼來了（Game ID 101032）Help 的前置確認稿。
 之後若要重產 xlsx，應先確認並修改這份 md，再轉成結構化 spec / xlsx。
 
 ## Game Meta
@@ -2206,7 +2206,7 @@
 | --- | --- |
 | game_id | 101032 |
 | parsheet_id | H0501 |
-| name_zh | 三隻小豬 |
+| name_zh | 狼來了 |
 | name_en | Wolf Blast 2500 |
 | game_type | Video Slot - 20 Lines / Cascade |
 
@@ -2361,7 +2361,7 @@
 
   <script src="./Versions/version_manifest.js?v=20261217-1000"></script>
   <script>
-    const H026_CONFIG_FILES = ["config_01A.js"];   // 三隻小豬：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
+    const H026_CONFIG_FILES = ["config_01A.js"];   // 狼來了：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
     const H026_ACTIVE_CONFIG = H026_CONFIG_FILES.includes(configFromQuery) ? configFromQuery : H026_CONFIG_FILES[0];
     // 2026-12-02：層級拆成小／中（＝原 92A）／大 Bet，依押注自動切換（同 H026）；2026-12-09 層級代號改＝檔名去 H0501 前綴：97A_2W_NP／97A_2W／97A_3K。
@@ -2587,7 +2587,7 @@
     const SCORE_ROW_OFFSET = DISPLAY_WINDOW_SIZE - SCORE_WINDOW_SIZE;
     const REEL3_SPECIAL_TABLE_IDS = new Set([1, 3, 4, 5]);
 
-    // ===== 三隻小豬：框 =====
+    // ===== 狼來了：框 =====
     // 金色符號中獎（原位轉 Wild）時，該位置加一層框；同一格之後再有金色符號中獎再升一層：
     // 1 框（沒有倍數）→ 2 茅草 → 3 木頭 → 4 磚頭
     // 連消結束（本局有得分）每個框依層數抽倍數（1 階沒有），全部相加乘本局得分；BG 每局重置，FG 框跨局保留
@@ -2600,7 +2600,7 @@
       return (spin.frame_level_count || []).reduce((sum, n, level) => sum + (level > 0 && kinds.includes(FRAME_KEYS[level - 1]) ? n : 0), 0);
     }
     function emptyFrames() { return Array.from({ length: DISPLAY_WINDOW_SIZE }, () => Array(Box.reel_num).fill(0)); }
-    // 三隻小豬：BG 可用專用的框倍數權重（config frame_multiplier_bg，倍數值同 frame_multiplier，只換權重）；沒設定時同 FG
+    // 狼來了：BG 可用專用的框倍數權重（config frame_multiplier_bg，倍數值同 frame_multiplier，只換權重）；沒設定時同 FG
     function pickFrameValue(level, sceneMode = null) {
       const key = FRAME_KEYS[level - 1];
       const table = sceneMode === Box.scene_bg && Box.frame_multiplier_bg?.[key] ? Box.frame_multiplier_bg[key] : FRAME_TABLES[level];
@@ -2613,13 +2613,7 @@
       }
       return Number(table.values[table.values.length - 1]);
     }
-    // 三隻小豬：框規則依場景（config frame_rule.bg／fg）：upgrade "gold"＝金色中獎才升級（預設）、"any_clear"＝框上任何符號被消除就升級；
-    // mult "sum"＝Mult＝1＋所有框倍數（預設）、"max"＝Mult＝1＋最高的那個框倍數
-    function frameRuleFor(sceneMode) {
-      const key = sceneMode === Box.scene_bg ? "bg" : sceneMode === Box.scene_fg ? "fg" : "bf";
-      const r = Box.frame_rule?.[key] || {};
-      return { upgrade: r.upgrade || "gold", mult: r.mult || "sum" };
-    }
+    // 狼來了：框規則固定（2026-12-18 拿掉 config frame_rule）：框上任何符號被消除就升一階；Mult＝1＋所有框倍數相加
     function revealFrames(frames, sceneMode = null) {
       const values = emptyFrames();
       const levelCount = Array(FRAME_LEVEL_MAX + 1).fill(0);
@@ -2627,19 +2621,19 @@
       frames.forEach((row, r) => row.forEach((level, c) => {
         if (!level) return;
         values[r][c] = pickFrameValue(level, sceneMode);
-        total = frameRuleFor(sceneMode).mult === "max" ? Math.max(total, values[r][c]) : total + values[r][c];
+        total += values[r][c];
         levelCount[level] += 1;
       }));
       return { values, total, levelCount };
     }
-    // 三隻小豬主題 icon（尚無美術）
+    // 狼來了主題 icon（尚無美術）
     const PIG_ICON = {
       M1: "🐺", M2: "🐷", M3: "🔨", M4: "🍎", M5: "🌽",       // 大野狼、小豬、鐵鎚、蘋果、玉米
       A: "🌻", K: "🍄", Q: "🥕", J: "🍀",                    // 向日葵、蘑菇、紅蘿蔔、幸運草
       WW: "🏠", C1: "🌕"                                      // Wild：房子；Scatter：滿月
     };
     const FG_SPIN_CAP = Number(Box.max_free_spins || 50);
-    const FG_TRIGGER_BASE_SPINS = Number(Box.free_spins?.[String(FEATURE_TRIGGER_SCATTER_MIN)]?.initial ?? 10);   // 三隻小豬：3／4／5 Scatter → 10／15／20 局
+    const FG_TRIGGER_BASE_SPINS = Number(Box.free_spins?.[String(FEATURE_TRIGGER_SCATTER_MIN)]?.initial ?? 10);   // 狼來了：3／4／5 Scatter → 10／15／20 局
     const FG_EXTRA_SPINS_PER_SCATTER = Box.free_spins?.[String(FEATURE_TRIGGER_SCATTER_MIN + 1)]
       ? Number(Box.free_spins[String(FEATURE_TRIGGER_SCATTER_MIN + 1)].initial) - FG_TRIGGER_BASE_SPINS : 5;
     const BET_OPTIONS_MONEY = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 100, 200, 300, 600, 1000, 1500, 2000, 3000, 5000];
@@ -2683,7 +2677,7 @@
       autoEnabled: false,
       extraBetEnabled: false,
       speedMultiplier: 1,
-      autoDelayMs: 175,   // 三隻小豬：Spin 間停頓再減半（700 → 350 → 175，2026-11-19）
+      autoDelayMs: 175,   // 狼來了：Spin 間停頓再減半（700 → 350 → 175，2026-11-19）
       debugEnabled: false,
       stepSnapshots: [],
       stepViewIndex: -1,
@@ -3087,7 +3081,7 @@
       document.documentElement.lang = state.language === "zh" ? "zh-Hant" : "en";
       languageSelectEl.value = state.language;
       cardProfileSelectEl.value = state.cardProfile;
-      setText(gameNameEl, state.language === "zh" ? "三隻小豬" : "Wolf Blast 2500");
+      setText(gameNameEl, state.language === "zh" ? "狼來了" : "Wolf Blast 2500");
       document.querySelectorAll("[data-i18n]").forEach((element) => {
         element.textContent = tr(element.dataset.i18n);
       });
@@ -3371,7 +3365,7 @@
     function getAsset(symbolCode) {
       return normalizeAssetPath(Box.asset_map[symbolCode] || "");
     }
-    // Help 賠率表符號圖（共用 demogame_common.js）：用三隻小豬 icon 畫成 SVG
+    // Help 賠率表符號圖（共用 demogame_common.js）：用狼來了 icon 畫成 SVG
     window.DEMOGAME_SYMBOL_ART = new Proxy({}, { get: (_, code) => {
       const icon = PIG_ICON[String(code)];
       return icon ? "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="76" font-size="74" text-anchor="middle">${icon}</text></svg>`) : "";
@@ -3588,7 +3582,7 @@
       let pick;
       let tableId;
       let weights;
-      if (sceneMode === Box.scene_fg && tableIdOverride !== null) {   // 三隻小豬：FG 金色好局（config fg_good_slots）
+      if (sceneMode === Box.scene_fg && tableIdOverride !== null) {   // 狼來了：FG 金色好局（config fg_good_slots）
         tableId = Number(tableIdOverride);
         pick = { index: tableId - 3, rng_value: 0, rng_total: 1 };
         weights = [];
@@ -3716,7 +3710,7 @@
         special_index: null
       };
       const assignments = [];
-      return { special_pool: specialPool, assignments };   // 三隻小豬：金色符號不帶倍數（以下彩罐的倍數分配不執行）
+      return { special_pool: specialPool, assignments };   // 狼來了：金色符號不帶倍數（以下彩罐的倍數分配不執行）
 
       let specialIdx = -1;
       if (scoringGoldPositions.length > 0) {
@@ -3849,7 +3843,7 @@
     }
 
     function applyHitAndTransform(board, goldMask, multiMask, hitMask, multiplierSum, frames = null, sceneMode = null) {
-      const anyClear = frames && frameRuleFor(sceneMode).upgrade === "any_clear";
+      const anyClear = Boolean(frames);   // 框上任何符號被消除就升一階（固定規則）
       let addedMultiplier = 0;
       const hitPositions = [];
       const convertedGoldPositions = [];
@@ -3869,7 +3863,7 @@
             }
             hitMask[row][col] = 2;
           } else {
-            if (anyClear && frames[row][col] > 0) {   // any_clear：框上任何符號（含 WW）被消除，該框升一層
+            if (anyClear && frames[row][col] > 0) {   // 框上任何符號（含 WW）被消除，該框升一層
               frames[row][col] = Math.min(FRAME_LEVEL_MAX, frames[row][col] + 1);
               frameUpgrades.push([row, col]);
             }
@@ -3882,7 +3876,7 @@
       return { multiplier_sum: multiplierSum, hit_positions: hitPositions, converted_gold_positions: convertedGoldPositions, added_multiplier: addedMultiplier, frame_upgrades: frameUpgrades };
     }
 
-    // 三隻小豬：格子金色加權（config frame_gold_boost，隱性）：落在可出金色的輪（R2～R4）上的一般符號（M1～J），
+    // 狼來了：格子金色加權（config frame_gold_boost，隱性）：落在可出金色的輪（R2～R4）上的一般符號（M1～J），
     // 依該格框階數的機率改成同符號的金色版本；initial＝每轉停輪盤面，drop＝補牌。levels[階數]＝機率（0～1），0＝沒框。
     // FG：一般場在場上出現磚頭後停止加權（stop_on_brick）；豪宅局（mansion，開場依機率抽中）整場用 mansion 的加權與好局表、不停止。
     function boostLevels(levels) {
@@ -3986,7 +3980,7 @@
           goldMask[row][col] = Box.is_gold_symbol[dropSymbol];
           specialMask[row][col] = 0;
           let multiplierInfo = null;
-          multiMask[row][col] = 0;   // 三隻小豬：金色符號不帶倍數
+          multiMask[row][col] = 0;   // 狼來了：金色符號不帶倍數
           if (baseSymbol === 1 && row >= SCORE_ROW_OFFSET) hasC1InCol = true;
           dropEvents.push({
             row,
@@ -4114,7 +4108,7 @@
       }
 
       const scatterCount = countScatter(board);
-      // 三隻小豬：本局有得分才刷框倍數；Mult＝1＋場上所有框的倍數，乘本局得分（沒有框＝x1）
+      // 狼來了：本局有得分才刷框倍數；Mult＝1＋場上所有框的倍數，乘本局得分（沒有框＝x1）
       const reveal = rawPay > 0 ? revealFrames(frames, sceneMode) : { values: emptyFrames(), total: 0, levelCount: Array(FRAME_LEVEL_MAX + 1).fill(0) };
       const finalMultiplier = 1 + reveal.total;
       multiplierSum = finalMultiplier;
@@ -4164,7 +4158,7 @@
       let fgMultiplierSum = 0;
       let remainingFreespins = Math.min(freeSpinsAwarded, FG_SPIN_CAP);
       let frames = null;   // FG 框跨局保留
-      // 三隻小豬：FG 金色好局（config fg_good_slots，同亡靈派對 Good Spin Slots）：開場前段／最後幾場各抽固定場數改轉好表
+      // 狼來了：FG 金色好局（config fg_good_slots，同亡靈派對 Good Spin Slots）：開場前段／最後幾場各抽固定場數改轉好表
       const goodCfg = Box.fg_good_slots || null;
       const goodSpins = new Set();
       const drawGoodSlot = (slot, total, after = 0) => {
@@ -4180,7 +4174,7 @@
         candidates.slice(0, Number(slot.count)).forEach((i) => goodSpins.add(i));
       };
       if (goodCfg) goodCfg.slots.forEach((slot) => drawGoodSlot(slot, remainingFreespins));
-      // 三隻小豬：豪宅局（config frame_gold_boost.fg.mansion，隱性）：開場依 prob 抽中，整場轉 mansion.table_id、加權不停止
+      // 狼來了：豪宅局（config frame_gold_boost.fg.mansion，隱性）：開場依 prob 抽中，整場轉 mansion.table_id、加權不停止
       const mansionCfg = Box.frame_gold_boost?.fg?.mansion || null;
       const isMansion = Boolean(mansionCfg) && Math.random() < Number(mansionCfg.prob || 0);
 
@@ -4194,11 +4188,11 @@
         const spin = runSpin(Box.scene_fg, fgMultiplierSum, getBetMulti(), fgCardSystemInfo, null, null, frames, tableOverride, isMansion);
         spin.good_spin = isGood;
         spin.mansion = isMansion;
-        frames = spin.frames_final;   // 三隻小豬：FG 不累積倍數（選表一律用累積 0），只保留框
+        frames = spin.frames_final;   // 狼來了：FG 不累積倍數（選表一律用累積 0），只保留框
         remainingFreespins -= 1;
         let retriggerAwarded = 0;
         if (spin.scatter_count >= FEATURE_TRIGGER_SCATTER_MIN) {
-          // 三隻小豬：FG 中 3 顆以上 Scatter 固定 +config fg_retrigger_spins 場（未設定時同觸發局數）；剩餘場數上限沿用 FG_SPIN_CAP
+          // 狼來了：FG 中 3 顆以上 Scatter 固定 +config fg_retrigger_spins 場（未設定時同觸發局數）；剩餘場數上限沿用 FG_SPIN_CAP
           retriggerAwarded = Box.fg_retrigger_spins !== undefined ? Number(Box.fg_retrigger_spins)
             : FG_TRIGGER_BASE_SPINS + (spin.scatter_count - FEATURE_TRIGGER_SCATTER_MIN) * FG_EXTRA_SPINS_PER_SCATTER;
           remainingFreespins = Math.min(remainingFreespins + retriggerAwarded, FG_SPIN_CAP);
@@ -4453,7 +4447,7 @@
         while (true) {
           let triggerSpin = runSpin(Box.scene_bf, 0, getBetMulti(), bfCardSystemInfo, null, null, null, null, false, FEATURE_TRIGGER_SCATTER_MIN);
           let triggerRetryCount = 0;
-          // 三隻小豬：config bf_entry_scatter_exact＝BF 進場盤 Scatter 固定顆數（3 → 固定 10 局，2026-11-30）
+          // 狼來了：config bf_entry_scatter_exact＝BF 進場盤 Scatter 固定顆數（3 → 固定 10 局，2026-11-30）
           const bfScatterExact = Number(Box.bf_entry_scatter_exact) || 0;
           while (!triggerSpin || triggerSpin.scatter_count < FEATURE_TRIGGER_SCATTER_MIN || (bfScatterExact > 0 && triggerSpin.scatter_count !== bfScatterExact)) {
             triggerRetryCount += 1;
@@ -4585,7 +4579,7 @@
     window.DEMOGAME_IMAGE_TOGGLE = {
       supported: true,
       defaultEnabled: true,
-      images: () => [],   // 三隻小豬只用 icon
+      images: () => [],   // 狼來了只用 icon
       setEnabled(enabled) {
         useSymbolImages = Boolean(enabled);
         if (lastBoardRender) renderBoard(lastBoardRender.board, lastBoardRender.options);
@@ -4621,7 +4615,7 @@
           const wrap = document.createElement("div");
           wrap.className = "symbol-wrap";
           const icon = useSymbolImages && cell.symbol_id >= 0 ? PIG_ICON[cell.symbol_code] : "";
-          if (icon) {   // 三隻小豬：主題 icon；金色符號整個染成金色
+          if (icon) {   // 狼來了：主題 icon；金色符號整個染成金色
             cellEl.classList.add("has-symbol-art", "pig-has-icon");
             const art = document.createElement("span");
             art.className = "pig-icon";
@@ -4755,7 +4749,7 @@
       if (!spin || !round) {
         setText(modeTextEl, "Base Game");
         setText(featureStatusEl, "");
-        setText(spinMultiValueEl, "x1");   // 三隻小豬：Mult 從 1 起算
+        setText(spinMultiValueEl, "x1");   // 狼來了：Mult 從 1 起算
         setText(carryMultiValueEl, "0");
         fgLeftPillEl.classList.add("hidden");
         setText(fgLeftValueEl, "0/0");
@@ -4772,7 +4766,7 @@
       const fgLeft = spin.scene_name === "FG" ? `${fgAfter}/${fgNo + fgAfter}` : "";
       setText(modeTextEl, modeName);
       setText(featureStatusEl, "");
-      setText(spinMultiValueEl, `x${Math.max(1, Number(multiplier) || 0)}`);   // 三隻小豬：Mult＝1＋框倍數，最低 x1
+      setText(spinMultiValueEl, `x${Math.max(1, Number(multiplier) || 0)}`);   // 狼來了：Mult＝1＋框倍數，最低 x1
       setText(carryMultiValueEl, String(cascadeCount));
       fgLeftPillEl.classList.toggle("hidden", spin.scene_name !== "FG");
       setText(fgLeftValueEl, fgLeft || "0/0");
@@ -4953,7 +4947,7 @@
 
     async function animateReels(finalBoard = null, frames = null) {
       // 逐輪停輪（左到右；Speed 5 同時停）：先畫好結果盤面，再由 reelStripSpin 蓋輪帶捲動到位（時間依 demogameMotion）
-      // 三隻小豬：FG 的框整場保留，滾輪時框留在原位（框圖層在輪帶上面）
+      // 狼來了：FG 的框整場保留，滾輪時框留在原位（框圖層在輪帶上面）
       const base = finalBoard || sampleBoard();
       // 先複製前一個盤面（每輪由上到下），滾輪起點用它，前一盤先捲走、不先變牌
       const prevNodes = Array.from(boardEl.children).filter((node) => node.classList.contains("cell"));
@@ -5309,7 +5303,7 @@
             recordLineChartRound(round);   // 沒有 FG 的局：BG 演完就記
           }
         }
-        // 三隻小豬：加速 x10 時每轉停頓減半（共用 0.5 秒 → 0.25 秒；2026-11-27 使用者；長按連續 Spin 同當前速度，2026-11-30）
+        // 狼來了：加速 x10 時每轉停頓減半（共用 0.5 秒 → 0.25 秒；2026-11-27 使用者；長按連續 Spin 同當前速度，2026-11-30）
         if (Number(speedRangeEl.value) >= 10) await new Promise((resolve) => setTimeout(resolve, 250));
         else await window.demogameRoundPause?.();   // 共用：每轉（BG 局／每轉 FG）算完分後固定停頓（時間由 demogame_common.js 決定），不受 Speed 影響，之後才放行下一轉／Auto
       } catch (error) {

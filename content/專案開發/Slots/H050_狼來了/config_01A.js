@@ -1,4 +1,4 @@
-// 三隻小豬（Wolf Blast 2500）Config：產線 01、系列 A（基礎數學 Source/01/H0501.xlsx；層級 97A_2W_NP／97A_2W／97A_3K 由 Source/01/H050197A_2W_NP／H050197A_2W／H050197A_3K.xlsx 轉出）
+// 狼來了（Wolf Blast 2500）Config：產線 01、系列 A（基礎數學 Source/01/H0501.xlsx；層級 97A_2W_NP／97A_2W／97A_3K 由 Source/01/H050197A_2W_NP／H050197A_2W／H050197A_3K.xlsx 轉出）
 // 格式依模擬程式規範 §2.2：base 為共用欄位，tiers.<層級> 放層級欄位與 card_system.profiles；使用時 base 疊上 tiers[層級]（source 不疊入）
 // Game ID 101032、ParSheet ID H0501；輪帶、補牌、框等遊戲專屬欄位沿用引擎命名（arr_reels、pay_table…），對照見 game_rule.md
 window.H050_CONFIG_01A = {
@@ -6,7 +6,7 @@ window.H050_CONFIG_01A = {
   "product_line": "01",
   "series": "A",
   "game_id": "H050",
-  "description": "三隻小豬（Wolf Blast 2500）Config：產線 01、系列 A。base 為共用欄位（基礎數學 Source/01/H0501.xlsx，版本 1），tiers 分 97A_2W_NP／97A_2W／97A_3K 三層（來源 Source/01/H050197A_2W_NP／H050197A_2W／H050197A_3K.xlsx）；使用時 base 疊上 tiers[層級]（source 不疊入）。Game ID 101032、ParSheet ID H0501；新手卡組只在 97A_2W，新手買 BF 用該押注層級老手的 buy_feature。",
+  "description": "狼來了（Wolf Blast 2500）Config：產線 01、系列 A。base 為共用欄位（基礎數學 Source/01/H0501.xlsx，版本 1），tiers 分 97A_2W_NP／97A_2W／97A_3K 三層（來源 Source/01/H050197A_2W_NP／H050197A_2W／H050197A_3K.xlsx）；使用時 base 疊上 tiers[層級]（source 不疊入）。Game ID 101032、ParSheet ID H0501；新手卡組只在 97A_2W，新手買 BF 用該押注層級老手的 buy_feature。",
   "default_tier": "97A_2W",
   "tier_rule": "小 Bet 97A_2W_NP（NB／EB 實際押注 $1 以下；BF 看底注）、大 Bet 97A_3K（底注超過 $300）、其餘中 Bet 97A_2W（數學模型規範 §1.7.1）；新手 NB／EB 一律用 97A_2W 的 newbie（模擬程式規範 §1.2.3 NEWBIE_TIER），新手 BF 照押注層級用 oldhand 的 buy_feature。",
   "base": {
@@ -14,7 +14,7 @@ window.H050_CONFIG_01A = {
     "parsheet_id": "H0501",
     "config_type": "base",
     "excel_version": "2",
-    "name_zh": "三隻小豬",
+    "name_zh": "狼來了",
     "name_en": "Wolf Blast 2500",
     "online_game_id": "101032",
     "reel_num": 5,
@@ -16193,16 +16193,6 @@ window.H050_CONFIG_01A = {
         "wood",
         "brick"
       ]
-    },
-    "frame_rule": {
-      "bg": {
-        "upgrade": "any_clear",
-        "mult": "sum"
-      },
-      "fg": {
-        "upgrade": "any_clear",
-        "mult": "sum"
-      }
     },
     "frame_gold_boost": {
       "fg": {

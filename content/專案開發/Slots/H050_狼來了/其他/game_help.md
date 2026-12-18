@@ -1,6 +1,6 @@
-# 三隻小豬 Game Help Draft
+# 狼來了 Game Help Draft
 
-這份 md 是三隻小豬（Game ID 101032）Help 的前置確認稿。
+這份 md 是狼來了（Game ID 101032）Help 的前置確認稿。
 之後若要重產 xlsx，應先確認並修改這份 md，再轉成結構化 spec / xlsx。
 
 ## Game Meta
@@ -9,7 +9,7 @@
 | --- | --- |
 | game_id | 101032 |
 | parsheet_id | H0501 |
-| name_zh | 三隻小豬 |
+| name_zh | 狼來了 |
 | name_en | Wolf Blast 2500 |
 | game_type | Video Slot - 20 Lines / Cascade |
 
