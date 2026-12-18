@@ -27,7 +27,7 @@
       for (const k of ["pg", "pn", "dk", "ch", "tx", "sb", "ac", "hi"]) { if (c) root.style.setProperty("--dgt-" + k, c[k]); else root.style.removeProperty("--dgt-" + k); }
     };
     apply(theme);
-    const T = "html.dg-theme body.slot-simulator", M = T + " #m2:not(.dv)", R = T + " #right-panel", S = T + ".m2 #m2 > #settings-wrap";
+    const T = "html.dg-theme body.slot-simulator", M = T + " #m2:not(.dv)", R = T + " #right-panel", S = T + ".m2 #m2 > #settings-wrap", LN = "inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .06)";   // LN：區塊的細框線＋上緣亮邊（2026-12-18 使用者：有線條比較有質感）
     const css = `
       html.dg-theme { --sim-bg: var(--dgt-pg); --sim-panel: var(--dgt-pn); --sim-surface: var(--dgt-dk); --sim-surface-2: var(--dgt-ch); --sim-border: var(--dgt-ch); --sim-text: var(--dgt-tx); --sim-sub: var(--dgt-sb); --sim-blue: var(--dgt-hi); }
       ${T}, ${T}.fg-mode { background: var(--dgt-pg) !important; }
@@ -35,12 +35,12 @@
       ${T} #m2 { border-color: #06080a !important; }
       ${T} #m2::before { background: #06080a !important; box-shadow: none !important; }
       @media (min-width: 761px), (hover: hover) and (pointer: fine) { ${T} #m2 { box-shadow: 0 0 0 1px var(--dgt-ch), 0 16px 40px rgba(0, 0, 0, .4) !important; } }
-      ${M} #m2-jp, ${M} #m2-logo, ${M} #demogame-info-bar, ${M} #credit-bar, ${M} #grid-panel { background: var(--dgt-pn) !important; border-color: transparent !important; box-shadow: none !important; }
+      ${M} #m2-jp, ${M} #m2-logo, ${M} #demogame-info-bar, ${M} #credit-bar, ${M} #grid-panel { background: var(--dgt-pn) !important; border-color: transparent !important; box-shadow: ${LN} !important; }
       ${M} #messageBar { background: none !important; }
       ${M} #messageBar::before, ${M} #messageBar::after, ${M} #m2-logo::before, ${M} #m2-mult::before, ${M} #m2-mult::after { background-image: linear-gradient(90deg, transparent, var(--dgt-ch), transparent) !important; }
       ${M} .jp-box::before { background-image: linear-gradient(transparent, var(--dgt-ch), transparent) !important; }
       ${M} .jp-v, ${M} .m2-logo-txt, ${M} .dib-v { text-shadow: none !important; }
-      ${M} #spinBtn { background: var(--dgt-ac) !important; border-color: var(--dgt-ac) !important; box-shadow: 0 0 0 4px var(--dgt-dk), 0 0 0 5px var(--dgt-ch) !important; }
+      ${M} #spinBtn { background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--dgt-ac) 78%, #fff) 0%, var(--dgt-ac) 58%, color-mix(in srgb, var(--dgt-ac) 78%, #000) 100%) !important; border-color: var(--dgt-hi) !important; box-shadow: 0 0 0 4px var(--dgt-dk), 0 0 0 5px var(--dgt-ch), 0 0 0 8px var(--dgt-dk), 0 0 0 9px rgba(255, 255, 255, .09) !important; }
       ${T} #betMenu { box-shadow: 0 0 0 1px var(--dgt-ch), 0 14px 34px rgba(0, 0, 0, .55) !important; }
       ${T}.m2 #m2 #betMenu > button:hover { border-color: var(--dgt-sb) !important; }
       ${T}.m2 #m2 #betMenu > button.is-active { background: var(--dgt-ac) !important; border-color: var(--dgt-ac) !important; }
@@ -79,7 +79,7 @@
       ${S} #demogameTitleActions > :is(a, button) { border-color: var(--dgt-ch) !important; background: var(--dgt-ch) !important; color: #fff !important; }
       ${S} #demogameTitleActions > :is(a, button):hover { border-color: var(--dgt-sb) !important; background: var(--dgt-ch) !important; }
       ${R} .dg-collapsible, ${R} .control-zone, ${R} .diagnostic-region, ${R} .dg-fold,
-      ${T} #demogame-under-board .dg-collapsible, ${T} #demogame-under-board .control-zone { background: var(--dgt-pn) !important; border-color: transparent !important; box-shadow: none !important; }
+      ${T} #demogame-under-board .dg-collapsible, ${T} #demogame-under-board .control-zone { background: var(--dgt-pn) !important; border-color: transparent !important; box-shadow: ${LN} !important; }
       ${T} #previousStepBtn, ${T} #nextStepBtn, ${T} #setRngResetBtn, ${T} #clearLogBtn { background: var(--dgt-ch) !important; border-color: var(--dgt-ch) !important; color: #fff !important; }
       ${T} #batchSimulationStartBtn, ${T} #batchSimulationResetBtn { background: var(--dgt-ac) !important; border-color: var(--dgt-ac) !important; color: #fff !important; }
       ${R} #liveLogBody, ${R} .control-zone .batch-cascade-list, ${R} .control-zone .batch-line-chart, ${R} .dg-collapsible .batch-line-chart, ${T} .batch-cascade-list.dg-has-chart, ${T} div.batch-line-chart { background: var(--dgt-dk) !important; box-shadow: none !important; }
