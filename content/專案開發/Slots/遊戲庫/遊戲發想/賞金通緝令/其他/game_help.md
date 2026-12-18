@@ -43,6 +43,17 @@
 | 規則說明 | ▪ 觸發時 R2 整輪 {3} 格都變成目前的通緝對象，再進行抓捕判定。 | ▪ WHEN TRIGGERED, ALL {3} POSITIONS ON R2 TURN INTO THE CURRENT TARGET BEFORE THE CATCH IS CHECKED. |
 | 規則說明 | ▪ 同一局可以觸發多次。 | ▪ THE SIREN CAN TRIGGER MULTIPLE TIMES IN ONE SPIN. |
 
+## GOLDEN SUSPECT
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 金色嫌犯與 WW | GOLDEN SUSPECT & WW |
+| 規則說明 | ▪ 嫌犯牆（R2～R4）的嫌犯可能以金色出現，賠付值與一般嫌犯相同。 | ▪ SUSPECTS ON THE LINE-UP (R2-R4) MAY APPEAR IN GOLD, WITH THE SAME PAYOUT AS REGULAR SUSPECTS. |
+| 規則說明 | ▪ 金色嫌犯被抓到時不會消失，原地變成 WW。 | ▪ A CAUGHT GOLDEN SUSPECT IS NOT REMOVED; IT TURNS INTO A WW IN PLACE. |
+| 規則說明 | ▪ WW 可以代替任何通緝對象（在 R2 也可以），被抓捕用到後才消除。 | ▪ WW SUBSTITUTES FOR ANY TARGET (INCLUDING ON R2) AND IS REMOVED ONLY AFTER IT IS USED IN A CATCH. |
+| 規則說明 | ▪ 每次抓捕至少要有 {1} 個通緝對象本身才成立。 | ▪ EACH CATCH MUST INCLUDE AT LEAST {1} ACTUAL TARGET SUSPECT. |
+| 規則說明 | ▪ 警笛觸發時，R2 上的 WW 保持不變。 | ▪ WHEN THE SIREN TRIGGERS, ANY WW ON R2 STAYS AS WW. |
+
 ## MULTIPLIER
 
 | Item | 繁中 | 英文 |

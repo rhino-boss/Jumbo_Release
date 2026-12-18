@@ -97,7 +97,11 @@ body.lobby footer { color: var(--lb-sub); background: none; border-color: var(--
 .lb-back { display: inline-block; margin-bottom: 6px; font-size: 13px; color: var(--lb-sub); }
 .lb-ttl { margin: 0; font-size: 24px; } .lb-ttl small { font-size: 14px; font-weight: 400; color: var(--lb-sub); margin-left: 8px; }
 .lb-bar { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
-.lb-bar select { font: inherit; font-weight: 700; color: var(--lb-fg); background: var(--lb-btn); border: 0; border-radius: 8px; padding: 9px 12px; }
+.lb-bar select { font: inherit; font-weight: 700; color: var(--lb-fg); border: 0; border-radius: 8px; padding: 9px 34px 9px 12px; cursor: pointer;
+  /* 不用瀏覽器內建箭頭（各瀏覽器畫得歪、位置不一，2026-12-18 使用者）：自己畫一個置中的 V */
+  -webkit-appearance: none; appearance: none;
+  background: var(--lb-btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23e9eef2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px; }
+.lb-bar select option { background: #1b2128; color: var(--lb-fg); }
 .lb-bar .sp { margin-left: auto; }
 @media (max-width: 640px) {
   .lb-slide .ph, .lb-slide .side { opacity: .4; }
@@ -117,6 +121,8 @@ body.lobby footer { color: var(--lb-sub); background: none; border-color: var(--
 @keyframes lsPulse { 50% { box-shadow: 0 0 0 7px rgba(31, 212, 135, 0); } }
 #lb-sim .ls-desc { color: var(--lb-sub); font-size: 13px; margin: 8px 0 0; }
 .ls-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+/* 總覽 6 格（加了轉數中位數，2026-12-18）：桌機排一列 */
+@media (min-width: 900px) { .ls-kpis:has(> .ls-kpi:nth-child(6):last-child) { grid-template-columns: repeat(6, 1fr); } }
 .ls-kpi { background: #1b2128; border: 1px solid var(--lb-line); border-radius: 10px; padding: 10px 12px; }
 .ls-kpi > span { display: block; font-size: 12px; color: var(--lb-sub); }
 .ls-kpi b { display: flex; align-items: center; gap: 8px; font-size: 20px; margin-top: 4px; }

@@ -30,6 +30,9 @@
     '#lb-board .bd-jp{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(240,180,41,.18);color:#ffd25e;border:1px solid rgba(240,180,41,.55);vertical-align:1px}' +
     '#lb-board tr.jp td{background:rgba(240,180,41,.05)}' +
     '#lb-board table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}' +
+    // 排行榜欄寬重新分配（2026-12-18 使用者「間隔重新拉」）：遊戲不再獨佔 40%，各欄平均，贏分多留給彩金標籤
+    '#lb-board table.rk{table-layout:fixed}#lb-board col.c-no{width:56px}#lb-board col.c-g{width:19%}#lb-board col.c-p{width:13%}#lb-board col.c-m{width:14%}#lb-board col.c-b{width:13%}#lb-board col.c-x{width:12%}' +
+    '#lb-board table.rk td{overflow:hidden;text-overflow:ellipsis}' +
     '#lb-board th{background:#0c0f13;color:var(--lb-sub);font-weight:600;text-align:left;padding:14px 16px;white-space:nowrap}' +
     '#lb-board th:first-child{border-radius:10px 0 0 10px}#lb-board th:last-child{border-radius:0 10px 10px 0}' +
     '#lb-board td{padding:14px 16px;border-bottom:1px solid var(--lb-line);white-space:nowrap}' +
@@ -37,7 +40,7 @@
     '#lb-board .r{text-align:right}' +
     '#lb-board .no{width:1%;color:var(--lb-sub);font-weight:700}' +
     '#lb-board tr.t1 .no,#lb-board tr.t2 .no,#lb-board tr.t3 .no{font-size:17px}' +
-    '#lb-board .g{font-weight:700;max-width:0;width:40%;overflow:hidden;text-overflow:ellipsis}' +
+    '#lb-board .g{font-weight:700;overflow:hidden;text-overflow:ellipsis}' +
     '#lb-board .g small{font-weight:400;color:var(--lb-sub);margin-left:6px}' +
     '#lb-board .x{color:var(--lb-sub);font-variant-numeric:tabular-nums}' +
     '#lb-board .w{color:#1fd487;font-weight:700;font-variant-numeric:tabular-nums}' +
@@ -49,13 +52,14 @@
     '#lb-board .bd-th.ph{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(150deg,#3a4652,#222a32)}' +
     '#lb-board .bd-mb{flex:1;min-width:0}' +
     '#lb-board .bd-msgs li:last-child{border-bottom:0}' +
+    '#lb-board .bd-more{display:block;margin:14px auto 0;padding:9px 22px;border:1px solid var(--lb-line);border-radius:999px;background:#1b2128;color:var(--lb-fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer}#lb-board .bd-more:hover{background:#2a323b}' +
     '#lb-board .bd-msgs .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--lb-sub)}' +
     '#lb-board .bd-msgs .h b{color:var(--lb-fg);font-size:14px}' +
     '#lb-board .bd-msgs .h .gm{padding:2px 9px;border-radius:999px;background:#2a323b;color:var(--lb-fg);font-size:12px}' +
     '#lb-board .bd-msgs .h .st{color:#f5b942;letter-spacing:1px}' +
     '#lb-board .bd-msgs .h time{margin-left:auto}' +
     '#lb-board .bd-msgs p{margin:6px 0 0;line-height:1.7;white-space:normal}' +
-    '@media (max-width:640px){#lb-board .bd-tabs button{padding:9px 14px;font-size:13px}#lb-board th,#lb-board td{padding:12px 8px;font-size:13px}#lb-board .bd-note{margin-left:0}#lb-board .hide-s{display:none}}';
+    '@media (max-width:640px){#lb-board .bd-tabs button{padding:9px 14px;font-size:13px}#lb-board th,#lb-board td{padding:12px 8px;font-size:13px}#lb-board .bd-note{margin-left:0}#lb-board .hide-s{display:none}#lb-board table.rk{table-layout:auto}#lb-board table.rk colgroup{display:none}}';
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function money(x) { return (Math.round((+x || 0) * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -63,7 +67,7 @@
   function state() { return LS && LS._state ? LS._state() : (window.LIVE_STATE || null); }
   // row＝時間,ID,姓名,code,遊戲,版本,模式,押注,實付,贏分,倍數,餘額[,彩金]
   // 倍數一律用「基礎押注」算（贏分 ÷ 押注額，不是 ÷ 實付；2026-12-18 使用者），購買免費遊戲／額外押注的倍數才跟一般押注同基準
-  function R(r) { var bet = +r[7], win = +r[9]; return { t: r[0], id: r[1], name: r[2], code: r[3], game: r[4], mode: r[6], bet: bet, cost: +r[8], win: win, x: bet > 0 ? win / bet : +r[10], jp: (r[12] || "") + (/^\d{3}(\.\d+)?$/.test(r[13]) ? "," + r[13] : ""), hasJp: r.length > 12 }; }   // r[13]：舊資料千分位逗號被切開的尾巴，接回去
+  function R(r) { var bet = +r[7], win = +r[9]; return { t: r[0], id: r[1], name: r[2], code: r[3], game: r[4], mode: r[6], bet: bet, cost: +r[8], win: win, x: bet > 0 ? win / bet : +r[10], jp: String(r[12] == null ? "" : r[12]).trim() + (/^\d{3}(\.\d+)?$/.test(r[13]) ? "," + r[13] : ""), hasJp: r.length > 12 }; }   // r[13]：舊資料千分位逗號被切開的尾巴，接回去
   // 這一把有沒有中彩金：row 第 13 欄（AI 程式寫）；沒有時用 彩金池.最近中獎／最近Link中獎 比對（同玩家、同遊戲、時間差 ≤ 10 秒）
   function jpOf(S, o) {
     if (o.jp || o.hasJp) { var m = String(o.jp).replace(/,/g, "").match(/^(\S+)\s+([\d.]+)$/); return m ? m[1] + " " + money(+m[2]) : String(o.jp); }   // "MINI 1000" → "MINI 1,000.00"   // 有第 13 欄就以它為準（贏分不含彩金；彩金另加到餘額）
@@ -90,7 +94,7 @@
     if (!S) return ['<div class="bd-empty">讀不到上線情境模擬的資料（AI 玩家程式沒在跑，或這個網址看不到）。</div>', ""];
     var r = rows(S, kind);
     if (!r.list.length) return ['<div class="bd-empty">還沒有人中獎</div>', ""];
-    return ['<table><thead><tr><th class="no">#</th><th>遊戲</th><th>玩家</th><th class="hide-s">押注模式</th><th class="r hide-s">押注</th><th class="r">倍數</th><th class="r">贏分</th></tr></thead><tbody>' +
+    return ['<table class="rk"><colgroup><col class="c-no"><col class="c-g"><col class="c-p"><col class="c-m hide-s"><col class="c-b hide-s"><col class="c-x"><col></colgroup><thead><tr><th class="no">#</th><th>遊戲</th><th>玩家</th><th class="hide-s">押注模式</th><th class="r hide-s">押注</th><th class="r">倍數</th><th class="r">贏分</th></tr></thead><tbody>' +
       r.list.map(function (o, i) {
         var jp = jpOf(S, o);
         return '<tr class="t' + (i + 1) + (jp ? ' jp' : '') + '"><td class="no">' + medal(i) + '</td><td class="g" title="' + esc(o.game + "・" + o.mode + "・" + o.t) + '">' + esc(o.game) + '</td>' +
@@ -119,15 +123,16 @@
     var c = coverOf(code);
     return c ? '<img class="bd-th" src="' + esc(c) + '" alt="" loading="lazy">' : '<span class="bd-th ph">' + esc(String(name || code || "?").charAt(0)) + '</span>';
   }
+  var MSG_N = 20;   // 留言區一次顯示 20 則，按「顯示更多」再加 20（2026-12-18 使用者）
   function htmlMsg() {
     var S = state(), list = (S && S.留言) || [];
     if (!list.length) return ['<div class="bd-empty">還沒有留言<br>AI 玩家玩過遊戲後寫的評論會出現在這裡。</div>', ""];
-    return ['<ul class="bd-msgs">' + list.slice().reverse().slice(0, 30).map(function (m) {
+    return ['<ul class="bd-msgs">' + list.slice().reverse().slice(0, MSG_N).map(function (m) {
       var st = Math.max(0, Math.min(5, Math.round(+m.星等 || 0)));
       return '<li>' + thumb(m.code, m.遊戲) + '<div class="bd-mb"><div class="h"><b>' + avatar(S, m.id) + esc(m.姓名) + '</b>' + (m.遊戲 ? '<span class="gm">' + esc(m.遊戲) + '</span>' : '') +
         (st ? '<span class="st" title="' + st + ' 顆星">' + "★".repeat(st) + '<span style="opacity:.25">' + "★".repeat(5 - st) + '</span></span>' : '') +
         '<time>' + esc(String(m.時間 || "").slice(5, 16).replace("-", "/")) + '</time></div><p>' + esc(m.內容) + '</p></div></li>';
-    }).join("") + '</ul>', "AI 玩家的評論・共 " + list.length + " 則"];
+    }).join("") + '</ul>' + (list.length > MSG_N ? '<button type="button" class="bd-more" data-more="1">顯示更多（還有 ' + (list.length - MSG_N) + ' 則）</button>' : ''), "AI 玩家的評論・共 " + list.length + " 則"];
   }
 
   function draw(force) {
@@ -148,8 +153,9 @@
       box.innerHTML = '<div class="bd-head"><nav class="bd-tabs">' + TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join("") +
         '</nav><span class="bd-note"></span></div><div class="bd-body"></div>';
       box.addEventListener("click", function (e) {
+        var mo = e.target.closest && e.target.closest("button[data-more]"); if (mo) { MSG_N += 20; draw(true); return; }
         var b = e.target.closest && e.target.closest("button[data-tab]"); if (!b) return;
-        TAB = b.getAttribute("data-tab"); draw(true);
+        TAB = b.getAttribute("data-tab"); MSG_N = 20; draw(true);
       });
       cat.appendChild(box);
     }

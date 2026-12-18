@@ -81,7 +81,8 @@ window.LiveSim = (function () {
     }
     var clk = mountEl.querySelector("#ls-clock");
     if (!S) { clk.className = "ls-clock off"; clk.innerHTML = "尚無資料"; }
-    else if (S.暫停) { clk.className = "ls-clock off"; clk.innerHTML = "⏸ 暫停中（Claude 用量 " + ((S.用量 && S.用量.session) || "?") + "% ≥ 60%）"; }
+    else if (S.暫停) { clk.className = "ls-clock off"; clk.innerHTML = "⏸ 暫停中（Claude 用量 " + ((S.用量 && S.用量.session) || "?") + "% ≥ " + ((S.用量 && S.用量.上限) || 60) + "%）"; }
+    else if (S.限流) { clk.className = "ls-clock off"; clk.innerHTML = "⚠ 限流中：Claude 用量超過 " + S.限流.上限 + "%，只放行 " + S.限流.放行人數 + " 人"; }
     else { clk.className = "ls-clock"; clk.innerHTML = '<i class="dot"></i><b>即時 ' + esc(String(S.更新時間).slice(11, 19)) + '</b>'; }
     [].forEach.call(mountEl.querySelectorAll(".ls-tabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === TAB); });
     var body = mountEl.querySelector("#ls-body"); CH = {};
@@ -108,7 +109,7 @@ window.LiveSim = (function () {
   function inPeriod(t) { var P = S.近7日; return tsOf(t) >= (P && P.起 ? tsOf(P.起) : tsOf(S.更新時間) - 7 * 86400e3); }   // 起點以 AI 程式的 近7日.起 為準
   function todayAgg() {
     var T = PER();
-    if (T && T.各遊戲) return { 押注: T.押注 || 0, 派彩: T.派彩 || 0, 轉數: T.轉數 || 0, 人數: T.人數 || 0, 各遊戲: T.各遊戲, full: true };
+    if (T && T.各遊戲) return { 押注: T.押注 || 0, 派彩: T.派彩 || 0, 轉數: T.轉數 || 0, 人數: T.人數 || 0, 中位數: T.轉數中位數, 各遊戲: T.各遊戲, full: true };
     var d = String(S.更新時間).slice(0, 10), out = { 押注: 0, 派彩: 0, 轉數: 0, 人數: 0, 各遊戲: {}, full: false }, ids = {}, gids = {};
     (S.最近 || []).map(R).forEach(function (r) {
       if (!inPeriod(r.t)) return;
@@ -130,6 +131,7 @@ window.LiveSim = (function () {
     return kpi("總押注", money(a.押注)) +
       kpi("總人數", a.人數 + ' <em>人</em>') +
       kpi("總轉數", a.轉數.toLocaleString() + ' <em>轉</em>') +
+      kpi("轉數中位數", (a.中位數 != null ? (+a.中位數).toLocaleString() : "—") + ' <em>轉／人</em>', "每位玩家的轉數取中位數") +   // 2026-12-18 使用者
       kpi("RTP", pct(a.派彩, a.押注)) +
       kpi("Net Win", '<span class="' + netCls(nw) + '">' + signed(nw) + '</span>', "平台獲利＝押注 − 派彩");
   }
@@ -156,7 +158,7 @@ window.LiveSim = (function () {
   function htmlOverview() {
     var a = todayAgg(), t = totals();
     var h = '<div class="ls-kpis k5">' + todayKpis(a) + '</div>' +
-      '<p class="ls-note">上方數字皆為過去 7 天｜現在在線 ' + (S.在線.總數 || 0) + ' / ' + (S.玩家 || []).length + ' 人｜開張至今 ' + t.n.toLocaleString() + ' 轉、RTP ' + pct(t.p, t.w) + (S.用量 && S.用量.session != null ? '｜Claude 用量 ' + S.用量.session + '%（≥ 60% 暫停）' : '') + aiUse()   /* 公開站的 live_state 沒有用量欄位（原 session 拿掉）→ 整段不顯示 */ + (a.full ? '' : '｜數字暫以最近 ' + (S.最近 || []).length + ' 把計') + '</p>';
+      '<p class="ls-note">上方數字皆為過去 7 天｜現在在線 ' + (S.在線.總數 || 0) + ' / ' + (S.玩家 || []).length + ' 人｜開張至今 ' + t.n.toLocaleString() + ' 轉、RTP ' + pct(t.p, t.w) + (S.用量 && S.用量.session != null ? '｜Claude 用量 ' + S.用量.session + '%（' + ((S.用量 && S.用量.上限) || 60) + '% 以上' + ((S.用量 && S.用量.超過放行) ? '只放行 ' + S.用量.超過放行 + ' 人' : '暫停') + '）' : '') + aiUse()   /* 公開站的 live_state 沒有用量欄位（原 session 拿掉）→ 整段不顯示 */ + (a.full ? '' : '｜數字暫以最近 ' + (S.最近 || []).length + ' 把計') + '</p>';
     h += htmlJackpot() + htmlGameTrend() + htmlWagerPie(a);
     var feed = (S.最近 || []).slice(-10).reverse().map(R), d = String(S.更新時間).slice(0, 10);
     var P = PER(), big = (P && P.大獎 ? P.大獎 : S.最近 || []).map(R).filter(function (r) { return inPeriod(r.t) && r.win > 0; }).sort(function (a, b) { return b.x - a.x || b.win - a.win; }).slice(0, 10);
