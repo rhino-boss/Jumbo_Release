@@ -95,7 +95,7 @@
     var rep = (g.docs || []).filter(function (d) { return /數值報告/.test(d.label); })[0];
     return '<div class="lb-card">' +
       '<div class="lb-poster"' + (g.coverUrl ? '' : ' style="background:linear-gradient(170deg,' + BRIGHT[h % BRIGHT.length] + ')"') + '>' +
-        (g.coverUrl ? '<img class="art" crossorigin="anonymous" loading="lazy" src="' + esc(g.coverUrl) + '" alt="">' : '<div class="ph">' + phOf(g) + '</div>') +
+        (g.coverUrl ? '<img class="art" crossorigin="anonymous" decoding="async" draggable="false" src="' + esc(g.coverUrl) + '" alt="">' : '<div class="ph">' + phOf(g) + '</div>') +
         '<div class="cap"' + (g.coverUrl ? '' : ' style="--tint:' + TINT[h % TINT.length] + '"') + '><div class="nm">' + esc(g.name) + '</div><div class="vd">OMNIPLAY</div></div>' +
         '<div class="hover">' +
           (g.hasDemo && isLive(g) ? '<a class="live" href="' + esc(liveUrl(href)) + '">▶ 開始遊玩</a>' : '') +
@@ -262,6 +262,14 @@
     if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); ($("lb-cat").classList.contains("on") ? $("lb-cq") : $("lb-q")).focus(); }
   });
 
-  route();
-  Omni.loadGames().then(function (g) { games = g || []; loading = false; drawAll(); });
+  /* 載入加速（2026-12-18 使用者「載入速度很慢」）：掃遊戲清單要打一百多個請求、全部回來才有資料（約 4 秒），
+     所以先用上次成功的清單（localStorage，24 小時內）立刻畫出來；新資料回來後內容有變才重畫，沒變就不動（不閃、不跳回最左邊） */
+  function sig(list) { return JSON.stringify(list.map(function (g) { return [g.folder, g.name, g.coverUrl, g.icon, g.iconSrc, g.version, g.sortDate, g.updated, g.inProgress, g.hasDemo, g.href, g.play, (g.docs || []).length]; })); }
+  var cached = Omni.cachedGameList && Omni.cachedGameList(), shown = "";
+  if (cached && cached.length) { games = cached; loading = false; shown = sig(games); drawAll(); } else route();
+  Omni.loadGames().then(function (g) {
+    g = g || []; loading = false;
+    var s = sig(g); games = g;
+    if (s !== shown) { shown = s; drawAll(); }
+  });
 })();

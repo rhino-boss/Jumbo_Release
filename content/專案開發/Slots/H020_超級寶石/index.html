@@ -699,12 +699,17 @@
     if (!J || !J.enabled) return null;
     if (mode !== 1 && mode !== 2) return J;
     const eb = mode === 2 ? "EB2" : "EB1";
-    return { ...J, scr: { ...J.scr, EB: J.scr[eb], EB_Newbie: J.scr[`${eb}_Newbie`] } };
+    // 產線 01：EB2（成本 8）用 JP0100 Bet 8 列 → bet_key[1] 換成 bet_key_eb2（2026-12-18）
+    const bk = mode === 2 && J.bet_key_eb2 != null ? J.bet_key.map((v, i) => (i === 1 ? J.bet_key_eb2 : v)) : J.bet_key;
+    return { ...J, bet_key: bk, scr: { ...J.scr, EB: J.scr[eb], EB_Newbie: J.scr[`${eb}_Newbie`] } };
   };
   function jpArgs(mode, bet, code) {
     const jackpot = jpCfg(code, mode);
     if (!jackpot) return null;
-    return { jackpot, mode: JP_MODE[mode], wager: bet * PACK[mode].cost, betUnit: bet, unlocked: true, series: "B", newbie: false };
+    // 產線 01（unlock_bet＝1）：押注（NB／EB 實際押注、SF 底注）<= $1 → C 檔（無 GRAND／MAJOR），其餘 B；產線 02 unlock_bet＝0 一律 B
+    const amount = mode === 3 ? bet : bet * PACK[mode].cost;
+    const series = Math.round(amount * 100) <= Math.round(Number(jackpot.unlock_bet || 0) * 100) ? "C" : "B";
+    return { jackpot, mode: JP_MODE[mode], wager: bet * PACK[mode].cost, betUnit: bet, unlocked: series === "B", series, newbie: false };
   }
   // 彩金列：載入、切 EB、換底注、換 Config 時把本作參數交給共用模組（setView；Reskin 不分押注，unlocked 一律 true，押 < $2 也不顯示鎖住）
   function jpSync() {

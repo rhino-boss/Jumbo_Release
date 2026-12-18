@@ -156,7 +156,7 @@ window.LiveSim = (function () {
   function htmlOverview() {
     var a = todayAgg(), t = totals();
     var h = '<div class="ls-kpis k5">' + todayKpis(a) + '</div>' +
-      '<p class="ls-note">上方數字皆為過去 7 天｜現在在線 ' + (S.在線.總數 || 0) + ' / ' + (S.玩家 || []).length + ' 人｜開張至今 ' + t.n.toLocaleString() + ' 轉、RTP ' + pct(t.p, t.w) + '｜Claude 用量 ' + ((S.用量 && S.用量.session) != null ? S.用量.session + "%" : "—") + '（≥ 60% 暫停）' + aiUse() + (a.full ? '' : '｜數字暫以最近 ' + (S.最近 || []).length + ' 把計') + '</p>';
+      '<p class="ls-note">上方數字皆為過去 7 天｜現在在線 ' + (S.在線.總數 || 0) + ' / ' + (S.玩家 || []).length + ' 人｜開張至今 ' + t.n.toLocaleString() + ' 轉、RTP ' + pct(t.p, t.w) + (S.用量 && S.用量.session != null ? '｜Claude 用量 ' + S.用量.session + '%（≥ 60% 暫停）' : '') + aiUse()   /* 公開站的 live_state 沒有用量欄位（原 session 拿掉）→ 整段不顯示 */ + (a.full ? '' : '｜數字暫以最近 ' + (S.最近 || []).length + ' 把計') + '</p>';
     h += htmlJackpot() + htmlGameTrend() + htmlWagerPie(a);
     var feed = (S.最近 || []).slice(-10).reverse().map(R), d = String(S.更新時間).slice(0, 10);
     var P = PER(), big = (P && P.大獎 ? P.大獎 : S.最近 || []).map(R).filter(function (r) { return inPeriod(r.t) && r.win > 0; }).sort(function (a, b) { return b.x - a.x || b.win - a.win; }).slice(0, 10);

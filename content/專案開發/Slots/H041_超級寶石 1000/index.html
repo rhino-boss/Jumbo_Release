@@ -431,7 +431,7 @@
 | 規則說明 | ▪ 若玩家在特色遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FEATURE GAME, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
   <!-- 一個產線的一個系列一份 config：config_01A.js（產線 01、系列 A；window.H041_CONFIG_01A），層級 97A_2W_NP／97A_2W -->
-  <script src="./config_01A.js?v=20261210seed"></script>
+  <script src="./config_01A.js?v=20261218a"></script>
   <script>
 (() => {
   "use strict";
@@ -670,14 +670,16 @@
 
   // ===== OP Jackpot（2026-12-01 使用者：所有 Demo 統一用 demogame_common.js 共用模板，外觀＝H032；Demo 彩金只是示意）=====
   // 觸發（Demogame規範 §9、game_rule §5.7）：每一轉盤面停定後，R4 可見 3 格（上、中、下）的重轉球每顆各判一次（同 H020），不論有無得分；SF 5 轉每轉都判。
-  // 參數讀目前層級 config 的 jackpot（H032 第 28 組＋工作簿 Scatter Combo Rate）。共用模組 mode：0 NB／1 EB／2 BF／3 SF；本作 EB1／EB2 SCR 不同，傳入前把 scr.EB 換成該模式的值。
+  // 參數讀目前層級 config 的 jackpot（JP0100 第 28 組＋工作簿 Scatter Combo Rate）。共用模組 mode：0 NB／1 EB／2 BF／3 SF；本作 EB1／EB2 SCR 不同，傳入前把 scr.EB 換成該模式的值；
+  // EB2（成本 8）用 JP0100 Bet 8 列：bet_key[1] 換成 bet_key_eb2（2026-12-18）。
   // 檔：卡片關（Base）不開彩金、彩金列隱藏；老手且實際押注（SF 看底注）<= unlock_bet（$1，即 97A_2W_NP）→ C（無 GRAND／MAJOR）；其餘 B。Demo 無新手。
   const JP_MODE = { 0: 0, 1: 1, 2: 1, 4: 3 };
   function jpArgs(mode, bet, code, active = cardOn()) {
     const J = active && code !== "base" ? TIER[code]?.jackpot : null;
     if (!J || !J.enabled) return null;
     const eb = mode === 2 ? "EB2" : "EB1";
-    const jackpot = mode === 1 || mode === 2 ? { ...J, scr: { ...J.scr, EB: J.scr[eb], EB_Newbie: J.scr[`${eb}_Newbie`] } } : J;
+    const bk = mode === 2 && J.bet_key_eb2 != null ? J.bet_key.map((v, i) => (i === 1 ? J.bet_key_eb2 : v)) : J.bet_key;
+    const jackpot = mode === 1 || mode === 2 ? { ...J, bet_key: bk, scr: { ...J.scr, EB: J.scr[eb], EB_Newbie: J.scr[`${eb}_Newbie`] } } : J;
     const amount = bet * (mode === SF ? 1 : PACK[mode].cost);
     const series = Math.round(amount * 100) <= Math.round(Number(J.unlock_bet || 0) * 100) ? "C" : "B";
     return { jackpot, mode: JP_MODE[mode], wager: bet * PACK[mode].cost, betUnit: bet, unlocked: series === "B", series, newbie: false };

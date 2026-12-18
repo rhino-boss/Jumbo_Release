@@ -25,6 +25,10 @@
     '#lb-board .bd-tabs button:hover{background:rgba(255,255,255,.05)}' +
     '#lb-board .bd-tabs button.on{background:#2f3a44}' +
     '#lb-board .bd-note{margin-left:auto;font-size:12px;color:var(--lb-sub)}' +
+    '#lb-board td.m{color:var(--lb-sub);white-space:nowrap}' +
+    '#lb-board small.cost{display:block;font-size:11px;color:var(--lb-sub);opacity:.75}' +
+    '#lb-board .bd-jp{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(240,180,41,.18);color:#ffd25e;border:1px solid rgba(240,180,41,.55);vertical-align:1px}' +
+    '#lb-board tr.jp td{background:rgba(240,180,41,.05)}' +
     '#lb-board table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}' +
     '#lb-board th{background:#0c0f13;color:var(--lb-sub);font-weight:600;text-align:left;padding:14px 16px;white-space:nowrap}' +
     '#lb-board th:first-child{border-radius:10px 0 0 10px}#lb-board th:last-child{border-radius:0 10px 10px 0}' +
@@ -40,7 +44,10 @@
     '#lb-board .tm{color:var(--lb-sub);font-variant-numeric:tabular-nums}' +
     '#lb-board .bd-empty{margin-top:16px;padding:44px 16px;border-radius:10px;background:#0c0f13;text-align:center;color:var(--lb-sub);font-size:14px;line-height:1.8}' +
     '#lb-board .bd-msgs{list-style:none;margin:16px 0 0;padding:0}' +
-    '#lb-board .bd-msgs li{padding:14px 16px;border-bottom:1px solid var(--lb-line)}' +
+    '#lb-board .bd-msgs li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--lb-line)}' +
+    '#lb-board .bd-th{flex:0 0 52px;width:52px;height:52px;border-radius:10px;object-fit:cover;background:#2a323b;box-shadow:0 0 0 1px rgba(255,255,255,.08)}' +
+    '#lb-board .bd-th.ph{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(150deg,#3a4652,#222a32)}' +
+    '#lb-board .bd-mb{flex:1;min-width:0}' +
     '#lb-board .bd-msgs li:last-child{border-bottom:0}' +
     '#lb-board .bd-msgs .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--lb-sub)}' +
     '#lb-board .bd-msgs .h b{color:var(--lb-fg);font-size:14px}' +
@@ -54,13 +61,23 @@
   function money(x) { return (Math.round((+x || 0) * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function xs(x) { return (+x || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "×"; }
   function state() { return LS && LS._state ? LS._state() : (window.LIVE_STATE || null); }
-  // row＝時間,ID,姓名,code,遊戲,版本,模式,押注,實付,贏分,倍數,餘額
-  function R(r) { return { t: r[0], id: r[1], name: r[2], code: r[3], game: r[4], mode: r[6], cost: +r[8], win: +r[9], x: +r[10] }; }
+  // row＝時間,ID,姓名,code,遊戲,版本,模式,押注,實付,贏分,倍數,餘額[,彩金]
+  // 倍數一律用「基礎押注」算（贏分 ÷ 押注額，不是 ÷ 實付；2026-12-18 使用者），購買免費遊戲／額外押注的倍數才跟一般押注同基準
+  function R(r) { var bet = +r[7], win = +r[9]; return { t: r[0], id: r[1], name: r[2], code: r[3], game: r[4], mode: r[6], bet: bet, cost: +r[8], win: win, x: bet > 0 ? win / bet : +r[10], jp: (r[12] || "") + (/^\d{3}(\.\d+)?$/.test(r[13]) ? "," + r[13] : ""), hasJp: r.length > 12 }; }   // r[13]：舊資料千分位逗號被切開的尾巴，接回去
+  // 這一把有沒有中彩金：row 第 13 欄（AI 程式寫）；沒有時用 彩金池.最近中獎／最近Link中獎 比對（同玩家、同遊戲、時間差 ≤ 10 秒）
+  function jpOf(S, o) {
+    if (o.jp || o.hasJp) { var m = String(o.jp).replace(/,/g, "").match(/^(\S+)\s+([\d.]+)$/); return m ? m[1] + " " + money(+m[2]) : String(o.jp); }   // "MINI 1000" → "MINI 1,000.00"   // 有第 13 欄就以它為準（贏分不含彩金；彩金另加到餘額）
+    var J = S.彩金池; if (!J) return "";
+    var t = Date.parse(String(o.t).replace(" ", "T")), hit = (J.最近中獎 || []).concat(J.最近Link中獎 || []).filter(function (h) {
+      return h.id === o.id && (!h.遊戲 || h.遊戲 === o.game) && Math.abs(Date.parse(String(h.時間).replace(" ", "T")) - t) <= 10e3;
+    })[0];
+    return hit ? hit.彩金 + " " + money(hit.金額) : "";
+  }
   function medal(i) { return i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1; }
 
   function rows(S, kind) {
     var given = S.排行 && S.排行[kind === "win" ? "贏分" : "倍數"], seen = {}, out;
-    if (given && given.length) out = given.map(R);
+    if (given && given.length) out = given.concat(kind === "mult" && S.排行.贏分 || []).map(R);   // 倍數改用基礎押注算後，贏分榜裡的購買免費遊戲也可能進倍數榜
     else out = ((S.今日 && S.今日.大獎) || []).concat(S.最近 || []).map(R);
     out = out.filter(function (r) { var k = r.t + "|" + r.id + "|" + r.win; if (!(r.win > 0) || seen[k]) return false; seen[k] = 1; return true; });
     out.sort(kind === "win" ? function (a, b) { return b.win - a.win || b.x - a.x; } : function (a, b) { return b.x - a.x || b.win - a.win; });
@@ -73,10 +90,12 @@
     if (!S) return ['<div class="bd-empty">讀不到上線情境模擬的資料（AI 玩家程式沒在跑，或這個網址看不到）。</div>', ""];
     var r = rows(S, kind);
     if (!r.list.length) return ['<div class="bd-empty">還沒有人中獎</div>', ""];
-    return ['<table><thead><tr><th class="no">#</th><th>遊戲</th><th>玩家</th><th class="r hide-s">押注</th><th class="r">倍數</th><th class="r">贏分</th></tr></thead><tbody>' +
+    return ['<table><thead><tr><th class="no">#</th><th>遊戲</th><th>玩家</th><th class="hide-s">押注模式</th><th class="r hide-s">押注</th><th class="r">倍數</th><th class="r">贏分</th></tr></thead><tbody>' +
       r.list.map(function (o, i) {
-        return '<tr class="t' + (i + 1) + '"><td class="no">' + medal(i) + '</td><td class="g" title="' + esc(o.game + "・" + o.mode + "・" + o.t) + '">' + esc(o.game) + '</td>' +
-          '<td>' + avatar(S, o.id) + esc(o.name) + '</td><td class="r x hide-s">' + money(o.cost) + '</td><td class="r x">' + xs(o.x) + '</td><td class="r w">' + money(o.win) + '</td></tr>';
+        var jp = jpOf(S, o);
+        return '<tr class="t' + (i + 1) + (jp ? ' jp' : '') + '"><td class="no">' + medal(i) + '</td><td class="g" title="' + esc(o.game + "・" + o.mode + "・" + o.t) + '">' + esc(o.game) + '</td>' +
+          '<td>' + avatar(S, o.id) + esc(o.name) + '</td><td class="m hide-s">' + esc(o.mode) + '</td><td class="r x hide-s">' + money(o.bet) + (o.cost !== o.bet ? '<small class="cost">實付 ' + money(o.cost) + '</small>' : '') + '</td><td class="r x">' + xs(o.x) + '</td>' +
+          '<td class="r w">' + (jp ? '<span class="bd-jp" title="這把中了彩金">🏆 ' + esc(jp) + '</span>' : '') + money(o.win) + '</td></tr>';
       }).join("") + '</tbody></table>',
       r.full ? "AI 玩家・開張至今" : "AI 玩家・今日／最近 " + (S.最近 || []).length + " 把"];
   }
@@ -90,14 +109,24 @@
           '<td class="tm hide-s">' + esc(o.t || "") + '</td><td class="r w">' + xs(o.x) + '</td></tr>';
       }).join("") + '</tbody></table>', "你在這台瀏覽器玩 Demo 的紀錄"];
   }
+  /* 遊戲方形縮圖（2026-12-18 使用者「最前面要有遊戲的圖 方形的」）：借大廳卡片已載入的封面（…/H026.png），沒有封面的用遊戲名首字色塊 */
+  function coverOf(code) {
+    var imgs = document.querySelectorAll("#lobby img.art, .lb-poster img.art");
+    for (var i = 0; i < imgs.length; i++) { var src = imgs[i].getAttribute("src") || ""; if (code && src.indexOf("/" + code + ".png") >= 0) return src; }
+    return "";
+  }
+  function thumb(code, name) {
+    var c = coverOf(code);
+    return c ? '<img class="bd-th" src="' + esc(c) + '" alt="" loading="lazy">' : '<span class="bd-th ph">' + esc(String(name || code || "?").charAt(0)) + '</span>';
+  }
   function htmlMsg() {
     var S = state(), list = (S && S.留言) || [];
     if (!list.length) return ['<div class="bd-empty">還沒有留言<br>AI 玩家玩過遊戲後寫的評論會出現在這裡。</div>', ""];
     return ['<ul class="bd-msgs">' + list.slice().reverse().slice(0, 30).map(function (m) {
       var st = Math.max(0, Math.min(5, Math.round(+m.星等 || 0)));
-      return '<li><div class="h"><b>' + avatar(S, m.id) + esc(m.姓名) + '</b>' + (m.遊戲 ? '<span class="gm">' + esc(m.遊戲) + '</span>' : '') +
+      return '<li>' + thumb(m.code, m.遊戲) + '<div class="bd-mb"><div class="h"><b>' + avatar(S, m.id) + esc(m.姓名) + '</b>' + (m.遊戲 ? '<span class="gm">' + esc(m.遊戲) + '</span>' : '') +
         (st ? '<span class="st" title="' + st + ' 顆星">' + "★".repeat(st) + '<span style="opacity:.25">' + "★".repeat(5 - st) + '</span></span>' : '') +
-        '<time>' + esc(String(m.時間 || "").slice(5, 16).replace("-", "/")) + '</time></div><p>' + esc(m.內容) + '</p></li>';
+        '<time>' + esc(String(m.時間 || "").slice(5, 16).replace("-", "/")) + '</time></div><p>' + esc(m.內容) + '</p></div></li>';
     }).join("") + '</ul>', "AI 玩家的評論・共 " + list.length + " 則"];
   }
 
