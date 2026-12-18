@@ -1,0 +1,96 @@
+/* 遊戲總覽（docs/all.html?cat=games）的大廳式版面：深色、上方進行中輪播、五個分類橫列、分類頁全列、直式海報卡。
+   2026-12-18 使用者指定。只在 body.lobby 生效，其他分類的完整頁不受影響。 */
+body.lobby { --lb-bg: #14181d; --lb-fg: #e9eef2; --lb-line: #333c46; --lb-input: #0c0f13; --lb-sub: #8d99a5; --lb-btn: #2a323b; background: var(--lb-bg); color: var(--lb-fg); }
+body.lobby > .hero, body.lobby > .container { display: none; }
+body.lobby nav { background: #0c0f13; border-color: var(--lb-line); }
+body.lobby nav a, body.lobby nav .current { color: var(--lb-fg); }
+body.lobby footer { color: var(--lb-sub); background: none; border-color: var(--lb-line); }
+
+#lobby { width: 100%; max-width: 1180px; margin: 0 auto; box-sizing: border-box; padding: 20px clamp(14px, 3vw, 40px) 70px; }
+#lobby a { color: inherit; text-decoration: none; }
+#lobby button { font: inherit; cursor: pointer; color: inherit; }
+#lobby .lb-view { display: none; } #lobby .lb-view.on { display: block; }
+#lobby .lb-notes { margin-top: 12px; font-size: 12px; color: #e0b34f; }
+
+/* 主打輪播：進行中的遊戲 */
+.lb-hero { position: relative; height: clamp(190px, 32vw, 370px); border-radius: 14px; overflow: hidden; background: #0d1116; isolation: isolate; }
+.lb-hero:empty { display: none; }
+.lb-hero.loading { display: block; background: linear-gradient(100deg, #1f262d 30%, #2a323b 50%, #1f262d 70%) 0 0 / 300% 100%; animation: lbSkel 1.4s linear infinite; }   /* 載入中：同尺寸的占位，資料回來版面不跳 */
+.lb-slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .6s; }
+.lb-slide.on { opacity: 1; pointer-events: auto; }
+.lb-slide .bg { position: absolute; inset: -8%; z-index: -1; background-size: cover; background-position: center; filter: blur(22px) brightness(.5) saturate(1.3); }
+.lb-slide .side { position: absolute; top: 50%; height: 118%; aspect-ratio: 330 / 250; object-fit: cover; transform: translateY(-50%); }
+.lb-slide .side.l { left: -6%; -webkit-mask: linear-gradient(90deg, #000 45%, transparent); mask: linear-gradient(90deg, #000 45%, transparent); }
+.lb-slide .side.r { right: -6%; -webkit-mask: linear-gradient(270deg, #000 45%, transparent); mask: linear-gradient(270deg, #000 45%, transparent); }
+.lb-slide .ph { position: absolute; top: 50%; transform: translateY(-50%) rotate(-8deg); font-size: clamp(70px, 15vw, 190px); line-height: 1; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .5)); }
+.lb-slide .ph img { width: 1em; height: 1em; display: block; }
+.lb-slide .ph.l { left: 5%; } .lb-slide .ph.r { right: 5%; transform: translateY(-50%) rotate(10deg); }
+.lb-slide .mid { position: relative; text-align: center; color: #fff; width: min(420px, 62%); }
+.lb-slide h2 { margin: 0 0 8px; font-size: clamp(26px, 4.6vw, 54px); letter-spacing: 2px; text-shadow: 0 3px 10px rgba(0, 0, 0, .7); }
+.lb-slide p { margin: 0; font-size: clamp(11px, 1.2vw, 14px); opacity: .85; letter-spacing: 1px; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.lb-hero .nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 36px; height: 48px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .45); color: #fff; font-size: 20px; }
+.lb-hero .nav.p { left: 10px; } .lb-hero .nav.n { right: 10px; }
+.lb-dots { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 3; display: flex; gap: 7px; justify-content: center; }
+.lb-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .4); cursor: pointer; transition: width .2s; }
+.lb-dots i.on { width: 24px; border-radius: 4px; background: #fff; }
+
+.lb-search { display: flex; align-items: center; gap: 10px; height: 48px; margin-top: 16px; padding: 0 14px; border-radius: 10px; background: var(--lb-input); border: 1px solid var(--lb-line); font-size: 15px; }
+.lb-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: inherit; }
+.lb-search kbd { font: 700 12px "Segoe UI", sans-serif; padding: 3px 7px; border-radius: 5px; background: var(--lb-btn); }
+@media (max-width: 640px) { .lb-search kbd { display: none; } }
+
+/* 分類橫列 */
+.lb-sec { margin-top: 28px; }
+.lb-sec-h { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lb-sec-h a { font-size: 18px; font-weight: 700; }
+.lb-sec-h a:hover { text-decoration: underline; }
+.lb-sec-h a::after { content: " ›"; opacity: .6; }
+.lb-sec-h .n { font-size: 13px; color: var(--lb-sub); }
+.lb-sec-h .arrows { margin-left: auto; display: flex; gap: 6px; }
+.lb-sec-h .arrows button { width: 36px; height: 32px; border-radius: 8px; border: 0; font-size: 16px; background: var(--lb-btn); }
+.lb-rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 6 * 14px) / 7); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 0 4px; }
+.lb-rail::-webkit-scrollbar { display: none; }
+.lb-rail > .lb-card { scroll-snap-align: start; }
+.lb-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 22px 14px; margin-top: 18px; }
+@media (max-width: 1000px) { .lb-rail { grid-auto-columns: calc((100% - 4 * 12px) / 5); gap: 12px; } .lb-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 640px) { .lb-rail { grid-auto-columns: calc((100% - 2 * 10px) / 3.2); gap: 10px; } .lb-grid { grid-template-columns: repeat(3, 1fr); gap: 14px 8px; } .lb-sec-h .arrows { display: none; } }
+.lb-empty { grid-column: 1 / -1; padding: 40px 0; text-align: center; color: var(--lb-sub); }
+
+/* 海報卡：整張圖滿版＋標題＋OMNIPLAY；下方漸層取圖片自己的色系（lobby.js 算出 --tint） */
+.lb-card { min-width: 0; }
+.lb-poster { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: #2a323b; isolation: isolate; transition: transform .18s; }
+.lb-poster .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.lb-poster .ph { position: absolute; left: 0; right: 0; top: 0; height: 68%; display: grid; place-items: center; font-size: clamp(44px, 7vw, 86px); line-height: 1; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+.lb-poster .ph img { width: 1em; height: 1em; }
+.lb-poster .cap { position: absolute; left: 0; right: 0; bottom: 0; top: 42%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 6px 10px; text-align: center; color: #fff;
+  background: linear-gradient(180deg, transparent, var(--tint, rgba(0, 0, 0, .7)) 62%); }
+.lb-poster .nm { font-weight: 900; font-size: clamp(13px, 1.9vw, 24px); line-height: 1.08; letter-spacing: 1px; overflow-wrap: anywhere; text-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 3px 10px rgba(0, 0, 0, .6); }
+.lb-poster .vd { margin-top: 7px; font-size: 9px; font-weight: 700; letter-spacing: 2px; opacity: .85; }
+/* 卡片上的操作：滑過去（觸控是點一下）整張變暗，出現上下兩顆滿寬大鈕「開始遊玩／數值報告」。不用 backdrop-filter：圓角四個角會露出亮邊 */
+.lb-poster { cursor: pointer; }
+#lobby .lb-poster .hover { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 0 10px; border-radius: inherit; background: rgba(10, 13, 17, .74); opacity: 0; pointer-events: none; transition: opacity .15s; }
+#lobby .lb-card.open .hover { opacity: 1; pointer-events: auto; }
+@media (hover: hover) { #lobby .lb-card:hover .hover { opacity: 1; pointer-events: auto; } .lb-card:hover .lb-poster { transform: translateY(-4px); } }
+#lobby .lb-poster .hover a, #lobby .lb-poster .hover .off { display: block; text-align: center; padding: clamp(6px, .8vw, 10px) 0; border-radius: 9px; font-size: clamp(11px, 1.05vw, 13px); font-weight: 700; white-space: nowrap; transition: transform .12s, filter .12s, background .12s; }
+#lobby .lb-poster .hover .play { background: linear-gradient(160deg, #ff5a4f, #c9141c); color: #fff; box-shadow: 0 4px 12px rgba(217, 32, 39, .45); }
+#lobby .lb-poster .hover .rep { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); color: #fff; }
+#lobby .lb-poster .hover .play:hover { transform: scale(1.04); filter: brightness(1.1); }
+#lobby .lb-poster .hover .rep:hover { background: rgba(255, 255, 255, .26); }
+#lobby .lb-poster .hover .off { background: rgba(255, 255, 255, .1); color: #aab3bb; }
+.lb-meta { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; color: var(--lb-sub); white-space: nowrap; overflow: hidden; }
+.lb-meta i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #1fd487; }
+.lb-meta b { color: var(--lb-fg); }
+.lb-skel { aspect-ratio: 3 / 4; border-radius: 12px; background: linear-gradient(100deg, #1f262d 30%, #2a323b 50%, #1f262d 70%) 0 0 / 300% 100%; animation: lbSkel 1.4s linear infinite; }
+@keyframes lbSkel { to { background-position: -150% 0; } }
+
+/* 分類頁 */
+.lb-back { display: inline-block; margin-bottom: 6px; font-size: 13px; color: var(--lb-sub); }
+.lb-ttl { margin: 0; font-size: 24px; } .lb-ttl small { font-size: 14px; font-weight: 400; color: var(--lb-sub); margin-left: 8px; }
+.lb-bar { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+.lb-bar select { font: inherit; font-weight: 700; color: var(--lb-fg); background: var(--lb-btn); border: 0; border-radius: 8px; padding: 9px 12px; }
+.lb-bar .sp { margin-left: auto; }
+@media (max-width: 640px) {
+  .lb-slide .ph, .lb-slide .side { opacity: .4; }
+  .lb-slide .mid { width: 78%; }
+  .lb-meta .ver { display: none; }
+}

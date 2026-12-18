@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
+<link rel="stylesheet" href="assets/lobby.css?v=20261218g">
 <title>Omniplay</title>
 </head>
 <body>
@@ -50,9 +51,11 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261210b"></script>
-<script src="assets/app.js?v=20261217a"></script>
+<script src="assets/app.js?v=20261218a"></script>
+<script src="assets/lobby.js?v=20261218g"></script><!-- 遊戲總覽（?cat=games）的大廳式版面；其他分類不會啟動 -->
 <script>
 (function () {
+  if (window.OMNI_LOBBY) return;   // 遊戲總覽由 assets/lobby.js 接手（2026-12-18 使用者）
   /* 四個分類共用這一頁，用 ?cat= 決定內容。
      每個分類有兩個排序依據，用同一顆按鈕來回切換。
      預設排序刻意各自指定，讓完整頁的順序與首頁看到的一致 ——

@@ -2071,6 +2071,7 @@
           <ol start="48">
             <li>BG 茅草表（2026-12-17 使用者：BG 平均每 30 場要看到一次 4 框以上的結算）：BG 表 2 改成茅草表，BG 選表 表 0／表 2＝6000／4000；茅草表第 3 輪全金色 A、第 4 輪 20% 金色 A，第 1 輪 A／K 交錯、第 2 輪 A 後接 3 個 Q，補牌分軸不重疊，讓框只停在茅草（不升木頭）。卡片沿用 1.2.0.0（Card-On 10 萬局：4 框以上約 1/139、平均 11x，BG RTP 73.2%），要達到 1/30 需重解 BG 卡片。腳本新增「BG 4 框以上結算」。（12/17）</li>
             <li>BG／FG 卡片重解（試調，使用者 12/18 選方案 E：BG 70%／FG 22%、BG 4 框以上結算平均每 60 場一次）：97A_2W 老手一般押注 BG 卡片用新自然報表（本機 10⁶ 局）以「RTP＋4 框以上占比」兩個約束傾斜，權重往 7～15x 集中（7～15x 0.59% → 1.84%，15x 以上 0.94% → 0.60%），BG Trigger Cap 140x → 120x；FG 卡片由 20% 傾斜到 22%（FG 平均 54x → 59.4x）。Card-On 本機 30 萬局：BG RTP 69.95%、BG Hit 24.8%、4 框以上 1/59.5（平均 9.9x）、FG 週期 1/263（FG RTP 受單把 19,634x 影響不準）。其他層級、Extra Bet、新手未動；正式自然報表與驗證待排模擬機。（12/18）</li>
+            <li>方案 E 套到全部（使用者 12/18「套到全部」）：三個層級（97A_2W_NP／97A_2W／97A_3K）老手一般押注、Extra Bet 與新手 BG 卡片都加「4 框以上每 60 場」約束重解，各組 BG −2%、FG +2%（總 RTP 不變）：一般押注 BG 70%，FG 小 Bet 24%／中 Bet 22%／大 Bet 22%；Extra Bet BG 40%，FG 54%／52%／52%；新手一般押注 BG 70%／FG 23%、Extra Bet BG 38.5%／FG 54.5%（FG 仍只開五格）。BG 用本機 10⁶ 局新自然報表（一般押注、Extra Bet 各一份），FG 用 1.2.0.0 的 10⁹ 局報表（FG 機制沒改）；BF 卡片不動。BG Trigger Cap 老手 140x → 120x、新手一般押注 100x → 90x（本機樣本 100x／140x 兩格自然率低於 0.05%，正式 10⁹ 報表後再定）。（12/18）</li>
           </ol>
         </article>
         <article class="change-log-entry">
@@ -2376,7 +2377,7 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261218a"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261218b"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
     // config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）→ 引擎沿用的舊欄位
     // （arr_reels、pay_table、drop_weight_a…）；與 simulator.py 的 engine_box() 同一套對照。舊格式（沒有 tables）原樣傳回。
     function toEngineBox(box) {
@@ -5570,7 +5571,7 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-18 10:33"; window.DEMOGAME_TUNING_CODE = "65Q653";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-18 10:43"; window.DEMOGAME_TUNING_CODE = "TZC8FT";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
   <script src="../共用資料/demogame_common.js?v=20261216-172034"></script>

@@ -683,6 +683,7 @@ window.Omni = (function () {
   // 2026-11-30 使用者：NEW 緞帶拿掉（isNew 參數保留但不再使用）；
   // 遊戲發想卡跟其他卡長一樣，只在右上角用原本 NEW 那條緞帶寫「發想中」
   function gameCard(g, isNew) {
+    var rep = (g.docs || []).filter(function (d) { return /數值報告/.test(d.label); })[0];
     return '<div class="gcard' + (g.idea ? ' idea' : '') + '">' +
       (g.idea ? '<div class="ribbon"><span>發想中</span></div>' : '') +
       '<div class="gcover">' +
@@ -701,11 +702,10 @@ window.Omni = (function () {
         '<div class="gdesc">' + esc(g.play || '—') + '</div>' +
       '</div>' +
       '<div class="gfoot">' +
-        (g.docs && g.docs.length > 1
-          ? '<button type="button" class="btn btn-info doc-btn" data-docs="' + esc(JSON.stringify(g.docs)) + '">遊戲資訊 <span class="ico">▾</span></button>'
-          : g.docs && g.docs.length === 1
-            ? '<a class="btn btn-info" href="' + esc(g.docs[0].url) + '">' + esc(g.docs[0].label) + ' <span class="ico">›</span></a>'
-            : '<div class="btn disabled">無文件</div>') +
+        // 2026-12-18 使用者：卡片只留「數值報告」和「開始遊玩」兩顆鈕（原本是「遊戲資訊」下拉：Spec／Game Rule／數值報告）
+        (rep
+          ? '<a class="btn btn-info" href="' + esc(rep.url) + '">數值報告 <span class="ico">📊</span></a>'
+          : '<div class="btn disabled">無報告</div>') +
         (g.hasDemo
           ? '<a class="btn btn-play" href="' + esc(g.href || g.playUrl) + '">開始遊玩 <span class="ico">🎮</span></a>'
           : '<div class="btn disabled">製作中</div>') +
