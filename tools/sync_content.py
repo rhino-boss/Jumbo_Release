@@ -20,6 +20,7 @@
 - index.html 的「完整頁」連結 docs/all.html?cat= 改成 content/專案開發/Slots/all.html?cat=
 - 完整頁 文件總覽/docs/all.html → content/專案開發/Slots/all.html（<base> 由 ../ 改成 ../../../）
 """
+import json
 import os, re, shutil, subprocess, sys, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -148,7 +149,11 @@ def portal_files():
     # 上線情境模擬（2026-12-18 使用者）：AI 玩家狀態快照＋逐把紀錄 CSV（網頁讀 docs/遊戲區/live_state.js，匯出讀 逐把紀錄/）
     gz = os.path.join(PORTAL, "docs", "遊戲區")
     if os.path.isfile(os.path.join(gz, "live_state.js")):
-        out["docs/遊戲區/live_state.js"] = open(os.path.join(gz, "live_state.js"), "rb").read()
+        t = open(os.path.join(gz, "live_state.js"), encoding="utf-8").read().strip()
+        st = json.loads(t[t.index("=") + 1:].rstrip(";"))
+        for k in ("用量", "AI用量", "暫停"):   # Claude 用量與費用不公開
+            st.pop(k, None)
+        out["docs/遊戲區/live_state.js"] = ("window.LIVE_STATE=" + json.dumps(st, ensure_ascii=False, separators=(",", ":")) + ";\n").encode("utf-8")
     rec = os.path.join(gz, "逐把紀錄")
     if os.path.isdir(rec):
         for fn in sorted(os.listdir(rec)):

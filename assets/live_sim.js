@@ -99,7 +99,7 @@ window.LiveSim = (function () {
   }
   var Q = { game: "", player: "" };
   function qhit(q, fields) { q = String(q || "").trim().toLowerCase(); if (!q) return true; return fields.some(function (f) { return String(f == null ? "" : f).toLowerCase().indexOf(q) >= 0; }); }
-  function isMe(p) { return p && p.id === "000000"; }   // 使用者本人（正式遊玩模式），編號 000000、名稱 c
+  function isMe(p) { return !!p && (p.本人 === true || p.id === "000000"); }   // 使用者本人（正式遊玩模式），編號 000000、名稱 c
 
   /* 統計期間＝過去 7 天（2026-12-18 使用者：統一用過去一週，不寫「今日」）
      優先用 AI 程式寫的 S.近7日（同 S.今日 結構）；暫無時退回 S.今日，再退回「最近 300 把」中 7 天內的部分 */

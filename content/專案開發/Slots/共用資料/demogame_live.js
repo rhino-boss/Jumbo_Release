@@ -26,7 +26,9 @@
     body.dg-live #set-rng-panel, body.dg-live .set-rng-zone, body.dg-live #batch-simulation, body.dg-live #resetBtn,
     body.dg-live #demogameAddCreditBtn, body.dg-live #dg-dev-skin, body.dg-live .dg-live-hide { display: none !important; }
     /* 上方狀態列（2026-12-18 重新設計：深色玻璃條，左＝LIVE＋版本、中＝錢包膠囊＋入金、右＝彩金狀態＋切 Demo） */
-    #dg-live-bar { position: sticky; top: 0; z-index: 120; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 16px;
+    /* 固定在視窗最上方、整個寬度；body 往下推一條的高度，不跟遊戲版面搶位置 */
+    body.dg-live { padding-top: var(--dg-live-h, 56px) !important; }
+    #dg-live-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 8px 16px; box-sizing: border-box;
       background: rgba(13, 17, 22, .92); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
       color: #e8edf2; font: 600 13px/1.4 "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif; }
     #dg-live-bar .tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(31, 212, 135, .14); color: #3be59a; border: 1px solid rgba(31, 212, 135, .45);
@@ -34,7 +36,7 @@
     #dg-live-bar .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #1fd487; box-shadow: 0 0 0 0 rgba(31, 212, 135, .7); animation: dgLivePulse 1.6s infinite; }
     @keyframes dgLivePulse { 70% { box-shadow: 0 0 0 7px rgba(31, 212, 135, 0); } 100% { box-shadow: 0 0 0 0 rgba(31, 212, 135, 0); } }
     #dg-live-bar .ver { color: #8b98a5; font-weight: 600; font-size: 11.5px; background: rgba(255, 255, 255, .06); border-radius: 6px; padding: 2px 7px; }
-    #dg-live-bar .purse { display: inline-flex; align-items: center; gap: 0; margin-left: auto; background: rgba(255, 255, 255, .05); border: 1px solid rgba(240, 180, 41, .35); border-radius: 999px; padding: 2px 2px 2px 14px; }
+    #dg-live-bar .purse { display: inline-flex; align-items: center; gap: 0; margin: 0 8px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(240, 180, 41, .35); border-radius: 999px; padding: 2px 2px 2px 14px; }
     #dg-live-bar .wallet { color: #aab4be; font-weight: 600; font-size: 12px; margin-right: 10px; }
     #dg-live-bar .wallet b { color: #ffd66b; font-size: 17px; font-weight: 800; margin-left: 6px; font-variant-numeric: tabular-nums; }
     #dg-live-bar button { font: inherit; border: 0; border-radius: 999px; padding: 6px 16px; cursor: pointer; background: linear-gradient(160deg, #ffd25e, #e89a10); color: #2a1a00; font-weight: 800; }
@@ -44,7 +46,7 @@
     #dg-live-bar .jp.off { color: #ffb36b; } #dg-live-bar .jp.off::before { background: #ff8a3d; }
     #dg-live-bar a { color: #3be59a; text-decoration: none; border: 1px solid rgba(31, 212, 135, .5); border-radius: 999px; padding: 5px 14px; font-weight: 700; }
     #dg-live-bar a:hover { background: rgba(31, 212, 135, .12); }
-    @media (max-width: 720px) { #dg-live-bar { gap: 8px; padding: 6px 10px; } #dg-live-bar .jp { display: none; } #dg-live-bar .purse { margin-left: 0; } }
+    @media (max-width: 720px) { #dg-live-bar { gap: 6px; padding: 6px 8px; flex-wrap: nowrap; } #dg-live-bar .jp, #dg-live-bar .ver { display: none; } #dg-live-bar .purse { margin: 0; padding-left: 10px; } #dg-live-bar .wallet { margin-right: 6px; } #dg-live-bar .wallet b { font-size: 15px; } #dg-live-bar button { padding: 5px 11px; } #dg-live-bar a { padding: 4px 10px; } #dg-live-bar .tag { padding: 2px 8px 2px 7px; } }
     #dg-live-toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 200; background: rgba(20, 10, 10, .92); color: #ffd6d6;
       border: 1px solid #ff7a7a; border-radius: 10px; padding: 10px 18px; font: 600 14px "Segoe UI", system-ui, sans-serif; display: none; }`;
   document.head.appendChild(css);
@@ -62,6 +64,11 @@
     });
     document.querySelectorAll(".dg-debug-title").forEach((h) => off(h.closest("section, .control-zone") || h));   // 右側 Debug（上一局／下一局）
     const mb = $("messageBar"); if (mb && /debug mode/i.test(mb.textContent)) mb.textContent = "";
+    // 設定彈窗：開關全被藏掉的群組整段收掉，下一段的分隔線也拿掉（2026-12-18 使用者「這裡沒東西就不要顯示」）
+    document.querySelectorAll(".setting-toggle-group, .setting-control-group").forEach((g) => {
+      const empty = [...g.children].every((c) => getComputedStyle(c).display === "none");
+      if (empty) { off(g); const nx = g.nextElementSibling; if (nx && g === g.parentNode.firstElementChild) { nx.style.setProperty("border-top", "0", "important"); nx.style.setProperty("padding-top", "0", "important"); } }
+    });
   }
   // 版本：固定最新（四碼最大）
   function lockLatest() {
@@ -99,6 +106,23 @@
   let lastBal = NaN, paid = 0, hooked = false;
   const code = () => { let p = location.pathname; try { p = decodeURIComponent(p); } catch (_) {} return (p.match(/\/(H\d{3})[_ ]/) || [])[1] || ""; };
   const mePost = (u, o) => fetch(ME_API + u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) }).catch(() => {});
+  // 錢包以本機服務的 000000 餘額為準（不同網域的 localStorage 各自獨立；2026-12-18 使用者「我的錢沒有同步到網頁上」）
+  // 服務連不上時才用 localStorage 當離線備援。載入時、切回這個分頁時各拉一次；轉輪中（有未結算的押注）不動
+  let meBusy = false;
+  function pullMe() {
+    if (meBusy) return; meBusy = true;
+    fetch(ME_API, { cache: "no-store" }).then((r) => r.json()).then((d) => {
+      const srv = Number(d && d.balance); if (!isFinite(srv)) return;
+      if (!synced) { setWallet(srv); return; }
+      if (paid > 0) return;
+      const cur = balanceNow(); if (!isFinite(cur)) return;
+      const delta = Math.round((srv - cur) * 100) / 100;
+      if (Math.abs(delta) > 0.001 && typeof window.demogameAddCredit === "function") window.demogameAddCredit(delta);
+      lastBal = balanceNow(); setWallet(srv); paintWallet();
+    }).catch(() => {}).finally(() => { meBusy = false; });
+  }
+  pullMe();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pullMe(); });
   function hookRecord() {   // 每局結束遊戲會呼叫 demogameHistory.record({bg, fg})（以底注計的倍數）
     const h = window.demogameHistory; if (hooked || !h || typeof h.record !== "function") return;
     hooked = true; const orig = h.record;
@@ -185,6 +209,24 @@
       <span class="jp"></span><a href="${demo}">${zh() ? "Demo 模式" : "Demo mode"}</a>`;
     b.querySelector("button").addEventListener("click", deposit);
     document.body.insertBefore(b, document.body.firstChild);
+    // body 往下推的高度＝狀態列實際高度（換行時也對）
+    const fit = () => document.documentElement.style.setProperty("--dg-live-h", (b.offsetHeight + 8) + "px");
+    fit(); if (window.ResizeObserver) new ResizeObserver(() => { fit(); underBar(); }).observe(b); else window.addEventListener("resize", fit);
+    // 桌機：共用模組把手機框 #m2 固定（m2-fixed）在視窗上下置中、只看視窗高度，會被狀態列蓋到 →
+    // 每次它排完版（改 style）就把手機框移到狀態列下方，空間不夠時再等比縮小；頁尾更新資訊跟著移（2026-12-18 使用者「還是被蓋住了」）
+    const underBar = () => {
+      const m = $("m2"); if (!m || !m.classList.contains("m2-fixed")) return;
+      const H = b.offsetHeight + 8, h = m.offsetHeight, note = document.querySelector(".footer-note"), nh = note ? note.offsetHeight + 10 : 0;
+      const cur = +((m.style.transform || "").match(/scale\(([\d.]+)\)/) || [0, 1])[1];
+      const sc = Math.max(0.3, Math.min(cur, (window.innerHeight - H - 8 - nh) / h));
+      const top = Math.round(H + Math.max(4, (window.innerHeight - H - h * sc - nh) / 2));
+      const tf = sc < 1 ? `scale(${+sc.toFixed(4)})` : "none";
+      if (m.style.top === top + "px" && m.style.transform === tf) return;   // 已經對了就不動（避免跟觀察者互相觸發）
+      m.style.top = top + "px"; m.style.transform = tf;
+      if (note) { note.style.top = (top + h * sc + 10) + "px"; note.style.width = (m.offsetWidth * sc) + "px"; }
+    };
+    const watch = () => { const m = $("m2"); if (!m) return setTimeout(watch, 500); new MutationObserver(underBar).observe(m, { attributes: true, attributeFilter: ["style", "class"] }); underBar(); };
+    watch(); window.addEventListener("resize", () => setTimeout(underBar, 50));
     paintWallet(); paintJp();
   }
 

@@ -180,7 +180,7 @@
       $("lb-hero").classList.add("loading");
       box.innerHTML = CATS.map(function (c, i) {
         return '<section class="lb-sec"><div class="lb-sec-h"><a href="' + esc(SELF) + '#' + c.k + '">' + c.t + '</a>' +
-          '<div class="arrows"><button type="button">‹</button><button type="button">›</button></div></div><div class="lb-rail">' + skel(i === 0 ? 3 : 7) + '</div></section>';
+          '<div class="arrows"><button type="button">‹</button><button type="button">›</button></div></div><div class="lb-rail">' + skel(7) + '</div></section>';
       }).join("");
       return;
     }
