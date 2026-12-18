@@ -3,6 +3,128 @@
 
   document.body.classList.add("slot-simulator");
 
+  // ===== 頁面配色主題（2026-12-18 使用者：參考 Stake 遊戲頁「遊戲畫面以外」的配色與樣式）=====
+  // 只換「頁面底色／手機框／框內共用欄位／右側資訊區」的顏色與樣式（扁平、不發光），不動版面與遊戲本身；
+  // Dev 模式（#m2.dv）框內維持實機美術不受影響。
+  // DG_PAGE_THEME：預設配色，""＝原本的深藍；"1"／"3"／"4"＝下面三種。全部還原成原本的深藍：改成 ""（改完記得升各遊戲 index.html 的 ?v=）。
+  // 使用者可在「設定」視窗的「配色」下拉自己選（存 localStorage dgPageTheme，各遊戲共用）；網址 ?theme=navy／1／3／4 可臨時指定（優先於設定）。
+  const DG_PAGE_THEME = "1";
+  const DG_PAGE_THEMES = {
+    //      頁面底      區塊底      深色(框內底/輸入框) 膠囊/分隔線  文字        次要文字     主色        亮色(數值)
+    "1": { zh: "炭灰＋藍", en: "Charcoal / Blue", pg: "#14191f", pn: "#1f262e", dk: "#0d1115", ch: "#2f3a44", tx: "#ffffff", sb: "#9aa7b4", ac: "#1475e1", hi: "#4da3ff" },
+    "3": { zh: "近黑＋藍", en: "Black / Blue",    pg: "#0b0e11", pn: "#171b20", dk: "#050607", ch: "#272d34", tx: "#ffffff", sb: "#8a95a1", ac: "#1475e1", hi: "#4da3ff" },
+    "4": { zh: "炭灰＋紅", en: "Charcoal / Red",  pg: "#14191f", pn: "#1f262e", dk: "#0d1115", ch: "#2f3a44", tx: "#ffffff", sb: "#9aa7b4", ac: "#d92027", hi: "#ff6b70" },
+  };
+  (() => {
+    let theme = DG_PAGE_THEME;
+    try { const v = localStorage.getItem("dgPageTheme"); if (v === "navy") theme = ""; else if (v && DG_PAGE_THEMES[v]) theme = v; } catch (_) {}
+    try { const q = new URLSearchParams(location.search).get("theme"); if (q === "navy") theme = ""; else if (q && DG_PAGE_THEMES[q]) theme = q; } catch (_) {}
+    const root = document.documentElement;
+    const apply = (t) => {
+      theme = t;
+      const c = DG_PAGE_THEMES[t];
+      root.classList.toggle("dg-theme", !!c);
+      for (const k of ["pg", "pn", "dk", "ch", "tx", "sb", "ac", "hi"]) { if (c) root.style.setProperty("--dgt-" + k, c[k]); else root.style.removeProperty("--dgt-" + k); }
+    };
+    apply(theme);
+    const T = "html.dg-theme body.slot-simulator", M = T + " #m2:not(.dv)", R = T + " #right-panel", S = T + ".m2 #m2 > #settings-wrap";
+    const css = `
+      html.dg-theme { --sim-bg: var(--dgt-pg); --sim-panel: var(--dgt-pn); --sim-surface: var(--dgt-dk); --sim-surface-2: var(--dgt-ch); --sim-border: var(--dgt-ch); --sim-text: var(--dgt-tx); --sim-sub: var(--dgt-sb); --sim-blue: var(--dgt-hi); }
+      ${T}, ${T}.fg-mode { background: var(--dgt-pg) !important; }
+      ${M} { background: var(--dgt-dk) !important; }
+      ${T} #m2 { border-color: #06080a !important; }
+      ${T} #m2::before { background: #06080a !important; box-shadow: none !important; }
+      @media (min-width: 761px), (hover: hover) and (pointer: fine) { ${T} #m2 { box-shadow: 0 0 0 1px var(--dgt-ch), 0 16px 40px rgba(0, 0, 0, .4) !important; } }
+      ${M} #m2-jp, ${M} #m2-logo, ${M} #demogame-info-bar, ${M} #credit-bar, ${M} #grid-panel { background: var(--dgt-pn) !important; border-color: transparent !important; box-shadow: none !important; }
+      ${M} #messageBar { background: none !important; }
+      ${M} #messageBar::before, ${M} #messageBar::after, ${M} #m2-logo::before, ${M} #m2-mult::before, ${M} #m2-mult::after { background-image: linear-gradient(90deg, transparent, var(--dgt-ch), transparent) !important; }
+      ${M} .jp-box::before { background-image: linear-gradient(transparent, var(--dgt-ch), transparent) !important; }
+      ${M} .jp-v, ${M} .m2-logo-txt, ${M} .dib-v { text-shadow: none !important; }
+      ${M} #spinBtn { background: var(--dgt-ac) !important; border-color: var(--dgt-ac) !important; box-shadow: 0 0 0 4px var(--dgt-dk), 0 0 0 5px var(--dgt-ch) !important; }
+      ${T} #betMenu { box-shadow: 0 0 0 1px var(--dgt-ch), 0 14px 34px rgba(0, 0, 0, .55) !important; }
+      ${T}.m2 #m2 #betMenu > button:hover { border-color: var(--dgt-sb) !important; }
+      ${T}.m2 #m2 #betMenu > button.is-active { background: var(--dgt-ac) !important; border-color: var(--dgt-ac) !important; }
+      /* 彈出視窗（放大圖表／紀錄、Help、購買確認）：跟區塊同一套灰底灰框 */
+      html.dg-theme body #demogame-zoom .dz-box, html.dg-theme body #demogame-zoom.dz-chart .dz-box { background: var(--dgt-pn) !important; border-color: var(--dgt-ch) !important; box-shadow: 0 12px 40px rgba(0, 0, 0, .6) !important; }
+      html.dg-theme body #demogame-zoom .dz-head { border-bottom-color: var(--dgt-ch) !important; color: var(--dgt-tx) !important; }
+      html.dg-theme body #demogame-zoom .dz-rotate, html.dg-theme body #demogame-zoom .dz-close { background: var(--dgt-ch) !important; color: #fff !important; }
+      html.dg-theme body #demogame-zoom .dz-body #liveLogBody, html.dg-theme body #demogame-zoom .dz-body #changeLogBody, html.dg-theme body #demogame-zoom .batch-cascade-list, html.dg-theme body #demogame-zoom .batch-line-chart { background: transparent !important; box-shadow: none !important; }
+      html.dg-theme body.slot-simulator #helpDialog::backdrop { background: rgba(0, 0, 0, .72) !important; }
+      html.dg-theme body #helpDialog { background: var(--dgt-pn) !important; border-color: var(--dgt-ch) !important; }
+      html.dg-theme body #helpDialog .help-dialog-shell, html.dg-theme body #helpDialog #helpContent { background: var(--dgt-pn) !important; }
+      html.dg-theme body #helpDialog .help-dialog-header { background: var(--dgt-pn) !important; border-bottom: 1px solid var(--dgt-ch) !important; }
+      html.dg-theme body #helpDialog #helpContent :is(.help-way, .help-sym-card, .help-special-block) { background: var(--dgt-dk) !important; border-color: var(--dgt-ch) !important; }
+      ${M} #m2-buy .bc-card { background: var(--dgt-pn) !important; border-color: var(--dgt-ch) !important; box-shadow: 0 0 0 1px var(--dgt-ch), 0 16px 40px rgba(0, 0, 0, .6) !important; }
+      ${M} #m2-buy .bc-head { background: transparent !important; border-bottom-color: var(--dgt-ch) !important; }
+      ${M} #m2-buy .bc-x:hover { background: var(--dgt-ch) !important; }
+      ${M} #m2-buy .bc-cost, ${M} #m2-buy .bc-step { background: var(--dgt-dk) !important; border-color: var(--dgt-ch) !important; }
+      ${M} #m2-buy .bc-step button { background: var(--dgt-ch) !important; color: #fff !important; }
+      ${M} #m2-buy .bc-btns .bc-cancel { background: var(--dgt-ch) !important; border-color: var(--dgt-ch) !important; color: #fff !important; }
+      ${M} #m2-buy .bc-btns .bc-ok, ${M} #m2-buy .bc-btns .bc-ok:hover { background: var(--dgt-ac) !important; }
+      /* Help 的關閉鈕改成 ✕（2026-12-18 使用者；文字會被語言切換重寫，所以用樣式蓋，各配色都一樣） */
+      body #helpDialog #closeHelpBtn { width: 30px !important; height: 30px !important; padding: 0 !important; font-size: 0 !important; line-height: 0 !important; }
+      body #helpDialog #closeHelpBtn::before { content: "✕"; font: 700 15px/28px "Segoe UI", sans-serif; }
+      html.dg-theme body #helpDialog #closeHelpBtn { border-color: var(--dgt-ch) !important; background: var(--dgt-ch) !important; color: #fff !important; }
+      /* 設定視窗：灰底、灰框線；只有勾選框本身用主色 */
+      ${S} { background: var(--dgt-pn) !important; border-color: var(--dgt-ch) !important; box-shadow: 0 0 0 1px var(--dgt-ch), 0 16px 40px rgba(0, 0, 0, .6) !important; }
+      ${S} > .setting-header { background: transparent !important; border-bottom: 1px solid var(--dgt-ch) !important; }
+      ${S} > #m2-settings-close:hover { background: var(--dgt-ch) !important; }
+      ${S} .setting-toggle { border-color: var(--dgt-ch) !important; background: var(--dgt-dk) !important; }
+      ${S} .setting-toggle:has(input:checked) { border-color: var(--dgt-ch) !important; background: var(--dgt-ch) !important; }   /* 勾選中：灰底卡片，不用亮色框（2026-12-18 使用者：藍框太突兀） */
+      ${S} .setting-toggle input { accent-color: var(--dgt-ac) !important; }
+      ${S} .setting-control-group { border-top-color: var(--dgt-ch) !important; }
+      ${S} .setting-control-group select { border-color: var(--dgt-ch) !important; background-color: var(--dgt-dk) !important; }
+      ${S} .setting-control-group select:focus { border-color: var(--dgt-sb) !important; outline: none !important; }
+      ${S} #demogameTitleActions { border-top-color: var(--dgt-ch) !important; }
+      ${S} #demogameTitleActions > :is(a, button) { border-color: var(--dgt-ch) !important; background: var(--dgt-ch) !important; color: #fff !important; }
+      ${S} #demogameTitleActions > :is(a, button):hover { border-color: var(--dgt-sb) !important; background: var(--dgt-ch) !important; }
+      ${R} .dg-collapsible, ${R} .control-zone, ${R} .diagnostic-region, ${R} .dg-fold,
+      ${T} #demogame-under-board .dg-collapsible, ${T} #demogame-under-board .control-zone { background: var(--dgt-pn) !important; border-color: transparent !important; box-shadow: none !important; }
+      ${T} #previousStepBtn, ${T} #nextStepBtn, ${T} #setRngResetBtn, ${T} #clearLogBtn { background: var(--dgt-ch) !important; border-color: var(--dgt-ch) !important; color: #fff !important; }
+      ${T} #batchSimulationStartBtn, ${T} #batchSimulationResetBtn { background: var(--dgt-ac) !important; border-color: var(--dgt-ac) !important; color: #fff !important; }
+      ${R} #liveLogBody, ${R} .control-zone .batch-cascade-list, ${R} .control-zone .batch-line-chart, ${R} .dg-collapsible .batch-line-chart, ${T} .batch-cascade-list.dg-has-chart, ${T} div.batch-line-chart { background: var(--dgt-dk) !important; box-shadow: none !important; }
+    `;
+    const style = document.createElement("style");
+    style.id = "dg-page-theme";
+    style.textContent = css;
+    const put = () => document.body.appendChild(style);   // 放 body 最後面：比各遊戲自己與共用後來注入的樣式晚
+    put();
+    addEventListener("load", put, { once: true });
+    // 設定視窗的「配色」下拉（排在語言那一列後面；標籤與選項文字跟著語言切換）
+    const KEYS = Object.keys(DG_PAGE_THEMES).concat("navy");
+    const zh = () => !/^en/i.test((document.getElementById("languageSelect") || {}).value || "zh");
+    let sel = null;
+    const build = () => {
+      const group = document.querySelector("#settings-wrap .setting-control-group");
+      if (!group) return;
+      if (!sel || !document.body.contains(sel)) {
+        const label = document.createElement("label");
+        label.className = "config-control";
+        label.id = "demogameThemeLabel";
+        const cap = document.createElement("span"); cap.className = "dg-theme-cap";
+        sel = document.createElement("select"); sel.id = "demogameThemeSelect";
+        for (const k of KEYS) sel.appendChild(new Option("", k));
+        label.append(cap, sel);
+        group.appendChild(label);
+        sel.addEventListener("change", () => {
+          apply(sel.value === "navy" ? "" : sel.value);
+          try { localStorage.setItem("dgPageTheme", sel.value); } catch (_) {}
+          dispatchEvent(new Event("resize"));
+        });
+      }
+      const want = theme || "navy";
+      if (sel.value !== want) sel.value = want;
+      const cap = document.querySelector("#demogameThemeLabel .dg-theme-cap"), z = zh();
+      const capText = z ? "配色 " : "Theme ";
+      if (cap && cap.textContent !== capText) cap.textContent = capText;
+      for (const o of sel.options) { const c = DG_PAGE_THEMES[o.value], t = c ? (z ? c.zh : c.en) : (z ? "原本深藍" : "Navy (original)"); if (o.textContent !== t) o.textContent = t; }
+    };
+    const tick = () => { try { build(); } catch (_) {} };
+    document.addEventListener("change", (e) => { if (e.target && e.target.id === "languageSelect") setTimeout(tick, 0); });
+    addEventListener("load", () => setTimeout(tick, 300));
+    setTimeout(tick, 1200);
+  })();
+
   const betModePanel = document.getElementById("bet-mode-panel");
   const helpDialog = document.getElementById("helpDialog");
   const helpButton = document.getElementById("helpBtn");
@@ -5178,6 +5300,16 @@
     #m2 { height: 100svh; gap: clamp(6px, 0.9svh, 9px); padding: max(6px, env(safe-area-inset-top)) 2px max(6px, env(safe-area-inset-bottom)); }
     /* 2026-12-16 使用者：直立模式也不變形——寬度最多到高度的 0.6 倍（手機比例），視窗更寬時置中、不跟著拉寬；真的手機（更瘦長）不受影響 */
     html body.slot-simulator.m2 #m2 { width: 100%; max-width: calc(100svh * 0.6); margin-left: auto !important; margin-right: auto !important; }
+  }
+  /* 2026-12-18 使用者：桌機瀏覽器把視窗拉窄時也要有手機框（跟寬版同一台；高度貼滿視窗、寬度最多到 418:800 的比例，視窗更窄時手機跟著變瘦，內容不會被切）；真的手機（觸控）維持滿版 */
+  @media (max-width: 760px) and (hover: hover) and (pointer: fine) {
+    #m2 { padding: 40px 10px 28px; border: 10px solid #02070f; border-radius: 44px; background: var(--sim-bg);
+      box-shadow: 0 0 0 1px var(--sim-border), 0 0 0 3px #071528, 0 0 0 4px var(--sim-border), 0 16px 44px rgba(0, 0, 0, .55); }
+    #m2::before { content: ""; position: absolute; top: 9px; left: 50%; width: 96px; height: 24px; transform: translateX(-50%);
+      border-radius: 14px; background: #02070f; box-shadow: inset 0 0 0 1px rgba(29, 70, 104, .35); pointer-events: none; }
+    #m2::after { content: ""; position: absolute; bottom: 10px; left: 50%; width: 120px; height: 5px; transform: translateX(-50%);
+      border-radius: 3px; background: var(--sim-border); pointer-events: none; }
+    html body.slot-simulator.m2 #m2 { height: calc(100svh - 16px); width: min(calc(100% - 12px), calc((100svh - 16px) * 0.5225)); max-width: none; margin-top: 8px !important; margin-bottom: 8px !important; }
   }
   html body.slot-simulator.m2 #right-panel > #feature-bar, html body.slot-simulator.m2 #m2 > #feature-bar { flex: 0 0 auto; width: auto !important; margin: 0 !important; }
   html body.slot-simulator.m2 #m2 > #feature-bar { min-height: 40px !important; padding: 6px 12px !important; }
