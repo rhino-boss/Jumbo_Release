@@ -5223,201 +5223,201 @@ window.H050_CONFIG_01A = {
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
+            7,
+            7,
+            7,
+            7,
+            7,
             16,
             16,
             16,
             16,
             16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16,
-            16
+            7,
+            7,
+            7,
+            7,
+            7
           ],
           [
             16,
@@ -6432,17 +6432,26 @@ window.H050_CONFIG_01A = {
             1
           ],
           [
+            6,
+            6,
+            6,
             1,
+            6,
             1,
+            6,
             1,
+            6,
             1,
             1,
+            6,
             1,
             1,
             1,
             1,
+            6,
             1,
             1,
+            6,
             1,
             1,
             1,
@@ -6457,6 +6466,7 @@ window.H050_CONFIG_01A = {
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
@@ -6466,9 +6476,11 @@ window.H050_CONFIG_01A = {
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
@@ -6479,8 +6491,10 @@ window.H050_CONFIG_01A = {
             1,
             1,
             1,
+            6,
             1,
             1,
+            6,
             1,
             1,
             1,
@@ -6489,11 +6503,15 @@ window.H050_CONFIG_01A = {
             1,
             1,
             1,
+            6,
+            6,
+            6,
             1,
             1,
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
@@ -6501,43 +6519,61 @@ window.H050_CONFIG_01A = {
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
             1,
             1,
             1,
+            6,
+            6,
+            6,
             1,
             1,
             1,
             1,
             1,
             1,
+            6,
             1,
+            6,
             1,
             1,
+            6,
             1,
             1,
+            6,
+            6,
             1,
+            6,
             1,
             1,
             1,
             1,
             1,
             1,
+            6,
             1,
+            6,
             1,
+            6,
             1,
             1,
+            6,
+            6,
+            6,
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
@@ -6545,12 +6581,14 @@ window.H050_CONFIG_01A = {
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
@@ -6573,6 +6611,7 @@ window.H050_CONFIG_01A = {
             1,
             1,
             1,
+            6,
             1,
             1,
             1,
@@ -6589,46 +6628,7 @@ window.H050_CONFIG_01A = {
             1,
             1,
             1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
+            6,
             1,
             1,
             1
@@ -16042,9 +16042,9 @@ window.H050_CONFIG_01A = {
     },
     "table_weight": {
       "bg": {
-        "bg_1": 6000,
+        "bg_1": 3000,
         "bg_2": 0,
-        "bg_3": 4000
+        "bg_3": 7000
       }
     },
     "fg_table_rule": {
@@ -16326,73 +16326,73 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 0,
                 "max": 1,
-                "weight": 34151149
+                "weight": 187585043
               },
               {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 150177533
+                "weight": 5680191
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 20940385
+                "weight": 8456
               },
               {
                 "type": "range",
                 "min": 3,
                 "max": 4,
-                "weight": 7644710
+                "weight": 19
               },
               {
                 "type": "range",
                 "min": 4,
                 "max": 5,
-                "weight": 5495615
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 5,
                 "max": 6,
-                "weight": 1986495
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 6,
                 "max": 7,
-                "weight": 1492871
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 7,
                 "max": 8,
-                "weight": 6856439
+                "weight": 17141098
               },
               {
                 "type": "range",
                 "min": 8,
                 "max": 9,
-                "weight": 3923632
+                "weight": 9809080
               },
               {
                 "type": "range",
                 "min": 9,
                 "max": 10,
-                "weight": 3228152
+                "weight": 8070380
               },
               {
                 "type": "range",
                 "min": 10,
                 "max": 15,
-                "weight": 4346535
+                "weight": 10866338
               },
               {
                 "type": "range",
                 "min": 15,
                 "max": 20,
-                "weight": 878847
+                "weight": 2197118
               },
               {
                 "type": "range",
@@ -16422,13 +16422,13 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 40,
                 "max": 45,
-                "weight": 208774
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 45,
                 "max": 50,
-                "weight": 18817
+                "weight": 0
               },
               {
                 "type": "range",
@@ -16440,19 +16440,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 60,
                 "max": 70,
-                "weight": 4574
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 70,
                 "max": 80,
-                "weight": 1954
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 80,
                 "max": 90,
-                "weight": 909
+                "weight": 0
               },
               {
                 "type": "range",
@@ -16464,7 +16464,7 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 100,
                 "max": 120,
-                "weight": 332
+                "weight": 0
               },
               {
                 "type": "range",
@@ -16703,7 +16703,7 @@ window.H050_CONFIG_01A = {
               {
                 "type": "free_game",
                 "min": -1,
-                "max": 120,
+                "max": 60,
                 "weight": 3703704
               }
             ],
@@ -17104,73 +17104,73 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 0,
                 "max": 1,
-                "weight": 94891348
+                "weight": 135114989
               },
               {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 42254949
+                "weight": 31865757
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 27642443
+                "weight": 11705093
               },
               {
                 "type": "range",
                 "min": 3,
                 "max": 4,
-                "weight": 16412807
+                "weight": 3608843
               },
               {
                 "type": "range",
                 "min": 4,
                 "max": 5,
-                "weight": 14380788
+                "weight": 1915731
               },
               {
                 "type": "range",
                 "min": 5,
                 "max": 6,
-                "weight": 6735086
+                "weight": 438191
               },
               {
                 "type": "range",
                 "min": 6,
                 "max": 7,
-                "weight": 6109175
+                "weight": 272615
               },
               {
                 "type": "range",
                 "min": 7,
                 "max": 8,
-                "weight": 2659795
+                "weight": 6649488
               },
               {
                 "type": "range",
                 "min": 8,
                 "max": 9,
-                "weight": 2636813
+                "weight": 6592033
               },
               {
                 "type": "range",
                 "min": 9,
                 "max": 10,
-                "weight": 2739488
+                "weight": 6848720
               },
               {
                 "type": "range",
                 "min": 10,
                 "max": 15,
-                "weight": 5150681
+                "weight": 12876703
               },
               {
                 "type": "range",
                 "min": 15,
                 "max": 20,
-                "weight": 3236845
+                "weight": 8092113
               },
               {
                 "type": "range",
@@ -17194,19 +17194,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 35,
                 "max": 40,
-                "weight": 478449
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 40,
                 "max": 45,
-                "weight": 357011
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 45,
                 "max": 50,
-                "weight": 226788
+                "weight": 0
               },
               {
                 "type": "range",
@@ -17218,19 +17218,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 60,
                 "max": 70,
-                "weight": 43534
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 70,
                 "max": 80,
-                "weight": 16421
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 80,
                 "max": 90,
-                "weight": 6440
+                "weight": 0
               },
               {
                 "type": "range",
@@ -17242,7 +17242,7 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 100,
                 "max": 120,
-                "weight": 1415
+                "weight": 0
               },
               {
                 "type": "range",
@@ -17481,7 +17481,7 @@ window.H050_CONFIG_01A = {
               {
                 "type": "free_game",
                 "min": -1,
-                "max": 120,
+                "max": 60,
                 "weight": 18518519
               }
             ],
@@ -18657,73 +18657,73 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 0,
                 "max": 1,
-                "weight": 34151149
+                "weight": 187585043
               },
               {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 150177533
+                "weight": 5680191
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 20940385
+                "weight": 8456
               },
               {
                 "type": "range",
                 "min": 3,
                 "max": 4,
-                "weight": 7644710
+                "weight": 19
               },
               {
                 "type": "range",
                 "min": 4,
                 "max": 5,
-                "weight": 5495615
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 5,
                 "max": 6,
-                "weight": 1986495
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 6,
                 "max": 7,
-                "weight": 1492871
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 7,
                 "max": 8,
-                "weight": 6856439
+                "weight": 17141098
               },
               {
                 "type": "range",
                 "min": 8,
                 "max": 9,
-                "weight": 3923632
+                "weight": 9809080
               },
               {
                 "type": "range",
                 "min": 9,
                 "max": 10,
-                "weight": 3228152
+                "weight": 8070380
               },
               {
                 "type": "range",
                 "min": 10,
                 "max": 15,
-                "weight": 4346535
+                "weight": 10866338
               },
               {
                 "type": "range",
                 "min": 15,
                 "max": 20,
-                "weight": 878847
+                "weight": 2197118
               },
               {
                 "type": "range",
@@ -18753,13 +18753,13 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 40,
                 "max": 45,
-                "weight": 208774
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 45,
                 "max": 50,
-                "weight": 18817
+                "weight": 0
               },
               {
                 "type": "range",
@@ -18771,19 +18771,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 60,
                 "max": 70,
-                "weight": 4574
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 70,
                 "max": 80,
-                "weight": 1954
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 80,
                 "max": 90,
-                "weight": 909
+                "weight": 0
               },
               {
                 "type": "range",
@@ -18795,7 +18795,7 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 100,
                 "max": 120,
-                "weight": 332
+                "weight": 0
               },
               {
                 "type": "range",
@@ -19034,7 +19034,7 @@ window.H050_CONFIG_01A = {
               {
                 "type": "free_game",
                 "min": -1,
-                "max": 120,
+                "max": 60,
                 "weight": 3703704
               }
             ],
@@ -19435,73 +19435,73 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 0,
                 "max": 1,
-                "weight": 94891348
+                "weight": 135114989
               },
               {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 42254949
+                "weight": 31865757
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 27642443
+                "weight": 11705093
               },
               {
                 "type": "range",
                 "min": 3,
                 "max": 4,
-                "weight": 16412807
+                "weight": 3608843
               },
               {
                 "type": "range",
                 "min": 4,
                 "max": 5,
-                "weight": 14380788
+                "weight": 1915731
               },
               {
                 "type": "range",
                 "min": 5,
                 "max": 6,
-                "weight": 6735086
+                "weight": 438191
               },
               {
                 "type": "range",
                 "min": 6,
                 "max": 7,
-                "weight": 6109175
+                "weight": 272615
               },
               {
                 "type": "range",
                 "min": 7,
                 "max": 8,
-                "weight": 2659795
+                "weight": 6649488
               },
               {
                 "type": "range",
                 "min": 8,
                 "max": 9,
-                "weight": 2636813
+                "weight": 6592033
               },
               {
                 "type": "range",
                 "min": 9,
                 "max": 10,
-                "weight": 2739488
+                "weight": 6848720
               },
               {
                 "type": "range",
                 "min": 10,
                 "max": 15,
-                "weight": 5150681
+                "weight": 12876703
               },
               {
                 "type": "range",
                 "min": 15,
                 "max": 20,
-                "weight": 3236845
+                "weight": 8092113
               },
               {
                 "type": "range",
@@ -19525,19 +19525,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 35,
                 "max": 40,
-                "weight": 478449
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 40,
                 "max": 45,
-                "weight": 357011
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 45,
                 "max": 50,
-                "weight": 226788
+                "weight": 0
               },
               {
                 "type": "range",
@@ -19549,19 +19549,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 60,
                 "max": 70,
-                "weight": 43534
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 70,
                 "max": 80,
-                "weight": 16421
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 80,
                 "max": 90,
-                "weight": 6440
+                "weight": 0
               },
               {
                 "type": "range",
@@ -19573,7 +19573,7 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 100,
                 "max": 120,
-                "weight": 1415
+                "weight": 0
               },
               {
                 "type": "range",
@@ -19812,7 +19812,7 @@ window.H050_CONFIG_01A = {
               {
                 "type": "free_game",
                 "min": -1,
-                "max": 120,
+                "max": 60,
                 "weight": 18518519
               }
             ],
@@ -20601,73 +20601,73 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 0,
                 "max": 1,
-                "weight": 159492700
+                "weight": 200522259
               },
               {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 24880286
+                "weight": 1180893
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 13214517
+                "weight": 31602
               },
               {
                 "type": "range",
                 "min": 3,
                 "max": 4,
-                "weight": 8519173
+                "weight": 703
               },
               {
                 "type": "range",
                 "min": 4,
                 "max": 5,
-                "weight": 6345083
+                "weight": 39
               },
               {
                 "type": "range",
                 "min": 5,
                 "max": 6,
-                "weight": 4825499
+                "weight": 1
               },
               {
                 "type": "range",
                 "min": 6,
                 "max": 7,
-                "weight": 3433517
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 7,
                 "max": 8,
-                "weight": 3971241
+                "weight": 7942482
               },
               {
                 "type": "range",
                 "min": 8,
                 "max": 9,
-                "weight": 2970289
+                "weight": 5940578
               },
               {
                 "type": "range",
                 "min": 9,
                 "max": 10,
-                "weight": 2324763
+                "weight": 4649526
               },
               {
                 "type": "range",
                 "min": 10,
                 "max": 15,
-                "weight": 7286337
+                "weight": 14572674
               },
               {
                 "type": "range",
                 "min": 15,
                 "max": 20,
-                "weight": 3486382
+                "weight": 6972764
               },
               {
                 "type": "range",
@@ -20697,13 +20697,13 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 40,
                 "max": 45,
-                "weight": 365841
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 45,
                 "max": 50,
-                "weight": 278870
+                "weight": 0
               },
               {
                 "type": "range",
@@ -20715,19 +20715,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 60,
                 "max": 70,
-                "weight": 211449
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 70,
                 "max": 80,
-                "weight": 129685
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 80,
                 "max": 90,
-                "weight": 77889
+                "weight": 0
               },
               {
                 "type": "range",
@@ -20978,7 +20978,7 @@ window.H050_CONFIG_01A = {
               {
                 "type": "free_game",
                 "min": -1,
-                "max": 90,
+                "max": 60,
                 "weight": 3703704
               }
             ],
@@ -21379,73 +21379,73 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 0,
                 "max": 1,
-                "weight": 146984754
+                "weight": 176594181
               },
               {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 23133352
+                "weight": 3857073
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 12393012
+                "weight": 343858
               },
               {
                 "type": "range",
                 "min": 3,
                 "max": 4,
-                "weight": 8043174
+                "weight": 29126
               },
               {
                 "type": "range",
                 "min": 4,
                 "max": 5,
-                "weight": 6039286
+                "weight": 4609
               },
               {
                 "type": "range",
                 "min": 5,
                 "max": 6,
-                "weight": 4633876
+                "weight": 382
               },
               {
                 "type": "range",
                 "min": 6,
                 "max": 7,
-                "weight": 3325866
+                "weight": 85
               },
               {
                 "type": "range",
                 "min": 7,
                 "max": 8,
-                "weight": 3837650
+                "weight": 8826595
               },
               {
                 "type": "range",
                 "min": 8,
                 "max": 9,
-                "weight": 2901604
+                "weight": 6673689
               },
               {
                 "type": "range",
                 "min": 9,
                 "max": 10,
-                "weight": 2289889
+                "weight": 5266745
               },
               {
                 "type": "range",
                 "min": 10,
                 "max": 15,
-                "weight": 7349880
+                "weight": 16904724
               },
               {
                 "type": "range",
                 "min": 15,
                 "max": 20,
-                "weight": 3663098
+                "weight": 8425125
               },
               {
                 "type": "range",
@@ -21469,19 +21469,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 35,
                 "max": 40,
-                "weight": 685154
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 40,
                 "max": 45,
-                "weight": 473298
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 45,
                 "max": 50,
-                "weight": 375221
+                "weight": 0
               },
               {
                 "type": "range",
@@ -21493,19 +21493,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 60,
                 "max": 70,
-                "weight": 327062
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 70,
                 "max": 80,
-                "weight": 217272
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 80,
                 "max": 90,
-                "weight": 141501
+                "weight": 0
               },
               {
                 "type": "range",
@@ -21517,7 +21517,7 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 100,
                 "max": 120,
-                "weight": 111243
+                "weight": 0
               },
               {
                 "type": "range",
@@ -21756,7 +21756,7 @@ window.H050_CONFIG_01A = {
               {
                 "type": "free_game",
                 "min": -1,
-                "max": 120,
+                "max": 60,
                 "weight": 18518519
               }
             ],
@@ -22526,73 +22526,73 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 0,
                 "max": 1,
-                "weight": 34151149
+                "weight": 187585043
               },
               {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 150177533
+                "weight": 5680191
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 20940385
+                "weight": 8456
               },
               {
                 "type": "range",
                 "min": 3,
                 "max": 4,
-                "weight": 7644710
+                "weight": 19
               },
               {
                 "type": "range",
                 "min": 4,
                 "max": 5,
-                "weight": 5495615
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 5,
                 "max": 6,
-                "weight": 1986495
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 6,
                 "max": 7,
-                "weight": 1492871
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 7,
                 "max": 8,
-                "weight": 6856439
+                "weight": 17141098
               },
               {
                 "type": "range",
                 "min": 8,
                 "max": 9,
-                "weight": 3923632
+                "weight": 9809080
               },
               {
                 "type": "range",
                 "min": 9,
                 "max": 10,
-                "weight": 3228152
+                "weight": 8070380
               },
               {
                 "type": "range",
                 "min": 10,
                 "max": 15,
-                "weight": 4346535
+                "weight": 10866338
               },
               {
                 "type": "range",
                 "min": 15,
                 "max": 20,
-                "weight": 878847
+                "weight": 2197118
               },
               {
                 "type": "range",
@@ -22622,13 +22622,13 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 40,
                 "max": 45,
-                "weight": 208774
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 45,
                 "max": 50,
-                "weight": 18817
+                "weight": 0
               },
               {
                 "type": "range",
@@ -22640,19 +22640,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 60,
                 "max": 70,
-                "weight": 4574
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 70,
                 "max": 80,
-                "weight": 1954
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 80,
                 "max": 90,
-                "weight": 909
+                "weight": 0
               },
               {
                 "type": "range",
@@ -22664,7 +22664,7 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 100,
                 "max": 120,
-                "weight": 332
+                "weight": 0
               },
               {
                 "type": "range",
@@ -22903,7 +22903,7 @@ window.H050_CONFIG_01A = {
               {
                 "type": "free_game",
                 "min": -1,
-                "max": 120,
+                "max": 60,
                 "weight": 3703704
               }
             ],
@@ -23304,73 +23304,73 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 0,
                 "max": 1,
-                "weight": 94891348
+                "weight": 135114989
               },
               {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 42254949
+                "weight": 31865757
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 27642443
+                "weight": 11705093
               },
               {
                 "type": "range",
                 "min": 3,
                 "max": 4,
-                "weight": 16412807
+                "weight": 3608843
               },
               {
                 "type": "range",
                 "min": 4,
                 "max": 5,
-                "weight": 14380788
+                "weight": 1915731
               },
               {
                 "type": "range",
                 "min": 5,
                 "max": 6,
-                "weight": 6735086
+                "weight": 438191
               },
               {
                 "type": "range",
                 "min": 6,
                 "max": 7,
-                "weight": 6109175
+                "weight": 272615
               },
               {
                 "type": "range",
                 "min": 7,
                 "max": 8,
-                "weight": 2659795
+                "weight": 6649488
               },
               {
                 "type": "range",
                 "min": 8,
                 "max": 9,
-                "weight": 2636813
+                "weight": 6592033
               },
               {
                 "type": "range",
                 "min": 9,
                 "max": 10,
-                "weight": 2739488
+                "weight": 6848720
               },
               {
                 "type": "range",
                 "min": 10,
                 "max": 15,
-                "weight": 5150681
+                "weight": 12876703
               },
               {
                 "type": "range",
                 "min": 15,
                 "max": 20,
-                "weight": 3236845
+                "weight": 8092113
               },
               {
                 "type": "range",
@@ -23394,19 +23394,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 35,
                 "max": 40,
-                "weight": 478449
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 40,
                 "max": 45,
-                "weight": 357011
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 45,
                 "max": 50,
-                "weight": 226788
+                "weight": 0
               },
               {
                 "type": "range",
@@ -23418,19 +23418,19 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 60,
                 "max": 70,
-                "weight": 43534
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 70,
                 "max": 80,
-                "weight": 16421
+                "weight": 0
               },
               {
                 "type": "range",
                 "min": 80,
                 "max": 90,
-                "weight": 6440
+                "weight": 0
               },
               {
                 "type": "range",
@@ -23442,7 +23442,7 @@ window.H050_CONFIG_01A = {
                 "type": "range",
                 "min": 100,
                 "max": 120,
-                "weight": 1415
+                "weight": 0
               },
               {
                 "type": "range",
@@ -23681,7 +23681,7 @@ window.H050_CONFIG_01A = {
               {
                 "type": "free_game",
                 "min": -1,
-                "max": 120,
+                "max": 60,
                 "weight": 18518519
               }
             ],

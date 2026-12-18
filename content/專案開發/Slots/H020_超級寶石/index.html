@@ -211,6 +211,7 @@
         <article class="change-log-entry">
           <h4>v2（2.2.1.0）</h4>
           <ol>
+            <li>Config 選單新增 01-A（產線 01，讀 <code>config_01A.js</code>，數學 1.0.1.4；小／中 Bet 與 SVN <code>Slot/IGaming/H020/01</code> 的 H020194／H020192 相同，大 Bet 為 12/04 重解版）：依押注自動切 97A_2W_NP（押注 ≤ $1）／97A_2W／97A_3K（底注 &gt; $300），判定同 Simulator；產線 01 沒有彩金設定，彩金列隱藏。切換 01-A／02-A 會重新載入頁面（<code>?line=01</code>｜<code>02</code>），版本選單只管產線 02。（12/18）</li>
             <li>OP Jackpot 改用共用模板（彩金列、金幣飛向寶箱、12 選 3 選幣，外觀同 H032）：R4 畫面可見 3 格的重轉球每顆各判一次（照 SPS 的 SCR 口徑，不論有無得分）；參數讀 <code>config_02A.js</code> 各層級 <code>jackpot</code>（Reskin RTP 表：GRAND／MAJOR＝Progressive 老手 2%、MINOR／MINI＝Bonus 2%，比例與固定倍數照第 28 組；起始彩池 SC 100,000／20,000；SCR 取自工作簿 OP Jackpot 頁）；批次模擬不含彩金（彩金只是示意）；SF 的 MINOR／MINI 固定倍數依本作價格 250 改為 250x／50x。Config 選單只剩 02-A＝96A。Demo 唯一碼 Q7HJ4N。（12/01）</li>
             <li>數學 2.1.0.0 → 2.2.1.0：轉 Reskin 產線（OP 轉製），Config 改為 92A／94A／96A 三版（卡片 Game 88／90／92%，老手 NB／EB 87／89／91%），新手 SF 有獨立卡片；2.2.1.0 補 SCR。Config 選單新增 96A，預設 96A；Version 可切換 2.2.1.0／2.2.0.0／2.1.0.0／2.0.0.0／1.0.1.3。頁尾最後調性更新 2026-10-20 16:59。（10/20）</li>
             <li>新增數值報告按鈕：<code>個人筆記/數值報告_超級寶石.html</code>（本作 92／94／96 對前作 1.0.1.3）。（10/20）</li>
@@ -458,10 +459,17 @@
     // 一個產線的一個系列一份 config：config_02A.js（產線 02、系列 A；window.H020_CONFIG_02A），層級（92A／94A／96A）以該版本 config 的 tiers 為準
     (() => {
       const m = window.H020_VERSION_MANIFEST;
-      const want = new URLSearchParams(location.search).get("ver");
-      const entry = m && want && want !== m.current ? m.versions.find((v) => v.version === want) : null;
-      window.H020_ACTIVE_VERSION = entry ? entry.version : (m ? m.current : null);
-      const cfg = entry ? entry.configs["02A"] : "./config_02A.js";
+      const query = new URLSearchParams(location.search);
+      // 產線（2026-12-18 使用者：Demo 加 01 選單）：?line=01｜02，沒帶用上次選的，預設 02。
+      // 產線 01＝config_01A.js（自 SVN Slot/IGaming/H020/01 的數學，層級依押注）；版本清單只管產線 02，產線 01 只有現行版。
+      let line = query.get("line");
+      if (line !== "01" && line !== "02") { try { line = localStorage.getItem("h020DemoLine"); } catch (_) {} }
+      if (line !== "01") line = "02";
+      window.H020_ACTIVE_LINE = line;
+      const want = query.get("ver");
+      const entry = line === "02" && m && want && want !== m.current ? m.versions.find((v) => v.version === want) : null;
+      window.H020_ACTIVE_VERSION = line === "02" ? (entry ? entry.version : (m ? m.current : null)) : null;
+      const cfg = entry ? entry.configs["02A"] : `./config_${line}A.js`;
       const bust = `?v=${window.H020_ACTIVE_VERSION || ""}-${Date.now()}`;
       document.write(`<script src="${cfg}${bust}"><\/script>`);
     })();
@@ -481,22 +489,32 @@
 
   // ===== Config 載入與檢查（不得靜默使用舊值）=====
   // config_02A.js：BASE＝base（自然機率）；RTP[層級]＝base 疊上 tiers[層級]（淺層覆蓋，source 不疊入；卡片權重在 card_system）
-  const SET = window.H020_CONFIG_02A;
-  if (!SET || !SET.base || !SET.tiers) fatal("config_02A.js（window.H020_CONFIG_02A）未載入");
-  if (SET.game_id !== "H020") fatal("config_02A.js 的 game_id 必須為 H020");
+  const LINE = window.H020_ACTIVE_LINE === "01" ? "01" : "02";   // 產線：01 菲律賓／02 美國 Reskin
+  const CFG_NAME = `config_${LINE}A.js`;
+  const SET = window[`H020_CONFIG_${LINE}A`];
+  if (!SET || !SET.base || !SET.tiers) fatal(`${CFG_NAME}（window.H020_CONFIG_${LINE}A）未載入`);
+  if (String(SET.product_line) !== LINE) fatal(`${CFG_NAME} 的 product_line 必須為 ${LINE}`);
+  if (SET.game_id !== "H020") fatal(CFG_NAME + " 的 game_id 必須為 H020");
   const BASE = SET.base;
   const RTP = Object.fromEntries(Object.entries(SET.tiers).map(([code, { source, ...override }]) => [code, { ...BASE, ...override }]));
-  if (!RTP["92A"]) fatal("config_02A.js 缺少層級 92A");
+  // 預設層級（config 的 default_tier）：02＝92A、01＝97A_2W；產線 01 依押注切小／中／大 Bet，三個層級都要在
+  const DEF_TIER = String(SET.default_tier || "");
+  if (!RTP[DEF_TIER]) fatal(`${CFG_NAME} 缺少預設層級 ${DEF_TIER || "(default_tier 未填)"}`);
+  const SERIES = String(SET.series || "A");
+  const BET_TIER = LINE === "01" ? { small: `97${SERIES}_2W_NP`, mid: `97${SERIES}_2W`, big: `97${SERIES}_3K` } : null;
+  if (BET_TIER) for (const code of Object.values(BET_TIER)) if (!RTP[code]) fatal(`${CFG_NAME} 缺少層級 ${code}`);
   for (const [code, c] of Object.entries(RTP)) {
-    if (String(c.game_id || "").slice(0, 4) !== "H020") fatal(`config_02A.js tiers.${code} 的 game_id 必須為 H020（或 H020197A 等完整 ID，比對前四碼；2026-11-27）`);
+    if (String(c.game_id || "").slice(0, 4) !== "H020") fatal(`${CFG_NAME} tiers.${code} 的 game_id 必須為 H020（或 H020197A 等完整 ID，比對前四碼；2026-11-27）`);
     const rv = String(c.excel_version).split(".");
-    if (rv.length !== 4 || rv[0] !== String(BASE.excel_version)) fatal(`config_02A.js tiers.${code} 版本 ${c.excel_version} 與基礎版本 ${BASE.excel_version} 不一致`);
-    if (!c.card_system?.oldhand) fatal(`config_02A.js tiers.${code} 缺少 card_system.oldhand`);
+    if (rv.length !== 4 || rv[0] !== String(BASE.excel_version)) fatal(`${CFG_NAME} tiers.${code} 版本 ${c.excel_version} 與基礎版本 ${BASE.excel_version} 不一致`);
+    if (!c.card_system?.oldhand) fatal(`${CFG_NAME} tiers.${code} 缺少 card_system.oldhand`);
   }
-  if (BASE.game_id !== "H020") fatal("config_02A.js base 的 game_id 必須為 H020");
+  if (BASE.game_id !== "H020") fatal(CFG_NAME + " base 的 game_id 必須為 H020");
   for (const key of ["symbols", "reels", "paylines", "paytable_3", "r4_multipliers", "r4_respin_id", "respin_counts", "bet_modes", "excel_version", "name_zh", "name_en"]) {
-    if (BASE[key] == null) fatal(`config_02A.js base 缺少欄位 ${key}`);
+    if (BASE[key] == null) fatal(`${CFG_NAME} base 缺少欄位 ${key}`);
   }
+  // 這條產線沒有彩金設定（產線 01）→ 共用模組的彩金群組選單一併隱藏
+  if (!Object.values(RTP).some((c) => c.jackpot && c.jackpot.enabled)) document.head.insertAdjacentHTML("beforeend", "<style>html body #demogameJpGroupLabel#demogameJpGroupLabel#demogameJpGroupLabel{display:none !important}</style>");
   window.DEMOGAME_PAYLINES = BASE.paylines;   // Help 走線圖用（共用模組原本從 window.H020_CONFIG.paylines 取）
 
   const SYMBOLS = BASE.symbols;
@@ -615,13 +633,13 @@
   }
 
   // ===== 卡片（Oldhand；Demo 不提供 Newbie）=====
-  const RETRY_LIMIT = Math.max(1, Number(RTP["92A"].card_retry_limit) || 10000);
+  const RETRY_LIMIT = Math.max(1, Number(RTP[DEF_TIER].card_retry_limit) || 10000);
   const CARD = {};
   for (const [code, c] of Object.entries(RTP)) {
     CARD[code] = {};
     for (const mode of MODES) {
       const k = c.card_system.oldhand[String(mode)];
-      if (!k || k.intervals.length !== k.weights.length + 1) fatal(`config_02A.js tiers.${code}.card_system.oldhand[${mode}] 欄位長度不一致`);
+      if (!k || k.intervals.length !== k.weights.length + 1) fatal(`${CFG_NAME} tiers.${code}.card_system.oldhand[${mode}] 欄位長度不一致`);
       CARD[code][mode] = { intervals: k.intervals.map(Number), weights: k.weights.map(Number), cum: prefix(k.weights, `card ${code}[${mode}]`) };
     }
   }
@@ -652,12 +670,17 @@
   };
   // 2026-11-30 使用者（Demogame規範第 1 節）：同一份 config 多個 RTP 版本時，選單只放 RTP 最高那版，名稱「02-A」不加 RTP。
   // H020 只留 96A：Config 選 A ＝ 96A，不再依押注分層（原 94A／92A 自動切已拿掉）；92A／94A 只在貼入的 RNG 碼指定時套用。
-  const TOP_TIER = RTP["96A"] ? "96A" : "92A";
+  const TOP_TIER = RTP["96A"] ? "96A" : DEF_TIER;
   const tierCode = (mode = state.mode, bet = curBet()) => {
     const value = configCode();
-    return value === "A" ? TOP_TIER : value;
+    if (value !== "A") return value;
+    if (!BET_TIER) return TOP_TIER;
+    // 產線 01 依押注層級（同 Simulator bet_tier_of）：小／中界線看押注金額（NB／EB＝實際押注、SF＝底注）<= $1；中／大界線看底注 > $300
+    const amount = mode === 3 ? bet : bet * PACK[mode].cost;
+    if (Math.round(amount * 100) <= 100) return BET_TIER.small;
+    return Math.round(bet * 100) <= 30000 ? BET_TIER.mid : BET_TIER.big;
   };
-  const activeCard = (mode = state.mode, bet = curBet(), code = tierCode(mode, bet)) => CARD[code === "base" ? "92A" : code][mode];
+  const activeCard = (mode = state.mode, bet = curBet(), code = tierCode(mode, bet)) => CARD[code === "base" ? DEF_TIER : code][mode];
 
   // ===== OP Jackpot（2026-12-01 使用者：所有 Demo 統一用 demogame_common.js 共用模板，外觀＝H032）=====
   // 參數讀 config_02A.js 各層級的 jackpot（Reskin 規範 §1.4.1：Progressive＝GRAND／MAJOR 老手各 1%、Bonus＝MINOR／MINI 比例與固定倍數照第 28 組；不分押注層級；SCR 取自工作簿 OP Jackpot 頁）。
@@ -1015,7 +1038,7 @@
       } else {
         const v = $("cardRangeSelect").value;
         if (v !== "" && mode !== 3) {
-          if (!cardActive) throw new Error("指定 Card Range 需開卡片（Config 選 02-A）");
+          if (!cardActive) throw new Error(`指定 Card Range 需開卡片（Config 選 ${LINE}-A）`);
           if (activeCard(mode).weights[Number(v)] > 0) forcedCard = Number(v);
         }
         seed = window.demogameRng.newSeed();
@@ -1093,7 +1116,7 @@
   // Debug／驗證用：頁內大量模擬（與畫面邏輯共用 playRound）
   window.H020Demo = {
     playRound,
-    simulate(mode, rounds, useCard = true, code = "92A") {
+    simulate(mode, rounds, useCard = true, code = DEF_TIER) {
       let win = 0, hits = 0, retry = 0, exceeded = 0;
       const card = CARD[code][mode];
       for (let n = 0; n < rounds; n++) {
@@ -1209,9 +1232,9 @@
 
   // Setting：Version／Config（Base＝卡片關；A＝96A 卡片開 Oldhand）
   const MANIFEST = window.H020_VERSION_MANIFEST;
-  const versions = MANIFEST ? MANIFEST.versions.map((v) => v.version).reverse() : [RTP["92A"].excel_version];
+  const versions = LINE === "02" && MANIFEST ? MANIFEST.versions.map((v) => v.version).reverse() : [RTP[DEF_TIER].excel_version];
   $("versionSelect").innerHTML = versions.map((v) => `<option value="${v}">${v}</option>`).join("");
-  $("versionSelect").value = window.H020_ACTIVE_VERSION || RTP["92A"].excel_version;
+  $("versionSelect").value = window.H020_ACTIVE_VERSION || RTP[DEF_TIER].excel_version;
   $("versionSelect").addEventListener("change", () => {
     const params = new URLSearchParams(location.search);
     if (MANIFEST && $("versionSelect").value === MANIFEST.current) params.delete("ver"); else params.set("ver", $("versionSelect").value);
@@ -1219,16 +1242,21 @@
   });
   // 2026-11-30 使用者定案：Config 只剩 Base（卡片關）＋A（＝96A）；原 02-A（94A／92A 依押注）與 02-96A 並存設計拿掉。
   // 名稱帶產線編號（02＝美國）：02-A-Base、02-A（同共用 Config 選單命名；本作自帶選單，共用程式不重建）
-  window.DEMOGAME_PRODUCT_LINE = "02";
-  const LINE = window.DEMOGAME_PRODUCT_LINE;
-  $("demogameConfigSelect").innerHTML = `<option value="base">${LINE}-A-Base</option><option value="A">${LINE}-A</option>`;
-  {
-    let saved = null;
-    try { saved = localStorage.getItem("slotDemoCardSystem"); } catch (_) {}
-    $("demogameConfigSelect").value = saved === "off" ? "base" : "A";   // 舊記憶值 92A／94A／96A 一律回 A
-  }
+  // 2026-12-18 使用者：加 01 選單。選單＝01-A、02-A（依產線編號排序；Base 不列，Demogame規範 2.2）；
+  // 目前產線的選項 value＝A，另一條產線 value＝@<產線>，選到就改網址 ?line= 重新載入（兩條產線自然機率不同，要整份 config 換掉）。
+  window.DEMOGAME_PRODUCT_LINE = LINE;
+  $("demogameConfigSelect").innerHTML = ["01", "02"].map((l) => `<option value="${l === LINE ? "A" : "@" + l}" data-line="${l}">${l}-A</option>`).join("");
+  $("demogameConfigSelect").value = "A";
+  try { localStorage.setItem("h020DemoLine", LINE); } catch (_) {}
   $("demogameConfigSelect").addEventListener("change", () => {
     const value = $("demogameConfigSelect").value, on = value !== "base";
+    if (value.startsWith("@")) {
+      const params = new URLSearchParams(location.search);
+      params.set("line", value.slice(1)); params.delete("ver");
+      try { localStorage.setItem("h020DemoLine", value.slice(1)); } catch (_) {}
+      location.search = params.toString();
+      return;
+    }
     const input = $("cardSystemInput");
     if (input && !input.disabled) {
       if (input.checked !== on) { input.checked = on; input.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -1238,7 +1266,7 @@
       document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: on } }));
     }
     rebuildCardSelect(); jpSync();
-    liveLog(`Config ${configLabel()} loaded | Version ${RTP["92A"].excel_version} | Card System ${cardOn() ? "On" : "Off"}`, "result");
+    liveLog(`Config ${configLabel()} loaded | Version ${RTP[DEF_TIER].excel_version} | Card System ${cardOn() ? "On" : "Off"}`, "result");
   });
 
   $("betMenu").innerHTML = BET_LEVELS.map((b, i) => `<button type="button" data-index="${i}">${fmt(b)}</button>`).join("");
@@ -1286,14 +1314,15 @@
   reset();
   rebuildCardSelect();
   window.addEventListener("DOMContentLoaded", () => setTimeout(jpSync, 0), { once: true });
-  window.addEventListener("DOMContentLoaded", () => liveLog(`Config ${configLabel()} loaded | Version ${RTP["92A"].excel_version} | Card System ${cardOn() ? "On" : "Off"}`, "result"), { once: true });
+  window.addEventListener("load", () => { if (!cardOn()) $("demogameConfigSelect").dispatchEvent(new Event("change", { bubbles: true })); }, { once: true });   // 選單沒有 Base：舊記憶是卡片關時對齊成開
+  window.addEventListener("DOMContentLoaded", () => liveLog(`Config ${configLabel()} loaded | Version ${RTP[DEF_TIER].excel_version} | Card System ${cardOn() ? "On" : "Off"}`, "result"), { once: true });
 })();
   </script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:45"; window.DEMOGAME_TUNING_CODE = "Q7HJ4N";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG 最大倍數；SF 記在 FG）</script>
   <script>window.DEMOGAME_REPORT_URL = "";</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Fortune Gems 500", "expect": "中獎觸發重轉球，倍數一路累加後回頭乘上線獎。", "changes": ["3×3 盤面 5 條線＋右側特色轉輪，線獎乘上中央倍數 1X～500X", "有線獎且特色轉輪停在重轉球就觸發重轉，連續收集倍數，相加後乘上線獎", "Extra Bet 1（1.5 倍）移除 1X；Extra Bet 2（8 倍）只出 10X 以上", "Super Feature 用 250 倍押注購買 5 轉，倍數逐轉累加", "OP Jackpot 由特色轉輪上的重轉球觸發"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261218-130859"></script>
+  <script src="../共用資料/demogame_common.js?v=20261218-165809"></script>
   <script>
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: document.getElementById("cardSystemInput")?.checked } }));
   </script>

@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#2a3d5c">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
-<link rel="stylesheet" href="assets/lobby.css?v=20261218l">
+<link rel="stylesheet" href="assets/lobby.css?v=20261218z">
 <title>Omniplay</title>
 </head>
 <body>
@@ -53,8 +53,9 @@
 <script src="assets/catalog.js?v=20261210b"></script>
 <script src="assets/app.js?v=20261218b"></script>
 <script src="assets/live_games.js?v=20261218b"></script><!-- 上線情境模擬：已上線遊戲倍率分布（tools/build_live_games.py 產生） -->
-<script src="assets/live_sim.js?v=20261218e"></script><!-- 上線情境模擬：100 名虛擬玩家、在線人數、逐把紀錄 -->
-<script src="assets/lobby.js?v=20261218m"></script><!-- 遊戲總覽（?cat=games）的大廳式版面；其他分類不會啟動 -->
+<script src="assets/live_sim.js?v=20261219c"></script><!-- 上線情境模擬：讀 docs/遊戲區/live_state.js（AI 玩家），在線人數、#sim 頁 -->
+<script src="assets/lobby.js?v=20261218p"></script>
+<script src="assets/live_board.js?v=20261218a"></script><!-- 已上線頁下方的排行榜／我的最佳紀錄／留言區（自己掛載，不改 lobby.js） --><!-- 遊戲總覽（?cat=games）的大廳式版面；其他分類不會啟動 -->
 <script>
 (function () {
   if (window.OMNI_LOBBY) return;   // 遊戲總覽由 assets/lobby.js 接手（2026-12-18 使用者）

@@ -1998,6 +1998,28 @@
     if (anchor) anchor.after(...rows); else stats.append(...rows);
     anchor?.classList.add("demogame-removed");   // 原「最高倍數」與 BG／FG 最大倍數重複，隱藏（遊戲仍可照常寫入）
     let bgMax = 0, fgMax = 0;
+    // 我的最佳紀錄（2026-12-18 使用者）：自己在這台瀏覽器玩 Demo 的單局最高倍數（BG＋FG，以底注計），
+    // 跨遊戲留前 10 筆存 localStorage.dgMyBest，入口站「已上線」頁的「我的最佳紀錄」分頁讀它。Reset 不清。
+    let myBestMin = null;
+    const saveMyBest = (x) => {
+      try {
+        if (!(x > 0) || !Number.isFinite(x)) return;
+        if (myBestMin != null && x <= myBestMin) return;
+        let list = []; try { list = JSON.parse(localStorage.getItem("dgMyBest") || "[]"); } catch (_) {}
+        if (!Array.isArray(list)) list = [];
+        if (list.length >= 10 && x <= list[list.length - 1].x) { myBestMin = list[list.length - 1].x; return; }
+        let path = ""; try { path = decodeURIComponent(location.pathname); } catch (_) { path = location.pathname; }
+        const code = (path.match(/\/(H\d{3})[_ ]/) || [])[1] || "";
+        const name = (document.getElementById("gameName")?.textContent || document.title || "").trim();
+        const d = new Date(), p2 = (n) => String(n).padStart(2, "0");
+        const t = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+        list.push({ x: Math.round(x * 100) / 100, code, name, t });
+        list.sort((a, b) => b.x - a.x);
+        list = list.slice(0, 10);
+        localStorage.setItem("dgMyBest", JSON.stringify(list));
+        myBestMin = list.length >= 10 ? list[list.length - 1].x : null;
+      } catch (_) {}
+    };
     const fmt = (v) => `x${Number(v.toFixed(2))}`;
     const render = () => {
       const bg = document.getElementById("historyBgMax"), fg = document.getElementById("historyFgMax");
@@ -2009,6 +2031,7 @@
         if (Number.isFinite(Number(bg))) bgMax = Math.max(bgMax, Number(bg));
         if (Number.isFinite(Number(fg))) fgMax = Math.max(fgMax, Number(fg));
         render();
+        saveMyBest((Number(bg) || 0) + (Number(fg) || 0));
       },
       reset() { bgMax = 0; fgMax = 0; render(); }
     };
@@ -7113,3 +7136,14 @@
   setTimeout(tick, 1200);
 })();
 // ==== /jp-group-select ====
+
+// ==== live-mode：網址帶 ?mode=live 時載入「正式遊玩模式」（demogame_live.js；2026-12-18 使用者）====
+// 只能玩最新版、沒有除錯工具、錢包從 0 開始要自己入金、OP Jackpot 跟 AI 玩家共滾。版號以分鐘計，改 demogame_live.js 不用再升各遊戲版號。
+(function () {
+  try {
+    if (new URLSearchParams(location.search).get("mode") !== "live") return;
+    const s = document.createElement("script");
+    s.src = "../共用資料/demogame_live.js?v=" + Math.floor(Date.now() / 6e4);
+    document.head.appendChild(s);
+  } catch (_) {}
+})();

@@ -82,17 +82,25 @@
   function phOf(g) { return g.iconSrc ? '<img src="' + esc(g.iconSrc) + '" alt="">' : esc(g.icon || "🎰"); }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
 
+  function liveUrl(u) {   // 加 mode=live（放在 # 前面；已有 query 用 &）
+    var i = u.indexOf("#"), base = i < 0 ? u : u.slice(0, i), hs = i < 0 ? "" : u.slice(i);
+    return base + (base.indexOf("?") < 0 ? "?" : "&") + "mode=live" + hs;
+  }
   function card(g) {
     var h = hash(g.folder || g.name), href = g.href || g.playUrl;
-    // 卡片上只留兩個功能（2026-12-18 使用者）：滑過去（觸控是點一下）出現上下兩顆大鈕「開始遊玩／數值報告」
+    // 卡片滑過去（觸控是點一下）出現的按鈕（2026-12-18 使用者），由上到下：
+    //   顏色（2026-12-18 使用者）：開始遊玩＝藍、Demo 模式＝綠
+    //   ▶ 開始遊玩＝正式遊玩模式（只有已上線遊戲；Demo 網址加 mode=live，demogame_common.js 會載入 demogame_live.js）
+    //   Demo 模式＝原本的遊玩連結（所有有 Demo 的遊戲）；📊 數據報告＝有數值報告才顯示
     var rep = (g.docs || []).filter(function (d) { return /數值報告/.test(d.label); })[0];
     return '<div class="lb-card">' +
       '<div class="lb-poster"' + (g.coverUrl ? '' : ' style="background:linear-gradient(170deg,' + BRIGHT[h % BRIGHT.length] + ')"') + '>' +
         (g.coverUrl ? '<img class="art" crossorigin="anonymous" loading="lazy" src="' + esc(g.coverUrl) + '" alt="">' : '<div class="ph">' + phOf(g) + '</div>') +
         '<div class="cap"' + (g.coverUrl ? '' : ' style="--tint:' + TINT[h % TINT.length] + '"') + '><div class="nm">' + esc(g.name) + '</div><div class="vd">OMNIPLAY</div></div>' +
         '<div class="hover">' +
-          (g.hasDemo ? '<a class="play" href="' + esc(href) + '">▶ 開始遊玩</a>' : '<span class="off">製作中</span>') +
-          (rep ? '<a class="rep" href="' + esc(rep.url) + '">📊 數值報告</a>' : '') +
+          (g.hasDemo && isLive(g) ? '<a class="live" href="' + esc(liveUrl(href)) + '">▶ 開始遊玩</a>' : '') +
+          (g.hasDemo ? '<a class="demo" href="' + esc(href) + '">' + (isLive(g) ? "Demo 模式" : "▶ Demo 模式") + '</a>' : '<span class="off">製作中</span>') +
+          (rep ? '<a class="rep" href="' + esc(rep.url) + '">📊 數據報告</a>' : '') +
         '</div>' +
       '</div>' +
       // 已上線：像 Stake 一樣顯示「● N 在玩」（上線情境模擬的虛擬玩家，每 5 秒更新）；其他遊戲照舊顯示更新日期
@@ -172,7 +180,7 @@
       $("lb-hero").classList.add("loading");
       box.innerHTML = CATS.map(function (c, i) {
         return '<section class="lb-sec"><div class="lb-sec-h"><a href="' + esc(SELF) + '#' + c.k + '">' + c.t + '</a>' +
-          '<div class="arrows"><button type="button">‹</button><button type="button">›</button></div></div><div class="lb-rail">' + skel(i === 0 ? 3 : 7) + '</div></section>';
+          '<div class="arrows"><button type="button">‹</button><button type="button">›</button></div></div><div class="lb-rail">' + skel(7) + '</div></section>';
       }).join("");
       return;
     }
