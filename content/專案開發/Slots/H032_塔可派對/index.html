@@ -2911,8 +2911,8 @@
     return out;
   }
   // 每一轉盤面停定後：C1 金幣飛向寶箱 → 判定 → 選幣小遊戲（都在共用模板）；force＝腳本指定（true 隨機、數字指定彩金）
-  // 2026-12-18 使用者（Demogame規範 §6.4）：FG／BF／SF 中途中彩金照樣立刻播選彩金小遊戲，但獎金先暫存（state.jpHold），
-  // 不立即加進餘額與畫面得分，等 FG 結束結算時併入 FG 總得分一起入帳；BG 中彩金照舊當局入帳。只改 Demo，Simulator 不改。
+  // 2026-12-18 使用者（Demogame規範 §6.4）：FG 每轉（含 BF／SF 的 FG）中彩金照樣立刻播選彩金小遊戲，但獎金先暫存（state.jpHold），
+  // 不立即加進餘額與畫面得分，等 FG 結束結算時併入 FG 總得分一起入帳；BG／購買進場盤中彩金照舊當局入帳。只改 Demo，Simulator 不改。
   async function jpSettle(mode, wager, board, force = false, hold = false) {
     const J = window.demogameJackpot; if (!J) return 0;
     const cells = jpC1Cells(board);
@@ -3857,7 +3857,7 @@
         $("messageBar").textContent = base.pay > 0 ? `WIN ${money(base.pay)}` : tr("noWin");
         appendLog(`${isBuyMode(mode) ? modeTag(mode) + " Entry" : "BG"} | Cascade ${base.combo} | C1 ${base.scatter} | Peak frame ×${base.peakFrame} | Win ${money(base.pay)} (${(base.pay / betUnit()).toFixed(2)}x)`, base.pay > 0 ? "result" : "info");
         window.demogameHistory?.record({ bg: base.pay / betUnit() });
-        await jpSettle(mode, cost, base.snapshots?.at(-1)?.board, /^jp\d$/.test(script) ? Number(script[2]) : script === "jp", isBuyMode(mode));   // 每一轉出現 C1 都判一次（同 SCR 口徑）；BF／SF 進場盤的彩金也暫存到 FG 結束
+        await jpSettle(mode, cost, base.snapshots?.at(-1)?.board, /^jp\d$/.test(script) ? Number(script[2]) : script === "jp");   // 每一轉出現 C1 都判一次（同 SCR 口徑）；BG／購買進場盤的彩金當局入帳
         const countLine = !script && !code;
         if (feature) {
           activateFeature(feature, mode, base);
