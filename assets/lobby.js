@@ -98,8 +98,8 @@
         (g.coverUrl ? '<img class="art" crossorigin="anonymous" decoding="async" draggable="false" src="' + esc(g.coverUrl) + '" alt="">' : '<div class="ph">' + phOf(g) + '</div>') +
         '<div class="cap"' + (g.coverUrl ? '' : ' style="--tint:' + TINT[h % TINT.length] + '"') + '><div class="nm">' + esc(g.name) + '</div><div class="vd">OMNIPLAY</div></div>' +
         '<div class="hover">' +
-          (g.hasDemo && isLive(g) ? '<a class="live" href="' + esc(liveUrl(href)) + '">▶ 開始遊玩</a>' : '') +
-          (g.hasDemo ? '<a class="demo" href="' + esc(href) + '">' + (isLive(g) ? "Demo 模式" : "▶ Demo 模式") + '</a>' : '<span class="off">製作中</span>') +
+          (g.hasDemo && isLive(g) ? '<a class="live" href="' + esc(liveUrl(href)) + '">▶\uFE0E 開始遊玩</a>' : '') +
+          (g.hasDemo ? '<a class="demo" href="' + esc(href) + '">' + "▶\uFE0E Demo 模式" + '</a>' : '<span class="off">製作中</span>') +
           (rep ? '<a class="rep" href="' + esc(rep.url) + '">📊 數據報告</a>' : '') +
         '</div>' +
       '</div>' +

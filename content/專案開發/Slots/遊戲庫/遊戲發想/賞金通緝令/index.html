@@ -511,7 +511,8 @@
           ] } },
         },
       };
-      const CARDS = window.BW_CONFIG.card_system.profiles.oldhand.base_game, CARD_CAP = window.BW_CONFIG.card_system.max_win, RETRY_LIMIT = window.BW_CONFIG.card_system.retry_limit;
+      const CARDS = window.BW_CONFIG.card_system.profiles.oldhand.base_game, CARDS_EB = window.BW_CONFIG.card_system.profiles.oldhand.eb_base_game,
+        CARDS_BF = window.BW_CONFIG.card_system.profiles.oldhand.buy_feature, CARD_CAP = window.BW_CONFIG.card_system.max_win, RETRY_LIMIT = window.BW_CONFIG.card_system.retry_limit;
       const cardOn = () => window.DEMOGAME_CARD_SYSTEM_ENABLED !== false;
       const BETS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 100, 200, 300, 600, 1000, 1500, 2000, 3000, 5000];
       const st = { betIndex: 0, eb: false, balance: 100000, busy: false, auto: false, rounds: 0, hits: 0, caught: 0, steps: 0, bet: 0, win: 0, frames: [], frameIndex: -1 };
@@ -641,19 +642,28 @@
       function acceptedBF(bet, { capOn = false, script = "", eb = false } = {}) {
         const rule = BF_SCRIPTS[script] || BF_SCRIPTS.bf, lim = script && script !== "bf" ? SCRIPT_TRIES : BF_CAP_TRIES;
         let bf = null;
+        if (capOn && !(script && script !== "bf")) {   // 卡片開：先抽一張 BF 區間卡（整個 BF 總倍數 ÷ 押注），再重抽整個 BF 到落進區間（EB 開著時同一組卡）
+          const c = pickCard(CARDS_BF);
+          for (let t = 1; t <= lim; t++) { bf = computeBF(bet, eb); if (cardHit(c, bf.total / bet)) return { bf, tries: t, ok: true, card: c }; }
+          do { bf = computeBF(bet, eb); } while (bf.total / bet > CARD_CAP);
+          return { bf, tries: lim, ok: false, card: c };
+        }
         for (let t = 1; t <= lim; t++) { bf = computeBF(bet, eb); if (rule(bf, bet) && (!capOn || bf.total / bet <= CARD_CAP)) return { bf, tries: t, ok: true }; }
         return { bf, tries: lim, ok: false };
       }
-      const pickCard = () => { let r = Math.random() * CARDS.reduce((a, c) => a + c.weight, 0); for (const c of CARDS) { if ((r -= c.weight) < 0) return c; } return CARDS[0]; };
+      const pickCard = (cards = CARDS) => { let r = Math.random() * cards.reduce((a, c) => a + c.weight, 0); for (const c of cards) { if ((r -= c.weight) < 0) return c; } return cards[0]; };
       const cardHit = (c, m) => m > c.min && m <= c.max;
       // card：是否走卡片；rangeIdx：Set RNG 指定的區間卡索引（""＝Auto）；script：腳本（卡片開時另加 ≤ 5000x 上限）
       //   回傳 { res, card, retries（失敗重抽次數）, limit（是否超過重抽上限）, script, tries, ok }
       function acceptedRound(bet, { card = false, rangeIdx = "", script = "", eb = false } = {}) {
         if (SCRIPT_RULES[script]) return { ...scriptedRound(script, bet, card, eb || EB_SCRIPTS.includes(script)), script, card: null, retries: 0, limit: false };
-        if (eb) {   // EB：自然機率（暫不套卡片），卡片開時一轉 ≤ 5000x
-          let res = null, t = 0;
-          do { res = computeRound(bet, 0, true); t++; } while (card && res.total / bet > CARD_CAP && t < RETRY_LIMIT);
-          return { res, card: null, retries: t - 1, limit: false, ok: true };
+        if (eb) {   // EB：卡片開時抽 EB 區間卡（總倍數 ÷ 押注），重抽到落進區間；卡片關＝自然機率
+          if (!card) return { res: computeRound(bet, 0, true), card: null, retries: 0, limit: false, ok: true };
+          const c = pickCard(CARDS_EB);
+          let res = null;
+          for (let t = 0; t < RETRY_LIMIT; t++) { res = computeRound(bet, 0, true); if (cardHit(c, res.total / bet)) return { res, card: c, retries: t, limit: false, ok: true }; }
+          do { res = computeRound(bet, 0, true); } while (res.total / bet > CARD_CAP);
+          return { res, card: c, retries: RETRY_LIMIT, limit: true, ok: true };
         }
         const c = rangeIdx !== "" ? CARDS[Number(rangeIdx)] : card ? pickCard() : null;
         if (!c) return { res: computeRound(bet), card: null, retries: 0, limit: false, ok: true };
@@ -1186,7 +1196,7 @@
         if (window.demogameHelp?.open) window.demogameHelp.open({ config: HELP_CFG, configOptions: { type: "count" }, baseBet: 1, bet: () => BETS[st.betIndex], format: fmt });
         else $("helpDialog").showModal();
       }
-      window.bwDebug = { WW, isWW, wwVal, WW_VALS, WW_VAL_W, isGold, base, getGoldP: () => GOLD_P, setGoldP: (p) => { GOLD_P = p; }, EB_COST, st, computeBF, acceptedBF, BF_COST, FG_SPINS, FG_START_IDX, C2, BOARD_SYMS, BOARD0_W, REFILL_W, findWays, payOf, genR1, r1Next, computeRound, acceptedRound, CARDS, HELP_CFG, renderLadder, rollLadderTo };   // 驗證用
+      window.bwDebug = { WW, isWW, wwVal, WW_VALS, WW_VAL_W, isGold, base, getGoldP: () => GOLD_P, setGoldP: (p) => { GOLD_P = p; }, EB_COST, st, computeBF, acceptedBF, BF_COST, FG_SPINS, FG_START_IDX, C2, BOARD_SYMS, BOARD0_W, REFILL_W, findWays, payOf, genR1, r1Next, computeRound, acceptedRound, CARDS, CARDS_EB, CARDS_BF, HELP_CFG, renderLadder, rollLadderTo };   // 驗證用
       // 共用批次模擬：用與畫面相同的 computeRound 產生一局（NB／EB／BF；EB、BF 的 RTP 倍數 ÷ 花費，線型 ÷ 押注）
       window.demogameSimulationModes = [{ value: "NB", label: "Normal Bet" }, { value: "EB", label: "Extra Bet" }, { value: "BF", label: "Buy Feature" }];
       window.demogameSimulateRound = ({ bet, mode } = {}) => {
