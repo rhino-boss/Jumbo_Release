@@ -160,7 +160,7 @@ window.LiveSim = (function () {
     var a = todayAgg(), t = totals();
     var h = '<div class="ls-kpis k5">' + todayKpis(a) + '</div>' +
       '<p class="ls-note">上方數字皆為過去 7 天｜現在在線 ' + (S.在線.總數 || 0) + ' / ' + (S.玩家 || []).length + ' 人｜開張至今 ' + t.n.toLocaleString() + ' 轉、RTP ' + pct(t.p, t.w) + (S.用量 && S.用量.session != null ? '｜Claude 用量 ' + S.用量.session + '%（' + ((S.用量 && S.用量.上限) || 60) + '% 以上' + ((S.用量 && S.用量.超過放行) ? '只放行 ' + S.用量.超過放行 + ' 人' : '暫停') + '）' : '') + aiUse()   /* 公開站的 live_state 沒有用量欄位（原 session 拿掉）→ 整段不顯示 */ + (a.full ? '' : '｜數字暫以最近 ' + (S.最近 || []).length + ' 把計') + '</p>';
-    h += htmlJackpot() + htmlGameTrend() + htmlWagerPie(a);
+    h += htmlJackpot() + htmlWagerPie(a);   // 分遊戲 RTP 走勢圖拿掉（2026-12-21 使用者）
     var feed = (S.最近 || []).slice(-10).reverse().map(R), d = String(S.更新時間).slice(0, 10);
     var P = PER(), big = (P && P.大獎 ? P.大獎 : S.最近 || []).map(R).filter(function (r) { return inPeriod(r.t) && r.win > 0; }).sort(function (a, b) { return b.x - a.x || b.win - a.win; }).slice(0, 10);
     h += '<div class="ls-2col"><section><h2 class="ls-h">🏆 最大獎 <small>過去 7 天，依倍數排序</small></h2>' + (big.length ? '<ul class="ls-feed">' + big.map(feedLine).join("") + '</ul>' : '<div class="ls-empty">這段期間還沒有人中獎</div>') + '</section>' +
