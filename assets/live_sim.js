@@ -165,7 +165,19 @@ window.LiveSim = (function () {
     var P = PER(), big = (P && P.大獎 ? P.大獎 : S.最近 || []).map(R).filter(function (r) { return inPeriod(r.t) && r.win > 0; }).sort(function (a, b) { return b.x - a.x || b.win - a.win; }).slice(0, 10);
     h += '<div class="ls-2col"><section><h2 class="ls-h">🏆 最大獎 <small>過去 7 天，依倍數排序</small></h2>' + (big.length ? '<ul class="ls-feed">' + big.map(feedLine).join("") + '</ul>' : '<div class="ls-empty">這段期間還沒有人中獎</div>') + '</section>' +
       '<section><h2 class="ls-h">⏱ 最新 10 把</h2>' + (feed.length ? '<ul class="ls-feed">' + feed.map(feedLine).join("") + '</ul>' : '<div class="ls-empty">還沒有人玩</div>') + '</section></div>';
+    h += htmlGameRank(a);
     return h;
+  }
+  /* 所有遊戲排行（2026-12-21 使用者）：放總覽最下面，欄位同上方 KPI，依總轉數排序 */
+  function htmlGameRank(a) {
+    var rows = (S.遊戲 || []).map(function (g) { return { g: g, b: a.各遊戲[g.code] || { 押注: 0, 派彩: 0, 轉數: 0, 人數: 0 } }; })
+      .sort(function (x, y) { return y.b.轉數 - x.b.轉數 || y.b.押注 - x.b.押注; });
+    return '<section><h2 class="ls-h">🎰 所有遊戲排行 <small>過去 7 天，依總轉數排序</small></h2><div class="ls-tw"><table class="ls-t"><thead><tr><th class="r">#</th><th>遊戲</th><th class="r">總押注</th><th class="r">總人數</th><th class="r">總轉數</th><th class="r">轉數中位數</th><th class="r">RTP</th><th class="r">Net Win</th></tr></thead><tbody>' +
+      rows.map(function (o, i) {
+        var b = o.b, nw = b.押注 - b.派彩;
+        return '<tr><td class="r">' + (i + 1) + '</td><td>' + esc(o.g.name) + '<small>' + esc(o.g.code) + '</small></td><td class="r">' + money(b.押注) + '</td><td class="r">' + (b.人數 || 0) + '</td><td class="r">' + (b.轉數 || 0).toLocaleString() + '</td><td class="r">' + (b.轉數中位數 != null ? (+b.轉數中位數).toLocaleString() : "—") + '</td><td class="r">' + pct(b.派彩, b.押注) + '</td><td class="r ' + netCls(nw) + '">' + signed(nw) + '</td></tr>';
+      }).join("") +
+      '<tr class="tot"><td></td><td>合計</td><td class="r">' + money(a.押注) + '</td><td class="r">' + (a.人數 || 0) + '</td><td class="r">' + (a.轉數 || 0).toLocaleString() + '</td><td class="r">' + (a.中位數 != null ? (+a.中位數).toLocaleString() : "—") + '</td><td class="r">' + pct(a.派彩, a.押注) + '</td><td class="r ' + netCls(a.押注 - a.派彩) + '">' + signed(a.押注 - a.派彩) + '</td></tr></tbody></table></div></section>';
   }
 
   /* ---- 遊戲 ---- */
