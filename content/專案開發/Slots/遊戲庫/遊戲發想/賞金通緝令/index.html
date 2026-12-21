@@ -35,6 +35,12 @@
     #board { position:relative; display:flex; gap:var(--gap); justify-content:center; }
     #board .side-col, #board .main-block { position:relative; }
     #board .main-block { display:grid; grid-template-columns:repeat(3, var(--cell)); }
+    /* 2026-12-21 版面鏡像（使用者：「R1變到最右邊…R1-3逐輪滾停後去期待R4的賞金犯是誰」）：通緝欄移到最右成為 R4，嫌犯牆左右鏡像成 R1～R3；
+       只用 CSS order 換畫面位置，DOM 與內部資料不動（reels[0]＝通緝欄 R4；reels[1]／grid[0]＝R3 緊鄰通緝欄；reels[3]／grid[2]＝R1 最左）→ 數學完全等價；
+       注意：12-21 以前寫的程式註解（R1 通緝令、R2～R4、向左補位、slideLeft 等）沿用舊軸號：舊 R1＝現 R4、舊 R2＝現 R3、舊 R3＝現 R2、舊 R4＝現 R1，「向左」＝畫面上向右 */
+    #board .p-main { order:1; } #board .p-r1 { order:2; }
+    #board .main-block .reel[data-col="3"] { order:1; } #board .main-block .reel[data-col="2"] { order:2; } #board .main-block .reel[data-col="1"] { order:3; }
+    /* 12-21 使用者：「R4不要瞇牌」→ 通緝欄期待演出（變暗、脈動、WANTED 閃動、延長滾動）移除，R4 照一般節奏最後停 */
     #board .side-col { width:var(--cell); }
     #board .reel { position:relative; height:var(--H); overflow:hidden; }
     #board .reel-strip { position:absolute; left:0; right:0; top:0; will-change:transform; }
@@ -136,51 +142,24 @@
       100%{transform:scale(0) rotate(12deg);filter:brightness(3);opacity:0} }
     #board .cell .spark { position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; z-index:6; pointer-events:none;
       background:radial-gradient(circle,#fff 0,#ff8fd6 45%,rgba(255,63,174,0) 70%); animation:bwSpark var(--pop-ms,340ms) ease-out forwards; }
-    /* C2 警笛（2026-12-07）：R3、R4 不作用（擋連線）；停在 R2（開局、補位落點或向左移入）才觸發，R2 整軸變成 R1 中間的兌獎符號 */
-    #board .tile.s-C2 { background:radial-gradient(circle at 50% 45%, rgba(255,51,85,.38), rgba(61,123,255,.2) 60%, transparent 78%); box-shadow:inset 0 0 10px rgba(255,70,110,.55), 0 0 8px rgba(61,123,255,.45); }
-    #board .tile.s-C2 .emo { animation:bwSirenIdle 1.2s ease-in-out infinite; }
-    @keyframes bwSirenIdle { 0%,100% { filter:drop-shadow(0 0 4px #ff3355) brightness(1.08); } 50% { filter:drop-shadow(0 0 10px #3d7bff) brightness(1.25); } }
-    #board .cell.c2-charge { z-index:6; }
-    #board .cell.c2-charge .tile { animation:bwC2Charge var(--c2-ms,520ms) ease-out forwards; }
-    @keyframes bwC2Charge { 0% { transform:scale(1); filter:brightness(1); } 40% { transform:scale(1.3); filter:brightness(2.3) drop-shadow(0 0 14px #ff3355); }
-      70% { transform:scale(1.18); filter:brightness(1.8) drop-shadow(0 0 18px #3d7bff); } 100% { transform:scale(1.24); filter:brightness(2.1) drop-shadow(0 0 16px #36e0ff); } }
-    #board .cell.c2-charge .tile::after { content:""; position:absolute; left:0; right:0; height:32%; top:-32%; background:linear-gradient(180deg, transparent, rgba(54,224,255,.9), transparent); animation:bwC2Scan calc(var(--c2-ms,520ms) / 2) linear 2; }
-    @keyframes bwC2Scan { from { top:-32%; } to { top:100%; } }
-    #board .c2-beam { position:absolute; left:7%; right:7%; z-index:5; pointer-events:none; border-radius:12px; mix-blend-mode:screen;
-      background:linear-gradient(180deg, rgba(255,51,85,0), rgba(255,51,85,.55) 18%, rgba(54,224,255,.8) 50%, rgba(61,123,255,.55) 82%, rgba(61,123,255,0));
-      box-shadow:0 0 22px rgba(54,224,255,.85), 0 0 42px rgba(255,51,85,.55); }
-    #board .cell.c2-flip .tile { animation:bwC2Glow var(--c2-ms,420ms) ease-out; }
-    @keyframes bwC2Glow { 0% { filter:brightness(2.5) drop-shadow(0 0 16px #36e0ff); } 100% { filter:brightness(1); } }
-    #board .cell.c2-src .tile { animation:bwC2Src var(--c2-ms,420ms) ease-in-out 2; }
-    @keyframes bwC2Src { 0%,100% { filter:brightness(1); } 50% { filter:brightness(2.7) drop-shadow(0 0 18px #ff3fae); } }
     /* 金色嫌犯（R2～R4，同符號同賠率）：金框＋金色光暈與流光；被抓後原地變 WW（2026-12-18） */
     #board .main-block .cell.gold .tile { border:2.5px solid #ffd24a !important; background:radial-gradient(circle, rgba(255,210,74,.34) 0%, rgba(48,32,6,.92) 78%);
       box-shadow:0 0 10px rgba(255,200,60,.75), inset 0 0 12px rgba(255,210,74,.5); }
     #board .main-block .cell.gold .tile::before { content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,246,200,.55) 45%, transparent 60%); background-size:250% 100%; animation:bwGoldShine 2.2s linear infinite; pointer-events:none; }
     @keyframes bwGoldShine { from { background-position:150% 0; } to { background-position:-100% 0; } }
-    #board .main-block .cell.ww .tile { border:2px solid #ffe27a; background:radial-gradient(circle, rgba(255,63,174,.45) 0%, rgba(90,20,90,.9) 55%, rgba(20,8,30,.95) 85%);
-      box-shadow:0 0 12px rgba(255,210,74,.85), inset 0 0 10px rgba(255,63,174,.6); }
-    #board .cell.ww .emo { font:900 calc(var(--rowh) * .4) / 1 "Arial Black", system-ui, sans-serif; letter-spacing:-1px; color:#ffe27a; filter:none;
-      text-shadow:0 0 6px #ff9f1a, 0 2px 0 #7a3a00, 0 0 14px rgba(255,63,174,.8); }
-    #board .cell.ww .emo { transform:translateY(-10%); }
+    /* WW＝墨鏡 😎（12-21 使用者定案，原黑衣人 🕴️）：同一套 emoji、同尺寸、不放大，金額在下方 */
+    #board .cell.ww .emo { transform:translateY(-6%); }
+    /* 12-21 使用者：「符號要有不同顏色的底版，用來區分 WW 跟一般符號」→ WW（盤面帶金額、R4 不帶金額）一律亮綠底版＋綠框；
+       一般嫌犯維持原底版（嫌犯牆青色、R4 洋紅），金色嫌犯維持金框，三者不撞色 */
+    #board .reel .cell.ww .tile { background:radial-gradient(circle, rgba(57,255,136,.5) 0%, rgba(8,64,34,.95) 78%) !important; border:2px solid #39ff88 !important;
+      box-shadow:0 0 10px rgba(57,255,136,.65), inset 0 0 10px rgba(57,255,136,.45); }
+    #board .p-main .cell.ww .emo { transform:none; }   /* R4 的 WW（全面通緝）不帶金額，置中 */
     #board .cell.ww .ww-val { position:absolute; left:0; right:0; bottom:8%; text-align:center; font:900 calc(var(--rowh) * .2) / 1 Consolas, "Courier New", monospace; color:#fff;
-      text-shadow:0 0 4px #ff3fae, 0 1px 0 #000; pointer-events:none; }
+      text-shadow:0 0 3px #04310f, 0 0 3px #04310f, 0 1px 0 #000; pointer-events:none; }
     .bw-wwfly { position:fixed; z-index:61; transform:translate(-50%,-50%); pointer-events:none; color:#ffe27a; font:900 20px/1 Consolas, "Courier New", monospace;
       text-shadow:0 0 8px #ff3fae, 0 0 14px rgba(255,210,74,.9), 0 2px 0 #000; white-space:nowrap; }
     #board .cell.ww-born .tile { animation:bwWwBorn var(--ww-ms, 420ms) ease-out; }
     @keyframes bwWwBorn { 0% { transform:scale(1.35); filter:brightness(2.4); } 60% { transform:scale(.94); filter:brightness(1.4); } 100% { transform:scale(1); filter:none; } }
-    #board .cell.c2-mark .tile { outline:2px solid #ff3355; outline-offset:-2px; box-shadow:0 0 14px #ff3355, inset 0 0 12px rgba(54,224,255,.6); }
-    /* Help 警笛示意圖（共用 Help 只吃文字，Demo 端在警笛那一區後面補圖） */
-    #helpContent .bw-c2-fig { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin:10px 0 4px; }
-    #helpContent .bw-c2-fig .fs { display:flex; flex-direction:column; align-items:center; gap:6px; }
-    #helpContent .bw-c2-fig .fb { display:grid; grid-template-columns:repeat(4, 30px); grid-auto-rows:30px; gap:3px; padding:6px; border-radius:10px; background:rgba(10,13,31,.9); border:1px solid rgba(54,224,255,.4); }
-    #helpContent .bw-c2-fig .fb span { display:grid; place-items:center; font-size:20px; border-radius:6px; background:rgba(255,255,255,.06); font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; }
-    #helpContent .bw-c2-fig .fb span.r1 { background:rgba(255,63,174,.12); }
-    #helpContent .bw-c2-fig .fb span.tg { outline:2px solid #36e0ff; }
-    #helpContent .bw-c2-fig .fb span.c2 { outline:2px solid #ff3355; box-shadow:0 0 10px #ff3355; }
-    #helpContent .bw-c2-fig .fb span.on { outline:2px solid #ffd84a; box-shadow:0 0 10px rgba(255,216,74,.8); }
-    #helpContent .bw-c2-fig .fc { font-size:12px; color:#c3cdd8; text-align:center; max-width:150px; line-height:1.4; }
-    #helpContent .bw-c2-fig .fa { font-size:20px; color:#36e0ff; }
     /* 倍數作用（2026-12-07）：消除得分先在抓到的位置顯示原分，倍數條目前那格往下飛、打到分數後變成乘完的分數（×1 不播，直接顯示分數）；BG、FG 都有 */
     .bw-winpop { position:fixed; z-index:60; transform:translate(-50%,-50%); padding:4px 12px; border-radius:10px; pointer-events:none; white-space:nowrap;
       background:rgba(6,14,30,.9); border:1.5px solid rgba(54,224,255,.6); color:#fff; font:800 20px/1.1 "Segoe UI", sans-serif; font-variant-numeric:tabular-nums;
@@ -192,11 +171,19 @@
     @keyframes bwMultLaunch { 0% { transform:scale(1); } 40% { transform:scale(1.5); filter:brightness(2.2); } 100% { transform:scale(1); } }
     #strip-bar .feature-pill.hidden { display:none !important; }
     @keyframes bwSpark { 0%{transform:translate(0,0) scale(1.4);opacity:1} 100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0} }
-    #board .cell .cnt { position:absolute; right:3px; bottom:3px; z-index:3; padding:0 5px; border-radius:6px; font:800 10px/15px system-ui,sans-serif;
-      color:#3d2a05; background:linear-gradient(180deg,#fff1a8,#e0a91c); box-shadow:0 1px 3px rgba(0,0,0,.55); }
 
     /* Help 賠率表：emoji 符號放大填滿 56px 符號框（共用預設 16px 太小；共用規則優先權高，這裡加 html 前綴＋!important） */
-    html body #helpDialog #helpContent .help-sym-tile { font-size:46px !important; line-height:1; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; }
+    html body #helpDialog #helpContent .help-sym-tile { font-size:46px !important; line-height:1; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+      background:radial-gradient(circle, rgba(54,224,255,.14) 0%, rgba(14,18,42,.9) 75%) !important; border:1px solid rgba(54,224,255,.3) !important; border-radius:10px !important; }   /* 賠率表嫌犯＝盤面一般底版 */
+    /* Help 底版圖例（12-21）：一般嫌犯／金色嫌犯／WW（帶金額）／R4 的 WW（不帶金額） */
+    #helpContent .bw-tile-legend { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:10px 0 4px; }
+    #helpContent .bw-tile-legend .it { display:flex; flex-direction:column; align-items:center; gap:5px; font-size:12px; color:#c3cdd8; }
+    #helpContent .bw-tile-legend .tl { position:relative; width:54px; height:54px; display:grid; place-items:center; border-radius:10px; font-size:34px; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+      background:radial-gradient(circle, rgba(54,224,255,.14) 0%, rgba(14,18,42,.9) 75%); border:1px solid rgba(54,224,255,.3); }
+    #helpContent .bw-tile-legend .tl.gold { border:2.5px solid #ffd24a; background:radial-gradient(circle, rgba(255,210,74,.34) 0%, rgba(48,32,6,.92) 78%); box-shadow:0 0 8px rgba(255,200,60,.7); }
+    #helpContent .bw-tile-legend .tl.ww { border:2px solid #39ff88; background:radial-gradient(circle, rgba(57,255,136,.5) 0%, rgba(8,64,34,.95) 78%); box-shadow:0 0 8px rgba(57,255,136,.65); }
+    #helpContent .bw-tile-legend .tl.ww.amt { font-size:24px; place-items:start center; padding-top:4px; box-sizing:border-box; }
+    #helpContent .bw-tile-legend .tl i { position:absolute; left:0; right:0; bottom:3px; font:900 11px/1 Consolas, monospace; font-style:normal; color:#fff; text-shadow:0 0 3px #04310f, 0 1px 0 #000; }
     .message-bar { margin-top:10px; padding:8px 10px; border-radius:6px; background:#0c2240; color:#b0d4f0; font-size:13px; text-align:center; min-height:20px; }
     .message-bar.win { color:#ffe59a; font-weight:700; }
     #messageBar.fx-bar-hit { animation:bwBarHit 420ms ease-out; }
@@ -309,11 +296,11 @@
               <option value="c5" data-zh="消除 5 次以上" data-en="5+ cascades">消除 5 次以上</option>
               <option value="m16" data-zh="倍數到 ×16 以上" data-en="Multiplier ×16+">倍數到 ×16 以上</option>
               <option value="win100" data-zh="得分 100x 以上" data-en="Win 100x+">得分 100x 以上</option>
-              <option value="c2" data-zh="C2 觸發" data-en="C2 trigger">C2 觸發</option>
-              <option value="c2shift" data-zh="C2 移位觸發" data-en="C2 shift trigger">C2 移位觸發</option>
               <option value="goldww" data-zh="金色變 WW" data-en="Gold → WW">金色變 WW</option>
-              <option value="wwpay" data-zh="WW 帶錢入帳" data-en="WW pays">WW 帶錢入帳</option>
-              <option value="wwpay10" data-zh="WW 帶錢 10x 以上入帳" data-en="WW pays 10x+">WW 帶錢 10x 以上入帳</option>
+              <option value="wwpay" data-zh="WW 金額入帳" data-en="WW amount paid">WW 金額入帳</option>
+              <option value="wwpay10" data-zh="WW 金額 10 倍押注以上入帳" data-en="WW amount 10× bet+">WW 金額 10 倍押注以上入帳</option>
+              <option value="wwonly" data-zh="只有 WW 也抓到" data-en="WW-only catch">只有 WW 也抓到</option>
+              <option value="full" data-zh="R4 全面通緝" data-en="R4 all wanted">R4 全面通緝</option>
               <option value="eb" data-zh="EB" data-en="EB">EB</option>
               <option value="ebboth" data-zh="EB 雙兌獎同時中" data-en="EB both targets hit">EB 雙兌獎同時中</option>
               <option value="bf" data-zh="BF" data-en="BF">BF</option>
@@ -352,6 +339,12 @@
             <li>C2 警笛（D3）：R2～R4 開局與補位都可出現 🚨，在 R3、R4 不作用；停在 R2 或向左移進 R2 時 R2 整軸變成兌獎符號再判獎（同一轉可重複觸發）。出現頻率 R2／R3／R4 約每 62／45／45 轉，實際觸發約每 62 轉（移位觸發約每 237 轉）；卡片重解，RTP 96%、Hit Rate 23.77%、連消維持對齊 SA；加變身演出、Help 說明與示意圖、腳本「C2 觸發／C2 移位觸發」。（12/07）</li>
             <li>購買特色 BF（規格階段，數值未調）：押注 50 倍購買，直接開始第 1 轉免費遊戲（不跳開場看板）；FG 共 10 轉，每轉倍數從 ×8 開始（8 → 16 → … → 2048）；FG 權重暫沿用 BG；結束顯示共用結算看板。新增倍數作用動畫（BG、FG 都有）：得分先顯示原分，倍數條目前那格往下飛打到分數變成乘完的分數（×1 不播）。腳本加 BF／BF 100x 以上／BF 500x 以上；批次模擬加 BF 模式；倍率線型只記 NB。（12/07）</li>
             <li>規格階段（數值未調）：購買特色改為押注 100 倍；新增額外押注 EB（押注 5 倍）：R1 中間格＋最下格兩個 WANTED 框、兩個通緝對象（一定不同），各自從 R2 判定、各自計分，同一次都抓到時一起消除、倍數只前進 1 格；警笛變成中間格的通緝對象；EB 可和 BF 同開（BF 價格不變，FG 也是兩個通緝對象）。EB 暫不套卡片（自然機率，卡片開時一轉 ≤ 5000x）。腳本加 EB／EB 雙兌獎同時中；批次模擬加 EB；倍率線型記 NB／EB。（12/07）</li>
+            <li>12/21 規格調整：移除 C2 警笛；一般遊戲倍數到 ×1024 停、免費遊戲 ×8～×2048，倍數條只顯示該模式用得到的格；取消 R4 瞇牌；R4 每格 4% 出 WW＝全面通緝（所有嫌犯一起抓、倍數只進一格，R4 的 WW 不帶金額）；WW 改 😎、亮綠底版；卡片重解回 RTP 96%（NB、EB、BF 各動 2 格）。</li>
+            <li>WW 改為黑衣人 🕴️（同其他嫌犯 emoji 與框）並一律視為通緝對象：R3 只有 WW（含 1 個）也能抓；卡片重解回 RTP 96%（NB、EB、BF 各動 2 格，Hit Rate 23.77% 不變），10^6 驗證皆通過；加腳本「只有 WW 也抓到」。（12/21）</li>
+            <li>版面鏡像：通緝欄移到最右成為 R4，嫌犯牆改為 R1～R3（左→右）；R1→R2→R3→R4 逐輪停（R4 瞇牌演出 12/21 已取消）；判定改由 R3 往左連、補位改向右、警笛進到 R3 作用；Help、玩法簡介、訊息改新軸號。只換畫面位置，數學不變。（12/21）</li>
+            <li>顯示調整：拿掉符號格右下角的抓捕序號角標；WW 下方改顯示金額（獎金倍率 × 押注，隨押注變動），Help 用語改「金額」。（12/21）</li>
+            <li>重解權重（12/21 定案候選 1「NB 不動」）：EB、BF 改套卡片，RTP 由 146.6%／251.2% 調回 96%（EB 以 5x、BF 以 100x 計）；NB 基底權重不動。（12/21）</li>
+            <li>正式場次（模擬機卡片開）：NB 原卡片 96.39% 超標，微調 6 格卡片（Hit Rate 23.77%、連消不變）後 NB 96.11%（10^8 轉）、EB 96.33%（2×10^7 局）、BF 96.14%（2×10^6 場）皆通過。（12/21）</li>
             <li>WW 帶錢（規格階段，數值未調）：金色每格 3% → 15%；金色變 WW 時帶一筆獎金（1／2／3／5／10／25／50x 押注，顯示在 WW 上）；WW 被抓捕用到時獎金加進該次連線分，再一起乘目前倍數（例：連線 2x＋WW 5x＝7x，×8 → 56x）；沒被用到的 WW 獎金該轉結束不計；EB 兩個通緝對象共用同一個 WW 時獎金算一次。加錢飛進連線分的演出、腳本「WW 帶錢入帳／WW 帶錢 10x 以上入帳」。（12/18）</li>
             <li>金色嫌犯與 WW（規格階段，數值未調）：R2～R4 的嫌犯有 3% 機率以金色出現（同符號同賠率）；金色被抓時不消失、原地翻成 WW 百搭，WW 可代替任何通緝對象（R2 也能當起點）、被用到才消除，每次抓捕至少要有 1 個真的通緝對象；警笛觸發時 R2 的 WW 保留、金色嫌犯變金色通緝對象；BG／FG／EB 都有。加金色→WW 翻面演出、Help 說明、腳本「金色變 WW／WW 被用到」。（12/18）</li>
             <li>BF 流程更正：不演 BG 轉出 SC 觸發盤，但保留進 FG 看板（免費遊戲 10 場、起始倍數 ×8），關掉看板進第 1 轉；FG 每一轉都由玩家按 Spin 觸發，開 Auto 才連續轉。（12/07）</li>
@@ -373,7 +366,7 @@
       </div>
     </section>
 
-    <div class="footer-note">發想版：賠率取自競品賠率 ÷7（取 9 層）；權重連線數版 L2＋C2 警笛（D3，約每 62 轉觸發）＋卡片（上限 5000x）；BF（100x，FG 10 轉、起始 ×8）、EB（5x，雙通緝）規格階段數值未調：純遊戲 RTP 96%，Hit Rate 與連消分布對齊 SA；嫌犯用 emoji。</div>
+    <div class="footer-note">發想版：賠率取自競品賠率 ÷7（取 9 層）；權重連線數版 L2（C2 警笛 12-21 移除）＋卡片（上限 5000x）；BF（100x，FG 10 轉、起始 ×8）、EB（5x，雙通緝）規格階段數值未調：純遊戲 RTP 96%，Hit Rate 與連消分布對齊 SA；嫌犯用 emoji。</div>
   </main>
 
   <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
@@ -390,11 +383,10 @@
     (() => {
       const $ = (id) => document.getElementById(id);
       // 嫌犯（emoji）6 種，依高分到低分：怪盜 🦹、外星人 👽、機器人 🤖、吸血鬼 🧛、忍者 🥷、小丑 🤡
-      //   特殊符號 C2 警笛 🚨（2026-12-07）：只出現在 R2～R4（R1 不出現）、本身不計分；停在 R3、R4 不作用（佔住的格子不是兌獎符號，會擋連線），
-      //   停在 R2（開局停輪、補位落在 R2、消除後由 R3／R4 向左移進 R2）時觸發：R2 整軸 3 格都變成目前兌獎符號（R1 中間格）再判獎；同一轉可重複觸發
-      const EMOJI = { VIL: "🦹", ALN: "👽", BOT: "🤖", VMP: "🧛", NJA: "🥷", CLN: "🤡", C2: "🚨", WW: "WW" };
+      //   （C2 警笛 🚨 於 2026-12-21 移除，使用者：「警燈的功能移除」；原權重按比例分回 6 種嫌犯＝直接拿掉 C2 欄）
+      const EMOJI = { VIL: "🦹", ALN: "👽", BOT: "🤖", VMP: "🧛", NJA: "🥷", CLN: "🤡", WW: "😎" };   // WW＝墨鏡（12-21 使用者定案，原 🕴️ 黑衣人）
       const SYMS = ["VIL", "ALN", "BOT", "VMP", "NJA", "CLN"];
-      const C2 = "C2", BOARD_SYMS = [...SYMS, C2];   // R2～R4 權重順序：6 種嫌犯＋C2
+      const BOARD_SYMS = SYMS;   // R1～R3（新軸號）只出 6 種嫌犯（12-21 移除 C2）
       // 賠率（× 押注）：抓到 1～9 人各一層（R2～R4 最多 9 格）。來源：競品 Help 賠率表（一轉押注 7 元，金額 ÷7＝倍數），
       //   競品 11 層（5～15+）拿掉 7、9 兩層，取 5／6／8／10／11／12／13／14／15+ 共 9 層，依序對應抓到 1～9 人（最高層＝競品 15+）；
       //   競品 7 種符號依高分到低分取前 6 種，最低分不用
@@ -413,14 +405,17 @@
       const R1_MID0_W = [22, 10, 68, 45, 74, 100];
       const R1_ROLL_W = [100, 145, 107, 976, 1000, 1000];
       //   R2～R4 兩組、每軸各一：開局盤面、向左補位進來的新嫌犯（以落點那一軸的權重抽）
-      const BOARD0_W = [[670, 350, 460, 170, 270, 100, 13], [110, 100, 490, 160, 150, 300, 9], [310, 210, 130, 100, 150, 230, 8]];
-      const REFILL_W = [[100, 110, 530, 320, 240, 250, 10], [380, 190, 290, 160, 250, 100, 9], [190, 230, 100, 230, 240, 220, 8]];
+      const BOARD0_W = [[670, 350, 460, 170, 270, 100], [110, 100, 490, 160, 150, 300], [310, 210, 130, 100, 150, 230]];   // 12-21 拿掉 C2 欄（13／9／8）
+      const REFILL_W = [[100, 110, 530, 320, 240, 250], [380, 190, 290, 160, 250, 100], [190, 230, 100, 230, 240, 220]];   // 12-21 拿掉 C2 欄（10／9／8）
       //   同軸成堆（R2、R3、R4 各一）：開局第 2、3 列各自以 STACK0 機率複製同軸上一格；補位新嫌犯落在第 2、3 列時以 STACK 機率複製同軸上一格（已補好的格子；C2 也會被複製）
       const STACK0 = [0.2, 0.2, 0.2];
       const STACK = [0.2, 0.2, 0.2];
       // 倍數數列（同 H015 賞金列車）：每轉從 ×1 開始，每消除 1 次往後一格，到 ×2048 停住
       const LADDER = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048];
-      const ladderAt = (i) => LADDER[Math.min(i, LADDER.length - 1)];
+      // 12-21 使用者：「BG最大到1024 FG是從*8開始 最大是2048」→ BG（NB／EB）×1～×1024 到 ×1024 停；FG（BF）×8～×2048（startIdx > 0 ＝ FG）
+      const BG_MAX_IDX = 10, FG_MAX_IDX = LADDER.length - 1;
+      const ladderCap = (startIdx) => (startIdx > 0 ? FG_MAX_IDX : BG_MAX_IDX);
+      const ladderAt = (i, startIdx = 0) => LADDER[Math.min(i, ladderCap(startIdx))];
       const MAX_CASCADE = 50;
       // ── 金色嫌犯與 WW（2026-12-18 規格階段；12-21 使用者確認規則與金色 15% 定案，權重未重解）：R2～R4 開局與補位的嫌犯以 GOLD_P 機率為金色版（同符號同賠率；C2 不會是金色、R1 沒有金色）
       //   編碼：金色＝"G_" 前綴（例 G_VIL）；WW＝"WW:<獎金倍數>"（例 WW:5）。金色被抓時不消失、原地變 WW 並帶一筆獎金（留在格子上，照常隨同列向左補位）；
@@ -436,34 +431,39 @@
       const CONFIG_NAME = "99-A", VERSION = "0.0.0.1";
       // ── 卡片系統（倍率區間卡，做法同 H015／H032）：每轉先依權重抽一張區間卡，再用自然機率重抽整局，直到總倍數（÷押注）落在 (min, max]
       //   64 區間同 H032，最高一張 (4000, 5000]＝上限 5000x，超過 5000x 的區間權重 0；權重總和 10^9
-      //   權重由自然機率（10^9 轉）的區間出現率以「有上下限的最小變動」解出（每張卡相對自然機率限制在 1/3～3 倍、RTP 調整平均攤到各區間，避免高倍卡被砍光）：RTP 96%、Hit Rate 23.77%（(-1,0] 卡 76.23%）、有得分時連消分布對齊 SA BG
+      //   2026-12-21 重解（金色 15%＋WW 帶錢）：候選 1「NB 不動」：基底權重維持 HTENSK；base_game 正式場次 96.39%（z 4.33）超標，再以 LP 微調 6 格（0～1、1～2、3～4、4～5、15～20、50～60x；0x 卡不動＝Hit Rate 不變、有得分連消分布不變）到 96%，正式場次 10^8 轉 96.11%（z 1.18）；
+      //   12-21 WW 單獨成立（WW 一律算通緝對象）後再以目前卡片為基準最小變動重解：base_game (0,1]、(10,15]；eb_base_game 0x、(1000,2000]；buy_feature (15,20]、(1000,2000]，10^6 驗證皆 ✅（game_rule 7.5）；
+      //   12-21 移除 C2＋BG 到 ×1024 停＋FG ×8～×2048＋R4 WW 4%（全面通緝）後同一批格子最小變動重解：base_game (0,1] 87,274,423、(10,15] 6,191,884；eb_base_game 0x 539,854,997、(1000,2000] 121,181；buy_feature (15,20] 117,872,399、(1000,2000] 11,252,645（game_rule 7.6）
+      //     新增 eb_base_game、buy_feature 兩組卡片，由模擬機自然機率（EB 10^8 局、BF 10^7 場）以 LP 最小相對變動（邊界 1/3～3）解出 RTP 96%（EB 以 5x 花費、BF 以 100x 購買價計）
+      //   舊註：權重由自然機率（10^9 轉）的區間出現率以「有上下限的最小變動」解出（每張卡相對自然機率限制在 1/3～3 倍、RTP 調整平均攤到各區間，避免高倍卡被砍光）：RTP 96%、Hit Rate 23.77%（(-1,0] 卡 76.23%）、有得分時連消分布對齊 SA BG
       //   retry_limit：高倍區間自然出現率很低（(4000,5000] 約 1.9×10^-6），抽到時平均要重抽約 53 萬次，上限放寬到 10^7；
       //   萬一超過上限，改取第一把 ≤ 5000x 的結果（保證不破上限）
       window.BW_CONFIG = {
         config_name: CONFIG_NAME, excel_version: VERSION,
         card_system: {
           enabled: true, retry_limit: 10000000, weight_threshold: 1000000000, max_win: 5000,
-          profiles: { oldhand: { base_game: [
+          profiles: { oldhand: {
+          base_game: [
             { "type": "range", "min": -1, "max": 0, "weight": 762299998 },
-            { "type": "range", "min": 0, "max": 1, "weight": 86788077 },
-            { "type": "range", "min": 1, "max": 2, "weight": 61567946 },
+            { "type": "range", "min": 0, "max": 1, "weight": 87274423 },
+            { "type": "range", "min": 1, "max": 2, "weight": 61397327 },
             { "type": "range", "min": 2, "max": 3, "weight": 28055071 },
-            { "type": "range", "min": 3, "max": 4, "weight": 17986638 },
-            { "type": "range", "min": 4, "max": 5, "weight": 9208880 },
+            { "type": "range", "min": 3, "max": 4, "weight": 18644900 },
+            { "type": "range", "min": 4, "max": 5, "weight": 8029031 },
             { "type": "range", "min": 5, "max": 6, "weight": 6090001 },
             { "type": "range", "min": 6, "max": 7, "weight": 3854959 },
             { "type": "range", "min": 7, "max": 8, "weight": 2505832 },
             { "type": "range", "min": 8, "max": 9, "weight": 1470516 },
             { "type": "range", "min": 9, "max": 10, "weight": 1492333 },
-            { "type": "range", "min": 10, "max": 15, "weight": 6020012 },
-            { "type": "range", "min": 15, "max": 20, "weight": 3829449 },
+            { "type": "range", "min": 10, "max": 15, "weight": 6191884 },
+            { "type": "range", "min": 15, "max": 20, "weight": 3870643 },
             { "type": "range", "min": 20, "max": 25, "weight": 2527288 },
             { "type": "range", "min": 25, "max": 30, "weight": 1643477 },
             { "type": "range", "min": 30, "max": 35, "weight": 1200527 },
             { "type": "range", "min": 35, "max": 40, "weight": 774081 },
             { "type": "range", "min": 40, "max": 45, "weight": 570215 },
             { "type": "range", "min": 45, "max": 50, "weight": 398636 },
-            { "type": "range", "min": 50, "max": 60, "weight": 532412 },
+            { "type": "range", "min": 50, "max": 60, "weight": 525206 },
             { "type": "range", "min": 60, "max": 70, "weight": 323120 },
             { "type": "range", "min": 70, "max": 80, "weight": 214653 },
             { "type": "range", "min": 80, "max": 90, "weight": 146517 },
@@ -508,7 +508,140 @@
             { "type": "range", "min": 80000, "max": 90000, "weight": 0 },
             { "type": "range", "min": 90000, "max": 100000, "weight": 0 },
             { "type": "range", "min": 100000, "max": 9999999, "weight": 0 }
-          ] } },
+          ],
+          eb_base_game: [
+            { "type": "range", "min": -1, "max": 0, "weight": 539854997 },
+            { "type": "range", "min": 0, "max": 1, "weight": 187886050 },
+            { "type": "range", "min": 1, "max": 2, "weight": 88634714 },
+            { "type": "range", "min": 2, "max": 3, "weight": 38935620 },
+            { "type": "range", "min": 3, "max": 4, "weight": 21997601 },
+            { "type": "range", "min": 4, "max": 5, "weight": 20704536 },
+            { "type": "range", "min": 5, "max": 6, "weight": 13129437 },
+            { "type": "range", "min": 6, "max": 7, "weight": 11187534 },
+            { "type": "range", "min": 7, "max": 8, "weight": 10905863 },
+            { "type": "range", "min": 8, "max": 9, "weight": 8183913 },
+            { "type": "range", "min": 9, "max": 10, "weight": 8166182 },
+            { "type": "range", "min": 10, "max": 15, "weight": 9089810 },
+            { "type": "range", "min": 15, "max": 20, "weight": 5131978 },
+            { "type": "range", "min": 20, "max": 25, "weight": 3898374 },
+            { "type": "range", "min": 25, "max": 30, "weight": 2622626 },
+            { "type": "range", "min": 30, "max": 35, "weight": 4424484 },
+            { "type": "range", "min": 35, "max": 40, "weight": 3908598 },
+            { "type": "range", "min": 40, "max": 45, "weight": 3116679 },
+            { "type": "range", "min": 45, "max": 50, "weight": 2729681 },
+            { "type": "range", "min": 50, "max": 60, "weight": 1961734 },
+            { "type": "range", "min": 60, "max": 70, "weight": 1113225 },
+            { "type": "range", "min": 70, "max": 80, "weight": 2192421 },
+            { "type": "range", "min": 80, "max": 90, "weight": 1547744 },
+            { "type": "range", "min": 90, "max": 100, "weight": 1288474 },
+            { "type": "range", "min": 100, "max": 120, "weight": 1143667 },
+            { "type": "range", "min": 120, "max": 140, "weight": 567308 },
+            { "type": "range", "min": 140, "max": 160, "weight": 1059228 },
+            { "type": "range", "min": 160, "max": 180, "weight": 711372 },
+            { "type": "range", "min": 180, "max": 200, "weight": 559931 },
+            { "type": "range", "min": 200, "max": 250, "weight": 555567 },
+            { "type": "range", "min": 250, "max": 300, "weight": 258192 },
+            { "type": "range", "min": 300, "max": 350, "weight": 440942 },
+            { "type": "range", "min": 350, "max": 400, "weight": 299012 },
+            { "type": "range", "min": 400, "max": 450, "weight": 396489 },
+            { "type": "range", "min": 450, "max": 500, "weight": 286091 },
+            { "type": "range", "min": 500, "max": 550, "weight": 190524 },
+            { "type": "range", "min": 550, "max": 600, "weight": 134989 },
+            { "type": "range", "min": 600, "max": 650, "weight": 105047 },
+            { "type": "range", "min": 650, "max": 700, "weight": 80315 },
+            { "type": "range", "min": 700, "max": 750, "weight": 65364 },
+            { "type": "range", "min": 750, "max": 800, "weight": 57844 },
+            { "type": "range", "min": 800, "max": 850, "weight": 75455 },
+            { "type": "range", "min": 850, "max": 900, "weight": 84456 },
+            { "type": "range", "min": 900, "max": 950, "weight": 65864 },
+            { "type": "range", "min": 950, "max": 1000, "weight": 52553 },
+            { "type": "range", "min": 1000, "max": 2000, "weight": 121181 },
+            { "type": "range", "min": 2000, "max": 3000, "weight": 32309 },
+            { "type": "range", "min": 3000, "max": 4000, "weight": 18144 },
+            { "type": "range", "min": 4000, "max": 5000, "weight": 25881 },
+            { "type": "range", "min": 5000, "max": 6000, "weight": 0 },
+            { "type": "range", "min": 6000, "max": 7000, "weight": 0 },
+            { "type": "range", "min": 7000, "max": 8000, "weight": 0 },
+            { "type": "range", "min": 8000, "max": 9000, "weight": 0 },
+            { "type": "range", "min": 9000, "max": 10000, "weight": 0 },
+            { "type": "range", "min": 10000, "max": 20000, "weight": 0 },
+            { "type": "range", "min": 20000, "max": 30000, "weight": 0 },
+            { "type": "range", "min": 30000, "max": 40000, "weight": 0 },
+            { "type": "range", "min": 40000, "max": 50000, "weight": 0 },
+            { "type": "range", "min": 50000, "max": 60000, "weight": 0 },
+            { "type": "range", "min": 60000, "max": 70000, "weight": 0 },
+            { "type": "range", "min": 70000, "max": 80000, "weight": 0 },
+            { "type": "range", "min": 80000, "max": 90000, "weight": 0 },
+            { "type": "range", "min": 90000, "max": 100000, "weight": 0 },
+            { "type": "range", "min": 100000, "max": 9999999, "weight": 0 }
+          ],
+          buy_feature: [
+            { "type": "range", "min": -1, "max": 0, "weight": 59895618 },
+            { "type": "range", "min": 0, "max": 1, "weight": 0 },
+            { "type": "range", "min": 1, "max": 2, "weight": 2711778 },
+            { "type": "range", "min": 2, "max": 3, "weight": 6646216 },
+            { "type": "range", "min": 3, "max": 4, "weight": 36242216 },
+            { "type": "range", "min": 4, "max": 5, "weight": 1830418 },
+            { "type": "range", "min": 5, "max": 6, "weight": 32426976 },
+            { "type": "range", "min": 6, "max": 7, "weight": 3255261 },
+            { "type": "range", "min": 7, "max": 8, "weight": 31197577 },
+            { "type": "range", "min": 8, "max": 9, "weight": 4326232 },
+            { "type": "range", "min": 9, "max": 10, "weight": 37594434 },
+            { "type": "range", "min": 10, "max": 15, "weight": 107312870 },
+            { "type": "range", "min": 15, "max": 20, "weight": 117872399 },
+            { "type": "range", "min": 20, "max": 25, "weight": 97343394 },
+            { "type": "range", "min": 25, "max": 30, "weight": 100686670 },
+            { "type": "range", "min": 30, "max": 35, "weight": 57701414 },
+            { "type": "range", "min": 35, "max": 40, "weight": 30916431 },
+            { "type": "range", "min": 40, "max": 45, "weight": 24550153 },
+            { "type": "range", "min": 45, "max": 50, "weight": 25324185 },
+            { "type": "range", "min": 50, "max": 60, "weight": 14916667 },
+            { "type": "range", "min": 60, "max": 70, "weight": 12544487 },
+            { "type": "range", "min": 70, "max": 80, "weight": 11349792 },
+            { "type": "range", "min": 80, "max": 90, "weight": 10318251 },
+            { "type": "range", "min": 90, "max": 100, "weight": 9558201 },
+            { "type": "range", "min": 100, "max": 120, "weight": 16525364 },
+            { "type": "range", "min": 120, "max": 140, "weight": 14020832 },
+            { "type": "range", "min": 140, "max": 160, "weight": 11625439 },
+            { "type": "range", "min": 160, "max": 180, "weight": 10068724 },
+            { "type": "range", "min": 180, "max": 200, "weight": 8951616 },
+            { "type": "range", "min": 200, "max": 250, "weight": 18098643 },
+            { "type": "range", "min": 250, "max": 300, "weight": 13162070 },
+            { "type": "range", "min": 300, "max": 350, "weight": 9665932 },
+            { "type": "range", "min": 350, "max": 400, "weight": 7513428 },
+            { "type": "range", "min": 400, "max": 450, "weight": 6576877 },
+            { "type": "range", "min": 450, "max": 500, "weight": 5771260 },
+            { "type": "range", "min": 500, "max": 550, "weight": 4659416 },
+            { "type": "range", "min": 550, "max": 600, "weight": 3777653 },
+            { "type": "range", "min": 600, "max": 650, "weight": 3069272 },
+            { "type": "range", "min": 650, "max": 700, "weight": 2520592 },
+            { "type": "range", "min": 700, "max": 750, "weight": 2116459 },
+            { "type": "range", "min": 750, "max": 800, "weight": 1817509 },
+            { "type": "range", "min": 800, "max": 850, "weight": 1848021 },
+            { "type": "range", "min": 850, "max": 900, "weight": 1939992 },
+            { "type": "range", "min": 900, "max": 950, "weight": 1746627 },
+            { "type": "range", "min": 950, "max": 1000, "weight": 1510880 },
+            { "type": "range", "min": 1000, "max": 2000, "weight": 11252645 },
+            { "type": "range", "min": 2000, "max": 3000, "weight": 2980384 },
+            { "type": "range", "min": 3000, "max": 4000, "weight": 1500787 },
+            { "type": "range", "min": 4000, "max": 5000, "weight": 757938 },
+            { "type": "range", "min": 5000, "max": 6000, "weight": 0 },
+            { "type": "range", "min": 6000, "max": 7000, "weight": 0 },
+            { "type": "range", "min": 7000, "max": 8000, "weight": 0 },
+            { "type": "range", "min": 8000, "max": 9000, "weight": 0 },
+            { "type": "range", "min": 9000, "max": 10000, "weight": 0 },
+            { "type": "range", "min": 10000, "max": 20000, "weight": 0 },
+            { "type": "range", "min": 20000, "max": 30000, "weight": 0 },
+            { "type": "range", "min": 30000, "max": 40000, "weight": 0 },
+            { "type": "range", "min": 40000, "max": 50000, "weight": 0 },
+            { "type": "range", "min": 50000, "max": 60000, "weight": 0 },
+            { "type": "range", "min": 60000, "max": 70000, "weight": 0 },
+            { "type": "range", "min": 70000, "max": 80000, "weight": 0 },
+            { "type": "range", "min": 80000, "max": 90000, "weight": 0 },
+            { "type": "range", "min": 90000, "max": 100000, "weight": 0 },
+            { "type": "range", "min": 100000, "max": 9999999, "weight": 0 }
+          ],
+        } },
         },
       };
       const CARDS = window.BW_CONFIG.card_system.profiles.oldhand.base_game, CARDS_EB = window.BW_CONFIG.card_system.profiles.oldhand.eb_base_game,
@@ -528,8 +661,12 @@
       };
       const reels = [...document.querySelectorAll("#board .reel")];
       // R1：上下相鄰不重複（每抽一格都排除相鄰那格），換上來的兌獎符號一定和上一個不同
-      const r1Next = (...ex) => pick(SYMS, R1_ROLL_W, ex.filter(Boolean));
-      const genR1 = () => { const a = pick(SYMS, R1_TOP0_W); const b = pick(SYMS, R1_MID0_W, [a]); return [a, b, r1Next(b)]; };
+      //   12-21 使用者：「R4 也有可能會出現 WW」→ R4 每格以 R4_WW_P 機率出 WW（不帶金額、不會被消除，跟著 R4 往下滾；上下相鄰不會兩個 WW）
+      //   R4 通緝格是 WW＝全面通緝：R1～R3 所有嫌犯都是通緝對象（見 computeRound）
+      const R4_WW_P = 0.04;
+      const r4Pick = (w, ex) => { ex = ex.filter(Boolean); return !ex.includes(WW) && Math.random() < R4_WW_P ? WW : pick(SYMS, w, ex.filter((x) => x !== WW)); };
+      const r1Next = (...ex) => r4Pick(R1_ROLL_W, ex);
+      const genR1 = () => { const a = r4Pick(R1_TOP0_W, []); const b = r4Pick(R1_MID0_W, [a]); return [a, b, r1Next(b)]; };
       const boardSym0 = (c) => goldify(pick(BOARD_SYMS, BOARD0_W[c]));     // c：0＝R2、1＝R3、2＝R4（含 C2；嫌犯可能是金色）
       const refillSym = (c) => goldify(pick(BOARD_SYMS, REFILL_W[c]));
       //   同軸成堆複製上一格：複製的是嫌犯本身（金色與否另外再抽）；上一格是 WW 時不複製，改抽新嫌犯
@@ -546,7 +683,7 @@
           if (!rows.length) break;
           reach++; rows.forEach((r) => { cells.push([c, r]); if (!isWW(grid[c][r])) real++; });
         }
-        return real ? { reach, cells } : { reach: 0, cells: [] };
+        return cells.length ? { reach, cells } : { reach: 0, cells: [] };   // 12-21 使用者：WW 一律視為通緝對象，只有 WW（含 1 個）也成立抓捕（取消「至少 1 個真目標」）
       }
 
       // ── 整局結果（同步，在 demogameRng.run 內一次算完；演出只照這份結果播）──
@@ -561,18 +698,14 @@
         const steps = [];
         while (steps.length < MAX_CASCADE) {
           const target = cur.r1[1], targets = eb ? [cur.r1[1], cur.r1[2]] : [target];
-          // C2：R2 有 C2 → R2 整軸 3 格變成兌獎符號再判獎（kind：start＝開局停輪、shift＝由 R3／R4 向左移入、land＝補位新符號落在 R2）
-          let c2 = null;
-          const c2rows = [0, 1, 2].filter((r) => cur.grid[0][r] === C2);
-          if (c2rows.length) {
-            const kind = steps.length === 0 ? "start" : c2rows.some((r) => cur.moved?.[r]) ? "shift" : "land";
-            c2 = { rows: c2rows, from: cur, kind };
-            // R2 的 WW 保持 WW；金色嫌犯變成金色的通緝對象（被抓一樣會變 WW）；其餘（含 C2）變成通緝對象
-            cur = { ...cur, grid: [cur.grid[0].map((v) => (isWW(v) ? v : isGold(v) ? "G_" + target : target)), cur.grid[1], cur.grid[2]] };
-          }
-          const hits = targets.map((t) => ({ target: t, ...findWays(cur.grid, t) })).filter((h) => h.cells.length);
+          // 全面通緝（12-21）：通緝格（EB 含下方那格）任一是 WW → 6 種嫌犯各自從 R3 往左判 Ways、全部一起抓（倍數只進一格）；
+          //   每種嫌犯的連線至少要有 1 個真的該嫌犯才算（只有 WW 的連線不重複算 6 次）；WW 被多種嫌犯共用時金額只算一次、只消除一次；另一個通緝格不重複計分
+          const full = targets.some(isWW);
+          const hits = full
+            ? SYMS.map((t) => ({ target: t, ...findWays(cur.grid, t) })).filter((h) => h.cells.some(([c, r]) => !isWW(cur.grid[c][r])))
+            : targets.map((t) => ({ target: t, ...findWays(cur.grid, t) })).filter((h) => h.cells.length);
           if (!hits.length) break;
-          const idx = startIdx + steps.length, mul = ladderAt(idx);
+          const idx = startIdx + steps.length, mul = ladderAt(idx, startIdx);
           hits.forEach((h) => { h.n = h.cells.length; h.raw = payOf(h.target, h.n) * bet; h.win = h.raw * mul; });
           const cells = [...new Map(hits.flatMap((h) => h.cells).map((x) => [x.join(), x])).values()], n = cells.length, reach = Math.max(...hits.map((h) => h.reach));
           // 用到的 WW：獎金（× 押注）加進這次抓捕的連線分，再一起乘目前倍數（EB 兩個通緝對象共用同一個 WW 時只算一次）
@@ -594,12 +727,11 @@
             }
           });
           const r1new = r1Next(cur.r1[0]);
-          const moved = keepR.map((k) => k.length > 0 && k[0] > 0);   // R2 這列是否由右邊向左移入（判斷 C2 移位觸發）
-          const after = { r1: [r1new, cur.r1[0], cur.r1[1]], grid, moved };
-          steps.push({ before: cur, c2, target, hits, reach, cells, n, lineRaw, wwMoney, wwCells, raw, idx, mul, win, toWW, wwNew, wwUsed, gone, keepR, fresh, r1new, after, totalAfter: total + win });
+          const after = { r1: [r1new, cur.r1[0], cur.r1[1]], grid };
+          steps.push({ before: cur, target, full, hits, reach, cells, n, lineRaw, wwMoney, wwCells, raw, idx, mul, win, toWW, wwNew, wwUsed, gone, keepR, fresh, r1new, after, totalAfter: total + win });
           total += win; caught += n; cur = after;
         }
-        const endIdx = Math.min(startIdx + steps.length, LADDER.length - 1);
+        const endIdx = Math.min(startIdx + steps.length, ladderCap(startIdx));
         return { start, steps, end: cur, total, caught, startIdx, endIdx, endMul: LADDER[endIdx], eb };
       }
 
@@ -609,13 +741,13 @@
         c5: (r) => r.steps.length >= 5,
         m16: (r) => r.endIdx >= 4,   // 倍數數列走到 ×16 以上（＝消除 4 次以上）
         win100: (r, bet) => r.total / bet >= 100,
-        c2: (r) => r.steps.some((s) => s.c2),                              // 本轉至少觸發一次 C2
-        c2shift: (r) => r.steps.some((s) => s.c2?.kind === "shift"),       // C2 由 R3／R4 向左移進 R2 後觸發
         goldww: (r) => r.steps.some((s) => s.toWW.length),                 // 金色嫌犯被抓、變成 WW
         wwpay: (r) => r.steps.some((s) => s.wwMoney > 0),                  // WW 被抓捕用到、帶的錢加進連線分入帳
         wwpay10: (r, bet) => r.steps.some((s) => s.wwMoney >= 10 * bet),  // WW 帶錢入帳 ≥ 10x
+        wwonly: (r) => r.steps.some((s) => s.hits.some((hh) => hh.cells.every(([c, rr]) => isWW(s.before.grid[c][rr])))),   // 只有 WW 成立的抓捕（12-21）
         eb: () => true,                                                    // 額外押注一轉（不論目前押注模式）
-        ebboth: (r) => r.steps.some((s) => s.hits.length > 1),             // EB：某一次消除兩個兌獎符號同時抓到
+        ebboth: (r) => r.steps.some((s) => !s.full && s.hits.length > 1),  // EB：某一次消除兩個兌獎符號同時抓到
+        full: (r) => r.steps.some((s) => s.full),                          // R4 通緝格出 WW＝全面通緝（12-21）
       };
       const EB_SCRIPTS = ["eb", "ebboth"];
       const SCRIPT_TRIES = 300000;
@@ -627,10 +759,10 @@
       }
       // ── 購買特色 BF（2026-12-07 規格階段，數值暫定）：以押注 100 倍購買（12/07 由 50 倍改 100 倍），不演 BG 觸發盤，先跳 FG 看板、關掉後進第 1 轉，之後每轉等玩家按 Spin（開 Auto 才連續轉）
       //   FG 共 10 轉；每轉倍數數列從 ×8 開始（8 → 16 → … → 2048，每消除一次往後一格），每轉開始回到 ×8、不跨轉累積
-      //   FG 權重暫時沿用 BG（自然機率，不套卡片）；FG 不會再觸發 FG；C2 照常出現、照常作用；進場那一轉不保證有得分
-      //   卡片開時整個 BF 總贏分 ≤ 5000x（超過重抽整個 BF）；額外押注開著時 FG 也是兩個兌獎符號，BF 價格不乘 EB 倍數
+      //   FG 權重沿用 BG；卡片開時先抽 BF 區間卡（buy_feature，整個 BF 總倍數 ÷ 押注），再重抽整個 BF 到落進區間（EB 開著時同一組卡）；FG 不會再觸發 FG；C2 照常出現、照常作用；進場那一轉不保證有得分
+      //   最高一張 (4000, 5000]，整個 BF 總贏分 ≤ 5000x；額外押注開著時 FG 也是兩個兌獎符號，BF 價格不乘 EB 倍數
       // ── 額外押注 EB（2026-12-07 規格階段）：花費＝押注 × 5；R1 兌獎區 1 格 → 2 格（中間格＋最下格）
-      //   EB 暫不套卡片（自然機率），卡片開時保留一轉 ≤ 5000x（押注）上限；數值未調
+      //   EB 卡片（eb_base_game，總倍數 ÷ 押注，上限 5000x）：卡片開時抽 EB 區間卡再重抽到落進區間；卡片關＝自然機率
       const EB_COST = 5;
       const BF_COST = 100, FG_SPINS = 10, FG_START_IDX = 3;
       const BF_SCRIPTS = { bf: () => true, bf100: (b, bet) => b.total / bet >= 100, bf500: (b, bet) => b.total / bet >= 500 };
@@ -678,6 +810,8 @@
         sel.innerHTML = '<option value="">Auto</option>' + CARDS.map((c, i) => (c.weight > 0 ? `<option value="${i}">${cardLabel(c)}</option>` : "")).join("");
       }
 
+      const wwAmt = (sym) => fmt(wwVal(sym) * BETS[st.betIndex]);   // WW 顯示金額（＝獎金倍率 × 押注，隨押注變動）
+      const setWWText = (v, sym) => { const s = wwAmt(sym); v.textContent = s; v.style.fontSize = s.length > 5 ? `calc(var(--rowh) * ${(0.2 * 5 / s.length).toFixed(3)})` : ""; };   // 金額長時縮字
       function cellEl(sym) {
         const cell = document.createElement("div"), b = isWW(sym) ? WW : base(sym);
         cell.className = "cell" + (isGold(sym) ? " gold" : "") + (isWW(sym) ? " ww" : ""); cell.dataset.sym = sym; cell.dataset.symbolId = sym;
@@ -685,7 +819,7 @@
         const s = document.createElement("span");
         s.className = "emo"; s.textContent = EMOJI[b];
         tile.appendChild(s);
-        if (isWW(sym) && wwVal(sym)) { const v = document.createElement("span"); v.className = "ww-val"; v.textContent = `${wwVal(sym)}x`; tile.appendChild(v); }
+        if (isWW(sym) && wwVal(sym)) { const v = document.createElement("span"); v.className = "ww-val"; setWWText(v, sym); tile.appendChild(v); }
         cell.appendChild(tile);
         return cell;
       }
@@ -702,10 +836,11 @@
       const renderState = (s) => { setCol(0, s.r1); s.grid.forEach((col, c) => setCol(c + 1, col)); };
 
       // 捲輪（由上往下滾）：最終 3 格＋隨機 K 格＋目前 3 格，從底部往下捲到頂端，捲完只留最終 3 格（填充格只是演出）
-      function spinCol(c, final, ms) {
+      //   12-21 鏡像後停輪順序 R1→R2→R3→R4（reels[3]→[2]→[1]→[0]），R4 照一般節奏（不瞇牌）
+      function spinCol(c, final, ms, opt = {}) {
         return new Promise((res) => {
           const strip = reels[c].querySelector(".reel-strip");
-          const cur = colSyms(c), K = 10 + c * 2;
+          const cur = colSyms(c), K = opt.K || (c === 0 ? 10 : 10 + (4 - c) * 2);
           let filler;
           if (c === 0) {   // R1 捲動中也保持相鄰不重複
             filler = []; let prev = final[2];
@@ -715,7 +850,7 @@
           strip.replaceChildren(...[...final, ...filler, ...cur].map(cellEl));
           strip.style.transform = `translateY(${-(final.length + K) * rowH(c)}px)`;
           void strip.offsetHeight;
-          strip.style.transition = `transform ${ms}ms cubic-bezier(.2,.7,.3,1)`;
+          strip.style.transition = `transform ${ms}ms ${opt.ease || "cubic-bezier(.2,.7,.3,1)"}`;
           strip.style.transform = "translateY(0)";
           setTimeout(() => { setCol(c, final); res(); }, ms + 20);
         });
@@ -763,7 +898,7 @@
       function shatter(els) {
         const ms = Math.max(80, 340 / speed());
         els.forEach((el) => {
-          el.classList.remove("hit"); el.querySelector(".cnt")?.remove();
+          el.classList.remove("hit");
           el.style.setProperty("--pop-ms", `${ms}ms`); el.classList.add("pop");
           for (let i = 0; i < 8; i++) {
             const sp = document.createElement("i"), a = (Math.PI * 2 * i) / 8 + Math.random() * 0.5, d = 26 + Math.random() * 14;
@@ -785,7 +920,7 @@
         document.body.appendChild(lab);
         lab.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }], { duration: t(200), easing: "ease-out" });
         await sleep(280);
-        if (s.wwMoney) {   // WW 的錢飛進連線分
+        if (s.wwMoney) {   // WW 的金額飛進連線分
           let acc = s.lineRaw;
           for (const [c, r] of s.wwCells) {
             const v = wwVal(s.before.grid[c][r]) * s.wwMoney / s.wwCells.reduce((a, [cc, rr]) => a + wwVal(s.before.grid[cc][rr]), 0);   // ＝ 獎金倍數 × 押注
@@ -829,7 +964,7 @@
         if (!els.length) return;
         const t = (ms) => Math.max(30, ms / speed()), half = t(170);
         await Promise.all(els.map((el, i) => new Promise((done) => setTimeout(async () => {
-          el.classList.remove("hit"); el.querySelector(".cnt")?.remove();
+          el.classList.remove("hit");
           await el.animate([{ transform: "perspective(420px) rotateY(0deg)", filter: "brightness(1)" }, { transform: "perspective(420px) rotateY(90deg)", filter: "brightness(2.2)" }], { duration: half, easing: "ease-in", fill: "forwards" }).finished;
           const nu = cellEl(syms[i]); nu.style.setProperty("--ww-ms", `${t(420)}ms`); nu.classList.add("ww-born");
           el.replaceWith(nu);
@@ -838,49 +973,17 @@
         }, i * t(90)))));
         await sleep(200);
       }
-      // C2 變身演出（開局觸發、移位觸發、補位落點觸發都走這段；全部依 Speed／Turbo 等比縮短）：
-      //   ① C2 放大發光＋掃描光 → ② 光束從 C2 往上下擴散到 R2 整軸 → ③ R2 三格依序翻轉成兌獎符號，R1 兌獎格同步閃 → ④ 才進入判獎
-      const C2_KIND = { start: ["開局", "on stop"], shift: ["向左移入", "shifted in"], land: ["補位落在 R2", "refilled"] };
-      const c2Text = (s, after) => zh()
-        ? `🚨 警笛${after ? "變身後" : "觸發"}（${C2_KIND[s.c2.kind][0]}）：R2 整軸${after ? "已變成" : "變成"} ${EMOJI[s.target]}`
-        : `🚨 Siren ${after ? "done" : "triggered"} (${C2_KIND[s.c2.kind][1]}): R2 ${after ? "is now" : "turns into"} ${EMOJI[s.target]}`;
-      async function c2Show(s) {
-        const t = (ms) => Math.max(30, ms / speed());
-        const reel = reels[1], rows = s.c2.rows, target = s.target, h = rowH(1);
-        setCol(1, s.c2.from.grid[0]);
-        let cells = colCells(1);
-        rows.forEach((r) => { cells[r].style.setProperty("--c2-ms", `${t(560)}ms`); cells[r].classList.add("c2-charge"); });
-        say(c2Text(s, false), true);
-        await sleep(600);
-        const top = Math.min(...rows) * h, bot = (Math.max(...rows) + 1) * h;
-        const beam = document.createElement("div"); beam.className = "c2-beam";
-        reel.appendChild(beam);
-        await beam.animate([{ top: `${top}px`, height: `${bot - top}px`, opacity: 0.5 }, { top: "0px", height: `${3 * h}px`, opacity: 1 }], { duration: t(400), easing: "ease-out", fill: "forwards" }).finished;
-        const src = reels[0].querySelectorAll(".cell")[1];
-        src.style.setProperty("--c2-ms", `${t(420)}ms`); src.classList.add("c2-src");
-        const half = t(190);
-        cells = colCells(1);
-        await Promise.all(cells.map((el, i) => new Promise((done) => setTimeout(async () => {
-          await el.animate([{ transform: "perspective(420px) rotateY(0deg)" }, { transform: "perspective(420px) rotateY(90deg)" }], { duration: half, easing: "ease-in", fill: "forwards" }).finished;
-          const nu = cellEl(s.before.grid[0][i]); nu.classList.add("c2-flip"); nu.style.setProperty("--c2-ms", `${t(420)}ms`);
-          el.replaceWith(nu);
-          await nu.animate([{ transform: "perspective(420px) rotateY(-90deg)" }, { transform: "perspective(420px) rotateY(0deg)" }], { duration: half, easing: "ease-out" }).finished;
-          done();
-        }, i * t(120)))));
-        beam.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t(260), fill: "forwards" }).finished.then(() => beam.remove());
-        say(c2Text(s, true), true);
-        await sleep(300);
-        src.classList.remove("c2-src");
-        setCol(1, s.before.grid[0]);   // 以結果為準
-      }
       // 倍數數列條（同 H015 賞金列車）：5 格窗，中間＝目前倍數（高亮）；數列頭尾相接成環，左右兩邊永遠有相鄰數字；往後一格時整排向左滑一格
       let ladderIdx = 0;
-      function renderLadder(i, animate = false) {
-        ladderIdx = Math.max(0, Math.min(i, LADDER.length - 1));
+      //   12-21：環只放該模式用得到的格——BG ×1～×1024、FG ×8～×2048（FG 不出現 ×1、×2、×4；BG 不出現 ×2048）
+      const ladderRange = (fg) => (fg ? [FG_START_IDX, FG_MAX_IDX] : [0, BG_MAX_IDX]);
+      function renderLadder(i, animate = false, fg = document.body.classList.contains("fg-mode")) {
+        const [lo, hi] = ladderRange(fg), n = hi - lo + 1;
+        ladderIdx = Math.max(lo, Math.min(i, hi));
         const win = $("multiplierWindow");
         win.classList.remove("roll-one");
         win.innerHTML = [-2, -1, 0, 1, 2].map((o, slot) => {
-          const v = LADDER[(ladderIdx + o + LADDER.length) % LADDER.length];   // 閉環顯示：x1 左邊是 x2048、x2048 右邊是 x1（數值規則不繞回，到 x2048 就停）
+          const v = LADDER[lo + ((((ladderIdx - lo + o) % n) + n) % n)];   // 閉環顯示：BG x1 左邊是 x1024、FG x8 左邊是 x2048（數值規則不繞回，到頂就停）
           const cls = ["multiplier-step", slot < 2 ? "is-previous" : "", slot === 2 ? "is-active" : ""].filter(Boolean).join(" ");
           return `<span class="${cls}">${v == null ? "" : `x${v}`}</span>`;
         }).join("");
@@ -888,7 +991,7 @@
         $("multValue").textContent = `×${LADDER[ladderIdx]}`;
       }
       async function rollLadderTo(i) {
-        const target = Math.min(i, LADDER.length - 1);
+        const target = Math.min(i, ladderRange(document.body.classList.contains("fg-mode"))[1]);
         while (ladderIdx < target) { renderLadder(ladderIdx + 1, true); await sleep(180); }
       }
       const say = (t, win) => { const m = $("messageBar"); m.textContent = t; m.classList.toggle("win", !!win); if (win) { m.classList.remove("fx-bar-hit"); void m.offsetWidth; m.classList.add("fx-bar-hit"); } };
@@ -897,19 +1000,18 @@
       const setEbView = (on) => { ebView = !!on; document.body.classList.toggle("bw-eb", ebView); };
       const tgtText = (r1) => (ebView ? `${EMOJI[r1[1]]}${EMOJI[r1[2]]}` : EMOJI[r1[1]]);
       const markTarget = () => { reels[0].querySelectorAll(".cell").forEach((n, i) => n.classList.toggle("hit", i === 1 || (ebView && i === 2))); reels[0].classList.add("done"); };
-      const markCells = (cells) => cells.forEach(([c, r], i) => { const el = reels[c + 1].querySelectorAll(".cell")[r]; el.classList.add("hit"); const b = document.createElement("span"); b.className = "cnt"; b.textContent = String(i + 1); el.appendChild(b); });
-      const spanText = (reach) => (reach > 1 ? `R2～R${reach + 1}` : "R2");
-      const wwNote = (s) => [s.wwUsed ? (zh() ? `用到 WW ×${s.wwUsed} 帶錢 ${fmt(s.wwMoney)}` : `WW used ×${s.wwUsed}, pays ${fmt(s.wwMoney)}`) : "", s.toWW.length ? (zh() ? `金色→WW ×${s.toWW.length}` : `Gold → WW ×${s.toWW.length}`) : ""].filter(Boolean).join(zh() ? "，" : ", ");
+      const markCells = (cells) => cells.forEach(([c, r], i) => { const el = reels[c + 1].querySelectorAll(".cell")[r]; el.classList.add("hit"); });   // 12-21 拿掉右下角抓捕序號角標
+      const spanText = (reach) => (reach > 1 ? `R${4 - reach}～R3` : "R3");   // 12-21 新軸號：由 R3 往左連
+      const wwNote = (s) => [s.wwUsed ? (zh() ? `用到 WW ×${s.wwUsed} 金額 ${fmt(s.wwMoney)}` : `WW used ×${s.wwUsed}, pays ${fmt(s.wwMoney)}`) : "", s.toWW.length ? (zh() ? `金色→WW ×${s.toWW.length}` : `Gold → WW ×${s.toWW.length}`) : ""].filter(Boolean).join(zh() ? "，" : ", ");
       const stepText = (k, s) => { const w = wwNote(s); return zh()
-        ? `第 ${k} 抓 ${s.hits.length > 1 ? "雙通緝同時抓到！" : ""}${s.hits.map((h) => `${EMOJI[h.target]}×${h.n}（${spanText(h.reach)}）`).join("＋")} ${s.wwMoney ? `(${fmt(s.lineRaw)} ＋ WW ${fmt(s.wwMoney)})` : fmt(s.raw)} × ${s.mul} ＝ ${fmt(s.win)}${w ? `（${w}）` : ""}`
-        : `#${k} ${s.hits.length > 1 ? "Double catch! " : ""}${s.hits.map((h) => `${EMOJI[h.target]}×${h.n} (${spanText(h.reach)})`).join(" + ")} ${s.wwMoney ? `(${fmt(s.lineRaw)} + WW ${fmt(s.wwMoney)})` : fmt(s.raw)} × ${s.mul} = ${fmt(s.win)}${w ? ` (${w})` : ""}`; };
+        ? `第 ${k} 抓 ${s.full ? "😎 全面通緝！" : s.hits.length > 1 ? "雙通緝同時抓到！" : ""}${s.hits.map((h) => `${EMOJI[h.target]}×${h.n}（${spanText(h.reach)}）`).join("＋")} ${s.wwMoney ? `(${fmt(s.lineRaw)} ＋ WW ${fmt(s.wwMoney)})` : fmt(s.raw)} × ${s.mul} ＝ ${fmt(s.win)}${w ? `（${w}）` : ""}`
+        : `#${k} ${s.full ? "😎 All wanted! " : s.hits.length > 1 ? "Double catch! " : ""}${s.hits.map((h) => `${EMOJI[h.target]}×${h.n} (${spanText(h.reach)})`).join(" + ")} ${s.wwMoney ? `(${fmt(s.lineRaw)} + WW ${fmt(s.wwMoney)})` : fmt(s.raw)} × ${s.mul} = ${fmt(s.win)}${w ? ` (${w})` : ""}`; };
       const endText = (res) => res.total > 0
         ? (zh() ? `抓 ${res.steps.length} 次 ${res.caught} 名，倍數到 ×${res.endMul}，得分 ${fmt(res.total)}` : `${res.steps.length} catches, ${res.caught} caught, up to ×${res.endMul}, win ${fmt(res.total)}`)
-        : (zh() ? `通緝 ${res.eb ? `${EMOJI[res.end.r1[1]]}、${EMOJI[res.end.r1[2]]}` : EMOJI[res.end.r1[1]]}：R2 沒有目標，抓不到` : `Wanted ${res.eb ? `${EMOJI[res.end.r1[1]]} / ${EMOJI[res.end.r1[2]]}` : EMOJI[res.end.r1[1]]}: not on R2`);
+        : (zh() ? `通緝 ${res.eb ? `${EMOJI[res.end.r1[1]]}、${EMOJI[res.end.r1[2]]}` : EMOJI[res.end.r1[1]]}：R3 沒有目標，抓不到` : `Wanted ${res.eb ? `${EMOJI[res.end.r1[1]]} / ${EMOJI[res.end.r1[2]]}` : EMOJI[res.end.r1[1]]}: not on R3`);
       function clearHits() {
         $("board").classList.remove("judged");
         document.querySelectorAll("#board .main-block .cell.hit").forEach((n) => n.classList.remove("hit"));
-        document.querySelectorAll("#board .cnt").forEach((n) => n.remove());
       }
       function clearJudge(idx0 = 0) {
         clearHits();
@@ -924,11 +1026,6 @@
         const f = [{ state: res.start, hits: [], idx: res.startIdx || 0, win: 0, caught: 0, text: () => (zh() ? "停輪盤面" : "Stopped board") }];
         let caught = 0;
         res.steps.forEach((s, i) => {
-          if (s.c2) {   // C2 變身：多兩步（變身前、變身後）
-            const w0 = s.totalAfter - s.win;
-            f.push({ state: s.c2.from, hits: [], c2mark: s.c2.rows.map((r) => [0, r]), idx: s.idx, win: w0, caught, text: () => c2Text(s, false) });
-            f.push({ state: s.before, hits: [], c2mark: [[0, 0], [0, 1], [0, 2]], idx: s.idx, win: w0, caught, text: () => c2Text(s, true) });
-          }
           caught += s.n; f.push({ state: s.before, hits: s.cells, idx: s.idx, win: s.totalAfter, caught, text: () => stepText(i + 1, s), win$: true });
         });
         f.push({ state: res.end, hits: [], idx: res.endIdx, win: res.total, caught: res.caught, text: () => endText(res), final: true, win$: res.total > 0 });
@@ -942,7 +1039,7 @@
           buildFrames(res, bet).forEach((fr) => out.push({ ...fr, win: base + fr.win, text: () => `${tag} ${fr.text()}`, fg: [FG_SPINS - i - 1, FG_SPINS] }));
           base += res.total;
         });
-        out.push({ eb: !!bf.eb, state: bf.spins[FG_SPINS - 1].end, hits: [], idx: bf.spins[FG_SPINS - 1].endIdx, win: bf.total, caught: bf.spins.reduce((a, r) => a + r.caught, 0), final: true, win$: bf.total > 0,
+        out.push({ eb: !!bf.eb, fg: [0, FG_SPINS], state: bf.spins[FG_SPINS - 1].end, hits: [], idx: bf.spins[FG_SPINS - 1].endIdx, win: bf.total, caught: bf.spins.reduce((a, r) => a + r.caught, 0), final: true, win$: bf.total > 0,
           text: () => (zh() ? `免費遊戲結束：總贏分 ${fmt(bf.total)}（${(bf.total / bet).toFixed(2)}x）` : `Free Game complete: total win ${fmt(bf.total)} (${(bf.total / bet).toFixed(2)}x)`) });
         return out;
       }
@@ -952,8 +1049,7 @@
         const fr = st.frames[st.frameIndex];
         clearJudge(); setEbView(fr.eb); renderState(fr.state); markTarget();
         if (fr.hits.length) { markCells(fr.hits); $("board").classList.add("judged"); }
-        (fr.c2mark || []).forEach(([c, r]) => reels[c + 1].querySelectorAll(".cell")[r]?.classList.add("c2-mark"));
-        renderLadder(fr.idx);
+        renderLadder(fr.idx, false, !!fr.fg);
         $("targetValue").textContent = tgtText(fr.state.r1); $("countValue").textContent = String(fr.caught);
         $("winValue").textContent = fmt(fr.win);
         if (fr.fg) $("fgLeftValue").textContent = `${fr.fg[0]}/${fr.fg[1]}`;
@@ -981,16 +1077,14 @@
         const pre = tag ? `${tag} ` : "";
         clearJudge(res.startIdx); say(pre + (zh() ? "轉動中…" : "Spinning…"));
         const s0 = res.start, sp = speed();
-        const T = [700, 1000, 1150, 1300].map((t) => t / sp);
+        const T = [1300, 1050, 900, 700].map((t) => t / sp);   // [通緝欄 R4, R3, R2, R1]：R1→R2→R3→R4 逐輪停（12-21 取消 R4 瞇牌，一般節奏）
         const finals = [s0.r1, ...s0.grid];
-        const jobs = finals.map((col, c) => spinCol(c, col, T[c]));
-        await jobs[0];
+        const jobs = finals.map((col, c) => spinCol(c, col, T[c], c === 0 ? { K: 18 } : {}));
+        await Promise.all(jobs);
         markTarget(); $("targetValue").textContent = tgtText(s0.r1);
-        await Promise.all(jobs.slice(1, 4));
         let caught = 0;
         for (let k = 0; k < res.steps.length; k++) {
           const s = res.steps[k];
-          if (s.c2) { log(`${pre}C2 | ${s.c2.kind} | R2 → ${EMOJI[s.target]}`, "info"); await c2Show(s); }
           markCells(s.cells);
           $("board").classList.add("judged");
           say(pre + stepText(k + 1, s), true);
@@ -1000,7 +1094,7 @@
           caught += s.n; $("countValue").textContent = String(caught);
           $("winValue").textContent = fmt(winBase + s.totalAfter);
           const gIdx = s.cells.map(([c, r], i) => (isGold(s.before.grid[c][r]) ? i : -1)).filter((i) => i >= 0);
-          if (gIdx.length) log(`${pre}Gold → WW ×${gIdx.length}（${s.wwNew.map((w) => `${wwVal(w)}x`).join("、")}）`, "info");
+          if (gIdx.length) log(`${pre}Gold → WW ×${gIdx.length}（${s.wwNew.map((w) => wwAmt(w)).join("、")}）`, "info");
           await Promise.all([shatter(els.filter((_, i) => !gIdx.includes(i))), goldToWW(gIdx.map((i) => els[i]), s.wwNew)]);
           clearHits();
           await Promise.all([rollLadderTo(s.idx + 1), rollR1(s.r1new), slideLeft(s)]);
@@ -1039,7 +1133,7 @@
         st.balance += res.total; st.win += res.total; st.rounds++; st.caught += res.caught; st.steps += res.steps.length; if (res.total > 0) st.hits++;
         renderCredit(res.total); renderStats();
         say(endText(res), res.total > 0);
-        if (eb) res.steps.forEach((s, k) => { if (s.hits.length > 1) log(`EB | 第 ${k + 1} 抓 雙兌獎同時中 ${s.hits.map((h) => `${EMOJI[h.target]}×${h.n}`).join(" + ")}`, "info"); });
+        if (eb) res.steps.forEach((s, k) => { if (!s.full && s.hits.length > 1) log(`EB | 第 ${k + 1} 抓 雙兌獎同時中 ${s.hits.map((h) => `${EMOJI[h.target]}×${h.n}`).join(" + ")}`, "info"); });
         log(`${eb ? "EB" : "BG"} | Cascade ${res.steps.length} | Caught ${res.caught} | Mult x${res.endMul} | Win ${fmt(res.total)} (${(res.total / bet).toFixed(2)}x of bet${eb ? `, ${(res.total / cost).toFixed(2)}x of cost` : ""})`, "result");
         window.demogameLineChart?.record?.(res.total / bet, eb ? "EB" : "NB");   // 倍率線型記 NB／EB（÷ 押注；BF 不記錄）
         st.frames = buildFrames(res, bet); st.frameIndex = st.frames.length - 1;
@@ -1124,6 +1218,7 @@
       function setBet(i) {
         st.betIndex = Math.max(0, Math.min(BETS.length - 1, i));
         $("betBtn").textContent = `Bet ${fmt(BETS[st.betIndex])}`;
+        document.querySelectorAll("#board .cell.ww").forEach((n) => { const v = n.querySelector(".ww-val"); if (v) setWWText(v, n.dataset.sym); });   // 換押注時 WW 金額跟著換
         document.querySelectorAll("#betMenu button").forEach((b, k) => b.classList.toggle("is-active", k === st.betIndex));
         renderCredit(0);
         window.dispatchEvent(new Event("dg-jp-refresh"));
@@ -1174,29 +1269,24 @@
         pay_table: Object.fromEntries(SYMS.map((k) => [EMOJI[k], PAY[k]])),
         count_labels: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
       };
-      window.DEMOGAME_HELP_CONFIG = HELP_CFG; window.DEMOGAME_HELP_CONFIG_OPTIONS = { type: "count" };
-      // Help 警笛示意圖：① 通緝 🥷 只抓到 R2，R3 的 🚨 不作用 → ② 消除後向左補位，🚨 移進 R2、通緝換成 🧛 → ③ R2 整軸變 🧛，連到 R4 共抓 6 人
-      function c2Figure() {
-        const z = zh(), B = (cells) => `<div class="fb">${cells.map(([e, c]) => `<span class="${c || ""}">${e}</span>`).join("")}</div>`;
-        const s1 = B([["🧛", "r1"], ["🤖"], ["🧛"], ["🧛"], ["🥷", "r1 tg"], ["🥷", "on"], ["🚨", "c2"], ["🤡"], ["🤡", "r1"], ["👽"], ["🤖"], ["🦹"]]);
-        const s2 = B([["🤖", "r1"], ["🤖"], ["🧛"], ["🧛"], ["🧛", "r1 tg"], ["🚨", "c2"], ["🤡"], ["🧛"], ["🥷", "r1"], ["👽"], ["🤖"], ["🦹"]]);
-        const s3 = B([["🤖", "r1"], ["🧛", "on"], ["🧛", "on"], ["🧛", "on"], ["🧛", "r1 tg"], ["🧛", "on"], ["🤡"], ["🧛", "on"], ["🥷", "r1"], ["🧛", "on"], ["🤖"], ["🦹"]]);
-        const cap = z ? ["① 通緝 🥷：只抓到 R2；R3 的 🚨 不作用", "② 消除後向左補位，🚨 移進 R2（通緝換成 🧛）", "③ R2 整軸變成 🧛，連到 R4 共抓 6 人"]
-          : ["① Target 🥷: only R2 is caught; 🚨 on R3 has no effect", "② After the cascade, 🚨 shifts into R2 (new target 🧛)", "③ R2 turns into 🧛 and connects to R4: 6 caught"];
-        const fig = document.createElement("div"); fig.className = "bw-c2-fig";
-        fig.innerHTML = [s1, s2, s3].map((b, i) => `<div class="fs">${b}<div class="fc">${cap[i]}</div></div>`).join('<div class="fa">→</div>');
-        return fig;
+      // Help 底版圖例（12-21）：共用 Help 只吃文字，Demo 端在「金色嫌犯與 WW」那一區後面補圖
+      function tileLegend() {
+        const z = zh(), d = document.createElement("div"); d.className = "bw-tile-legend";
+        const items = [["", EMOJI.VIL, z ? "一般嫌犯" : "Suspect"], ["gold", EMOJI.VIL, z ? "金色嫌犯" : "Golden suspect"], ["ww amt", EMOJI.WW, z ? "WW（帶金額）" : "WW (with amount)", fmt(5 * BETS[st.betIndex])], ["ww", EMOJI.WW, z ? "R4 的 WW" : "WW on R4"]];
+        d.innerHTML = items.map(([c, e, l, a]) => `<div class="it"><div class="tl ${c}">${e}${a ? `<i>${a}</i>` : ""}</div><span>${l}</span></div>`).join("");
+        return d;
       }
       new MutationObserver(() => {
-        const root = $("helpContent"); if (!root || root.querySelector(".bw-c2-fig")) return;
-        const head = [...root.querySelectorAll(".help-section-title, h3")].find((h) => /警笛|siren/i.test(h.textContent));
-        if (head) head.closest(".help-section, section, .help-card")?.appendChild(c2Figure());
+        const root = $("helpContent"); if (!root || root.querySelector(".bw-tile-legend")) return;
+        const head = [...root.querySelectorAll(".help-section-title, h3")].find((x) => /金色嫌犯與 WW|GOLDEN SUSPECT/i.test(x.textContent));
+        if (head) head.closest(".help-section, section, .help-card")?.appendChild(tileLegend());
       }).observe($("helpContent") || document.body, { childList: true, subtree: true });
+      window.DEMOGAME_HELP_CONFIG = HELP_CFG; window.DEMOGAME_HELP_CONFIG_OPTIONS = { type: "count" };
       function openHelp() {
         if (window.demogameHelp?.open) window.demogameHelp.open({ config: HELP_CFG, configOptions: { type: "count" }, baseBet: 1, bet: () => BETS[st.betIndex], format: fmt });
         else $("helpDialog").showModal();
       }
-      window.bwDebug = { WW, isWW, wwVal, WW_VALS, WW_VAL_W, isGold, base, getGoldP: () => GOLD_P, setGoldP: (p) => { GOLD_P = p; }, EB_COST, st, computeBF, acceptedBF, BF_COST, FG_SPINS, FG_START_IDX, C2, BOARD_SYMS, BOARD0_W, REFILL_W, findWays, payOf, genR1, r1Next, computeRound, acceptedRound, CARDS, CARDS_EB, CARDS_BF, HELP_CFG, renderLadder, rollLadderTo };   // 驗證用
+      window.bwDebug = { WW, isWW, wwVal, WW_VALS, WW_VAL_W, isGold, base, getGoldP: () => GOLD_P, setGoldP: (p) => { GOLD_P = p; }, EB_COST, st, computeBF, acceptedBF, BF_COST, FG_SPINS, FG_START_IDX, BOARD_SYMS, BOARD0_W, REFILL_W, findWays, payOf, genR1, r1Next, computeRound, acceptedRound, CARDS, CARDS_EB, CARDS_BF, HELP_CFG, renderLadder, rollLadderTo };   // 驗證用
       // 共用批次模擬：用與畫面相同的 computeRound 產生一局（NB／EB／BF；EB、BF 的 RTP 倍數 ÷ 花費，線型 ÷ 押注）
       window.demogameSimulationModes = [{ value: "NB", label: "Normal Bet" }, { value: "EB", label: "Extra Bet" }, { value: "BF", label: "Buy Feature" }];
       window.demogameSimulateRound = ({ bet, mode } = {}) => {
@@ -1204,10 +1294,10 @@
         if (mode === "BF") {   // BF：倍數 ÷ 購買價（RTP 用），線型 ÷ 押注
           const a = acceptedBF(b, { capOn: cardOn() }), m = a.bf.total / b;
           return { multiplier: m / BF_COST, lineMultiplier: m, fgTriggered: true, maxMultiplier: m, retryLimitExceeded: !a.ok, retryCount: a.tries - 1, bgCascade: 0,
-            fgCascades: a.bf.spins.map((r) => r.steps.length), c2Triggers: a.bf.spins.reduce((n, r) => n + r.steps.filter((x) => x.c2).length, 0) };
+            fgCascades: a.bf.spins.map((r) => r.steps.length) };
         }
         const eb = mode === "EB", a = acceptedRound(b, { card: cardOn(), eb }), r = a.res, m = r.total / b;
-        return { multiplier: eb ? m / EB_COST : m, lineMultiplier: m, fgTriggered: false, maxMultiplier: m, retryLimitExceeded: a.limit, retryCount: a.retries, bgCascade: r.steps.length, fgCascades: [], c2Triggers: r.steps.filter((x) => x.c2).length };
+        return { multiplier: eb ? m / EB_COST : m, lineMultiplier: m, fgTriggered: false, maxMultiplier: m, retryLimitExceeded: a.limit, retryCount: a.retries, bgCascade: r.steps.length, fgCascades: [] };
       };
 
       for (let c = 0; c < 4; c++) setCol(c, genCol(c));
@@ -1227,7 +1317,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 符號賠付值 | SYMBOL PAYOUT VALUES |
-| 規則說明 | ▪ 盤面左側為 {1} 輪通緝令（R1），右側為 {3}×{3} 的嫌犯牆（R2～R4）。 | ▪ THE LEFT REEL (R1) IS THE WANTED POSTER; THE RIGHT {3}×{3} AREA (R2-R4) IS THE SUSPECT LINE-UP. |
+| 規則說明 | ▪ 盤面右側為 {1} 輪通緝令（R4），左側為 {3}×{3} 的嫌犯牆（R1～R3）。 | ▪ THE RIGHT REEL (R4) IS THE WANTED POSTER; THE LEFT {3}×{3} AREA (R1-R3) IS THE SUSPECT LINE-UP. |
 | 規則說明 | ▪ 賠付值依「抓到人數」計算，所有得分相加為總獎金。 | ▪ PAYOUTS ARE BASED ON THE NUMBER OF SUSPECTS CAUGHT; ALL WINS ARE ADDED TO THE TOTAL WIN. |
 | 規則說明 | ▪ 抓到 {1}～{9} 人各有對應的賠付值（嫌犯牆最多 {9} 格）。 | ▪ EACH CATCH OF {1} TO {9} SUSPECTS HAS ITS OWN PAYOUT VALUE (THE LINE-UP HAS UP TO {9} POSITIONS). |
 
@@ -1236,16 +1326,27 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 通緝令 | WANTED POSTER |
-| 規則說明 | ▪ R1 中間格（WANTED 框）的嫌犯，就是本次的通緝對象。 | ▪ THE SUSPECT IN THE MIDDLE OF R1 (WANTED FRAME) IS THE CURRENT TARGET. |
-| 規則說明 | ▪ R1 上下相鄰的兩格不會是同一種嫌犯，每次換上來的通緝對象一定和上一個不同。 | ▪ ADJACENT POSITIONS ON R1 NEVER SHOW THE SAME SUSPECT, SO EACH NEW TARGET IS ALWAYS DIFFERENT FROM THE PREVIOUS ONE. |
+| 規則說明 | ▪ R4 中間格（WANTED 框）的嫌犯，就是本次的通緝對象。 | ▪ THE SUSPECT IN THE MIDDLE OF R4 (WANTED FRAME) IS THE CURRENT TARGET. |
+| 規則說明 | ▪ R4 上下相鄰的兩格不會是同一種嫌犯，每次換上來的通緝對象一定和上一個不同。 | ▪ ADJACENT POSITIONS ON R4 NEVER SHOW THE SAME SUSPECT, SO EACH NEW TARGET IS ALWAYS DIFFERENT FROM THE PREVIOUS ONE. |
+
+## ALL WANTED
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 全面通緝 | ALL WANTED |
+| 規則說明 | ▪ R4 也可能出現 WW（😎）；R4 上下相鄰的兩格不會都是 WW。 | ▪ WW (😎) MAY ALSO APPEAR ON R4; ADJACENT POSITIONS ON R4 ARE NEVER BOTH WW. |
+| 規則說明 | ▪ WW 在 R4 中間格（WANTED 框）時為全面通緝：嫌犯牆上所有嫌犯都是通緝對象。 | ▪ WHEN A WW IS IN THE MIDDLE OF R4 (WANTED FRAME), ALL WANTED IS ACTIVE: EVERY SUSPECT ON THE LINE-UP IS A TARGET. |
+| 規則說明 | ▪ 全面通緝時，每種嫌犯各自從 R3 往左判定、各自計算賠付值，全部一起抓捕，倍數只前進 {1} 格。 | ▪ DURING ALL WANTED, EACH SUSPECT TYPE IS CHECKED FROM R3 TO THE LEFT AND PAID SEPARATELY; ALL ARE CAUGHT TOGETHER AND THE MULTIPLIER ADVANCES BY ONLY {1} STEP. |
+| 規則說明 | ▪ 全面通緝時，每種嫌犯至少要抓到 {1} 個該嫌犯才計算該嫌犯的賠付值；嫌犯牆上的 WW 可同時被多種嫌犯使用，金額只計一次。 | ▪ DURING ALL WANTED, A SUSPECT TYPE PAYS ONLY IF AT LEAST {1} OF THAT SUSPECT IS CAUGHT; A WW ON THE LINE-UP MAY BE USED BY SEVERAL SUSPECT TYPES, AND ITS AMOUNT IS PAID ONCE. |
+| 規則說明 | ▪ R4 上的 WW 不帶金額、不會被消除，隨 R4 往下滾動。 | ▪ A WW ON R4 CARRIES NO AMOUNT AND IS NOT REMOVED; IT SCROLLS DOWN WITH R4. |
 
 ## CATCH RULE
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 抓捕判定 | CATCH RULE |
-| 規則說明 | ▪ 嫌犯牆從 R2 開始往右逐輪判定：R2 要有通緝對象才算抓到。 | ▪ CATCHES ARE CHECKED FROM R2 TO THE RIGHT; THE TARGET MUST APPEAR ON R2. |
-| 規則說明 | ▪ R3 也有通緝對象才延伸到 R3，R3、R4 都有才延伸到 R4；中間斷掉就停止延伸。 | ▪ THE CATCH EXTENDS TO R3 ONLY IF R3 ALSO HAS THE TARGET, AND TO R4 ONLY IF BOTH R3 AND R4 HAVE IT; IT STOPS AT THE FIRST REEL WITHOUT THE TARGET. |
+| 規則說明 | ▪ 嫌犯牆從 R3 開始往左逐輪判定：R3 要有通緝對象才算抓到。 | ▪ CATCHES ARE CHECKED FROM R3 TO THE LEFT; THE TARGET MUST APPEAR ON R3. |
+| 規則說明 | ▪ R2 也有通緝對象才延伸到 R2，R1、R2 都有才延伸到 R1；中間斷掉就停止延伸。 | ▪ THE CATCH EXTENDS TO R2 ONLY IF R2 ALSO HAS THE TARGET, AND TO R1 ONLY IF BOTH R2 AND R1 HAVE IT; IT STOPS AT THE FIRST REEL WITHOUT THE TARGET. |
 | 規則說明 | ▪ 連到的輪上，所有和通緝對象相同的嫌犯都會被抓走，抓到人數即為這些嫌犯的總數。 | ▪ ALL TARGET SUSPECTS ON THE CONNECTED REELS ARE CAUGHT; THE NUMBER CAUGHT IS THEIR TOTAL COUNT. |
 
 ## CASCADE
@@ -1253,42 +1354,31 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 消除與補位 | CASCADE |
-| 規則說明 | ▪ 被抓走的嫌犯消除後，同一列右邊的嫌犯往左移補位，空格由盤面右側補入新嫌犯。 | ▪ CAUGHT SUSPECTS ARE REMOVED; SUSPECTS TO THE RIGHT IN THE SAME ROW SHIFT LEFT, AND NEW SUSPECTS ENTER FROM THE RIGHT SIDE. |
-| 規則說明 | ▪ 同時 R1 往下滾 {1} 格，換上新的通緝對象。 | ▪ AT THE SAME TIME, R1 SCROLLS DOWN BY {1} POSITION TO SHOW A NEW TARGET. |
+| 規則說明 | ▪ 被抓走的嫌犯消除後，同一列左邊的嫌犯往右移補位，空格由盤面左側補入新嫌犯。 | ▪ CAUGHT SUSPECTS ARE REMOVED; SUSPECTS TO THE LEFT IN THE SAME ROW SHIFT RIGHT, AND NEW SUSPECTS ENTER FROM THE LEFT SIDE. |
+| 規則說明 | ▪ 同時 R4 往下滾 {1} 格，換上新的通緝對象。 | ▪ AT THE SAME TIME, R4 SCROLLS DOWN BY {1} POSITION TO SHOW A NEW TARGET. |
 | 規則說明 | ▪ 以新的通緝對象再判定一次，直到抓不到為止。 | ▪ THE NEW TARGET IS CHECKED AGAIN UNTIL NO MORE SUSPECTS CAN BE CAUGHT. |
-
-## SIREN
-
-| Item | 繁中 | 英文 |
-| --- | --- | --- |
-| 主要標題 | 警笛 🚨 | SIREN 🚨 |
-| 規則說明 | ▪ 警笛 🚨 可能出現在 R2～R4，本身沒有賠付值，也不算任何嫌犯（會擋住所在位置的抓捕）。 | ▪ THE SIREN 🚨 CAN APPEAR ON R2-R4. IT HAS NO PAYOUT AND DOES NOT COUNT AS ANY SUSPECT (IT BLOCKS ITS POSITION). |
-| 規則說明 | ▪ 警笛停在 R3、R4 時不作用；停在 R2，或消除後向左補位移進 R2 時觸發。 | ▪ THE SIREN HAS NO EFFECT ON R3 OR R4; IT TRIGGERS WHEN IT LANDS ON R2 OR SHIFTS INTO R2 AFTER A CASCADE. |
-| 規則說明 | ▪ 觸發時 R2 整輪 {3} 格都變成目前的通緝對象，再進行抓捕判定。 | ▪ WHEN TRIGGERED, ALL {3} POSITIONS ON R2 TURN INTO THE CURRENT TARGET BEFORE THE CATCH IS CHECKED. |
-| 規則說明 | ▪ 同一局可以觸發多次。 | ▪ THE SIREN CAN TRIGGER MULTIPLE TIMES IN ONE SPIN. |
 
 ## GOLDEN SUSPECT
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 金色嫌犯與 WW | GOLDEN SUSPECT & WW |
-| 規則說明 | ▪ 嫌犯牆（R2～R4）的嫌犯可能以金色出現，賠付值與一般嫌犯相同。 | ▪ SUSPECTS ON THE LINE-UP (R2-R4) MAY APPEAR IN GOLD, WITH THE SAME PAYOUT AS REGULAR SUSPECTS. |
-| 規則說明 | ▪ 金色嫌犯被抓到時不會消失，原地變成 WW，並帶一筆獎金（押注倍數，顯示在 WW 上）。 | ▪ A CAUGHT GOLDEN SUSPECT IS NOT REMOVED; IT TURNS INTO A WW IN PLACE CARRYING A PRIZE (A MULTIPLE OF THE BET, SHOWN ON THE WW). |
-| 規則說明 | ▪ WW 被抓捕用到時，它的獎金加進該次抓捕的賠付值，再一起乘上目前倍數。 | ▪ WHEN A WW IS USED IN A CATCH, ITS PRIZE IS ADDED TO THAT CATCH'S PAYOUT, AND THE TOTAL IS MULTIPLIED BY THE CURRENT MULTIPLIER. |
-| 規則說明 | ▪ 例：賠付值 2 倍押注＋WW 獎金 5 倍押注＝7 倍押注，目前 x8 時得 56 倍押注。 | ▪ EXAMPLE: A PAYOUT OF 2× BET PLUS A WW PRIZE OF 5× BET IS 7× BET; AT x8 IT PAYS 56× BET. |
-| 規則說明 | ▪ 一局結束時沒被用到的 WW，獎金不計。 | ▪ PRIZES ON WW NOT USED BY THE END OF THE SPIN ARE NOT PAID. |
-| 規則說明 | ▪ WW 可以代替任何通緝對象（在 R2 也可以），被抓捕用到後才消除。 | ▪ WW SUBSTITUTES FOR ANY TARGET (INCLUDING ON R2) AND IS REMOVED ONLY AFTER IT IS USED IN A CATCH. |
-| 規則說明 | ▪ 每次抓捕至少要有 {1} 個通緝對象本身才成立。 | ▪ EACH CATCH MUST INCLUDE AT LEAST {1} ACTUAL TARGET SUSPECT. |
-| 規則說明 | ▪ 警笛觸發時，R2 上的 WW 保持不變。 | ▪ WHEN THE SIREN TRIGGERS, ANY WW ON R2 STAYS AS WW. |
-| 規則說明 | ▪ 額外押注時兩個通緝對象可共用同一個 WW，獎金只計一次。 | ▪ WITH EXTRA BET, BOTH TARGETS MAY USE THE SAME WW; ITS PRIZE IS PAID ONCE. |
+| 規則說明 | ▪ 嫌犯牆（R1～R3）的嫌犯可能以金色出現，賠付值與一般嫌犯相同。 | ▪ SUSPECTS ON THE LINE-UP (R1-R3) MAY APPEAR IN GOLD, WITH THE SAME PAYOUT AS REGULAR SUSPECTS. |
+| 規則說明 | ▪ 金色嫌犯被抓到時不會消失，原地變成 WW（😎），並帶一筆金額（顯示在 WW 上，隨押注變動）。 | ▪ A CAUGHT GOLDEN SUSPECT IS NOT REMOVED; IT TURNS INTO A WW (🕴️) IN PLACE CARRYING A CASH AMOUNT (SHOWN ON THE WW; SCALES WITH THE BET). |
+| 規則說明 | ▪ WW 被抓捕用到時，它的金額加進該次抓捕的贏分，再一起乘上目前倍數。 | ▪ WHEN A WW IS USED IN A CATCH, ITS AMOUNT IS ADDED TO THAT CATCH'S WIN, AND THE TOTAL IS MULTIPLIED BY THE CURRENT MULTIPLIER. |
+| 規則說明 | ▪ 例：押注 1.00 時，贏分 2.00＋WW 金額 5.00＝7.00，目前 x8 時得 56.00。 | ▪ EXAMPLE: AT A BET OF 1.00, A WIN OF 2.00 PLUS A WW AMOUNT OF 5.00 IS 7.00; AT x8 IT PAYS 56.00. |
+| 規則說明 | ▪ 一局結束時沒被用到的 WW，金額不計。 | ▪ AMOUNTS ON WW NOT USED BY THE END OF THE SPIN ARE NOT PAID. |
+| 規則說明 | ▪ WW 可以代替任何通緝對象（在 R3 也可以），被抓捕用到後才消除。 | ▪ WW SUBSTITUTES FOR ANY TARGET (INCLUDING ON R3) AND IS REMOVED ONLY AFTER IT IS USED IN A CATCH. |
+| 規則說明 | ▪ WW 一律視為通緝對象：R3 只要有 WW，就算只有 WW（{1} 個也可以）也能抓捕，並往左繼續相連。 | ▪ A WW ALWAYS COUNTS AS THE TARGET: A WW ON R3 STARTS A CATCH EVEN IF IT IS THE ONLY ONE, AND THE CATCH CONTINUES TO THE LEFT. |
+| 規則說明 | ▪ 額外押注時兩個通緝對象可共用同一個 WW，金額只計一次。 | ▪ WITH EXTRA BET, BOTH TARGETS MAY USE THE SAME WW; ITS AMOUNT IS PAID ONCE. |
 
 ## MULTIPLIER
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 賞金倍數 | BOUNTY MULTIPLIER |
-| 規則說明 | ▪ 倍數依序為 x1、x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024、x2048。 | ▪ THE MULTIPLIER SEQUENCE IS x1, x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024, x2048. |
-| 規則說明 | ▪ 每次抓捕的獎金乘以目前倍數，結算後倍數前進 {1} 格；到 x2048 後維持 x2048。 | ▪ EACH CATCH IS MULTIPLIED BY THE CURRENT MULTIPLIER, THEN THE MULTIPLIER ADVANCES BY {1} STEP; IT STAYS AT x2048 ONCE REACHED. |
+| 規則說明 | ▪ 一般遊戲倍數依序為 x1、x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024。 | ▪ IN THE BASE GAME, THE MULTIPLIER SEQUENCE IS x1, x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024. |
+| 規則說明 | ▪ 每次抓捕的獎金乘以目前倍數，結算後倍數前進 {1} 格；到 x1024 後維持 x1024。 | ▪ EACH CATCH IS MULTIPLIED BY THE CURRENT MULTIPLIER, THEN THE MULTIPLIER ADVANCES BY {1} STEP; IT STAYS AT x1024 ONCE REACHED. |
 | 規則說明 | ▪ 例：第 {1} 次抓捕乘 x1、第 {2} 次乘 x2、第 {3} 次乘 x4。 | ▪ EXAMPLE: THE 1ST CATCH PAYS x1, THE 2ND x2, THE 3RD x4. |
 | 規則說明 | ▪ 一般遊戲每一局開始時倍數回到 x1（免費遊戲見下方）。 | ▪ IN THE BASE GAME, THE MULTIPLIER RESETS TO x1 AT THE START OF EVERY SPIN (SEE FREE GAME BELOW). |
 
@@ -1298,10 +1388,10 @@
 | --- | --- | --- |
 | 主要標題 | 額外押注 | EXTRA BET |
 | 規則說明 | ▪ 開啟額外押注時，每局花費為押注的 {5} 倍。 | ▪ WHEN EXTRA BET IS ON, EACH SPIN COSTS {5} TIMES THE BET. |
-| 規則說明 | ▪ R1 中間格與最下格都是通緝對象（{2} 個 WANTED 框），兩個通緝對象一定不同。 | ▪ THE MIDDLE AND BOTTOM POSITIONS OF R1 ARE BOTH TARGETS ({2} WANTED FRAMES); THE TWO TARGETS ARE ALWAYS DIFFERENT. |
-| 規則說明 | ▪ 兩個通緝對象各自從 R2 往右判定、各自計算賠付值，獎金相加。 | ▪ EACH TARGET IS CHECKED FROM R2 TO THE RIGHT AND PAID SEPARATELY; THE WINS ARE ADDED. |
+| 規則說明 | ▪ R4 中間格與最下格都是通緝對象（{2} 個 WANTED 框），兩個通緝對象一定不同。 | ▪ THE MIDDLE AND BOTTOM POSITIONS OF R4 ARE BOTH TARGETS ({2} WANTED FRAMES); THE TWO TARGETS ARE ALWAYS DIFFERENT. |
+| 規則說明 | ▪ 兩個通緝對象各自從 R3 往左判定、各自計算賠付值，獎金相加。 | ▪ EACH TARGET IS CHECKED FROM R3 TO THE LEFT AND PAID SEPARATELY; THE WINS ARE ADDED. |
+| 規則說明 | ▪ 任一通緝格是 WW 時為全面通緝，另一個通緝對象不重複計算賠付值。 | ▪ IF EITHER WANTED POSITION SHOWS A WW, ALL WANTED IS ACTIVE AND THE OTHER TARGET IS NOT PAID AGAIN. |
 | 規則說明 | ▪ 兩個通緝對象同一次都抓到時一起消除，倍數只前進 {1} 格。 | ▪ IF BOTH TARGETS ARE CAUGHT AT THE SAME TIME, THEY ARE REMOVED TOGETHER AND THE MULTIPLIER ADVANCES BY ONLY {1} STEP. |
-| 規則說明 | ▪ 警笛觸發時，R2 整輪變成 R1 中間格的通緝對象。 | ▪ WHEN THE SIREN TRIGGERS, R2 TURNS INTO THE TARGET IN THE MIDDLE OF R1. |
 | 規則說明 | ▪ 開啟額外押注時購買特色價格不變，免費遊戲同樣有 {2} 個通緝對象。 | ▪ THE BUY FEATURE PRICE IS UNCHANGED WITH EXTRA BET ON, AND THE FREE GAME ALSO HAS {2} TARGETS. |
 
 ## BUY FEATURE
@@ -1320,7 +1410,7 @@
 | 規則說明 | ▪ 免費遊戲每一局的倍數從 x8 開始，依序為 x8、x16、x32、x64、x128、x256、x512、x1024、x2048。 | ▪ IN EACH FREE SPIN, THE MULTIPLIER STARTS AT x8 AND FOLLOWS x8, x16, x32, x64, x128, x256, x512, x1024, x2048. |
 | 規則說明 | ▪ 每次抓捕的獎金乘以目前倍數，結算後倍數前進 {1} 格；到 x2048 後維持 x2048。 | ▪ EACH CATCH IS MULTIPLIED BY THE CURRENT MULTIPLIER, THEN THE MULTIPLIER ADVANCES BY {1} STEP; IT STAYS AT x2048 ONCE REACHED. |
 | 規則說明 | ▪ 每一局免費遊戲開始時，倍數回到 x8。 | ▪ THE MULTIPLIER RESETS TO x8 AT THE START OF EVERY FREE SPIN. |
-| 規則說明 | ▪ 免費遊戲中警笛照常出現與觸發；免費遊戲中不會再觸發免費遊戲。 | ▪ THE SIREN APPEARS AND TRIGGERS AS USUAL; THE FREE GAME CANNOT BE RETRIGGERED. |
+| 規則說明 | ▪ 免費遊戲中不會再觸發免費遊戲。 | ▪ THE FREE GAME CANNOT BE RETRIGGERED. |
 | 規則說明 | ▪ 免費遊戲結束後結算總獎金。 | ▪ THE TOTAL WIN IS PAID WHEN THE FREE GAME ENDS. |
 
 ## OP JACKPOT
@@ -1336,12 +1426,11 @@
 | 規則說明 | ▪ [MAJOR] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [MAJOR]。 | ▪ [MAJOR] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [MAJOR] WILL BE UNLOCKED. |
 | 規則說明 | ▪ [MINOR] 為紅利彩金，依照投注選項改變。 | ▪ [MINOR] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
-| 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
-  </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-18 18:18"; window.DEMOGAME_TUNING_CODE = "HTENSK";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+| 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-21 14:44"; window.DEMOGAME_TUNING_CODE = "LUZMG9";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
   <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = true; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
   <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
-  <script>window.DEMOGAME_OVERVIEW = { expect: "照 R1 通緝令抓嫌犯，連續抓捕把倍數一路翻到 ×2048。", changes: ["R1 中間格（WANTED）是通緝對象，R2 起往右逐軸相連就抓走。", "抓完向左補位，R1 往下滾換下一個通緝對象再抓。", "每次抓捕倍數往上翻：×1 → ×2 → ×4 … ×2048。", "警笛 🚨 進到 R2 時 R2 整軸變成通緝對象；金色嫌犯被抓後原地變成帶錢的 WW 百搭，被用到時錢加進連線分一起乘倍數。", "額外押注同時通緝兩個；購買特色 10 場、倍數從 ×8 起。"] };</script>
+  <script>window.DEMOGAME_OVERVIEW = { expect: "R1～R4 逐輪停下，最右邊 R4 通緝令決定這轉抓誰，連續抓捕把倍數一路翻到 ×1024（免費遊戲從 ×8 翻到 ×2048）。", changes: ["R4 中間格（WANTED）是通緝對象，R3 起往左逐軸相連就抓走。", "抓完向右補位，R4 往下滾換下一個通緝對象再抓。", "每次抓捕倍數往上翻：×1 → ×2 → ×4 … ×1024。", "R4 出現 WW 😎 時全面通緝，嫌犯牆上所有嫌犯一起抓。", "金色嫌犯被抓後原地變成帶金額的 WW 😎，WW 一律算通緝對象（只有 WW 也能抓），金額加進連線分一起乘倍數。", "額外押注同時通緝兩個；購買特色 10 場、倍數從 ×8 起。"] };</script>
   <script src="../../../共用資料/demogame_common.js?v=20261216-172034"></script>
   <script>window.bwBindCommonControls();</script>
 </body>
