@@ -337,3 +337,5 @@ td.ls-pt i { display: inline-block; width: 10px; height: 10px; border-radius: 3p
 .th-bd { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(240, 180, 41, .15); color: #ffd25e; border: 1px solid rgba(240, 180, 41, .45); }
 .ls-think p.th-bdn { color: #ffd25e; font-size: 12.5px; margin-top: 2px; }
 .th-bd.seen { background: rgba(255, 255, 255, .06); color: var(--lb-sub); border-color: var(--lb-line); }
+/* 上線情境模擬 KPI 7 張（加次日留存率，2026-12-21 使用者）：可換行，寬螢幕 4＋3 兩列、字體不縮 */
+@media (min-width: 900px) { .ls-kpis:has(> .ls-kpi:nth-child(7):last-child) { display: flex; flex-wrap: wrap; } .ls-kpis:has(> .ls-kpi:nth-child(7):last-child) .ls-kpi { flex: 1 1 22%; min-width: 0; } }

@@ -81,7 +81,7 @@ window.LiveSim = (function () {
     }
     var clk = mountEl.querySelector("#ls-clock");
     if (!S) { clk.className = "ls-clock off"; clk.innerHTML = "尚無資料"; }
-    else if (S.暫停) { clk.className = "ls-clock off"; clk.innerHTML = "⏸ 暫停中（Claude 用量 " + ((S.用量 && S.用量.session) || "?") + "% ≥ " + ((S.用量 && S.用量.上限) || 60) + "%）"; }
+    else if (S.暫停) { clk.className = "ls-clock off"; var U = S.用量 || {}, wk = U.週上限 != null && U.week != null && U.week >= U.週上限; clk.innerHTML = "⏸ 暫停中（Claude " + (wk ? "本週用量 " + U.week + "% ≥ " + U.週上限 : "本次用量 " + (U.session != null ? U.session : "?") + "% ≥ " + (U.上限 || 60)) + "%）"; }   // 本週上限另計（2026-12-21 使用者：週用量 40% 暫停）
     else if (S.限流) { clk.className = "ls-clock off"; clk.innerHTML = "⚠ 限流中：Claude 用量超過 " + S.限流.上限 + "%，只放行 " + S.限流.放行人數 + " 人"; }
     else { clk.className = "ls-clock"; clk.innerHTML = '<i class="dot"></i><b>即時 ' + esc(String(S.更新時間).slice(11, 19)) + '</b>'; }
     [].forEach.call(mountEl.querySelectorAll(".ls-tabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === TAB); });
@@ -109,7 +109,7 @@ window.LiveSim = (function () {
   function inPeriod(t) { var P = S.近7日; return tsOf(t) >= (P && P.起 ? tsOf(P.起) : tsOf(S.更新時間) - 7 * 86400e3); }   // 起點以 AI 程式的 近7日.起 為準
   function todayAgg() {
     var T = PER();
-    if (T && T.各遊戲) return { 押注: T.押注 || 0, 派彩: T.派彩 || 0, 轉數: T.轉數 || 0, 人數: T.人數 || 0, 中位數: T.轉數中位數, 各遊戲: T.各遊戲, full: true };
+    if (T && T.各遊戲) return { 押注: T.押注 || 0, 派彩: T.派彩 || 0, 轉數: T.轉數 || 0, 人數: T.人數 || 0, 中位數: T.轉數中位數, 留存: T.留存, 各遊戲: T.各遊戲, full: true };
     var d = String(S.更新時間).slice(0, 10), out = { 押注: 0, 派彩: 0, 轉數: 0, 人數: 0, 各遊戲: {}, full: false }, ids = {}, gids = {};
     (S.最近 || []).map(R).forEach(function (r) {
       if (!inPeriod(r.t)) return;
@@ -126,12 +126,15 @@ window.LiveSim = (function () {
   }
   function stars(v) { var n = Math.max(0, Math.min(5, Math.round(v))); return '<span class="ls-star">' + "★".repeat(n) + '<s>' + "★".repeat(5 - n) + '</s></span>'; }
   function netCls(x) { return x > 0 ? "pos" : x < 0 ? "neg" : ""; }
+  /* 次日留存率（2026-12-21 使用者）：某天有玩的人隔天也回來玩的比例，AI 程式算好放在 近7日.留存 {回訪, 基數} */
+  function retTxt(r) { return r && r.基數 ? (r.回訪 / r.基數 * 100).toFixed(1) + "%" : "—"; }
   function todayKpis(a) {
     var nw = a.押注 - a.派彩;
     return kpi("總押注", money(a.押注)) +
       kpi("DAU", a.人數 + ' <em>人</em>') +
       kpi("總轉數", a.轉數.toLocaleString() + ' <em>轉</em>') +
       kpi("轉數中位數", (a.中位數 != null ? (+a.中位數).toLocaleString() : "—") + ' <em>轉／人</em>', "每位玩家的轉數取中位數") +   // 2026-12-18 使用者
+      kpi("次日留存率", retTxt(a.留存), a.留存 && a.留存.基數 ? "隔天回來 " + a.留存.回訪 + " / " + a.留存.基數 + " 人次" : "隔天有回來玩的比例") +
       kpi("RTP", pct(a.派彩, a.押注)) +
       kpi("Net Win", '<span class="' + netCls(nw) + '">' + signed(nw) + '</span>', "平台獲利＝押注 − 派彩");
   }
@@ -159,7 +162,7 @@ window.LiveSim = (function () {
   function htmlOverview() {
     var a = todayAgg(), t = totals();
     var h = '<div class="ls-kpis k5">' + todayKpis(a) + '</div>' +
-      '<p class="ls-note">上方數字皆為過去 7 天｜現在在線 ' + (S.在線.總數 || 0) + ' / ' + (S.玩家 || []).length + ' 人｜開張至今 ' + t.n.toLocaleString() + ' 轉、RTP ' + pct(t.p, t.w) + (S.用量 && S.用量.session != null ? '｜Claude 用量 ' + S.用量.session + '%（' + ((S.用量 && S.用量.上限) || 60) + '% 以上' + ((S.用量 && S.用量.超過放行) ? '只放行 ' + S.用量.超過放行 + ' 人' : '暫停') + '）' : '') + aiUse()   /* 公開站的 live_state 沒有用量欄位（原 session 拿掉）→ 整段不顯示 */ + (a.full ? '' : '｜數字暫以最近 ' + (S.最近 || []).length + ' 把計') + '</p>';
+      '<p class="ls-note">上方數字皆為過去 7 天｜現在在線 ' + (S.在線.總數 || 0) + ' / ' + (S.玩家 || []).length + ' 人｜開張至今 ' + t.n.toLocaleString() + ' 轉、RTP ' + pct(t.p, t.w) + (S.用量 && S.用量.session != null ? '｜Claude 用量 本次 ' + S.用量.session + '%' + (S.用量.week != null ? '、本週 ' + S.用量.week + '%' : '') + '（本次 ' + ((S.用量 && S.用量.上限) || 60) + '%' + (S.用量.週上限 != null ? '、本週 ' + S.用量.週上限 + '%' : '') + ' 以上' + ((S.用量 && S.用量.超過放行) ? '只放行 ' + S.用量.超過放行 + ' 人' : '暫停') + '）' : '') + aiUse()   /* 公開站的 live_state 沒有用量欄位（原 session 拿掉）→ 整段不顯示 */ + (a.full ? '' : '｜數字暫以最近 ' + (S.最近 || []).length + ' 把計') + '</p>';
     h += htmlJackpot() + htmlWagerPie(a);   // 分遊戲 RTP 走勢圖拿掉（2026-12-21 使用者）
     var feed = (S.最近 || []).slice(-10).reverse().map(R), d = String(S.更新時間).slice(0, 10);
     var P = PER(), big = (P && P.大獎 ? P.大獎 : S.最近 || []).map(R).filter(function (r) { return inPeriod(r.t) && r.win > 0; }).sort(function (a, b) { return b.x - a.x || b.win - a.win; }).slice(0, 10);
@@ -172,12 +175,12 @@ window.LiveSim = (function () {
   function htmlGameRank(a) {
     var rows = (S.遊戲 || []).map(function (g) { return { g: g, b: a.各遊戲[g.code] || { 押注: 0, 派彩: 0, 轉數: 0, 人數: 0 } }; })
       .sort(function (x, y) { return y.b.轉數 - x.b.轉數 || y.b.押注 - x.b.押注; });
-    return '<section><h2 class="ls-h">🎰 所有遊戲排行 <small>過去 7 天，依總轉數排序</small></h2><div class="ls-tw"><table class="ls-t"><thead><tr><th class="r">#</th><th>遊戲</th><th class="r">總押注</th><th class="r">DAU</th><th class="r">總轉數</th><th class="r">轉數中位數</th><th class="r">RTP</th><th class="r">Net Win</th></tr></thead><tbody>' +
+    return '<section><h2 class="ls-h">🎰 所有遊戲排行 <small>過去 7 天，依總轉數排序</small></h2><div class="ls-tw"><table class="ls-t"><thead><tr><th class="r">#</th><th>遊戲</th><th class="r">總押注</th><th class="r">DAU</th><th class="r">總轉數</th><th class="r">轉數中位數</th><th class="r">次日留存率</th><th class="r">RTP</th><th class="r">Net Win</th></tr></thead><tbody>' +
       rows.map(function (o, i) {
         var b = o.b, nw = b.押注 - b.派彩;
-        return '<tr><td class="r">' + (i + 1) + '</td><td>' + esc(o.g.name) + '<small>' + esc(o.g.code) + '</small></td><td class="r">' + money(b.押注) + '</td><td class="r">' + (b.人數 || 0) + '</td><td class="r">' + (b.轉數 || 0).toLocaleString() + '</td><td class="r">' + (b.轉數中位數 != null ? (+b.轉數中位數).toLocaleString() : "—") + '</td><td class="r">' + pct(b.派彩, b.押注) + '</td><td class="r ' + netCls(nw) + '">' + signed(nw) + '</td></tr>';
+        return '<tr><td class="r">' + (i + 1) + '</td><td>' + esc(o.g.name) + '<small>' + esc(o.g.code) + '</small></td><td class="r">' + money(b.押注) + '</td><td class="r">' + (b.人數 || 0) + '</td><td class="r">' + (b.轉數 || 0).toLocaleString() + '</td><td class="r">' + (b.轉數中位數 != null ? (+b.轉數中位數).toLocaleString() : "—") + '</td><td class="r">' + retTxt(b.留存) + '</td><td class="r">' + pct(b.派彩, b.押注) + '</td><td class="r ' + netCls(nw) + '">' + signed(nw) + '</td></tr>';
       }).join("") +
-      '<tr class="tot"><td></td><td>合計</td><td class="r">' + money(a.押注) + '</td><td class="r">' + (a.人數 || 0) + '</td><td class="r">' + (a.轉數 || 0).toLocaleString() + '</td><td class="r">' + (a.中位數 != null ? (+a.中位數).toLocaleString() : "—") + '</td><td class="r">' + pct(a.派彩, a.押注) + '</td><td class="r ' + netCls(a.押注 - a.派彩) + '">' + signed(a.押注 - a.派彩) + '</td></tr></tbody></table></div></section>';
+      '<tr class="tot"><td></td><td>合計</td><td class="r">' + money(a.押注) + '</td><td class="r">' + (a.人數 || 0) + '</td><td class="r">' + (a.轉數 || 0).toLocaleString() + '</td><td class="r">' + (a.中位數 != null ? (+a.中位數).toLocaleString() : "—") + '</td><td class="r">' + retTxt(a.留存) + '</td><td class="r">' + pct(a.派彩, a.押注) + '</td><td class="r ' + netCls(a.押注 - a.派彩) + '">' + signed(a.押注 - a.派彩) + '</td></tr></tbody></table></div></section>';
   }
 
   /* ---- 遊戲 ---- */
@@ -362,7 +365,7 @@ window.LiveSim = (function () {
     var a = todayAgg(), b = a.各遊戲[code] || { 押注: 0, 派彩: 0, 轉數: 0, 人數: 0 }, nw = b.押注 - b.派彩, br = gameBreak(code), on = S.在線.各遊戲[code] || 0;
     return '<div class="ls-prof"><div class="ls-gc-h"><b style="font-size:18px">' + esc(g.name) + '</b><small>' + esc(g.code) + '・v' + esc(g.ver) + '・報表 RTP ' + (g.rtp[0] * 100).toFixed(2) + '%</small><span class="ls-on ' + (on ? "" : "z") + '">' + (on ? '<i class="dot"></i>' : '') + on + ' 人在玩</span></div>' +
       // 跟總覽同一排 6 格、同樣式（2026-12-18 使用者「這裡也要有中位數，對齊總覽」）；中位數＝近7日.各遊戲[code].轉數中位數（AI 程式寫）
-      '<div class="ls-kpis k5">' + todayKpis({ 押注: b.押注 || 0, 派彩: b.派彩 || 0, 轉數: b.轉數 || 0, 人數: b.人數 || 0, 中位數: b.人數 ? b.轉數中位數 : null }) + '</div>' +   /* 沒人玩時 AI 程式給 0 → 顯示「—」 */
+      '<div class="ls-kpis k5">' + todayKpis({ 押注: b.押注 || 0, 派彩: b.派彩 || 0, 轉數: b.轉數 || 0, 人數: b.人數 || 0, 中位數: b.人數 ? b.轉數中位數 : null, 留存: b.留存 }) + '</div>' +   /* 沒人玩時 AI 程式給 0 → 顯示「—」 */
       '<div class="ls-2col">' + breakTable("🎛 各押注模式", br.模式, false) + breakTable("💰 各押注額", br.押注額, true) + '</div>' +
       (br.full ? '' : '<p class="ls-note">各押注模式／押注額暫以最近 ' + (S.最近 || []).length + ' 把計</p>') + htmlComments(code) + '</div>';
   }
