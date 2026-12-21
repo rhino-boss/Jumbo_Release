@@ -1,5 +1,5 @@
 window.H032_VERSION_MANIFEST = {
-  "current": "8.2.0.0",
+  "current": "8.2.1.0",
   "version_rule": {
     "format": "遊戲參數.卡片權重.SCR.其他文件",
     "retention": "只有第 1、2 碼不同的數學版本分開保留；第 1、2 碼相同時只保留第 3、4 碼最新版本。"
@@ -210,15 +210,16 @@ window.H032_VERSION_MANIFEST = {
       ]
     },
     {
-      "version": "8.2.0.0",
+      "version": "8.2.1.0",
       "math_key": "8.2",
-      "date": "2026-12-17",
+      "date": "2026-12-21",
       "working": true,
       "configs": {
         "A": "config_01A.js",
         "B": "config_01B.js"
       },
       "changes": [
+        "彩金觸發率參數（SCR）更新為本版實測值：Normal Bet、Extra Bet 新老手改用 8.x Card-On 實測，原本沿用 5.1.0.0 的值偏低，使彩金 RTP 略高；購買特色、超級特色不變。",
         "新增 B 版：購買特色、超級特色的卡片權重改用 6.0.0.0 的版本（保底 20 倍、50 倍，結果分布較散、高倍較多），依本版數學微調回 RTP 92.5%；其餘押注與遊戲參數都和 A 版相同。",
         "A 版與 8.1.0.0 相同（購買特色、超級特色保底約購買價七成）。"
       ]
