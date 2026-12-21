@@ -129,7 +129,7 @@ window.LiveSim = (function () {
   function todayKpis(a) {
     var nw = a.押注 - a.派彩;
     return kpi("總押注", money(a.押注)) +
-      kpi("總人數", a.人數 + ' <em>人</em>') +
+      kpi("DAU", a.人數 + ' <em>人</em>') +
       kpi("總轉數", a.轉數.toLocaleString() + ' <em>轉</em>') +
       kpi("轉數中位數", (a.中位數 != null ? (+a.中位數).toLocaleString() : "—") + ' <em>轉／人</em>', "每位玩家的轉數取中位數") +   // 2026-12-18 使用者
       kpi("RTP", pct(a.派彩, a.押注)) +
@@ -172,7 +172,7 @@ window.LiveSim = (function () {
   function htmlGameRank(a) {
     var rows = (S.遊戲 || []).map(function (g) { return { g: g, b: a.各遊戲[g.code] || { 押注: 0, 派彩: 0, 轉數: 0, 人數: 0 } }; })
       .sort(function (x, y) { return y.b.轉數 - x.b.轉數 || y.b.押注 - x.b.押注; });
-    return '<section><h2 class="ls-h">🎰 所有遊戲排行 <small>過去 7 天，依總轉數排序</small></h2><div class="ls-tw"><table class="ls-t"><thead><tr><th class="r">#</th><th>遊戲</th><th class="r">總押注</th><th class="r">總人數</th><th class="r">總轉數</th><th class="r">轉數中位數</th><th class="r">RTP</th><th class="r">Net Win</th></tr></thead><tbody>' +
+    return '<section><h2 class="ls-h">🎰 所有遊戲排行 <small>過去 7 天，依總轉數排序</small></h2><div class="ls-tw"><table class="ls-t"><thead><tr><th class="r">#</th><th>遊戲</th><th class="r">總押注</th><th class="r">DAU</th><th class="r">總轉數</th><th class="r">轉數中位數</th><th class="r">RTP</th><th class="r">Net Win</th></tr></thead><tbody>' +
       rows.map(function (o, i) {
         var b = o.b, nw = b.押注 - b.派彩;
         return '<tr><td class="r">' + (i + 1) + '</td><td>' + esc(o.g.name) + '<small>' + esc(o.g.code) + '</small></td><td class="r">' + money(b.押注) + '</td><td class="r">' + (b.人數 || 0) + '</td><td class="r">' + (b.轉數 || 0).toLocaleString() + '</td><td class="r">' + (b.轉數中位數 != null ? (+b.轉數中位數).toLocaleString() : "—") + '</td><td class="r">' + pct(b.派彩, b.押注) + '</td><td class="r ' + netCls(nw) + '">' + signed(nw) + '</td></tr>';
