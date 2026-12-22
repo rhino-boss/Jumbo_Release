@@ -222,6 +222,8 @@
       gap: 8px;
     }
 
+    /* 金格（除錯模式才顯示）：該格右上角紅點 */
+    .cell .hot-dot { position: absolute; top: 5px; right: 5px; width: 11px; height: 11px; border-radius: 50%; background: #ff2b2b; box-shadow: 0 0 0 2px rgba(255,255,255,.75), 0 0 6px rgba(255,0,0,.8); z-index: 30; pointer-events: none; }
     .cell {
       aspect-ratio: 1 / 1;
       border-radius: 18px;
@@ -1822,9 +1824,11 @@
     #dgBootMsg { animation:dgBootIn .2s 1.5s both; }
     @keyframes dgBootIn { from { opacity:0; } to { opacity:1; } }
     html:not(.dg-css-ok) body > *:not(#dgBootMsg) { visibility:hidden !important; }
+    /* 狼來了 2026-12-21：共用 JS 把寫死的舊版面重排完才顯示，避免 F5 時先閃舊畫面 */
+    html:not(.dg-ready) body > *:not(#dgBootMsg) { visibility:hidden !important; }
     #dgBootMsg { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center;
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
-    html.dg-css-ok #dgBootMsg { display:none; }
+    html.dg-css-ok.dg-ready #dgBootMsg { display:none; }
   </style>
   <style id="pig-style">
     /* 狼來了：消除過的格子加框（茅草 → 木頭 → 磚頭），連消結束刷出倍數 */
@@ -2072,6 +2076,14 @@
             <li>BG 茅草表（2026-12-17 使用者：BG 平均每 30 場要看到一次 4 框以上的結算）：BG 表 2 改成茅草表，BG 選表 表 0／表 2＝6000／4000；茅草表第 3 輪全金色 A、第 4 輪 20% 金色 A，第 1 輪 A／K 交錯、第 2 輪 A 後接 3 個 Q，補牌分軸不重疊，讓框只停在茅草（不升木頭）。卡片沿用 1.2.0.0（Card-On 10 萬局：4 框以上約 1/139、平均 11x，BG RTP 73.2%），要達到 1/30 需重解 BG 卡片。腳本新增「BG 4 框以上結算」。（12/17）</li>
             <li>BG／FG 卡片重解（試調，使用者 12/18 選方案 E：BG 70%／FG 22%、BG 4 框以上結算平均每 60 場一次）：97A_2W 老手一般押注 BG 卡片用新自然報表（本機 10⁶ 局）以「RTP＋4 框以上占比」兩個約束傾斜，權重往 7～15x 集中（7～15x 0.59% → 1.84%，15x 以上 0.94% → 0.60%），BG Trigger Cap 140x → 120x；FG 卡片由 20% 傾斜到 22%（FG 平均 54x → 59.4x）。Card-On 本機 30 萬局：BG RTP 69.95%、BG Hit 24.8%、4 框以上 1/59.5（平均 9.9x）、FG 週期 1/263（FG RTP 受單把 19,634x 影響不準）。其他層級、Extra Bet、新手未動；正式自然報表與驗證待排模擬機。（12/18）</li>
             <li>方案 E 套到全部（使用者 12/18「套到全部」）：三個層級（97A_2W_NP／97A_2W／97A_3K）老手一般押注、Extra Bet 與新手 BG 卡片都加「4 框以上每 60 場」約束重解，各組 BG −2%、FG +2%（總 RTP 不變）：一般押注 BG 70%，FG 小 Bet 24%／中 Bet 22%／大 Bet 22%；Extra Bet BG 40%，FG 54%／52%／52%；新手一般押注 BG 70%／FG 23%、Extra Bet BG 38.5%／FG 54.5%（FG 仍只開五格）。BG 用本機 10⁶ 局新自然報表（一般押注、Extra Bet 各一份），FG 用 1.2.0.0 的 10⁹ 局報表（FG 機制沒改）；BF 卡片不動。BG Trigger Cap 老手 140x → 120x、新手一般押注 100x → 90x（本機樣本 100x／140x 兩格自然率低於 0.05%，正式 10⁹ 報表後再定）。（12/18）</li>
+            <li>BG 框數方案 P0（12/18）：BG 選表 表 0／表 2＝3000／7000、茅草表第 3 輪金色 50%、第 4 輪金色 ×6；BG 卡片 7～20x ×2.5 重解；4 框以上約每 36 場一次。</li>
+            <li>FG 回 1.2、BG 連消對齊 PG（12/21）：RTP 拆分與 FG 卡片回 1.2.0.0；BG 選表 9300／700；BG 卡片以 1.2.0.0 為先驗重解，4 框以上每 130 場。</li>
+            <li>賠率改 PG 砍半＋BG 68%／FG 24%（12/21，使用者選 V4、Hit Rate 拉回 PG）：賠率 M1 1.25／6／25x、M2 0.5／2.5／10x、M3 0.4／1.25／5x、M4 0.25／1／4x、M5 0.15／0.5／2.5x、A～J 0.1／0.25／1.25x；各組 BG −4pp／FG +4pp；BG 選表 9700／300、BG Hit Rate 27.5%；BG 卡片 4 框以上每 200 場、10x 以上每 150 場、20x 以上每 300 場；FG、BF 卡片依新賠率重新傾斜（FG 最高 6000x、BF 5000x）。</li>
+            <li>FG 金格（12/21，使用者選出金 30%）：拿掉框上金色加權（框數 25／35／45%、磚頭後停止）；FG 每轉在 R2～R4 挑 1 格金格（高表 2 或 3 格），停在沒框／茅草／木頭／磚頭的權重加成 0／+20／+40／−20%，一般符號 30% 轉金色；FG、BF 卡片重新傾斜。FG 結束只剩 1 框 10% → 約 6%。</li>
+            <li>金格改偏沒框、必出金（12/22）：停在沒框／茅草／木頭／磚頭的權重加成改 0／−50／−50／−80%（只有沒框格子的金色被消除才會長新框），金格一般符號 100% 轉金色、非金格不加；FG、BF 卡片重新傾斜（FG 上限 6000x）。FG 結束只剩 1 框約 6% → 約 3%。</li>
+            <li>連消表放回金色（12/22，使用者選 G100）：表 1 連消表改成表 0 輪帶與補牌（含金色）＋補牌向日葵／蘑菇 ×6，長連消途中也會長框；BG 卡片重解。9 次以上連消沒框由每 1,188 轉 → 每 4.6 萬轉；BG 連消（有得分時）44／36／15／3／1%。</li>
+            <li>BG 減少「R3／R4 留 Wild、R2 接不上」（12/22，使用者選 L2）：茅草表（只中一次、留 Wild 的主因）比重降低，BG 選表 6900／2500／600 → 7350／2500／150；BG 卡片重解（4 框以上每 300 場、≥10x 每 150 場、≥20x 每 300 場）。結束盤留 ≥2 顆 Wild 每 16 轉 → 每 71 轉；BG 連消（有得分時）44／36／14／4／3%；BG 最高 40x → 60x。</li>
+            <li>BG 連消對標 PG（12/22，使用者選 K1）：表 1 改連消表（不出金、補牌向日葵／蘑菇 ×6），BG 選表 6900／2500／600；四組 BG 卡片重解（4 框以上每 200 場、≥10x 每 150 場、≥20x 每 300 場）。BG 連消（有得分時）43／39／15／3／0.5% → 45／37／11／4／3%（PG 45／37／11／5／3%）；BG 最高 50x → 40x。</li>
           </ol>
         </article>
         <article class="change-log-entry">
@@ -2240,14 +2252,14 @@
 
 | 中文欄 | 中文欄 | 中文欄 |
 | --- | --- | --- |
-| [M1] 5 - 4000 | [M2] 5 - 1000 | [M3] 5 - 750 |
-| [M1] 4 - 1000 | [M2] 4 - 300 | [M3] 4 - 225 |
-| [M1] 3 - 200 | [M2] 3 - 100 | [M3] 3 - 75 |
-| [M4] 5 - 500 | [M5] 5 - 250 | [A] 5 - 100 |
-| [M4] 4 - 150 | [M5] 4 - 75 | [A] 4 - 50 |
-| [M4] 3 - 50 | [M5] 3 - 25 | [A] 3 - 10 |
-| [K] 5 - 100 | [Q] 5 - 100 | [J] 5 - 100 |
-| [K] 4 - 50 | [Q] 4 - 50 | [J] 4 - 50 |
+| [M1] 5 - 2500 | [M2] 5 - 1000 | [M3] 5 - 500 |
+| [M1] 4 - 600 | [M2] 4 - 250 | [M3] 4 - 125 |
+| [M1] 3 - 125 | [M2] 3 - 50 | [M3] 3 - 40 |
+| [M4] 5 - 400 | [M5] 5 - 250 | [A] 5 - 125 |
+| [M4] 4 - 100 | [M5] 4 - 50 | [A] 4 - 25 |
+| [M4] 3 - 25 | [M5] 3 - 15 | [A] 3 - 10 |
+| [K] 5 - 125 | [Q] 5 - 125 | [J] 5 - 125 |
+| [K] 4 - 25 | [Q] 4 - 25 | [J] 4 - 25 |
 | [K] 3 - 10 | [Q] 3 - 10 | [J] 3 - 10 |
 
 ---
@@ -2359,7 +2371,7 @@
 | 規則說明 | ▪ 若玩家在免費遊戲特色期間中斷遊戲，系統將會自動計算遊戲結果，並將獲獎金額加入至餘額中。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261217-1000"></script>
+  <script src="./Versions/version_manifest.js?v=20261222-1332"></script>
   <script>
     const H026_CONFIG_FILES = ["config_01A.js"];   // 狼來了：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
@@ -2377,7 +2389,7 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261218b"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261222d"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
     // config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）→ 引擎沿用的舊欄位
     // （arr_reels、pay_table、drop_weight_a…）；與 simulator.py 的 engine_box() 同一套對照。舊格式（沒有 tables）原樣傳回。
     function toEngineBox(box) {
@@ -2455,6 +2467,11 @@
           fb.fg.mansion = { prob, table_id: tid[table], ...rest };
         }
         out.frame_gold_boost = fb;
+      }
+      if (box.hot_cell) {   // 狼來了金格：count_by_table 的表名轉成表 id
+        const hc = JSON.parse(JSON.stringify(box.hot_cell));
+        Object.values(hc).forEach((v) => { if (v && v.count_by_table) { v.count_by_table_id = Object.fromEntries(Object.entries(v.count_by_table).map(([k, o]) => [tid[k], o])); } });
+        out.hot_cell = hc;
       }
       Object.assign(out, box.demo_assets || {});
       return out;
@@ -4067,6 +4084,31 @@
           }
         }
       }
+      // 狼來了：金格（config hot_cell.<bg|fg>，2026-12-21）：每轉在 R2～R4 的計分格挑一格，停在無框／茅草／木頭／磚頭的權重加成＝frame_bonus[階數]；
+      // 該格是一般符號（M1～J）時有 prob 機率變成同符號的金色版本
+      let hotCell = null;
+      const hotCfg = (Box.hot_cell || {})[sceneMode === Box.scene_bg ? "bg" : sceneMode === Box.scene_fg ? "fg" : "bf"];
+      if (hotCfg && Number(hotCfg.prob) > 0) {
+        // 金格數：count_by_table[表 id]＝[[格數, 權重], …]（高表 2 或 3 格），其他表 1 格；同一轉的金格不重複
+        const opts = (hotCfg.count_by_table_id || {})[table.table_id];
+        let count = 1;
+        if (opts) { const tw = opts.reduce((a, o) => a + Number(o[1]), 0); let r = Math.random() * tw; for (const o of opts) { r -= Number(o[1]); if (r < 0) { count = Number(o[0]); break; } } }
+        const cells = [];
+        for (let row = SCORE_ROW_OFFSET; row < DISPLAY_WINDOW_SIZE; row += 1) {
+          for (let col = 0; col < Box.reel_num; col += 1) {
+            if (!GOLD_COLS.has(col)) continue;
+            cells.push([row, col, Math.max(0, 1 + Number((hotCfg.frame_bonus || [])[frames[row][col]] || 0))]);
+          }
+        }
+        hotCell = [];
+        for (let n = 0; n < count && cells.length; n += 1) {
+          const tw = cells.reduce((a, c) => a + c[2], 0); let r = Math.random() * tw, k = cells.length - 1;
+          for (let i = 0; i < cells.length; i += 1) { r -= cells[i][2]; if (r < 0) { k = i; break; } }
+          const [row, col] = cells.splice(k, 1)[0]; let golded = false;
+          if (Math.random() < Number(hotCfg.prob) && !goldMask[row][col] && GOLD_OF_BASE[board[row][col]] !== undefined) { goldMask[row][col] = 1; golded = true; initialGoldBoosted.push([row, col]); }
+          hotCell.push({ row, col, frame_level: frames[row][col], gold: golded });
+        }
+      }
       const boardInit = serializeBoard(board, goldMask, multiMask, specialMask);
 
       while (true) {
@@ -4127,6 +4169,7 @@
           card_system: cardSystemInfo,
           initial_multipliers: initialMultiplierInfo,
           initial_gold_boosted: initialGoldBoosted,
+          hot_cell: hotCell,
           drop_events: boardSteps.flatMap((step) => step.drop_events)
         },
         scatter_count: scatterCount,
@@ -4642,6 +4685,12 @@
           const code = document.createElement("div");
           code.className = "symbol-code";
           cellEl.appendChild(wrap);
+          if (state.debugEnabled && !state.hotDotsHidden && state.hotCells?.has(`${rowIndex}-${colIndex}`)) {   // 金格：除錯模式右上紅點（滾輪轉動中不畫）
+            const dot = document.createElement("span");
+            dot.className = "hot-dot";
+            dot.title = "金格";
+            cellEl.appendChild(dot);
+          }
           if (cell.symbol_id >= 0) {
             code.textContent = cell.symbol_name || cell.symbol_code || "-";
             code.dataset.symbolId = cell.symbol_code || cell.symbol_name || "";   // 符號ID 開關用（共用 demogame_common.js）
@@ -4950,16 +4999,20 @@
       // 狼來了：FG 的框整場保留，滾輪時框留在原位（框圖層在輪帶上面）
       const base = finalBoard || sampleBoard();
       // 先複製前一個盤面（每輪由上到下），滾輪起點用它，前一盤先捲走、不先變牌
+      boardEl.querySelectorAll(".hot-dot").forEach((dot) => dot.remove());   // 上一轉的金格紅點不跟著捲走
       const prevNodes = Array.from(boardEl.children).filter((node) => node.classList.contains("cell"));
       const prevColumns = prevNodes.length === base.length * Box.reel_num
         ? Array.from({ length: Box.reel_num }, (_, col) => base.map((_, row) => prevNodes[row * Box.reel_num + col].cloneNode(true)))
         : null;
+      state.hotDotsHidden = true;   // 金格紅點：滾輪時不畫（輪帶會複製格子，紅點會跟著跑），停輪後再補上
       renderBoard(base, frames ? { frames } : {});
-      if (state.debugSkipPlayback) return;   // Debug 快轉：直接到位
+      state.hotDotsHidden = false;
+      if (state.debugSkipPlayback) { renderBoard(base, frames ? { frames } : {}); return; }   // Debug 快轉：直接到位
       const nodes = Array.from(boardEl.children);
       const columns = Array.from({ length: Box.reel_num }, (_, col) =>
         base.map((_, row) => nodes[row * Box.reel_num + col]));
       await reelStripSpin(boardEl, columns, prevColumns);
+      if (state.debugEnabled && state.hotCells?.size) renderBoard(base, frames ? { frames } : {});   // 停輪後補畫金格紅點
     }
 
     // 連消結束：大野狼吹氣（狼頭探出鼓氣 → 旋風夾落葉由左往右捲過、格子晃一下）→ 風吹過的那一輪框中間轉出金幣
@@ -5059,7 +5112,13 @@
       drop.remove();
     }
 
+    // 金格（spin.rng_info.hot_cell）：記下這一轉的金格位置，renderBoard 在除錯模式畫紅點；BG／BF 進場盤沒有金格就清空
+    function setHotCells(spin) {
+      state.hotCells = new Set((spin?.rng_info?.hot_cell || []).map((h) => `${h.row}-${h.col}`));
+    }
+
     async function playbackSpin(round, spin) {
+      setHotCells(spin);
       state.stepSnapshots = [];
       state.stepViewIndex = -1;
       renderAll(round, spin);
@@ -5234,6 +5293,7 @@
             const fgBefore = spin.remaining_free_spins_before || 1;
             fgLeftPillEl.classList.remove("hidden"); setText(fgLeftValueEl, `${fgBefore - 1}/${state.pendingSpinIndex - 1 + fgBefore}`);
           }
+          setHotCells(spin);
           await animateReels(spin.board_init, spin.frames_initial);
           await playbackSpin(round, spin);
           await jpSettleSpin(round, spin, null, true);   // OP 彩金：FG 每一轉停定後有 C1 也判一次；獎金暫存到 FG 結束（§6.4）
@@ -5277,6 +5337,7 @@
           const rangeSet = cardIndex !== null && !scriptThisSpin && (rngCode ? rngCode.card : CARD_SYSTEM_ENABLED) && betMode !== Box.mode_featurebuy;
           appendLiveLog(`#${state.roundCount} ${roundModeLabel(round)} | Bet ${formatMoney(round.coin_in)}${rangeSet ? " | Card Range set" : ""}${forceFgThisSpin ? " | Force FG" : ""}${round.retry_count ? ` | Card retry ${round.retry_count}` : ""}${round.retry_limit_exceeded ? " | Retry limit" : ""}${rngCode ? " | Replay" : ""}`, "mode");
           appendLiveLog(`RNG ${rngText}`, "rng");   // 共用模組讓這行可點：複製並填入 #rngInput
+          setHotCells(round.spins[0]);
           await animateReels(round.spins[0].board_init);
           syncDisplayForRoundStart(round);
           renderAll(round, round.spins[0]);
@@ -5473,6 +5534,7 @@
         forceFgInputEl.checked = false;
       }
       updateDebugControls();
+      if (lastBoardRender) renderBoard(lastBoardRender.board, lastBoardRender.options);   // 金格紅點跟著除錯模式顯示／隱藏
       writeMessage(`Debug Mode ${state.debugEnabled ? "enabled" : "disabled"}`);
     });
 
@@ -5565,10 +5627,15 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-18 16:33"; window.DEMOGAME_TUNING_CODE = "W4N8J5";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-22 13:32"; window.DEMOGAME_TUNING_CODE = "MHRKC3";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
   <script src="../共用資料/demogame_common.js?v=20261218-165809"></script>
+  <script>/* 版面就緒：共用 JS 的 setup 在 DOMContentLoaded 後 0～30ms 執行，再等 150ms 才顯示；4 秒保底 */
+    (() => { const ready = () => document.documentElement.classList.add("dg-ready");
+      const go = () => setTimeout(ready, 150);   // 不用 requestAnimationFrame：分頁在背景時 rAF 會暫停
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go, { once: true }); else go();
+      setTimeout(ready, 4000); })();</script>
 </body>
 
 </html>
