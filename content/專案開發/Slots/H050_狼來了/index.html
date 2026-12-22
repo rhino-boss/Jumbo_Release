@@ -2081,6 +2081,7 @@
             <li>賠率改 PG 砍半＋BG 68%／FG 24%（12/21，使用者選 V4、Hit Rate 拉回 PG）：賠率 M1 1.25／6／25x、M2 0.5／2.5／10x、M3 0.4／1.25／5x、M4 0.25／1／4x、M5 0.15／0.5／2.5x、A～J 0.1／0.25／1.25x；各組 BG −4pp／FG +4pp；BG 選表 9700／300、BG Hit Rate 27.5%；BG 卡片 4 框以上每 200 場、10x 以上每 150 場、20x 以上每 300 場；FG、BF 卡片依新賠率重新傾斜（FG 最高 6000x、BF 5000x）。</li>
             <li>FG 金格（12/21，使用者選出金 30%）：拿掉框上金色加權（框數 25／35／45%、磚頭後停止）；FG 每轉在 R2～R4 挑 1 格金格（高表 2 或 3 格），停在沒框／茅草／木頭／磚頭的權重加成 0／+20／+40／−20%，一般符號 30% 轉金色；FG、BF 卡片重新傾斜。FG 結束只剩 1 框 10% → 約 6%。</li>
             <li>金格改偏沒框、必出金（12/22）：停在沒框／茅草／木頭／磚頭的權重加成改 0／−50／−50／−80%（只有沒框格子的金色被消除才會長新框），金格一般符號 100% 轉金色、非金格不加；FG、BF 卡片重新傾斜（FG 上限 6000x）。FG 結束只剩 1 框約 6% → 約 3%。</li>
+            <li>連消表補牌向日葵／蘑菇 ×10 → ×6（12/22，使用者嫌 D10 太刻意，改 D6）：初始盤不出金、補牌才出金不變；BG 卡片重解。BG 連消（有得分時）45／36／14／3／2%；9 次以上沒框每 1,300 轉 → 每 3,462 轉。</li>
             <li>連消表改只在補牌出金（12/22，使用者試玩 D10）：表 1 連消表初始盤不出金、消除後補牌才出金（補牌金色同表 0），補牌向日葵／蘑菇 ×10；BG 卡片重解。BG 連消（有得分時）44／36／14／4／3%（5 次以上 1% → 3%，PG 3%）；9 次以上沒框每 4.6 萬轉 → 每 1,300 轉。</li>
             <li>連消表放回金色（12/22，使用者選 G100）：表 1 連消表改成表 0 輪帶與補牌（含金色）＋補牌向日葵／蘑菇 ×6，長連消途中也會長框；BG 卡片重解。9 次以上連消沒框由每 1,188 轉 → 每 4.6 萬轉；BG 連消（有得分時）44／36／15／3／1%。</li>
             <li>BG 減少「R3／R4 留 Wild、R2 接不上」（12/22，使用者選 L2）：茅草表（只中一次、留 Wild 的主因）比重降低，BG 選表 6900／2500／600 → 7350／2500／150；BG 卡片重解（4 框以上每 300 場、≥10x 每 150 場、≥20x 每 300 場）。結束盤留 ≥2 顆 Wild 每 16 轉 → 每 71 轉；BG 連消（有得分時）44／36／14／4／3%；BG 最高 40x → 60x。</li>
@@ -2372,7 +2373,7 @@
 | 規則說明 | ▪ 若玩家在免費遊戲特色期間中斷遊戲，系統將會自動計算遊戲結果，並將獲獎金額加入至餘額中。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261222-1412"></script>
+  <script src="./Versions/version_manifest.js?v=20261222-1427"></script>
   <script>
     const H026_CONFIG_FILES = ["config_01A.js"];   // 狼來了：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
@@ -2390,7 +2391,7 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261222e"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261222f"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
     // config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）→ 引擎沿用的舊欄位
     // （arr_reels、pay_table、drop_weight_a…）；與 simulator.py 的 engine_box() 同一套對照。舊格式（沒有 tables）原樣傳回。
     function toEngineBox(box) {
@@ -5628,7 +5629,7 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-22 14:12"; window.DEMOGAME_TUNING_CODE = "47S7CR";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-22 14:27"; window.DEMOGAME_TUNING_CODE = "LTWML7";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
   <script src="../共用資料/demogame_common.js?v=20261218-165809"></script>
