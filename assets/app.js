@@ -577,13 +577,13 @@ window.Omni = (function () {
   /* ---------- 專案須知：只列 專案需知/ 裡編譯好的 *.html 完整規範
      （各 .md 是它的來源章節，由 其他/_build_html.py 合併成網頁版，不另外列） ---------- */
   // 顯示名稱；沒列到的檔案就用檔名（底線換空白）
-  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "PHP 開發規範", specification_casino: "開發規範 (Landbase轉製)", specification_sws: "SWS 開發規範", specification_mex: "MEX 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C2版 (詳細規格)", specification_newbie_rescue_d2: "新手救援 D2版 (詳細規格)" };
+  var SPEC_TITLE = { specification_igaming: "開發需知", specification_online: "PHP 開發規範", specification_casino: "開發規範 (Landbase轉製)", specification_sws: "SWS 開發規範", specification_mex: "MEX 開發規範", development_process: "開發流程", specification_oldhand_rescue: "老手救援 C2版 (詳細規格)", specification_newbie_rescue_d2: "新手救援 D2版 (詳細規格)", specification_dynamic_tone_v1: "動態調性 V1版 (詳細規格)", specification_big_bet: "大Bet 需求" };
   // 給其他人看的網頁：標籤改「對外文件」（另一種顏色）
-  var SPEC_EXTERNAL = ["development_process", "specification_casino", "specification_oldhand_rescue", "specification_newbie_rescue_d2"];   // 2026-12-09 使用者：Casino 給外團隊看，放「對外」
+  var SPEC_EXTERNAL = ["development_process", "specification_casino", "specification_oldhand_rescue", "specification_newbie_rescue_d2", "specification_dynamic_tone_v1", "specification_big_bet"];   // 2026-12-09 使用者：Casino 給外團隊看，放「對外」
   // 各區域規範（2026-12-09 使用者：拿掉產線欄，Online＋Casino 合併成 PHP，與 SWS／MEX 同列「區域」）
   var SPEC_LINE = ["specification_online", "specification_sws", "specification_mex"];
-  var SPEC_DESC = { specification_oldhand_rescue: "給 SPS 實作的老手救援規格（網頁版）", specification_newbie_rescue_d2: "給 SPS 實作的新手救援 D2 規格（網頁版）" };
-  var SPEC_ORDER = ["specification_igaming", "specification_online", "specification_sws", "specification_mex", "development_process", "specification_casino", "specification_oldhand_rescue", "specification_newbie_rescue_d2"];
+  var SPEC_DESC = { specification_oldhand_rescue: "給 SPS 實作的老手救援規格（網頁版）", specification_newbie_rescue_d2: "給 SPS 實作的新手救援 D2 規格（網頁版）", specification_dynamic_tone_v1: "給 SPS 實作的動態調性 V1 規格（網頁版）", specification_big_bet: "大Bet：改了什麼＋給 SPS／後端／其他產線的注意事項" };
+  var SPEC_ORDER = ["specification_igaming", "specification_online", "specification_sws", "specification_mex", "development_process", "specification_casino", "specification_oldhand_rescue", "specification_newbie_rescue_d2", "specification_dynamic_tone_v1", "specification_big_bet"];
   function specItem(f, group) {
     var base = f.name.replace(/\.html?$/i, "");
     var rel = SPEC_PATH + "/" + (group ? group + "/" : "") + f.name;
@@ -609,7 +609,7 @@ window.Omni = (function () {
     var ref = encodeURIComponent("main:" + EXTERNAL_PATH);
     return fetchJson(API_BASE + "/git/trees/" + ref + "?recursive=1").then(function (tree) {
       return (tree.tree || []).filter(function (n) {
-        return n.type === "blob" && /^[^\/]+\/[^\/_][^\/]*\.html?$/i.test(n.path);
+        return n.type === "blob" && /^[^\/]+\/[^\/_][^\/]*\.html?$/i.test(n.path) && !SPEC_TITLE[n.path.split("/").pop().replace(/\.html?$/i, "")];   // 2026-12-22：已列「對外」欄的規格不重複
       }).map(function (n) {
         var folder = n.path.split("/")[0], name = n.path.split("/")[1];
         var m = /^(\d{2})(\d{2})(\d{2})_/.exec(folder);
