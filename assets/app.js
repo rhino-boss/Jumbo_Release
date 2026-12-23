@@ -924,7 +924,7 @@ window.Omni = (function () {
 
   /* 橫向軌道（Demogame、開發規範、常用連結）用滑鼠按住左右拖曳（2026-12-09 使用者）；觸控板／觸控本來就能滑 */
   (function () {
-    var SEL = ".rail, .spec-cols, .lgroups, .lb-rail";   // .lb-rail＝遊戲總覽大廳的橫列（2026-12-18）
+    var SEL = ".rail, .spec-cols, .lgroups, .lb-rail, .hm-rail";   // .lb-rail＝遊戲總覽大廳的橫列（2026-12-18）
     var drag = null;
     document.addEventListener("dragstart", function (e) {   // 連結、圖片的原生拖曳會吃掉滑鼠事件
       if (e.target.closest && e.target.closest(SEL)) e.preventDefault();
