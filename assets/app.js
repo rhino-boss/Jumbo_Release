@@ -750,6 +750,16 @@ window.Omni = (function () {
     if (it._group || it._tab) return groupLabel(it._group || it._tab);
     return it.kind || CAT_LABEL[it.cat] || it.cat;
   }
+  /* 廠商標籤的短名稱（2026-12-23 使用者）：Jumbo／Omniplay→OP、FA CHAI→FC、5G xxx→5G、JILI→JL；
+     競品分析裡掛自家遊戲代號（H026…）的一律顯示 OP。只改顯示文字，資料（排序、搜尋）不動 */
+  var SHORT_TAG = { "JUMBO": "OP", "OMNIPLAY": "OP", "FA CHAI": "FC", "JILI": "JL" };
+  function shortTag(t, it) {
+    var k = String(t || "").trim().toUpperCase();
+    if (/^5G(\s|$)/.test(k)) return "5G";
+    if (SHORT_TAG[k]) return SHORT_TAG[k];
+    if (it && /^H\d{3}$/.test(k) && (it.cat === "analysis" || it._tab === "analysis" || it.kind === "競品分析")) return "OP";
+    return t;
+  }
   function listCard(it) {
     var ext = isExternal(it.url);
     var showGid = it.game && String(it.title || "").indexOf(it.game) !== 0;
@@ -759,7 +769,7 @@ window.Omni = (function () {
            (ext ? '' : '') + '>' +
       '<div class="card-top">' +
         '<span class="badge ' + esc(it.cat) + '"' + kindAttr + '>' + esc(labelOf(it)) + '</span>' +
-        (showGid ? '<span class="gid">' + esc(it.game) + '</span>' : '') +
+        (showGid ? '<span class="gid">' + esc(shortTag(it.game, it)) + '</span>' : '') +
         (ext ? '<span class="ext">外部連結 ↗</span>' : '') +
       '</div>' +
       '<h2>' + esc(it.title) + '</h2>' +
@@ -802,7 +812,7 @@ window.Omni = (function () {
       var showGid = it.game && String(it.title || "").indexOf(it.game) !== 0;
       // 報告的第二標籤配色跟首頁分頁一樣（數值報告玫瑰、競品分析藍、設計討論米；2026-12-10 使用者）
       var tone = { numeric: "rose", analysis: "blue", research: "beige" }[it._tab];
-      tag = showGid ? tagSpan("r-tag" + (tone ? " tone-" + tone : ""), it.game) : "";
+      tag = showGid ? tagSpan("r-tag" + (tone ? " tone-" + tone : ""), shortTag(it.game, it)) : "";
     }
     // 合併頁（_showKind）清單列開頭放分類／標籤 badge，混在一起才認得出來
     var kindBadge = it._showKind
@@ -957,6 +967,7 @@ window.Omni = (function () {
     notes: notes,
     esc: esc,
     loadGames: loadGames,
+    shortTag: shortTag,
     cachedGameList: cachedGameList,   // 上次成功的遊戲清單（大廳先用它立刻畫出來，再等新資料）
     loadAnalysis: loadAnalysis,
     loadSpecs: loadSpecs,

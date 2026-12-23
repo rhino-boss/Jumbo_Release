@@ -122,7 +122,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261210b"></script>
-<script src="assets/app.js?v=20261222b"></script>
+<script src="assets/app.js?v=20261223a"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -248,7 +248,7 @@
   function mmdd(d) { return d ? String(d).slice(5, 10) : ""; }
   // 標籤用的短名稱（2026-12-07 使用者：5G GAMING 只寫 5G）
   var SHORT_TAG = { "5G GAMING": "5G", "FA CHAI": "FC" };
-  function shortTag(t) { return SHORT_TAG[String(t || "").toUpperCase()] || t; }
+  function shortTag(t) { return Omni.shortTag ? Omni.shortTag(t) : (SHORT_TAG[String(t || "").toUpperCase()] || t); }   // 對照表統一在 app.js（2026-12-23）
 
   /* ---------- 報告／其他：左邊大卡（最新一份）＋右邊清單（接下來 5 份）＋「還有 N 份 →」（2026-12-07 使用者） ---------- */
   function renderFeature(id, items, q, unit, emptyMsg, tone, moreHref) {
