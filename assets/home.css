@@ -117,3 +117,13 @@ body.home .pg .notes { margin-top: 12px; font-size: 12px; color: #e0b34f; backgr
 @media (max-width: 640px) { .pg-row em { display: none; } .pg-row b { flex: 1; max-width: none; } .pg-h { font-size: 22px; } }
 
 .hm-tabs[hidden] { display: none; }
+
+/* 完整頁篩選：畫面窄到膠囊分頁放不下時，合併成一顆下拉（2026-12-23 使用者）。放不放得下由 all.html 量了加 .narrow */
+body.home .pg .toolbar { flex-wrap: nowrap; }
+.pg .toolbar .hm-tabs { flex: none; flex-wrap: nowrap; white-space: nowrap; }
+.pg-sel { display: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--lb-fg); border: 0; border-radius: 9px; padding: 9px 34px 9px 14px; cursor: pointer; min-width: 0;
+  -webkit-appearance: none; appearance: none; background: var(--lb-btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23e9eef2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px; }
+.pg-sel option { background: #1b2128; color: var(--lb-fg); }
+.pg .toolbar.narrow .hm-tabs { display: none; }
+.pg .toolbar.narrow .pg-sel:not([hidden]) { display: block; }
+#lobby.pg .sec-btn { flex: none; white-space: nowrap; }

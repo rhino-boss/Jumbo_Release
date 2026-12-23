@@ -13,7 +13,7 @@
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
 <link rel="stylesheet" href="assets/lobby.css?v=20261221c">
-<link rel="stylesheet" href="assets/home.css?v=20261223d"><!-- 深色版完整頁（2026-12-23 使用者；樣式與首頁共用） -->
+<link rel="stylesheet" href="assets/home.css?v=20261223e"><!-- 深色版完整頁（2026-12-23 使用者；樣式與首頁共用） -->
 <title>Omniplay</title>
 </head>
 <body>
@@ -39,7 +39,7 @@
   <div class="notes" id="notes" hidden></div>
 
   <div class="toolbar">
-    <div class="hm-tabs" id="chips" hidden></div>
+    <div class="hm-tabs" id="chips" hidden></div><select class="pg-sel" id="chips-sel" hidden aria-label="篩選分類"></select>
     <div class="spacer"></div>
     <button class="sec-btn" type="button" id="sort-key" title="點一下切換排序依據"></button>
     <button class="sec-btn" type="button" id="sort-dir" title="切換升冪／降冪">↓</button>
@@ -54,7 +54,7 @@
 <script src="assets/catalog.js?v=20261210b"></script>
 <script src="assets/app.js?v=20261223c"></script>
 <script src="assets/live_games.js?v=20261218b"></script><!-- 上線情境模擬：已上線遊戲倍率分布（tools/build_live_games.py 產生） -->
-<script src="assets/live_sim.js?v=20261221f"></script><!-- 上線情境模擬：讀 docs/遊戲區/live_state.js（AI 玩家），在線人數、#sim 頁 -->
+<script src="assets/live_sim.js?v=20261223a"></script><!-- 上線情境模擬：讀 docs/遊戲區/live_state.js（AI 玩家），在線人數、#sim 頁 -->
 <script src="assets/lobby.js?v=20261221a"></script>
 <script src="assets/live_board.js?v=20261219h"></script><!-- 已上線頁下方的排行榜／我的最佳紀錄／留言區（自己掛載，不改 lobby.js） --><!-- 遊戲總覽（?cat=games）的大廳式版面；其他分類不會啟動 -->
 <script>
@@ -227,7 +227,8 @@
   function renderChips() {
     // 篩選用膠囊分頁（同首頁報告區）；原本是一顆下拉鈕
     var box = document.getElementById("chips");
-    if (!MERGED[cat] || (loading && !items.length)) { box.hidden = true; return; }
+    var sel = document.getElementById("chips-sel");
+    if (!MERGED[cat] || (loading && !items.length)) { box.hidden = true; sel.hidden = true; return; }
     var counts = {};
     items.forEach(function (it) { var k = kindOf(it); counts[k] = (counts[k] || 0) + 1; });
     var order = Object.keys(KIND_COLOR).filter(function (k) { return counts[k]; })
@@ -238,7 +239,20 @@
         return '<button type="button" class="' + (kindSel === k ? 'on' : '') + '" data-k="' + Omni.esc(k) + '">' +
                Omni.esc(k) + '<span class="cnt">' + counts[k] + '</span></button>';
       }).join("");
+    // 同一組選項的下拉版：畫面窄到膠囊放不下時改顯示這顆（fitFilter）
+    sel.hidden = false;
+    sel.innerHTML = '<option value="">全部（' + items.length + '）</option>' + order.map(function (k) {
+      return '<option value="' + Omni.esc(k) + '"' + (kindSel === k ? ' selected' : '') + '>' + Omni.esc(k) + '（' + counts[k] + '）</option>';
+    }).join("");
+    fitFilter();
   }
+  function fitFilter() {
+    var bar = document.querySelector(".toolbar");
+    bar.classList.remove("narrow");
+    if (bar.scrollWidth > bar.clientWidth + 1) bar.classList.add("narrow");
+  }
+  window.addEventListener("resize", fitFilter);
+  document.getElementById("chips-sel").addEventListener("change", function () { kindSel = this.value || null; render(); });
   document.getElementById("chips").addEventListener("click", function (e) {
     var chip = e.target.closest && e.target.closest("button[data-k]");
     if (!chip) return;
