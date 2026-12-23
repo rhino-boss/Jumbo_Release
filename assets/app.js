@@ -760,6 +760,21 @@ window.Omni = (function () {
     if (it && /^H\d{3}$/.test(k) && (it.cat === "analysis" || it._tab === "analysis" || it.kind === "競品分析")) return "OP";
     return t;
   }
+  /* 常用連結的圖示方塊（首頁與完整頁共用；2026-12-23）：[標題關鍵字, 圖示, 底色]，對不到的用標籤（catalog.js 的 game 欄），再對不到用 🔗 */
+  var LINK_ICON = [
+    [/JIRA/i, "📋", "#1e4f8f"], [/Dev/, "🎰", "#5a3f9a"], [/Club/, "🎲", "#5a3f9a"], [/HR/, "👤", "#17605e"],
+    [/代號/, "🔢", "#1f6b45"], [/線上遊戲/, "🌐", "#4a4f57"], [/權限/, "🔑", "#1f6b45"], [/Notion/i, "📝", "#3a3f47"],
+    [/專案資料夾/, "📁", "#7a5a14"], [/送驗/, "📑", "#7a5a14"], [/規格書/, "📘", "#7a5a14"], [/筆記/, "✏️", "#1f6b45"], [/GitLab/i, "🦊", "#a8431a"]];
+  var TAG_ICON = { Sheets: ["📗", "#1f6b45"], Drive: ["📁", "#7a5a14"], "測試": ["🎰", "#5a3f9a"], HR: ["👤", "#17605e"], JIRA: ["📋", "#1e4f8f"], Notion: ["📝", "#3a3f47"] };
+  function linkIcon(l) {
+    for (var i = 0; i < LINK_ICON.length; i++) if (LINK_ICON[i][0].test(l.title || "")) return [LINK_ICON[i][1], LINK_ICON[i][2]];
+    return TAG_ICON[l.game] || ["🔗", "#2a323b"];
+  }
+  function linkTile(l) {
+    var ic = linkIcon(l);
+    return '<a href="' + esc(l.url) + '"' + (l.desc ? ' title="' + esc(l.desc) + '"' : '') + '>' +
+      '<span class="ic" style="--c:' + ic[1] + '">' + ic[0] + '</span>' + esc(l.title) + '</a>';
+  }
   function listCard(it) {
     var ext = isExternal(it.url);
     var showGid = it.game && String(it.title || "").indexOf(it.game) !== 0;
@@ -968,6 +983,7 @@ window.Omni = (function () {
     esc: esc,
     loadGames: loadGames,
     shortTag: shortTag,
+    linkTile: linkTile,
     cachedGameList: cachedGameList,   // 上次成功的遊戲清單（大廳先用它立刻畫出來，再等新資料）
     loadAnalysis: loadAnalysis,
     loadSpecs: loadSpecs,

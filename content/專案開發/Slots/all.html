@@ -9,10 +9,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="assets/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="#2a3d5c">
+<meta name="theme-color" content="#14181d">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
 <link rel="stylesheet" href="assets/lobby.css?v=20261221c">
+<link rel="stylesheet" href="assets/home.css?v=20261223d"><!-- 深色版完整頁（2026-12-23 使用者；樣式與首頁共用） -->
 <title>Omniplay</title>
 </head>
 <body>
@@ -38,7 +39,7 @@
   <div class="notes" id="notes" hidden></div>
 
   <div class="toolbar">
-    <span class="fdd" id="fdd" hidden><button class="chip on" id="fbtn" type="button"></button><span class="fmenu" id="chips"></span></span>
+    <div class="hm-tabs" id="chips" hidden></div>
     <div class="spacer"></div>
     <button class="sec-btn" type="button" id="sort-key" title="點一下切換排序依據"></button>
     <button class="sec-btn" type="button" id="sort-dir" title="切換升冪／降冪">↓</button>
@@ -51,7 +52,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261210b"></script>
-<script src="assets/app.js?v=20261223b"></script>
+<script src="assets/app.js?v=20261223c"></script>
 <script src="assets/live_games.js?v=20261218b"></script><!-- 上線情境模擬：已上線遊戲倍率分布（tools/build_live_games.py 產生） -->
 <script src="assets/live_sim.js?v=20261221f"></script><!-- 上線情境模擬：讀 docs/遊戲區/live_state.js（AI 玩家），在線人數、#sim 頁 -->
 <script src="assets/lobby.js?v=20261221a"></script>
@@ -59,6 +60,18 @@
 <script>
 (function () {
   if (window.OMNI_LOBBY) return;   // 遊戲總覽由 assets/lobby.js 接手（2026-12-18 使用者）
+  /* 深色版（2026-12-23 使用者選定「大卡＋清單」）：沿用首頁的底色與元件（lobby.css＋home.css），
+     原本的藍色頁首收起，標題改放內容區最上面；搜尋框套大廳的搜尋列 */
+  (function () {
+    document.body.classList.add("lobby", "home");
+    var ct = document.querySelector(".container"); ct.id = "lobby"; ct.className = "pg";
+    var q = document.getElementById("q"), lab = document.createElement("label");
+    lab.className = "lb-search"; lab.innerHTML = "🔍<kbd>Ctrl + K</kbd>";
+    ct.insertBefore(lab, q); lab.insertBefore(q, lab.lastChild);
+    var h = document.createElement("div"); h.innerHTML = '<h1 class="pg-h" id="pg-title"></h1><p class="pg-s" id="pg-sub"></p>';
+    ct.insertBefore(h, lab);
+    document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); q.focus(); } });
+  })();
   /* 四個分類共用這一頁，用 ?cat= 決定內容。
      每個分類有兩個排序依據，用同一顆按鈕來回切換。
      預設排序刻意各自指定，讓完整頁的順序與首頁看到的一致 ——
@@ -150,6 +163,8 @@
   document.getElementById("crumb").textContent = C.label;
   document.getElementById("title").textContent = C.label;
   document.getElementById("subtitle").textContent = C.sub;
+  document.getElementById("pg-title").textContent = C.label;
+  document.getElementById("pg-sub").textContent = C.sub;
   qEl.placeholder = C.placeholder;
 
   /* 預設：清單檢視 ＋ 各分類自己的 def 排序 */
@@ -210,41 +225,61 @@
     return it.kind || Omni.CAT_LABEL[it.cat] || it.cat;
   }
   function renderChips() {
+    // 篩選用膠囊分頁（同首頁報告區）；原本是一顆下拉鈕
     var box = document.getElementById("chips");
-    var dd = document.getElementById("fdd");
-    var fbtn = document.getElementById("fbtn");
-    if (!MERGED[cat] || (loading && !items.length)) { dd.hidden = true; return; }
+    if (!MERGED[cat] || (loading && !items.length)) { box.hidden = true; return; }
     var counts = {};
     items.forEach(function (it) { var k = kindOf(it); counts[k] = (counts[k] || 0) + 1; });
-    var allCount = items.length;
     var order = Object.keys(KIND_COLOR).filter(function (k) { return counts[k]; })
       .concat(Object.keys(counts).filter(function (k) { return !(k in KIND_COLOR); }));
-    dd.hidden = false;
-    // 篩選合併成一顆下拉鈕：按鈕顯示目前選的分類＋數量，點開列出全部選項
-    fbtn.style.cssText = kindSel && KIND_COLOR[kindSel] ? "--chip-c: var(" + KIND_COLOR[kindSel] + ")" : "";
-    fbtn.innerHTML = Omni.esc(kindSel || "全部") + '<span class="cnt">' + (kindSel ? (counts[kindSel] || 0) : allCount) + '</span>';
-    box.innerHTML = '<button type="button" class="chip' + (kindSel === null ? ' on' : '') + '" data-k="">全部<span class="cnt">' + allCount + '</span></button>' +
+    box.hidden = false;
+    box.innerHTML = '<button type="button" class="' + (kindSel === null ? 'on' : '') + '" data-k="">全部<span class="cnt">' + items.length + '</span></button>' +
       order.map(function (k) {
-        var style = KIND_COLOR[k] ? ' style="--chip-c: var(' + KIND_COLOR[k] + ')"' : '';
-        return '<button type="button" class="chip' + (kindSel === k ? ' on' : '') + '" data-k="' + Omni.esc(k) + '"' + style + '>' +
+        return '<button type="button" class="' + (kindSel === k ? 'on' : '') + '" data-k="' + Omni.esc(k) + '">' +
                Omni.esc(k) + '<span class="cnt">' + counts[k] + '</span></button>';
       }).join("");
   }
-  document.getElementById("fbtn").addEventListener("click", function (e) {
-    e.stopPropagation();
-    document.getElementById("fdd").classList.toggle("open");
-  });
-  document.addEventListener("click", function (e) {
-    var dd = document.getElementById("fdd");
-    if (!dd.contains(e.target)) dd.classList.remove("open");
-  });
   document.getElementById("chips").addEventListener("click", function (e) {
-    var chip = e.target.closest && e.target.closest(".chip");
+    var chip = e.target.closest && e.target.closest("button[data-k]");
     if (!chip) return;
     kindSel = chip.getAttribute("data-k") || null;
-    document.getElementById("fdd").classList.remove("open");
     render();
   });
+
+  /* ---------- 深色版的列與大卡 ---------- */
+  var KCLS = { "競品分析": "a", "設計討論": "d", "數值報告": "n" };
+  var KTONE = { "數值報告": ["#b0304f", "📊"], "競品分析": ["#1f5fd1", "🔍"], "設計討論": ["#8a6a2f", "💡"] };
+  function tagOf(it) {
+    if (it.cat === "links") return it.game || "";
+    return it.game && String(it.title || "").indexOf(it.game) !== 0 ? Omni.shortTag(it.game, it) : "";
+  }
+  function badges(it) {
+    var e = Omni.esc, k = kindOf(it), t = tagOf(it);
+    return (it._showKind && k ? '<span class="k ' + (KCLS[k] || "") + '">' + e(k) + '</span>' : '') +
+           (t ? '<span class="t' + (t === "正式" ? ' g' : '') + '">' + e(t) + '</span>' : '');
+  }
+  function darkRow(it) {
+    var e = Omni.esc;
+    return '<a class="hm-row pg-row" href="' + e(it.url) + '">' + badges(it) + '<b>' + e(it.title) + '</b><em>' + e(it.desc || "") + '</em>' +
+      '<small>' + e(it.date || "") + '</small></a>';
+  }
+  var gameById = null;
+  function gameOf(it) {
+    if (!/^H\d{3}$/.test(it.game || "")) return null;
+    if (!gameById) { gameById = {}; ((Omni.cachedGameList && Omni.cachedGameList()) || []).forEach(function (g) { if (g.id && !g.clone && !gameById[g.id]) gameById[g.id] = g; }); }
+    return gameById[it.game] || null;
+  }
+  function darkHero(it, newest) {
+    var e = Omni.esc, k = kindOf(it), tone = KTONE[k] || ["#3f7a5a", "📄"], g = gameOf(it), art, color = tone[0];
+    if (g && g.coverUrl) { art = '<img class="cv" src="' + e(g.coverUrl) + '" alt="">'; color = "#2a3440"; }
+    else if (g) art = '<span class="em">' + (g.iconSrc ? '<img src="' + e(g.iconSrc) + '" alt="">' : e(g.icon || "🎰")) + '</span>';
+    else art = '<span class="em">' + tone[1] + '</span>';
+    var t = tagOf(it), sub = [it._showKind ? k : "", t].filter(Boolean).join("・");
+    return '<a class="hm-feat" style="--t:' + color + '" href="' + e(it.url) + '">' + art +
+      (newest && !it.pinned ? '<span class="lab">最新</span>' : '') +
+      '<h3>' + e(it.title) + '</h3>' + (it.desc ? '<p>' + e(it.desc) + '</p>' : '') +
+      '<div class="ft">' + (sub ? '<span>' + e(sub) + '</span>' : '') + (it.date ? '<span>' + e(it.date) + '</span>' : '') + '<span class="go">打開 →</span></div></a>';
+  }
 
   function render() {
     var q = qEl.value.trim().toLowerCase();
@@ -262,49 +297,33 @@
 
     keyBtn.textContent = "⇅ " + C.sorts.filter(function (s) { return s.key === sortKey; })[0].label;
     dirBtn.textContent = sortDesc ? "↓" : "↑";
-    viewBtn.textContent = VIEWS.filter(function (v) { return v.key !== view; })[0].label;
+    viewBtn.hidden = true;   // 深色版只有一種版面（大卡＋清單），不再切換卡片／清單
 
-    if (loading && !items.length) {
-      // 載入中先放同尺寸的骨架占位，依目前檢視模式給列或卡，資料回來版面不跳
-      if (view === "list") { body.className = "rows"; body.innerHTML = Omni.skeletonRows(8); }
-      else { body.className = "grid"; body.innerHTML = Omni.skeletonCards(8, cat === "demo" || cat === "idea" || cat === "games"); }
-      return;
-    }
+    body.className = "";
+    if (loading && !items.length) { body.innerHTML = '<div class="hm-rep"><div class="hm-skel"></div></div>'; return; }
     if (!list.length) {
-      body.className = "";
       body.innerHTML = '<div class="sec-empty">' + (q ? "沒有符合的項目。" : "目前沒有內容。") + '</div>';
       return;
     }
 
-    if (view === "list") {
-      body.className = "rows";
-      body.innerHTML = list.map(function (it) {
-        // 依上線時間排序時，右側日期改顯示上線日
-        if (sortKey !== "launch" || !("launch" in it)) return Omni.rowItem(it);
-        return Omni.rowItem(Object.assign({}, it, { date: it.launch ? "上線 " + it.launch : "未排定" }));
-      }).join("");
+    // 常用連結：圖示方塊（同首頁），依分群排
+    if (cat === "links") {
+      var GROUPS = ["每天會用", "查資料", "檔案放哪"], grp = function (l) { return GROUPS.indexOf(l.group) >= 0 ? l.group : "其他"; };
+      body.innerHTML = '<div class="hm-lk">' + GROUPS.concat(["其他"]).map(function (gn) {
+        var rows = list.filter(function (l) { return grp(l) === gn; });
+        return rows.length ? '<h3>' + gn + '</h3><div class="g">' + rows.map(Omni.linkTile).join("") + '</div>' : '';
+      }).join("") + '</div>';
       return;
     }
 
-    // 卡片模式：Demogame／遊戲發想用遊戲卡、常用連結用連結列、其餘用一般卡
-    if (cat === "demo" || cat === "idea" || cat === "games") {
-      var byUrl = {};
-      games.forEach(function (g) { byUrl[g.href || g.playUrl] = g; });
-      var newest = {};
-      games.slice().sort(function (a, b) { return (b.sortDate || b.updated || 0) - (a.sortDate || a.updated || 0); })
-        .slice(0, 3).forEach(function (g) { if (g.sortDate || g.updated) newest[g.folder] = true; });
-      body.className = "grid";
-      body.innerHTML = list.map(function (it) {
-        var g = byUrl[it.url];
-        return g ? Omni.gameCard(g, !!newest[g.folder]) : Omni.listCard(it);
-      }).join("");
-    } else if (cat === "links") {
-      body.className = "link-grid";
-      body.innerHTML = list.map(Omni.linkCard).join("");
-    } else {
-      body.className = "grid";
-      body.innerHTML = list.map(Omni.listCard).join("");
-    }
+    // 其餘：第一份是主要大卡，其餘是清單列（依上線時間排序時，右側日期改顯示上線日）
+    var shown = list.map(function (it) {
+      if (sortKey !== "launch" || !("launch" in it)) return it;
+      return Object.assign({}, it, { date: it.launch ? "上線 " + it.launch : "未排定" });
+    });
+    var newest = sortKey === "date" && sortDesc && !q;
+    body.innerHTML = '<div class="hm-rep">' + darkHero(shown[0], newest) +
+      (shown.length > 1 ? '<div class="hm-rows">' + shown.slice(1).map(darkRow).join("") + '</div>' : '') + '</div>';
   }
 
   keyBtn.addEventListener("click", function () {

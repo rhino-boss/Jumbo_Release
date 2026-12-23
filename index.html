@@ -11,7 +11,7 @@
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
 <link rel="stylesheet" href="assets/lobby.css?v=20261221c">
-<link rel="stylesheet" href="assets/home.css?v=20261223c"><!-- 首頁深色大廳風格（2026-12-23 使用者）；底色與卡片沿用 lobby.css -->
+<link rel="stylesheet" href="assets/home.css?v=20261223d"><!-- 首頁深色大廳風格（2026-12-23 使用者）；底色與卡片沿用 lobby.css -->
 <title>Omniplay</title>
 </head>
 <body class="lobby home">
@@ -75,7 +75,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261210b"></script>
-<script src="assets/app.js?v=20261223b"></script>
+<script src="assets/app.js?v=20261223c"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -393,15 +393,6 @@
   });
 
   /* ---------- 常用連結：三群，圖示方塊（像 App 捷徑；2026-12-23 使用者選定樣式） ---------- */
-  var LINK_ICON = [   // [標題關鍵字, 圖示, 底色]；對不到的用標籤（catalog.js 的 game 欄），再對不到用 🔗
-    [/JIRA/i, "📋", "#1e4f8f"], [/Dev/, "🎰", "#5a3f9a"], [/Club/, "🎲", "#5a3f9a"], [/HR/, "👤", "#17605e"],
-    [/代號/, "🔢", "#1f6b45"], [/線上遊戲/, "🌐", "#4a4f57"], [/權限/, "🔑", "#1f6b45"], [/Notion/i, "📝", "#3a3f47"],
-    [/專案資料夾/, "📁", "#7a5a14"], [/送驗/, "📑", "#7a5a14"], [/規格書/, "📘", "#7a5a14"], [/筆記/, "✏️", "#1f6b45"], [/GitLab/i, "🦊", "#a8431a"]];
-  var TAG_ICON = { Sheets: ["📗", "#1f6b45"], Drive: ["📁", "#7a5a14"], "測試": ["🎰", "#5a3f9a"], HR: ["👤", "#17605e"], JIRA: ["📋", "#1e4f8f"], Notion: ["📝", "#3a3f47"] };
-  function linkIcon(l) {
-    for (var i = 0; i < LINK_ICON.length; i++) if (LINK_ICON[i][0].test(l.title || "")) return [LINK_ICON[i][1], LINK_ICON[i][2]];
-    return TAG_ICON[l.game] || ["🔗", "#2a323b"];
-  }
   function renderLinks(q) {
     var body = document.getElementById("links-body");
     var list = manualOf("links").filter(function (i) { return matches(i, q); });
@@ -418,11 +409,7 @@
         .sort(function (a, b) { return rank(a) - rank(b); });
       if (!rows.length) return "";
       // 一群一列、可左右滑（像遊戲區；2026-12-23 使用者）；放不下才出現箭頭
-      return '<h3>' + g + '<span class="arrows"><button type="button" data-d="-1">‹</button><button type="button" data-d="1">›</button></span></h3><div class="g hm-rail">' + rows.map(function (l) {
-        var ic = linkIcon(l);
-        return '<a href="' + Omni.esc(l.url) + '"' + (l.desc ? ' title="' + Omni.esc(l.desc) + '"' : '') + '>' +
-          '<span class="ic" style="--c:' + ic[1] + '">' + ic[0] + '</span>' + Omni.esc(l.title) + '</a>';
-      }).join("") + '</div>';
+      return '<h3>' + g + '<span class="arrows"><button type="button" data-d="-1">‹</button><button type="button" data-d="1">›</button></span></h3><div class="g hm-rail">' + rows.map(Omni.linkTile).join("") + '</div>';
     }).join("");
     fitLinkArrows();
   }

@@ -99,3 +99,21 @@ body.home .lb-search:focus-within { border-color: #4b5966; }
 #lobby .hm-bar a:hover { background: rgba(255,255,255,.04); }
 .hm-bar b { font-size: 22px; color: var(--lb-fg); }
 @media (max-width: 640px) { #lobby .hm-bar a { flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; } }
+
+/* ===== 完整頁（docs/all.html，遊戲總覽以外的分類）深色版：大卡＋清單（2026-12-23 使用者選定方案 D） ===== */
+.pg-h { margin: 6px 0 0; font-size: 26px; color: var(--lb-fg); }
+.pg-s { margin: 6px 0 0; font-size: 13px; color: var(--lb-sub); }
+body.home .pg .toolbar { display: flex; align-items: center; gap: 8px; margin: 16px 0 14px; flex-wrap: wrap; }
+body.home .pg .toolbar .spacer { flex: 1; }
+#lobby.pg .sec-btn { padding: 8px 14px; border: 0; border-radius: 9px; background: var(--lb-btn); color: var(--lb-fg); font-size: 13px; font-weight: 700; box-shadow: none; }
+#lobby.pg .sec-btn:hover { background: #36414c; }
+body.home .pg .notes { margin-top: 12px; font-size: 12px; color: #e0b34f; background: none; border: 0; padding: 0; }
+.pg .hm-rep { margin-top: 0; }
+.pg-row .k, .pg-row .t { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #2a323b; color: #c5ced6; }
+.pg-row .k.a { background: rgba(20,117,225,.22); color: #7db8ff; } .pg-row .k.d { background: rgba(245,185,66,.18); color: #f5c563; } .pg-row .k.n { background: rgba(255,90,130,.2); color: #ff8fab; }
+.pg-row .t.g { background: rgba(31,212,135,.16); color: #1fd487; }
+.pg-row b { flex: none; max-width: 60%; }
+.pg-row em { flex: 1; min-width: 0; font-style: normal; font-size: 13px; color: var(--lb-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .pg-row em { display: none; } .pg-row b { flex: 1; max-width: none; } .pg-h { font-size: 22px; } }
+
+.hm-tabs[hidden] { display: none; }
