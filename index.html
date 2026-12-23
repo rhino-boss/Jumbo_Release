@@ -11,7 +11,7 @@
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
 <link rel="stylesheet" href="assets/lobby.css?v=20261221c">
-<link rel="stylesheet" href="assets/home.css?v=20261223b"><!-- 首頁深色大廳風格（2026-12-23 使用者）；底色與卡片沿用 lobby.css -->
+<link rel="stylesheet" href="assets/home.css?v=20261223c"><!-- 首頁深色大廳風格（2026-12-23 使用者）；底色與卡片沿用 lobby.css -->
 <title>Omniplay</title>
 </head>
 <body class="lobby home">
@@ -29,11 +29,12 @@
   <div class="hm-status" id="status"><i></i><span id="status-text">正在載入…</span></div>
   <div class="lb-notes" id="notes" hidden></div>
 
-  <div class="hm-stats">
-    <a class="hm-stat c1" href="#sec-demo"><span class="ic">🎮</span><span><b><span id="s-demo">0</span><small>款</small></b><em>遊戲區</em></span></a>
-    <a class="hm-stat c2" href="content/專案開發/Slots/all.html?cat=spec" data-private style="display:none"><span class="ic">📐</span><span><b><span id="s-spec">0</span><small>份</small></b><em>開發規範</em></span></a>
-    <a class="hm-stat c3" href="#sec-report"><span class="ic">📊</span><span><b><span id="s-report">0</span><small>份</small></b><em>報告</em></span></a>
-    <a class="hm-stat c4" href="#sec-links"><span class="ic">🔗</span><span><b><span id="s-links">0</span><small>個</small></b><em>常用連結</em></span></a>
+  <!-- 統計：一條資訊列（2026-12-23 使用者選定方案 1），點了跳到該區 -->
+  <div class="hm-bar">
+    <a href="#sec-demo"><b id="s-demo">0</b>遊戲區</a>
+    <a href="content/專案開發/Slots/all.html?cat=spec" data-private style="display:none"><b id="s-spec">0</b>開發規範</a>
+    <a href="#sec-report"><b id="s-report">0</b>報告</a>
+    <a href="#sec-links"><b id="s-links">0</b>常用連結</a>
   </div>
 
   <!-- ── 遊戲區：直式海報橫列（同遊戲總覽大廳的卡片） ── -->

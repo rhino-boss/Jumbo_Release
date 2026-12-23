@@ -91,3 +91,11 @@ body.home .lb-search:focus-within { border-color: #4b5966; }
 .hm-lk .g.hm-rail.dragging { cursor: grabbing; user-select: none; }
 .hm-lk .g.hm-rail.dragging a { pointer-events: none; }
 @media (max-width: 640px) { .hm-lk .g.hm-rail { grid-template-columns: none; grid-auto-columns: 112px; } .hm-lk h3 .arrows { display: none !important; } }
+
+/* 統計：一條資訊列（2026-12-23 使用者選定方案 1；取代上面的 .hm-stats 小卡） */
+.hm-bar { display: flex; margin-top: 14px; border-radius: 12px; overflow: hidden; background: #1b2128; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+#lobby .hm-bar a { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 14px 8px; font-size: 13px; color: var(--lb-sub); border-left: 1px solid var(--lb-line); transition: background .15s; }
+#lobby .hm-bar a:first-child { border-left: 0; }
+#lobby .hm-bar a:hover { background: rgba(255,255,255,.04); }
+.hm-bar b { font-size: 22px; color: var(--lb-fg); }
+@media (max-width: 640px) { #lobby .hm-bar a { flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; } }
