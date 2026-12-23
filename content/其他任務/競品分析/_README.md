@@ -15,6 +15,7 @@
 
 | 遊戲 | 廠商 | 資料來源與樣本 | 報告日期 | 格式版本 | 報告 | md 正本位置 |
 |---|---|---|---|---|---|---|
+| Golden Legends 黃金傳說 | Jumbo | SVN 數學 H518 9.1.0.0（老手 92、v1 表；vs PG Wild Bounty Showdown、H015 賞金列車） | 2026-12-23 | 現行 | [開啟](report_golden_legends.html) | `其他任務\競品分析\黃金傳說_調性研究.md` |
 | Gates of Olympus Super Scatter | PP | 試玩平台 100,000 轉（PP 官方） | 2026-11-09 | 現行 | [開啟](report_gates_of_olympus_super_scatter.html) | `H5\遊戲資訊\PP - Gates of Olympus Super Scatter\其他\` |
 | Sugar Rush | PP | 試玩平台 100,000 轉（PP 官方） | 2026-11-09 | 現行 | [開啟](report_sugar_rush.html) | `H5\遊戲資訊\PP - Sugar Rush\其他\` |
 | Sweet Bonanza 1000 | PP | 付費平台 30,893 轉（panalok） | 2026-11-09 | 現行 | [開啟](report_sweet_bonanza_1000.html) | `H5\遊戲資訊\PP - Sweet Bonanza 1000\其他\` |
