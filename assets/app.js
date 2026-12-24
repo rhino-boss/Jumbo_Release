@@ -601,10 +601,10 @@ window.Omni = (function () {
   /* 對外文件：EXTERNAL_PATH/<YYMMDD_主題>/*.html（由 _build_html.py 從同名 md 產生），一次 tree API 取回；
      列在「專案須知」、標「對外文件」，日期取資料夾開頭的 YYMMDD，新的排前面 */
   var EXTERNAL_PATH = CONTENT + "專案開發/對外文件";
-  // 2026-12-08 使用者：面試小抄常駐「其他」最前面（首頁大卡＋完整頁都排第一，標「置頂」）
-  var EXTERNAL_PIN = ["面試小抄"];
-  // 2026-12-10 使用者：分類標「筆記」的對外文件單頁（其餘標「對外」）
-  var EXTERNAL_NOTE = ["面試小抄"];
+  // 2026-12-24 使用者：「其他」最上面放最新的，面試小抄不再置頂（12-08 起原本常駐最前）；要置頂的檔名寫進這裡
+  var EXTERNAL_PIN = [];
+  // 對外文件單頁的分類（沒列的標「對外」）：12-10 面試小抄＝筆記；12-24 會議整理＝會議記錄
+  var EXTERNAL_KIND = { "面試小抄": "筆記", "RASIC 與會議節奏": "會議記錄" };
   function loadExternalDocs() {
     var ref = encodeURIComponent("main:" + EXTERNAL_PATH);
     return fetchJson(API_BASE + "/git/trees/" + ref + "?recursive=1").then(function (tree) {
@@ -614,14 +614,14 @@ window.Omni = (function () {
         var folder = n.path.split("/")[0], name = n.path.split("/")[1];
         var m = /^(\d{2})(\d{2})(\d{2})_/.exec(folder);
         var d = m ? "20" + m[1] + "-" + m[2] + "-" + m[3] : "";
-        var note = EXTERNAL_NOTE.indexOf(name.replace(/\.html?$/i, "")) >= 0;
+        var kind = EXTERNAL_KIND[name.replace(/\.html?$/i, "")] || "對外";
         return {
           title: name.replace(/\.html?$/i, "").replace(/_/g, " "),
           url: localUrl(PAGES_BASE + "/" + encPath(EXTERNAL_PATH + "/" + n.path) + "?v=" + n.sha.slice(0, 8)),
           // 2026-11-11 使用者：對外文件資料夾裡的單頁標「其他」（與規範類的「對外文件」分開）
-          cat: "spec", kind: note ? "筆記" : "對外", tag: note ? "筆記" : "對外", game: "", desc: "對外文件（網頁版）", _path: EXTERNAL_PATH.split("/").pop() + "/" + n.path,
+          cat: "spec", kind: kind, tag: kind, game: "", desc: "對外文件（網頁版）", _path: EXTERNAL_PATH.split("/").pop() + "/" + n.path,
           pinned: EXTERNAL_PIN.indexOf(name.replace(/\.html?$/i, "")) >= 0,
-          date: d, tags: [note ? "筆記" : "對外"], _order: 100 - (m ? +("" + m[1] + m[2] + m[3]) / 1e6 : 0)
+          date: d, tags: [kind], _order: 100 - (m ? +("" + m[1] + m[2] + m[3]) / 1e6 : 0)
         };
       });
     }).catch(function (e) { if (e && e.rateLimited) throw e; return []; });
