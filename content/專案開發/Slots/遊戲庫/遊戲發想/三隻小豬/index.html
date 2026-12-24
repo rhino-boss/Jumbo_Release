@@ -2879,6 +2879,7 @@
       const cards = getCardSystemProfileCards("weight_bg", betMode);
       cardRangeSelectEl.innerHTML = '<option value="">Auto</option>';
       cards.forEach((card, index) => {
+        if (!(Number(card?.weight) > 0)) return;   // 只列權重 > 0 的區間（這份設定沒有的區間不給選）
         const option = document.createElement("option");
         option.value = String(index);
         option.textContent = card.type === "free_game"
