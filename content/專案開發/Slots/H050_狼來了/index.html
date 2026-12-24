@@ -2374,7 +2374,7 @@
 | 規則說明 | ▪ 若玩家在免費遊戲特色期間中斷遊戲，系統將會自動計算遊戲結果，並將獲獎金額加入至餘額中。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261222-1559"></script>
+  <script src="./Versions/version_manifest.js?v=20261224-1113"></script>
   <script>
     const H026_CONFIG_FILES = ["config_01A.js"];   // 狼來了：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
@@ -2470,6 +2470,9 @@
           fb.fg.mansion = { prob, table_id: tid[table], ...rest };
         }
         out.frame_gold_boost = fb;
+      }
+      if (box.drop_no_repeat) {   // 2.1.0.0 補牌不疊同符號：表名轉成表 id
+        out.drop_no_repeat = { tries: Number(box.drop_no_repeat.tries || 0), table_ids: (box.drop_no_repeat.tables || []).map((k) => tid[k]) };
       }
       if (box.hot_cell) {   // 狼來了金格：count_by_table 的表名轉成表 id
         const hc = JSON.parse(JSON.stringify(box.hot_cell));
@@ -3987,6 +3990,13 @@
           let dropSymbol;
           let baseSymbol;
           ({ picked, dropSymbol, baseSymbol } = pickDropSymbol(tableId, useDropA, col, hasC1InCol));
+          // 2.1.0.0 補牌不疊同符號：與正下方那格同符號（金色以原符號計）就重抽，最多 tries 次
+          const noRep = Box.drop_no_repeat;
+          if (noRep && noRep.table_ids.includes(tableId)) {
+            for (let t = 0; t < noRep.tries && row + 1 < DISPLAY_WINDOW_SIZE && board[row + 1][col] === baseSymbol; t += 1) {
+              ({ picked, dropSymbol, baseSymbol } = pickDropSymbol(tableId, useDropA, col, hasC1InCol));
+            }
+          }
           let goldBoosted = false;
           const boostActive = goldBoost?.drop && !(goldBoost.stop_on_brick && framesHaveBrick(frames));
           const boostProb = boostActive ? boostProbAt(goldBoost, goldBoost.drop, frames, row, col) : 0;
@@ -5630,7 +5640,7 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-22 15:59"; window.DEMOGAME_TUNING_CODE = "I3N2MP";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-24 11:13"; window.DEMOGAME_TUNING_CODE = "V5PT18";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
   <script src="../共用資料/demogame_common.js?v=20261218-165809"></script>
