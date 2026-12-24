@@ -3227,10 +3227,20 @@
     finally { state.busy = false; updateStats(); updateControls(); }
   }
 
+  // 2026-12-24 修正：轉動中按 Auto 整頁當掉——play() 忙碌時立刻返回，while 迴圈不讓出主執行緒空轉。
+  // 改成忙碌時先等這一轉結束再接手；同時只跑一個迴圈（連按開／關／開不會疊出第二個）。
+  let autoLoopRunning = false;
   async function autoLoop() {
     state.auto = !state.auto; updateControls();
-    while (state.auto) { await play(MODE_NORMAL); if (state.balance < coinIn()) state.auto = false; }
-    updateControls();
+    if (autoLoopRunning) return;   // 已有迴圈在跑：只切換開關，迴圈下一輪照 state.auto 續跑或停
+    autoLoopRunning = true;
+    try {
+      while (state.auto) {
+        if (state.busy) { await new Promise((resolve) => setTimeout(resolve, 50)); continue; }
+        await play(MODE_NORMAL);
+        if (state.balance < coinIn()) state.auto = false;
+      }
+    } finally { autoLoopRunning = false; updateControls(); }
   }
 
   function updateControls() {
