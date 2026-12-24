@@ -13,7 +13,7 @@
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
 <link rel="stylesheet" href="assets/lobby.css?v=20261221c">
-<link rel="stylesheet" href="assets/home.css?v=20261223e"><!-- 深色版完整頁（2026-12-23 使用者；樣式與首頁共用） -->
+<link rel="stylesheet" href="assets/home.css?v=20261223g"><!-- 深色版完整頁（2026-12-23 使用者；樣式與首頁共用） -->
 <title>Omniplay</title>
 </head>
 <body>
@@ -52,7 +52,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261210b"></script>
-<script src="assets/app.js?v=20261223c"></script>
+<script src="assets/app.js?v=20261223d"></script>
 <script src="assets/live_games.js?v=20261218b"></script><!-- 上線情境模擬：已上線遊戲倍率分布（tools/build_live_games.py 產生） -->
 <script src="assets/live_sim.js?v=20261223a"></script><!-- 上線情境模擬：讀 docs/遊戲區/live_state.js（AI 玩家），在線人數、#sim 頁 -->
 <script src="assets/lobby.js?v=20261221a"></script>
@@ -245,6 +245,7 @@
       return '<option value="' + Omni.esc(k) + '"' + (kindSel === k ? ' selected' : '') + '>' + Omni.esc(k) + '（' + counts[k] + '）</option>';
     }).join("");
     fitFilter();
+    Omni.slideTabs(box);
   }
   function fitFilter() {
     var bar = document.querySelector(".toolbar");
@@ -258,6 +259,7 @@
     if (!chip) return;
     kindSel = chip.getAttribute("data-k") || null;
     render();
+    var rep = document.querySelector("#body .hm-rep"); if (rep) rep.classList.add("swap");   // 換分頁時內容淡入
   });
 
   /* ---------- 深色版的列與大卡 ---------- */

@@ -775,6 +775,29 @@ window.Omni = (function () {
     return '<a href="' + esc(l.url) + '"' + (l.desc ? ' title="' + esc(l.desc) + '"' : '') + '>' +
       '<span class="ic" style="--c:' + ic[1] + '">' + ic[0] + '</span>' + esc(l.title) + '</a>';
   }
+  /* 膠囊分頁的滑動底色（2026-12-23 使用者「點選頁籤要有動畫」）：分頁每次都是整組重畫，
+     所以記住上一次選中的位置，重畫後放一塊底色從舊位置滑到新位置。首頁報告區與完整頁篩選共用 */
+  function tabPos(box) {
+    var on = box.querySelector("button.on");
+    return on && on.offsetWidth ? { l: on.offsetLeft, t: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight } : null;
+  }
+  function putInd(i, p) { i.style.left = p.l + "px"; i.style.top = p.t + "px"; i.style.width = p.w + "px"; i.style.height = p.h + "px"; }
+  function slideTabs(box) {
+    var to = tabPos(box);
+    if (!to) return;   // 分頁沒顯示（例：窄畫面改用下拉）就不處理
+    var from = box._ind || to, i = document.createElement("i");
+    i.className = "ind"; putInd(i, from);
+    box.classList.add("sl"); box.insertBefore(i, box.firstChild);
+    if (from.l !== to.l || from.t !== to.t || from.w !== to.w) { void i.offsetWidth; putInd(i, to); }
+    box._ind = to;
+  }
+  window.addEventListener("resize", function () {   // 視窗寬度變了位置會跑掉，直接對齊、不滑動
+    Array.prototype.forEach.call(document.querySelectorAll(".hm-tabs.sl"), function (box) {
+      var i = box.querySelector(".ind"), p = tabPos(box);
+      if (!i || !p) return;
+      i.style.transition = "none"; putInd(i, p); box._ind = p; void i.offsetWidth; i.style.transition = "";
+    });
+  });
   function listCard(it) {
     var ext = isExternal(it.url);
     var showGid = it.game && String(it.title || "").indexOf(it.game) !== 0;
@@ -984,6 +1007,7 @@ window.Omni = (function () {
     loadGames: loadGames,
     shortTag: shortTag,
     linkTile: linkTile,
+    slideTabs: slideTabs,
     cachedGameList: cachedGameList,   // 上次成功的遊戲清單（大廳先用它立刻畫出來，再等新資料）
     loadAnalysis: loadAnalysis,
     loadSpecs: loadSpecs,

@@ -127,3 +127,13 @@ body.home .pg .toolbar { flex-wrap: nowrap; }
 .pg .toolbar.narrow .hm-tabs { display: none; }
 .pg .toolbar.narrow .pg-sel:not([hidden]) { display: block; }
 #lobby.pg .sec-btn { flex: none; white-space: nowrap; }
+
+/* 膠囊分頁動畫（2026-12-23 使用者）：選中的底色滑到新分頁（.ind 由 app.js 的 Omni.slideTabs 放），內容淡入 */
+.hm-tabs { position: relative; }
+.hm-tabs .ind { position: absolute; border-radius: 999px; background: #2f3a44; pointer-events: none;
+  transition: left .3s cubic-bezier(.3, .8, .25, 1), top .3s cubic-bezier(.3, .8, .25, 1), width .3s cubic-bezier(.3, .8, .25, 1), height .3s; }
+#lobby .hm-tabs.sl button { position: relative; z-index: 1; transition: color .2s; }
+#lobby .hm-tabs.sl button.on { background: none; }
+.hm-rep.swap { animation: hmSwap .32s ease both; }
+@keyframes hmSwap { from { opacity: 0; transform: translateY(10px); } }
+/* 不跟系統的「減少動態效果」設定：這台 Windows 有開，跟著關的話使用者要的動畫就看不到 */
