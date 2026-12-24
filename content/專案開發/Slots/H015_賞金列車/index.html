@@ -2693,33 +2693,39 @@
   }
 
   // Set RNG 的 Card BG Range：選項＝目前 Profile 的 normal_bet.weight_bg（weight > 0），值為索引
-  function h015NormalCards() {
-    return (Box.card_system?.[h015CardProfile()]?.normal_bet || Box.card_system?.oldhand?.normal_bet)?.weight_bg || [];
+  function h015NormalCards(deck = "weight_bg") {
+    return (Box.card_system?.[h015CardProfile()]?.normal_bet || Box.card_system?.oldhand?.normal_bet)?.[deck] || [];
   }
+  // 2026-12-24：選單分 BG 區間（weight_bg，值＝索引）與 FG 區間（weight_fg，值＝f<索引>）；BG 卡組沒有 free_game 卡就不列 FG 區間
   function buildCardRangeOptions() {
     const select = el.cardRangeSelect; if (!select) return;
     const keep = select.value;
-    select.innerHTML = '<option value="">Auto</option>' + h015NormalCards().map((card, index) => Number(card.weight) > 0
-      ? `<option value="${index}">${card.type === "free_game" ? "Free Game" : `(${card.min}, ${card.max}]`}</option>` : "").join("");
+    const bgCards = h015NormalCards();
+    const fgCards = bgCards.some((card) => card.type === "free_game" && Number(card.weight) > 0) ? h015NormalCards("weight_fg") : [];
+    select.innerHTML = '<option value="">Auto</option>' + bgCards.map((card, index) => Number(card.weight) > 0
+      ? `<option value="${index}">${card.type === "free_game" ? "Free Game" : `BG (${card.min}, ${card.max}]`}</option>` : "").join("")
+      + fgCards.map((card, index) => Number(card.weight) > 0 && card.type !== "free_game"
+        ? `<option value="f${index}">FG (${card.min}, ${card.max}]</option>` : "").join("");
     if ([...select.options].some((option) => option.value === keep)) select.value = keep;
   }
 
   // forcedBgCard：指定 Card BG Range 的卡（不論 Card System 開關都照該卡區間重抽）
-  function simulateH015AcceptedRound(mode = MODE_NORMAL, forcedBgCard = null) {
+  // forcedFgCard（2026-12-24）：指定 FG 區間的 weight_fg 卡，取代照權重抽的 FG 卡（forcedBgCard 須為 free_game 卡）
+  function simulateH015AcceptedRound(mode = MODE_NORMAL, forcedBgCard = null, forcedFgCard = null) {
     if (mode === MODE_BUY) return simulateH015BuyRound();
     if (!h015CardSystemActive() && !forcedBgCard) {
       let round;
       do { round = buildH015Round(simulateScene("BG", MODE_NORMAL, false)); } while (!h015RoundCeilingOk(round));
       return { ...round, retries: 0, retryLimitExceeded: false };
     }
-    const result = simulateH015CardRound(forcedBgCard);
-    return h015RoundCeilingOk(result) ? result : simulateH015AcceptedRound(mode, result.card);   // 超過天花板：同一張卡整把重骰
+    const result = simulateH015CardRound(forcedBgCard, forcedFgCard);
+    return h015RoundCeilingOk(result) ? result : simulateH015AcceptedRound(mode, result.card, forcedFgCard);   // 超過天花板：同一張卡整把重骰
   }
-  function simulateH015CardRound(forcedBgCard) {
+  function simulateH015CardRound(forcedBgCard, forcedFgCard = null) {
     const profileName = Box.card_system[h015CardProfile()]?.normal_bet ? h015CardProfile() : "oldhand";
     const profile = Box.card_system[profileName].normal_bet;
     const bgCard = forcedBgCard || h015WeightedCard(profile.weight_bg);
-    const fgCard = bgCard?.type === "free_game" ? h015WeightedCard(profile.weight_fg) : null;
+    const fgCard = bgCard?.type === "free_game" ? (forcedFgCard || h015WeightedCard(profile.weight_fg)) : null;
     const retryLimit = Math.max(1, Number(Box.card_system.retry_limit) || 5000);
     let lastBase = null;
     if (bgCard?.type !== "free_game") {
@@ -3139,15 +3145,25 @@
     const profile = code ? (/newbie/i.test(code.config) ? "newbie" : "oldhand") : h015CardProfile();
     const configLabel = code ? code.config : (h015ConfigLabel() + (profile === "newbie" && !/newbie/i.test(h015ConfigLabel()) ? "-Newbie" : ""));
     // 選項欄：r<Card BG Range 索引>（只用於 NB）；重跑局用碼裡的值，不看畫面選單
-    const rangeValue = mode !== MODE_NORMAL ? "" : code ? ((/^r(\d+)$/.exec(code.opts) || [])[1] || "") : el.cardRangeSelect.value;
+    // 2026-12-24：fr<FG 卡組索引>＝指定 FG 區間；rangeValue 為 ""（Auto）／"<BG 索引>"／"f<FG 索引>"（同選單 value）
+    const optRange = code ? /^(f?)r(\d+)$/.exec(code.opts) : null;
+    const rangeValue = mode !== MODE_NORMAL ? "" : code ? (optRange ? optRange[1] + optRange[2] : "") : el.cardRangeSelect.value;
+    const fgRangeIndex = /^f\d+$/.test(rangeValue) ? Number(rangeValue.slice(1)) : -1;
     // 整局（BG＋消除＋整場 FG＋卡片 Retry）在種子序列內一次算完；之後的動畫不吃這組種子
     h015RngOverride = { card, profile };
     let round;
     try {
-      const rangeCard = rangeValue === "" ? null : h015NormalCards()[Number(rangeValue)] || null;
-      round = window.demogameRng.run(seed, () => simulateH015AcceptedRound(mode, rangeCard));
+      // 指定 FG 區間：BG 卡＝該卡組的 free_game 卡（強制觸發）＋FG 卡＝指定的 weight_fg 卡。
+      // 該卡在目前層級／Profile 的權重為 0（選單是載入時建的；例：大 Bet 天花板以上的區間會重骰不完）或找不到卡 → 本局照 Auto
+      const fgDeckCard = fgRangeIndex < 0 ? null : h015NormalCards("weight_fg")[fgRangeIndex];
+      const fgRangeCard = Number(fgDeckCard?.weight) > 0 && fgDeckCard.type !== "free_game" ? fgDeckCard : null;
+      const rangeCard = rangeValue === "" ? null
+        : fgRangeIndex >= 0 ? (fgRangeCard && h015NormalCards().find((item) => item.type === "free_game")) || null
+        : h015NormalCards()[Number(rangeValue)] || null;
+      if (fgRangeIndex >= 0 && !rangeCard) addLog(`Card FG Range fr${fgRangeIndex} 不在 ${configLabel} 的 FG 卡組（權重 0），本局照 Auto`, "error");
+      round = window.demogameRng.run(seed, () => simulateH015AcceptedRound(mode, rangeCard, rangeCard && fgRangeCard));
     } finally { h015RngOverride = null; }
-    const rngCode = window.demogameRng.format({ config: configLabel, mode: mode === MODE_BUY ? "BF" : "NB", card, opts: rangeValue === "" ? "" : `r${rangeValue}`, seed });
+    const rngCode = window.demogameRng.format({ config: configLabel, mode: mode === MODE_BUY ? "BF" : "NB", card, opts: rangeValue === "" ? "" : fgRangeIndex >= 0 ? `fr${fgRangeIndex}` : `r${rangeValue}`, seed });
     addLog(`#${state.rounds} ${mode === MODE_BUY ? "Buy Feature" : "Normal Bet"} | Bet ${format(cost)}${rangeValue !== "" ? " | Card Range set" : ""}${code ? " | Replay" : ""}${card || rangeValue !== "" ? ` | Card Retry ${round.retries}${round.retryLimitExceeded ? " (limit)" : ""}` : ""}`, "mode");
     addLog(`RNG ${rngCode}`, "rng");   // 共用模組讓這行可點：複製並填入 #rngInput
     const spin = round.base;

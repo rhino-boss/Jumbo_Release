@@ -2050,7 +2050,17 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     return Number.isInteger(index) && Number(cards?.[index]?.weight) > 0 ? index : null;
   }
 
-  // Set RNG 的 Card Range 選擇會一直保留到按重置；BG／BF 清單不同，只在同一種清單上還原（Buy 期間用 Auto，回 BG 後還原原選擇）。
+  // 2026-12-24 使用者：指定 FG 區間（Card Range 值 f<索引>，非 Buy）→ { trigger: weight_bg 的 Free Game 卡索引, fg: weight_fg 索引 }；不是 f<索引> 或無效回 null（照原流程）
+  function selectedDebugFgCard(bgCards, fgCards) {
+    const match = /^f(\d+)$/.exec(String((replay ? replay.range : el.cardRange?.value) ?? ""));
+    if (!match) return null;
+    const fg = Number(match[1]);
+    const trigger = (bgCards || []).findIndex((card) => card?.type === "free_game" && Number(card.weight) > 0);
+    const card = fgCards?.[fg];
+    return trigger >= 0 && card && card.type !== "free_game" && Number(card.weight) > 0 ? { trigger, fg } : null;
+  }
+
+  // Set RNG 的 Card Range 選擇會一直保留到按重置；BG／BF 清單不同，只在同一種清單上還原（Buy 期間用 Auto，回 BG 後還原原選擇；f<索引> 只屬於 BG 清單）。
   const cardRangeChoice = { kind: "bg", value: "" };
   function rememberCardRange() {
     cardRangeChoice.kind = state.selectedMode === MODE_BUY ? "bf" : "bg";
@@ -2098,20 +2108,25 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   function refreshCardRangeOptions() {
     if (!el.cardRange) return;
     applyRtpCode(rtpCodeFor());   // 押注／模式變動時同步套用該層卡片（Card Range 選項跟著換）
-    const kind = state.selectedMode === MODE_BUY ? "bf" : "bg";
+    const buy = state.selectedMode === MODE_BUY;
+    const kind = buy ? "bf" : "bg";
     const previous = cardRangeChoice.kind === kind ? cardRangeChoice.value : "";
     const modeData = cardModeData();
-    const cards = state.selectedMode === MODE_BUY ? modeData?.weight_fg : modeData?.weight_bg;
     el.cardRange.innerHTML = '<option value="">Auto</option>';
-    (cards || []).forEach((card, index) => {
-      if (Number(card?.weight) <= 0) return;
+    // 2026-12-24 使用者：非 Buy 列 BG 區間（weight_bg，value＝索引）＋FG 區間（weight_fg，value＝f<索引>）；Buy 只列 weight_fg（value＝索引）。文字直接寫 BG …／FG …／Free Game
+    const addOptions = (cards, prefix, valueOf, rangeOnly = false) => (cards || []).forEach((card, index) => {
+      if (Number(card?.weight) <= 0 || (rangeOnly && card.type === "free_game")) return;
       const option = document.createElement("option");
-      option.value = String(index);
-      option.textContent = card.type === "free_game"
-        ? `Card ${index}: Free Game`
-        : `Card ${index}: (${card.min}, ${card.max}]`;
+      option.value = valueOf(index);
+      option.textContent = card.type === "free_game" ? "Free Game" : `${prefix} (${card.min}, ${card.max}]`;
       el.cardRange.appendChild(option);
     });
+    if (buy) addOptions(modeData?.weight_fg, "FG", String);
+    else {
+      addOptions(modeData?.weight_bg, "BG", String);
+      const hasTrigger = (modeData?.weight_bg || []).some((card) => card?.type === "free_game" && Number(card.weight) > 0);
+      if (hasTrigger) addOptions(modeData?.weight_fg, "FG", (index) => `f${index}`, true);   // 沒有 Free Game 卡就不列 FG 區間
+    }
     el.cardRange.value = [...el.cardRange.options].some((option) => option.value === previous) ? previous : "";   // 原選項不存在才回 Auto
     const label = el.cardRange.closest("label");
     if (label?.firstChild) label.firstChild.textContent = state.selectedMode === MODE_BUY ? "Card BF Range " : "Card BG Range ";
@@ -2207,9 +2222,25 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     const bgCards = modeData.weight_bg || [];
     const fgCards = modeData.weight_fg || [];
     const cardPool = buy ? fgCards : bgCards;
-    const selectedCard = pickCard(cardPool, selectedDebugCardIndex(cardPool));
-    const selectedFgCard = !buy && selectedCard?.type === "free_game" ? pickCard(fgCards) : null;
+    const forcedFg = buy ? null : selectedDebugFgCard(bgCards, fgCards);   // 2026-12-24 指定 FG 區間：BG 卡＝Free Game 卡、FG 卡＝指定的 weight_fg 卡；下方先觸發、再只重抽 FG
+    const selectedCard = pickCard(cardPool, forcedFg ? forcedFg.trigger : selectedDebugCardIndex(cardPool));
+    const selectedFgCard = !buy && selectedCard?.type === "free_game" ? pickCard(fgCards, forcedFg ? forcedFg.fg : null) : null;
     const triggerCap = bgTriggerCap(bgCards);
+    if (forcedFg && selectedFgCard) {
+      // 2026-12-24 指定 FG 區間：整把（BG＋FG）一起重抽常到上限，改成先重抽到自然觸發（BG ≤ 觸發上限），
+      // 再只重抽整場 FG 到該區間；都抽不到才走下面原流程（照舊標 LIMIT）
+      let base = null, retries = 0;
+      for (; retries < limit && !base; retries += 1) {
+        const result = rawNaturalRound(false);
+        if (result.session && cardRatio(result.base.finalPay) <= triggerCap && !overCeiling({ base: result.base, session: null })) base = result.base;
+      }
+      for (let retry = 0; base && retry < limit; retry += 1, retries += 1) {
+        const session = generateFreeSession();
+        if (cardMatches(selectedFgCard, session.winCredits) && !overCeiling({ base, session })) {
+          return { base, session, card: selectedCard, fgCard: selectedFgCard, retries, retryLimitExceeded: 0 };
+        }
+      }
+    }
     let last = null;
     let ceilingSkips = 0;   // 防呆：天花板重骰不算卡片重抽，但最多 100,000 次
     for (let retry = 0; retry < limit; retry += 1) {
@@ -2247,7 +2278,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
 
   // ===== 可重現 RNG（共用 demogameRng，Set RNG 的 #rngInput）=====
   // 每局開始讀 RNG 碼（沒填就新抽種子），整局（BG＋消除＋整段 FG＋卡片重骰）在 demogameRng.run() 內一次算完，
-  // 之後只做播放；表演用亂數不在 run() 內。opts：r<卡片序號>＝指定 Card Range（BG 卡或 BF 卡依模式）。
+  // 之後只做播放；表演用亂數不在 run() 內。opts：r<卡片序號>＝指定 Card Range（BG 卡或 BF 卡依模式）；fr<卡片序號>＝非 Buy 指定 FG 區間（2026-12-24）。
   let replay = null;   // 重跑時暫時覆寫 Card System 與 Card Range（只作用於本局計算）
   const RNG_MODE_TOKEN = { [MODE_NORMAL]: "NB", [MODE_EXTRA]: "EB", [MODE_BUY]: "BF" };
   const MODE_LOG_NAME = { [MODE_NORMAL]: "Normal Bet", [MODE_EXTRA]: "Extra Bet", [MODE_BUY]: "Buy Feature" };
@@ -2260,11 +2291,12 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     if (!taken) return null;
     const modeValue = Object.keys(RNG_MODE_TOKEN).map(Number).find((mode) => RNG_MODE_TOKEN[mode] === taken.mode);
     if (modeValue === undefined || !SUPPORTED_BET_MODES.has(modeValue)) throw new Error(tr(`RNG mode ${taken.mode} not supported`, `RNG 模式 ${taken.mode} 本作不支援`));
-    if (taken.opts && !/^r\d+$/.test(taken.opts)) throw new Error(tr(`RNG opts ${taken.opts} not supported`, `RNG 選項 ${taken.opts} 本作不支援`));
+    // 2026-12-24 fr<索引>＝非 Buy 指定 FG 區間（range 記成 f<索引>，同選單 value）；BF 只收 r<索引>
+    if (taken.opts && !(modeValue === MODE_BUY ? /^r\d+$/ : /^f?r\d+$/).test(taken.opts)) throw new Error(tr(`RNG opts ${taken.opts} not supported`, `RNG 選項 ${taken.opts} 本作不支援`));
     return {
       ...taken,
       modeValue,
-      range: taken.opts ? taken.opts.slice(1) : "",
+      range: taken.opts ? taken.opts.replace("r", "") : "",
       profile: /newbie/i.test(taken.config) ? "newbie" : "oldhand"   // 本作 Demo 無 Profile 選單，僅保留欄位
     };
   }
@@ -2381,7 +2413,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       const cardOn = cardSystemActive();
       const rangeValue = cardOn ? String(replay ? replay.range : (el.cardRange.value || "")) : "";
       const seed = code ? code.seed : window.demogameRng.newSeed();
-      const rngCode = window.demogameRng.format({ config: configLabel(), mode: RNG_MODE_TOKEN[state.selectedMode], card: cardOn, opts: rangeValue ? `r${rangeValue}` : "", seed });
+      const rngCode = window.demogameRng.format({ config: configLabel(), mode: RNG_MODE_TOKEN[state.selectedMode], card: cardOn, opts: rangeValue ? (rangeValue[0] === "f" ? `fr${rangeValue.slice(1)}` : `r${rangeValue}`) : "", seed });   // f<索引>（FG 區間）記成 fr<索引>（2026-12-24）
       let result;
       try {
         result = window.demogameRng.run(seed, () => generateRound(forceFeature));   // 整局（BG＋FG）結果一次算完

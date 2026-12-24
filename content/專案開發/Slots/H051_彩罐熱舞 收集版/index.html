@@ -2414,7 +2414,8 @@
     function parseRngOpts(opts) {
       const tokens = String(opts || "").split(".").filter(Boolean);
       const range = tokens.find((token) => /^r\d+$/.test(token));
-      return { rangeIndex: range ? Number(range.slice(1)) : null, forceFg: tokens.includes("f"), script: tokens.find((token) => PBC_SCRIPTS.some((s) => s.key === token)) || "" };
+      const fgRange = tokens.find((token) => /^fr\d+$/.test(token));   // fr<索引>＝指定 FG 區間（2026-12-24）
+      return { rangeIndex: fgRange ? `f${fgRange.slice(2)}` : range ? Number(range.slice(1)) : null, forceFg: tokens.includes("f"), script: tokens.find((token) => PBC_SCRIPTS.some((s) => s.key === token)) || "" };
     }
     function runRoundRecorded(betMode, forceFg, debugOverrides) {
       return runRound(betMode, forceFg, debugOverrides);
@@ -2436,9 +2437,10 @@
       if (scriptKey) CARD_SYSTEM_ENABLED = false;   // 腳本局用自然機率重抽（卡片的區間／FG 卡會擋掉或繞過腳本條件），RNG 碼記 off
       try {
         const useRange = CARD_SYSTEM_ENABLED && cardIndex !== null && betMode !== Box.mode_featurebuy;
-        const rangeOverrides = useRange ? { card_range: buildCardRangeOverride(cardIndex, betMode) } : null;
+        const fgRangeIndex = useRange && typeof cardIndex === "string" ? Number(cardIndex.slice(1)) : null;   // "f<索引>"＝指定 FG 區間
+        const rangeOverrides = !useRange ? null : fgRangeIndex !== null ? buildFgRangeOverrides(fgRangeIndex, betMode) : { card_range: buildCardRangeOverride(cardIndex, betMode) };
         const overrides = scriptKey ? { ...(rangeOverrides || {}), script: scriptKey } : rangeOverrides;
-        const opts = [useRange ? `r${cardIndex}` : "", forceFg ? "f" : "", scriptKey].filter(Boolean).join(".");
+        const opts = [useRange ? (fgRangeIndex !== null ? `fr${fgRangeIndex}` : `r${cardIndex}`) : "", forceFg ? "f" : "", scriptKey].filter(Boolean).join(".");
         const seed = code ? code.seed : window.demogameRng.newSeed();
         const rngText = window.demogameRng.format({ config: rngConfigLabel(), mode: RNG_MODE_OF[betMode] || "NB", card: CARD_SYSTEM_ENABLED, opts, seed });
         const round = window.demogameRng.run(seed, () => runRoundRecorded(betMode, forceFg, overrides));
@@ -2784,25 +2786,56 @@
     function renderCardRangeOptions() {
       const current = cardRangeSelectEl.value;
       const betMode = state.extraBetEnabled ? Box.mode_extrabet : Box.mode_normalbet;
-      const cards = getCardSystemProfileCards("weight_bg", betMode);
+      // 2026-12-24 使用者：選單分 BG 區間（weight_bg）與 FG 區間（weight_fg）兩段，各列權重 > 0 的區間（這份設定沒有的區間不給選）。
+      // value：BG＝卡組索引（Free Game＝FG 觸發卡、FG 區間照權重抽）；FG＝「f＋卡組索引」（強制進 FG，整場 FG 重抽到該區間）
       cardRangeSelectEl.innerHTML = '<option value="">Auto</option>';
-      cards.forEach((card, index) => {
-        if (!(Number(card?.weight) > 0)) return;   // 只列權重 > 0 的區間（這份設定沒有的區間不給選）
+      const addRangeOption = (value, text) => {
         const option = document.createElement("option");
-        option.value = String(index);
-        option.textContent = card.type === "free_game"
-          ? "Free Game"
-          : `${Number(card.min)}x ~ ${Number(card.max)}x`;
+        option.value = value;
+        option.textContent = text;
         cardRangeSelectEl.appendChild(option);
+      };
+      const bgCards = getCardSystemProfileCards("weight_bg", betMode);
+      bgCards.forEach((card, index) => {
+        if (!(Number(card?.weight) > 0)) return;
+        addRangeOption(String(index), card.type === "free_game" ? "Free Game" : `BG ${Number(card.min)}x ~ ${Number(card.max)}x`);
       });
+      if (bgCards.some((card) => card.type === "free_game" && Number(card.weight) > 0)) {
+        getCardSystemProfileCards("weight_fg", betMode).forEach((card, index) => {
+          if (!(Number(card?.weight) > 0) || card.type === "free_game") return;
+          addRangeOption(`f${index}`, `FG ${Number(card.min)}x ~ ${Number(card.max)}x`);
+        });
+      }
       if (Array.from(cardRangeSelectEl.options).some((option) => option.value === current)) {
         cardRangeSelectEl.value = current;
       }
     }
 
+    // 回傳 null（Auto）／數字（BG 卡組索引）／"f<索引>"（FG 卡組索引）
     function selectedCardRangeIndex() {
       if (!state.debugEnabled || cardRangeSelectEl.value === "") return null;
-      return Number(cardRangeSelectEl.value);
+      return /^f\d+$/.test(cardRangeSelectEl.value) ? cardRangeSelectEl.value : Number(cardRangeSelectEl.value);
+    }
+
+    // 指定 FG 區間：BG 用 Free Game 卡（強制觸發）＋FG 用指定的 weight_fg 卡
+    function buildFgRangeOverrides(fgCardIndex, betMode) {
+      const triggerIndex = getCardSystemProfileCards("weight_bg", betMode).findIndex((card) => card.type === "free_game");
+      const fgCard = getCardSystemProfileCards("weight_fg", betMode)[fgCardIndex];
+      if (triggerIndex < 0 || !fgCard || fgCard.type === "free_game") throw new Error("指定的 Card FG Range 無效");
+      return {
+        card_range: buildCardRangeOverride(triggerIndex, betMode),
+        fg_card_range: {
+          profile_key: "set_rng",
+          card_index: fgCardIndex,
+          card_type: "range",
+          min: fgCard.min ?? null,
+          max: fgCard.max ?? null,
+          weight: 0,
+          label: `FG ${Number(fgCard.min)}x ~ ${Number(fgCard.max)}x`,
+          forced: true,
+          source: "set_rng"
+        }
+      };
     }
 
     function buildCardRangeOverride(cardIndex, betMode) {
@@ -3916,9 +3949,10 @@
           ? null
           : pickCardSystemEntry("weight_bg", betMode);
       const runSpinCardSystemInfo = hasForcedCard ? null : bgCardSystemInfo;
-      const fgCardSystemInfo = !CARD_SYSTEM_ENABLED || betMode === Box.mode_featurebuy || hasForcedCard
+      const forcedFgCardRange = hasForcedCard ? (debugOverrides?.fg_card_range || null) : null;   // 指定 FG 區間（Set RNG）
+      const fgCardSystemInfo = !CARD_SYSTEM_ENABLED || betMode === Box.mode_featurebuy
         ? null
-        : pickCardSystemEntry("weight_fg", betMode);
+        : hasForcedCard ? forcedFgCardRange : pickCardSystemEntry("weight_fg", betMode);
       const bfCardSystemInfo = CARD_SYSTEM_ENABLED && betMode === Box.mode_featurebuy
         ? pickCardSystemEntry("weight_bf", betMode)
         : null;
@@ -3967,7 +4001,7 @@
             let fgResult = null;
             let fgRerollCount = 0;
             while (true) {
-              fgResult = runFreeGameSequence(awarded, fgCardSystemInfo);
+              fgResult = runFreeGameSequence(awarded, forcedFgCardRange ? null : fgCardSystemInfo);
               if (isCardSystemMatch(fgCardSystemInfo, fgResult.free_total_win, roundCardSystemCoinIn, true)) break;
               fgRerollCount += 1;
               if (fgRerollCount >= retryLimit) {

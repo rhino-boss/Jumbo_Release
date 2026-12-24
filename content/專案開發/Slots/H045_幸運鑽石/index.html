@@ -2963,7 +2963,7 @@
 
   // ===== 可重現 RNG（共用 demogameRng，Set RNG 的 #rngInput）=====
   // 數學抽樣一律走 rand()；play() 每局以種子驅動，Log 印「RNG <碼>」，貼回 #rngInput 按 Spin 重跑同一局。
-  // 本作的選項欄：腳本名稱（combo5／bigghost／flip／fg／fgbig）或 r<Card Range 索引>。表演用金框仍用 Math.random。
+  // 本作的選項欄：腳本名稱（combo5／bigghost／flip／fg／fgbig）或 r<Card Range 索引>／fr<Card FG Range 索引>（fr 為 2026-12-24 新增）。表演用金框仍用 Math.random。
   let rngNext = Math.random;
   const rand = () => rngNext();
   let replay = null;   // 重跑時暫時覆寫 Card System、Profile、腳本與 Card Range
@@ -3405,14 +3405,26 @@
     const select = $("cardRangeSelect"); if (!select) return;
     const keep = select.value;
     const cards = cfg.card_system?.profiles?.[cardProfile()]?.base_game || [];
+    // 2026-12-24 使用者：選單分 BG 區間與 FG 區間（各列權重 > 0 的卡）；FG 區間 value＝f<free_game 卡組索引>，BG 卡組沒有 FG 觸發卡時不列
+    const fgCards = cards.some(card => card.type === "free_game" && Number(card.weight) > 0) ? (cfg.card_system?.profiles?.[cardProfile()]?.free_game || []) : [];
     select.innerHTML = '<option value="">Auto</option>' + cards.map((card, index) => Number(card.weight) > 0
-      ? `<option value="${index}">${card.type === "free_game" ? `Free Game（BG ≤ ${card.max}x）` : `(${card.min}, ${card.max}]`}</option>` : "").join("");
+      ? `<option value="${index}">${card.type === "free_game" ? `Free Game（BG ≤ ${card.max}x）` : `BG (${card.min}, ${card.max}]`}</option>` : "").join("")
+      + fgCards.map((card, index) => Number(card.weight) > 0 && card.type === "range" ? `<option value="f${index}">FG (${card.min}, ${card.max}]</option>` : "").join("");
     if ([...select.options].some(option => option.value === keep)) select.value = keep;
+  }
+  // 2026-12-24：指定 FG 區間（value「f<索引>」）→ 回傳 free_game 卡組的那張卡；不是 FG 區間或卡組沒有 FG 觸發卡回 null（同 BG 區間一律讀 NB 卡組，EB 卡組區間相同）
+  function selectedFgCardRange() {
+    const value = replay ? replay.range : $("cardRangeSelect")?.value;
+    const profile = cfg.card_system?.profiles?.[cardProfile()], match = /^f(\d+)$/.exec(String(value ?? ""));
+    const card = match ? profile?.free_game?.[Number(match[1])] : null;
+    return card?.type === "range" && profile.base_game?.some(item => item.type === "free_game") ? card : null;
   }
   function selectedCardRange() {
     const value = replay ? replay.range : $("cardRangeSelect")?.value;
     if (value === "" || value == null) return null;
-    return cfg.card_system?.profiles?.[cardProfile()]?.base_game?.[Number(value)] || null;
+    const cards = cfg.card_system?.profiles?.[cardProfile()]?.base_game;
+    if (selectedFgCardRange()) return cards.find(card => card.type === "free_game");   // 指定 FG 區間：BG 用 FG 觸發卡（等同選 Free Game）
+    return cards?.[Number(value)] || null;
   }
   function activeScript() { return replay ? replay.script : ($("scriptSelect")?.value || ""); }
   function scriptedSpin(key) {
@@ -4121,7 +4133,7 @@
         const code = taken ? {
           seed: taken.seed, mode: taken.mode === "BF" ? 2 : taken.mode === "EB" ? 1 : 0, card: taken.card, config: taken.config,
           profile: /newbie/i.test(taken.config) ? "newbie" : "oldhand",
-          script: /^r\d+$/.test(taken.opts) ? "" : taken.opts, range: /^r\d+$/.test(taken.opts) ? taken.opts.slice(1) : ""
+          script: /^f?r\d+$/.test(taken.opts) ? "" : taken.opts, range: /^f?r\d+$/.test(taken.opts) ? taken.opts.replace("r", "") : ""   // r<索引>→"<索引>"（BG 區間）；fr<索引>→"f<索引>"（FG 區間，2026-12-24）
         } : null;
         if (code) mode = code.mode;
         applyTierConfig(mode, code ? String(code.config).split("-")[0] : "");
@@ -4137,7 +4149,7 @@
         const seed = code ? code.seed : window.demogameRng.newSeed();
         const script = mode !== 2 ? activeScript() : "";
         const rangeValue = mode !== 2 && !script ? String(replay ? replay.range : ($("cardRangeSelect")?.value || "")) : "";
-        const rngCode = window.demogameRng.format({ config: configLabel(), mode: mode === 2 ? "BF" : mode === 1 ? "EB" : "NB", card: cardSystemActive(), opts: script || (rangeValue ? `r${rangeValue}` : ""), seed });
+        const rngCode = window.demogameRng.format({ config: configLabel(), mode: mode === 2 ? "BF" : mode === 1 ? "EB" : "NB", card: cardSystemActive(), opts: script || (rangeValue ? (rangeValue[0] === "f" ? `fr${rangeValue.slice(1)}` : `r${rangeValue}`) : ""), seed });   // BG 區間 r<索引>；FG 區間 fr<索引>（2026-12-24）
         appendLog(`#${state.rounds} ${mode === 2 ? "Buy Feature" : mode === 1 ? "Extra Bet" : "Normal Bet"} | Bet ${money(cost)}${script ? ` | Script ${script}` : rangeValue ? " | Card Range set" : ""}${code ? " | Replay" : ""}`, "mode");
         appendLog(`RNG ${rngCode}`, "rng");   // 共用模組讓這行可點：複製並填入 #rngInput
         let base, feature = null;
@@ -4149,7 +4161,9 @@
           if (base.scatter >= 3 || mode === 2) {
             const spins = initialFreeSpins(base.scatter);   // BF 進場盤的 C1 顆數決定局數，同自然觸發
             const section = mode === 2 ? "buy_feature" : "free_game";
+            const fgRangeCard = rangeValue ? selectedFgCardRange() : null;   // 指定 FG 區間（2026-12-24）：取代照權重抽的 FG 卡；BF／腳本時 rangeValue 為空，不作用
             feature = script === "fgbig" ? scriptedFeature(spins, base.pay, 100)
+              : fgRangeCard ? cardFeature(section, spins, base.pay, fgRangeCard)
               : cardSystemActive() ? cardFeature(section, spins, base.pay) : ceilingFreeSession(spins, base.pay);
           }
           if (ceilingRerolls) appendLog(`Ceiling reroll ${ceilingRerolls}`, "mode");
