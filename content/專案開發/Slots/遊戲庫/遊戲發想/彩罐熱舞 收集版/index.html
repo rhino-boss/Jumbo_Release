@@ -1837,11 +1837,11 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261216-171442" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../共用資料/demogame_common.css?v=20261216-171442" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
-  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請用瀏覽器開啟網頁版：https://rhino-boss.github.io/Jumbo/專案開發/Slots/H051_彩罐熱舞 2/</div>
+  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請用瀏覽器開啟網頁版：https://rhino-boss.github.io/Jumbo/專案開發/Slots/遊戲庫/遊戲發想/彩罐熱舞 收集版/</div>
   <main class="phone">
     <div id="feature-bar">
       <span id="game-title"><span id="gameId" hidden></span><span id="gameName">彩罐熱舞 收集版</span></span>
@@ -2036,7 +2036,7 @@
         <label class="config-control" for="configSelect">
           Config
           <select id="configSelect">
-            <option value="config_01A.js">DRAFT</option>
+            <option value="config_99A.js">DRAFT</option>
           </select>
         </label>
         <label class="config-control" for="cardProfileSelect">
@@ -2246,7 +2246,7 @@
   </script>
 
   <script>
-    const H026_CONFIG_FILES = ["config_01A.js"];   // 彩罐熱舞 收集版 發想：只有一套；一個市場一份 config（base＋tiers，模擬程式規範 §2.1）
+    const H026_CONFIG_FILES = ["config_99A.js"];   // 彩罐熱舞 收集版 發想：只有一套；一個市場一份 config（base＋tiers，模擬程式規範 §2.1）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
     const H026_ACTIVE_CONFIG = H026_CONFIG_FILES.includes(configFromQuery) ? configFromQuery : H026_CONFIG_FILES[0];
     // 使用的層級（RNG 碼與載入行顯示的 Config 代號）：2026-12-09 起＝檔名格式 97A_2W（本作尚無 XLSX，依卡片上限 20,000x）；tierOf 同時認舊代號 97A_Bet2（2026-11-26～12-09；更早 92A）
@@ -2263,7 +2263,7 @@
         window.H026_BOX_DATA = { ...set.base, ...override };   // base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）
       })();
     <\/script>`);
-    window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（01＝菲律賓主流遊戲）；Config 選單顯示 01-A-Base／01-A
+    window.DEMOGAME_PRODUCT_LINE = "99";   // 產線編號（99＝遊戲發想，2026-12-28 退回遊戲發想）；Config 選單顯示 99-A-Base／99-A
   </script>
   <script>
     const Box = window.H026_BOX_DATA;
@@ -5191,7 +5191,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:46"; window.DEMOGAME_TUNING_CODE = "5VWFXN";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label":"base","competitor":"彩罐熱舞 1000（H026）","expect":"盤面倍數越堆越多，等消到「收集」金框時一次全部收走。","changes":["5×3、20 線，R2～R4 金框符號中獎後原位轉 Wild，中獎消除掉落", "金框帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分（FG 不重置）", "盤面有 2 個以上倍數金框時可能出現「收集」（最多同時 1 個），消到時把整個盤面的倍數收起來", "主遊戲 R3 有機會整輪金框；免費遊戲 R3 必定整輪金框", "3／4／5 個 Scatter 觸發 12／14／16 場免費遊戲", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261218-165809"></script>
+  <script src="../../../共用資料/demogame_common.js?v=20261218-165809"></script>
 </body>
 
 </html>

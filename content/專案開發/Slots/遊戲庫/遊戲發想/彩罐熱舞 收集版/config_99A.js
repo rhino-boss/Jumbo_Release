@@ -1,11 +1,11 @@
-// H051 彩罐熱舞 2 Config：產線 01（菲律賓主流遊戲）、系列 A（發想 Demo，尚無 Source XLSX；以 H026 92A config 改寫）
+// H051 彩罐熱舞 2 Config：產線 99（遊戲發想）、系列 A（發想 Demo，尚無 Source XLSX；以 H026 92A config 改寫）
 // 一個市場一份 config：base 為共用欄位，tiers 只放各層級不同的欄位；使用時 base 疊上 tiers[層級]
-window.H051_CONFIG_01A = {
-  "config_name": "01A",
-  "product_line": "01",
+window.H051_CONFIG_99A = {
+  "config_name": "99A",
+  "product_line": "99",
   "series": "A",
   "game_id": "H051",
-  "description": "H051 彩罐熱舞 2 Config：產線 01（菲律賓主流遊戲）、系列 A。一個市場一份 config；base 為共用欄位，tiers 只放各層級不同的欄位，使用時 base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。發想 Demo，尚無 Source XLSX（以 H026 92A config 改寫，AI 轉檔）。",
+  "description": "H051 彩罐熱舞 2 Config：產線 99（遊戲發想）、系列 A。一個市場一份 config；base 為共用欄位，tiers 只放各層級不同的欄位，使用時 base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。發想 Demo，尚無 Source XLSX（以 H026 92A config 改寫，AI 轉檔）。",
   "default_tier": "97A_2W",
   "tier_rule": "只有一個層級 97A_2W（發想 Demo，不依押注切換；2026-12-09 層級代號改檔名格式 97A_<上限倍數>，本作尚無 XLSX，依老手卡片上限 20,000x 定為 2W，原 97A_Bet2；2026-11-26 前為 92A）",
   "base": {
