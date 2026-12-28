@@ -6167,7 +6167,7 @@
 // ==== /phone-layout ====
 
 // ==== dev-skin：Dev 模式（遊玩區換成跟 dev 環境一樣的美術，2026-11-27 使用者）====
-// 遊戲設 window.DEMOGAME_DEV_SKIN = "./Source/Dev/"（dev 版美術放的資料夾）才有；設定多一個「Dev 模式」開關，預設開。
+// 遊戲設 window.DEMOGAME_DEV_SKIN = "./Source/Image/Dev/"（dev 版美術放的資料夾）才有；設定多一個「Dev 模式」開關，預設開。
 // 只換手機框裡的畫面（背景、彩金列、盤面底與框、緞帶、押注模式、餘額列、操作列），外框與功能不變。
 (function () {
   const $ = (id) => document.getElementById(id);

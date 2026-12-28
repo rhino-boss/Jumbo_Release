@@ -2762,7 +2762,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   <script>window.DEMOGAME_REPORT_URL = "";</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 16:31"; window.DEMOGAME_TUNING_CODE = "Q4K7BX";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_DEV_SKIN = "./Source/Dev/";   // Dev 模式：遊玩區用 dev 環境的美術（Source/Dev/，2026-11-27 使用者）</script>
+  <script>window.DEMOGAME_DEV_SKIN = "./Source/Image/Dev/";   // Dev 模式：遊玩區用 dev 環境的美術（Source/Image/Dev/，2026-11-27 使用者）</script>
   <style id="h027-dev-jp">
     /* Dev 模式彩金列：與 H032 塔可派對同一套（2026-12-16 使用者）——低押注不變淡、彩金牌外側圓角伸出手機邊、標題放大壓上緣、數字金字深邊置中、JACKPOT 圖示照原圖比例不拉伸 */
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-minor, .jp-mini) { display: none !important; }   /* 2026-12-16 使用者：Dev 模式彩金區只有 GRAND／MAJOR */
@@ -2776,7 +2776,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-major, .jp-mini) .jp-k { left: auto !important; right: 19px !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-v { margin: 0 -14px !important; max-width: calc(100% + 28px) !important; padding: 0 2px !important; overflow: visible !important; color: #ffd21a !important; font: 900 19px/1 "Arial Black", "Segoe UI", sans-serif !important; letter-spacing: .6px; -webkit-text-stroke: 3px #4a1600; paint-order: stroke fill; text-shadow: 0 2px 0 #2a0c00 !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op { width: 84px !important; height: 48px !important; align-self: center !important; margin: 0 !important; background-size: 75% auto, 100% auto !important; background-position: center top, center bottom !important; }   /* 牌 229×68、拱形 172×89，照原圖比例 */
-    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op::after { content: "" !important; left: 0; right: 0; top: auto; bottom: 0; height: 25px; background: url("./Source/Dev/Txt_Jackpot.webp") center 46% / 76% auto no-repeat !important; -webkit-text-stroke: 0; text-shadow: none; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op::after { content: "" !important; left: 0; right: 0; top: auto; bottom: 0; height: 25px; background: url("./Source/Image/Dev/Txt_Jackpot.webp") center 46% / 76% auto no-repeat !important; -webkit-text-stroke: 0; text-shadow: none; }
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel, html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body { flex-shrink: 0 !important; min-height: 64px !important; }   /* 2026-12-16 使用者：額外押注三行字（EXTRA BET／金額／開關）塞不下時框要變高，不裁字 */
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > * { min-height: 64px !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > :is(#extraBetBtn, #buyFeatureBtn, #normalBetBtn, #m2-wins).mode-btn, html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > :is(#extraBetBtn, #buyFeatureBtn, #normalBetBtn, #m2-wins) { border-top-width: 4px !important; border-bottom-width: 4px !important; }   /* 2026-12-17 使用者：押注區字被遮——框圖照畫（border-image-width 15px），內容區不再被上下 15px 邊框吃掉 */

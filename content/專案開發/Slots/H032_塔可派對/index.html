@@ -2743,14 +2743,14 @@
     // 數學版本：依 ?version= 從 Versions/version_manifest.js 選版本（預設 current）；切換版本時重新載入頁面
     // 2026-11-20 起一個市場一份 config（config_01A.js：base＋tiers，模擬程式規範 §2.1）；manifest 的 configs 為「系列 → config 檔」
     (() => {
-      const manifest = window.H032_VERSION_MANIFEST || { current: "8.4.0.0", versions: [{ version: "8.4.0.0", configs: { A: "config_01A.js", B: "config_01B.js" } }] };
+      const manifest = window.H032_VERSION_MANIFEST || { current: "8.5.0.0", versions: [{ version: "8.5.0.0", configs: { A: "config_01A.js", B: "config_01B.js" } }] };
       const asked = new URLSearchParams(location.search).get("version") || manifest.current;
       const entry = manifest.versions.find(v => v.version === asked || v.math_key === asked)
         || manifest.versions.find(v => v.version === manifest.current) || manifest.versions[0];
       window.H032_VERSION_ENTRY = entry;
       const stamp = `20261222b-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
       // 2026-11-20 使用者：Config 選單只讓操作者選 A／B 版；小／中／大 Bet（97x_2W_NP／97x_2W／97x_3K；7.0 前 97x_Bet1／97x_Bet2／97x_Bet300；5.0 以前 94x／92x／92x_Bet100）依玩家押注自動切換。
-      // 所以選定系列後，把該系列 config 的全部層級展開（base 疊上 tiers[層級]，window.H032_RTP_SET = { small, mid, big }），執行時再依押注換卡片權重。
+      // 所以選定系列後，把該系列 config 的全部層級展開（base 疊上 tiers[層級]，window.H032_RTP_SET = { small, mid, big, big10k }），執行時再依押注換卡片權重。
       const seriesOf = code => (String(code).match(/^\d+([A-Za-z])/) || ["", ""])[1].toUpperCase();
       const seriesList = Object.keys(entry.configs || {}).filter(s => /^[A-Za-z]$/.test(s)).map(s => s.toUpperCase()).sort();
       const asked2 = String(new URLSearchParams(location.search).get("config")
@@ -2776,7 +2776,7 @@
           if ("${active}" === "base") return;
           const allow = ${JSON.stringify(allowTiers)};
           // 層級代號：2026-12-09 起＝來源 XLSX 檔名去掉 H0321 前綴（97x_2W_NP 小／97x_2W 中／97x_3K 大；NP＝無 Link 的小 Bet、中 Bet＝default_tier）；封存版舊代號 97x_Bet1／97x_Bet2／97x_Bet300（5.1～7.0 前）、94x／92x／92x_Bet100（5.0 以前）也認得
-          const tierOf = code => /bet(100|300)$/i.test(code) ? "big" : (/^94|bet1$/i.test(code) ? "small" : (/bet2$|^92/i.test(code) ? "mid" : (/_NP$/i.test(code) ? "small" : (code === set.default_tier ? "mid" : "big"))));
+          const tierOf = code => /bet(100|300)$/i.test(code) ? "big" : (/^94|bet1$/i.test(code) ? "small" : (/bet2$|^92/i.test(code) ? "mid" : (/_NP$/i.test(code) ? "small" : /_1K$/i.test(code) ? "big10k" : (code === set.default_tier ? "mid" : "big"))));
           for (const [code, tier] of Object.entries(set.tiers)) {
             if (allow && !allow.includes(code)) continue;
             const { source, ...override } = tier;
@@ -2871,7 +2871,7 @@
   const modeName = mode => ["Normal Bet", "Extra Bet", "Buy Feature", "Super Feature"][mode] || "Normal Bet";
   const BASE_BET = Number(cfg.base_bet) || 100;
   const START_BALANCE = 10000 * BASE_BET;
-  const BET_LEVELS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 100, 200, 300, 600, 1000, 1500, 2000, 3000, 5000];
+  const BET_LEVELS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 100, 200, 300, 600, 1000, 1500, 2000, 3000, 5000, 8000, 10000];
   const MAX_FS = Number(cfg.max_free_spins) || 50;
   const FG_INITIAL = Number(cfg.free_spins_initial) || 10;
   const FG_RETRIGGER = Number(cfg.free_spins_retrigger) || 5;
@@ -3323,12 +3323,13 @@
   function rtpTier(mode = state.extraBet ? 1 : 0) {
     const level = BET_LEVELS[state.betIndex];
     if (jpTierAmount(mode) <= 1) return "small";
+    if (level > 5000) return "big10k";   // 2026-12-28：底注 $8,000／$10,000 → 97x_1K（FG 上限 1000x）；封存版沒有此層級時退回 big
     return level > 300 ? "big" : "mid";
   }
   function applyRtpTier(mode, announce = false) {
     const set = cfg.rtp_set;
     if (!set) return;
-    const rtp = set[rtpTier(mode)] || set.mid || set.small || set.big;
+    const tier = rtpTier(mode), rtp = set[tier] || (tier === "big10k" && set.big) || set.mid || set.small || set.big;
     if (!rtp || cfg.rtp_config === rtp) return;
     cfg.card_system = rtp.card_system; cfg.rtp_label = rtp.rtp_label || rtp.config_code; cfg.rtp_config = rtp;
     window.H032_ACTIVE_CONFIG = rtp.demo_code || rtp.config_code || window.H032_ACTIVE_SERIES;
@@ -4030,12 +4031,12 @@
   <script>
   // 有載入 RTP config（card_system）時才支援 Card System（Demo 不提供 Base 選項，Demogame規範 §1）
   window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(window.H032_CONFIG?.card_system?.enabled);
-  window.DEMOGAME_VERSION_OVERRIDE = (window.H032_VERSION_ENTRY || {}).version || "8.4.0.0";
+  window.DEMOGAME_VERSION_OVERRIDE = (window.H032_VERSION_ENTRY || {}).version || "8.5.0.0";
   window.DEMOGAME_REPORT_URL = "";   // 標題列 Report 按鈕（共用 demogame_common.js）
-  window.DEMOGAME_LAST_TUNING = "2026-12-22 11:55";
-  window.DEMOGAME_TUNING_CODE = "Y6HSZB";
-  window.DEMOGAME_LAST_CODE = "2026-12-22 11:55";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-22 12:10";
+  window.DEMOGAME_LAST_TUNING = "2026-12-28 16:06";
+  window.DEMOGAME_TUNING_CODE = "A4NVSL";
+  window.DEMOGAME_LAST_CODE = "2026-12-28 16:29";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-28 16:29";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 較容易出現）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game more often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
@@ -4062,25 +4063,25 @@
     })();
     });
   </script>
-  <!-- 2026-12-16：Dev 模式（設定 →「Dev 模式」）：dev 站 PanaloTaco 的美術，素材在 Source/Dev；版面覆寫見 #h032-dev-skin -->
-  <script>window.DEMOGAME_DEV_SKIN = "./Source/Dev/";</script>
+  <!-- 2026-12-16：Dev 模式（設定 →「Dev 模式」）：dev 站 PanaloTaco 的美術，素材在 Source/Image/Dev；版面覆寫見 #h032-dev-skin -->
+  <script>window.DEMOGAME_DEV_SKIN = "./Source/Image/Dev/";</script>
   <!-- ==== H032 Dev 模式版面（2026-12-16）：共用 dev-skin 是宙斯的版面，這裡覆寫成 PanaloTaco 的（盤面滿寬＋木框、塔可倍數區、藥丸按鈕）；選擇器多一個 #m2 蓋過共用 ==== -->
   <style id="h032-dev-skin">
     /* 背景：上天空、中街景、下青綠木板（木板上緣接在盤面下緣；--h32-wood 由程式依盤面位置設定） */
-    html body.slot-simulator.m2 #m2.dv#m2 { background: url("./Source/Dev/Base_BG_Down.webp") center var(--h32-wood, 70%) / 100% calc(100% - var(--h32-wood, 70%)) no-repeat,
-      url("./Source/Dev/Base_BG_Mid.webp") center var(--h32-street, 40%) / 100% auto no-repeat, url("./Source/Dev/Base_BG.webp") center top / 100% calc(var(--h32-street, 40%) + 6px) no-repeat, #7ec3ee !important; }
-    html body.slot-simulator.m2.fg-mode #m2.dv#m2 { background: url("./Source/Dev/Free_BG_Down.webp") center var(--h32-wood, 70%) / 100% calc(100% - var(--h32-wood, 70%)) no-repeat,
-      url("./Source/Dev/Free_BG_Mid.webp") center var(--h32-street, 40%) / 100% auto no-repeat, url("./Source/Dev/Free_BG.webp") center top / 100% calc(var(--h32-street, 40%) + 6px) no-repeat, #a56bd0 !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 { background: url("./Source/Image/Dev/Base_BG_Down.webp") center var(--h32-wood, 70%) / 100% calc(100% - var(--h32-wood, 70%)) no-repeat,
+      url("./Source/Image/Dev/Base_BG_Mid.webp") center var(--h32-street, 40%) / 100% auto no-repeat, url("./Source/Image/Dev/Base_BG.webp") center top / 100% calc(var(--h32-street, 40%) + 6px) no-repeat, #7ec3ee !important; }
+    html body.slot-simulator.m2.fg-mode #m2.dv#m2 { background: url("./Source/Image/Dev/Free_BG_Down.webp") center var(--h32-wood, 70%) / 100% calc(100% - var(--h32-wood, 70%)) no-repeat,
+      url("./Source/Image/Dev/Free_BG_Mid.webp") center var(--h32-street, 40%) / 100% auto no-repeat, url("./Source/Image/Dev/Free_BG.webp") center top / 100% calc(var(--h32-street, 40%) + 6px) no-repeat, #a56bd0 !important; }
     /* 倍數總和條收起來（改顯示在塔可上） */
     html body.slot-simulator.m2 #m2.dv#m2 #m2-top { display: none !important; }
     /* 盤面：5 輪深咖啡底（每輪一條）＋青綠木框（九宮格，框疊在符號上面）；格子正方、輪與輪不留縫 */
     html body.slot-simulator.m2 #m2.dv#m2 #grid-panel { padding: 9px 8px !important; }
     html body.slot-simulator.m2 #m2.dv#m2:not(.m2-fixed) #m2-stage { margin-left: 0 !important; margin-right: 0 !important; }
-    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::before { inset: 7px 6px !important; border-radius: 12px; background: url("./Source/Dev/BG_ReelBG.webp") left top / 20% 100% repeat-x !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::before { inset: 7px 6px !important; border-radius: 12px; background: url("./Source/Image/Dev/BG_ReelBG.webp") left top / 20% 100% repeat-x !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #grid-panel::after { inset: -3px -4px -5px !important; box-sizing: border-box; background: none !important; border: 30px solid transparent;
-      border-image: url("./Source/Dev/BG_ReelFrame.webp") 84 / 30px stretch; }
-    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #grid-panel::before { background-image: url("./Source/Dev/FG_ReelBG.webp") !important; }
-    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #grid-panel::after { border-image-source: url("./Source/Dev/FG_ReelFrame.webp"); }
+      border-image: url("./Source/Image/Dev/BG_ReelFrame.webp") 84 / 30px stretch; }
+    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #grid-panel::before { background-image: url("./Source/Image/Dev/FG_ReelBG.webp") !important; }
+    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #grid-panel::after { border-image-source: url("./Source/Image/Dev/FG_ReelFrame.webp"); }
     /* 2026-12-16 使用者：BG／FG 盤面的邊要貼到手機的邊。格子＝（盤面框寬 − 內距）÷ 5、正方形，盤面高度跟著寬度走；版面程式不再縮放盤面，多的高度給塔可區 */
     html body.slot-simulator.m2 #m2.dv#m2 .board-shell { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #grid-panel { transform: none !important; width: 100% !important; max-width: none !important; margin: 0 !important; }
@@ -4093,11 +4094,11 @@
     /* 訊息條：木框（左右端蓋維持比例、中間花紋重複鋪）；待機顯示 dev 的文字圖 */
     html body.slot-simulator.m2 #m2.dv#m2 #messageBar { position: relative; z-index: 3; align-self: center; width: 80% !important; height: 46px !important; margin: -1px 0 0 !important; background: none !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #messageBar::before { content: "" !important; display: block !important; position: absolute; inset: -4px 0 0; z-index: -1; width: auto; height: auto; box-sizing: border-box; background: none !important;
-      -webkit-mask: none !important; mask: none !important; transform: none; animation: none; border-style: solid; border-color: transparent; border-width: 0 88px; border-image: url("./Source/Dev/Win_Frame.webp") 0 235 fill / 0 88px / 0 round; }
-    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #messageBar::before { border-image-source: url("./Source/Dev/Win_Frame_FG.webp"); }
+      -webkit-mask: none !important; mask: none !important; transform: none; animation: none; border-style: solid; border-color: transparent; border-width: 0 88px; border-image: url("./Source/Image/Dev/Win_Frame.webp") 0 235 fill / 0 88px / 0 round; }
+    html body.slot-simulator.m2.fg-mode #m2.dv#m2 #messageBar::before { border-image-source: url("./Source/Image/Dev/Win_Frame_FG.webp"); }
     html body.slot-simulator.m2 #m2.dv#m2 #messageBar.h32-idle { color: transparent !important; text-shadow: none !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #messageBar.h32-idle::after { content: "" !important; display: block !important; position: absolute; inset: 0; width: auto; height: auto; transform: none; animation: none; -webkit-mask: none !important; mask: none !important;
-      background: url("./Source/Dev/GameIdle_MSG1.webp") center 62% / 72% auto no-repeat !important; }
+      background: url("./Source/Image/Dev/GameIdle_MSG1.webp") center 62% / 72% auto no-repeat !important; }
     /* 塔可倍數區：左辣椒、中間塔可＋倍數（位圖字）、右廚師 */
     #h32-taco { display: none; }
     /* 高度跟著寬度走（dev 約是畫面寬的 27%）；塔可上緣塞在訊息條後面，廚師右邊超出畫面一點（同 dev） */
@@ -4105,12 +4106,12 @@
     html body.slot-simulator.m2 #m2.dv#m2 { container-type: inline-size; }
     html body.slot-simulator.m2 #m2.dv#m2.m2-fixed #bet-mode-panel { margin-bottom: 2px !important; } html body.slot-simulator.m2 #m2.dv#m2.m2-fixed #m2-dock { margin-top: 0 !important; }
     #h32-taco > i { position: absolute; bottom: 0; background: center bottom / contain no-repeat; }
-    #h32-taco .t-taco { left: 49%; bottom: 2%; height: 35cqw; aspect-ratio: 474 / 312; transform: translateX(-50%); background-image: url("./Source/Dev/Taco.webp"); }
-    #h32-taco .t-chili { left: 6%; bottom: 3%; height: 23cqw; aspect-ratio: 184 / 275; background-image: url("./Source/Dev/Chili.webp"); animation: h32Bob 2.4s ease-in-out infinite; }
-    #h32-taco .t-chef { left: 71%; bottom: 2%; height: 27cqw; aspect-ratio: 387 / 265; background-image: url("./Source/Dev/Chef.webp"); animation: h32Bob 2.8s ease-in-out -.9s infinite; }
+    #h32-taco .t-taco { left: 49%; bottom: 2%; height: 35cqw; aspect-ratio: 474 / 312; transform: translateX(-50%); background-image: url("./Source/Image/Dev/Taco.webp"); }
+    #h32-taco .t-chili { left: 6%; bottom: 3%; height: 23cqw; aspect-ratio: 184 / 275; background-image: url("./Source/Image/Dev/Chili.webp"); animation: h32Bob 2.4s ease-in-out infinite; }
+    #h32-taco .t-chef { left: 71%; bottom: 2%; height: 27cqw; aspect-ratio: 387 / 265; background-image: url("./Source/Image/Dev/Chef.webp"); animation: h32Bob 2.8s ease-in-out -.9s infinite; }
     @keyframes h32Bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-3px) rotate(1.5deg); } }
     #h32-taco .t-num { position: absolute; left: 50%; bottom: 2.6cqw; display: flex; transform: translateX(-50%); filter: drop-shadow(0 2px 2px rgba(60, 20, 0, .7)); }
-    #h32-taco .t-num b { width: 14cqw; height: 19.9cqw; margin: 0 -1cqw;   /* 2026-12-16 使用者：放大 1.4 倍 */ background: url("./Source/Dev/Mult_Num.webp") 0 0 / 1100% 100% no-repeat; }
+    #h32-taco .t-num b { width: 14cqw; height: 19.9cqw; margin: 0 -1cqw;   /* 2026-12-16 使用者：放大 1.4 倍 */ background: url("./Source/Image/Dev/Mult_Num.webp") 0 0 / 1100% 100% no-repeat; }
     #h32-taco .t-num.fx { animation: h32Pop .32s ease-out; }
     @keyframes h32Pop { from { transform: translateX(-50%) scale(1.45); filter: brightness(1.8); } to { transform: translateX(-50%) scale(1); } }
     /* 押注模式：dev 的藥丸按鈕（綠／藍／紅）＋英文字圖，不顯示價格（同 dev）；按鈕壓在木檯上，額外押注的開關在鈕內右側 */
@@ -4119,9 +4120,9 @@
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body { gap: 3px !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button:is(#extraBetBtn, #buyFeatureBtn, #superFeatureBtn) { position: relative; height: auto !important; min-height: 0 !important; aspect-ratio: 199 / 71; overflow: visible !important;
       border: 0 !important; border-image: none !important; border-radius: 999px !important; box-shadow: none !important; outline: 0 !important; filter: none !important; padding: 0 !important; font-size: 0 !important; color: transparent !important; text-shadow: none !important; background: center / auto 62%, center / 100% 100% !important; background-repeat: no-repeat !important; }
-    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#extraBetBtn { background-image: url("./Source/Dev/Txt_ExtraBet.webp"), url("./Source/Dev/Btn_ExtraBet.webp") !important; background-position: 36% 50%, center !important; }
-    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#buyFeatureBtn { background-image: url("./Source/Dev/Txt_BuyFeature.webp"), url("./Source/Dev/Btn_BuyFeature.webp") !important; }
-    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#superFeatureBtn { background-image: url("./Source/Dev/Txt_SuperFeature.webp"), url("./Source/Dev/Btn_SuperFeature.webp") !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#extraBetBtn { background-image: url("./Source/Image/Dev/Txt_ExtraBet.webp"), url("./Source/Image/Dev/Btn_ExtraBet.webp") !important; background-position: 36% 50%, center !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#buyFeatureBtn { background-image: url("./Source/Image/Dev/Txt_BuyFeature.webp"), url("./Source/Image/Dev/Btn_BuyFeature.webp") !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button#superFeatureBtn { background-image: url("./Source/Image/Dev/Txt_SuperFeature.webp"), url("./Source/Image/Dev/Btn_SuperFeature.webp") !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button > * { font-size: 0 !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .zone-body > button .mode-price { display: none !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #bet-mode-panel .m2-sw { display: block !important; position: absolute; right: 10%; top: 50%; width: 21% !important; height: auto !important; aspect-ratio: 60 / 37; transform: translateY(-50%); }
@@ -4138,26 +4139,26 @@
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp :is(.jp-major, .jp-mini) .jp-k { left: auto !important; right: 19px !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-v { margin: 0 -14px !important; max-width: calc(100% + 28px) !important; padding: 0 2px !important; overflow: visible !important; color: #ffd21a !important; font: 900 19px/1 "Arial Black", "Segoe UI", sans-serif !important; letter-spacing: .6px; -webkit-text-stroke: 3px #4a1600; paint-order: stroke fill; text-shadow: 0 2px 0 #2a0c00 !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op { grid-area: 1 / 2 / 2 / 3 !important; width: 84px !important; height: 46px !important; align-self: end !important; margin: 0 0 5.6px !important;   /* 2026-12-16 使用者：照實機——JACKPOT 金牌與兩邊彩金牌上下置中，拱形疊在金牌上方 */ background-size: 72.2% auto, 100% auto !important; background-position: center top, center bottom !important; }   /* 照原圖比例（牌 227×67、拱形 164×85），不拉伸 */
-    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op::after { content: "" !important; left: 0; right: 0; top: auto; bottom: 0; height: 24.8px; background: url("./Source/Dev/Txt_Jackpot.webp") center 46% / 76% auto no-repeat !important; -webkit-text-stroke: 0; text-shadow: none; }
+    html body.slot-simulator.m2 #m2.dv#m2 #m2-jp .jp-op::after { content: "" !important; left: 0; right: 0; top: auto; bottom: 0; height: 24.8px; background: url("./Source/Image/Dev/Txt_Jackpot.webp") center 46% / 76% auto no-repeat !important; -webkit-text-stroke: 0; text-shadow: none; }
     html body.slot-simulator.m2 #m2.dv#m2 #m2-stage { margin-top: -4px !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #board .cell .sym-icon img { transform: scale(1.5) !important; }
     /* 消除特效（Dev）：用 dev 素材的爆光（Ef_Bloom）＋擴散光環（Ef_Bloom_aperture）＋星光，蓋過一般模式的漸層火光 */
     @keyframes h32Bloom { 0% { transform: scale(.25) rotate(0deg); opacity: 0; } 18% { opacity: 1; } 55% { transform: scale(1.25) rotate(35deg); opacity: 1; } 100% { transform: scale(1.6) rotate(60deg); opacity: 0; } }
     @keyframes h32Ring { 0% { transform: scale(.2); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.45); opacity: 0; } }
     html body.slot-simulator.m2 #m2.dv#m2 #board > .cell.symbol-cleared { overflow: visible !important; z-index: 5; }
-    html body.slot-simulator.m2 #m2.dv#m2 #board > .cell.symbol-cleared::after { inset: -35% !important; z-index: 6 !important; background: url("./Source/Dev/Fx_Star.webp") 16% 22% / 22% auto no-repeat, url("./Source/Dev/Fx_Star.webp") 84% 74% / 16% auto no-repeat, url("./Source/Dev/Fx_Bloom.webp") center / contain no-repeat, radial-gradient(closest-side at 50% 50%, rgba(255,246,190,.95), rgba(255,190,60,.8) 32%, rgba(255,120,20,.3) 55%, transparent 70%) !important; filter: drop-shadow(0 0 6px #ff9a10); animation: h32Bloom 480ms ease-out both !important; }
-    html body.slot-simulator.m2 #m2.dv#m2 #board > .cell.symbol-cleared::before { content: "" !important; position: absolute !important; inset: -20% !important; z-index: 5 !important; pointer-events: none; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: url("./Source/Dev/Fx_Ring.webp") center / contain no-repeat !important; filter: drop-shadow(0 0 4px #ffb020); opacity: 0; animation: h32Ring 440ms ease-out 40ms both !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #board > .cell.symbol-cleared::after { inset: -35% !important; z-index: 6 !important; background: url("./Source/Image/Dev/Fx_Star.webp") 16% 22% / 22% auto no-repeat, url("./Source/Image/Dev/Fx_Star.webp") 84% 74% / 16% auto no-repeat, url("./Source/Image/Dev/Fx_Bloom.webp") center / contain no-repeat, radial-gradient(closest-side at 50% 50%, rgba(255,246,190,.95), rgba(255,190,60,.8) 32%, rgba(255,120,20,.3) 55%, transparent 70%) !important; filter: drop-shadow(0 0 6px #ff9a10); animation: h32Bloom 480ms ease-out both !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #board > .cell.symbol-cleared::before { content: "" !important; position: absolute !important; inset: -20% !important; z-index: 5 !important; pointer-events: none; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: url("./Source/Image/Dev/Fx_Ring.webp") center / contain no-repeat !important; filter: drop-shadow(0 0 4px #ffb020); opacity: 0; animation: h32Ring 440ms ease-out 40ms both !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #credit-bar { margin-bottom: 0 !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #m2-dock { margin-top: auto !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #credit-bar { margin-top: 0 !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #spinBtn { transform: scale(1.12); }
     /* SPIN：青綠圓鈕＋金色箭頭（dev 沒有外環圖） */
-    html body.slot-simulator.m2 #m2.dv#m2 #spinBtn { background: url("./Source/Dev/UiBtn_Start.webp") center / 100% 100% no-repeat !important; }
+    html body.slot-simulator.m2 #m2.dv#m2 #spinBtn { background: url("./Source/Image/Dev/UiBtn_Start.webp") center / 100% 100% no-repeat !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #spinBtn::before { width: 62% !important; height: 62% !important; }
     html body.slot-simulator.m2 #m2.dv#m2 #credit-bar .credit-cell { background: rgba(0, 38, 42, .62) !important; }
     /* 買特色確認框：dev 的看板（924×1192，花費框與兩個加減框畫在圖上，文字照位置疊上去） */
-    html body #m2.dv#m2 #m2-buy .bc-card { width: 86%; aspect-ratio: 924 / 1192; padding: 0; display: block; background: url("./Source/Dev/FeatureBoard.webp") center / 100% 100% no-repeat; }
-    html body[data-h32-buy="super"] #m2.dv#m2 #m2-buy .bc-card { background-image: url("./Source/Dev/SuperFeatureBoard.webp"); }
+    html body #m2.dv#m2 #m2-buy .bc-card { width: 86%; aspect-ratio: 924 / 1192; padding: 0; display: block; background: url("./Source/Image/Dev/FeatureBoard.webp") center / 100% 100% no-repeat; }
+    html body[data-h32-buy="super"] #m2.dv#m2 #m2-buy .bc-card { background-image: url("./Source/Image/Dev/SuperFeatureBoard.webp"); }
     html body #m2.dv#m2 #m2-buy .bc-card > *, html body #m2.dv#m2 #m2-buy .bc-title { position: absolute; margin: 0; }
     html body #m2.dv#m2 #m2-buy .bc-title { left: 0; right: 0; top: 12.5%; height: 8%; justify-content: center; color: #ffe27a; font: 900 clamp(17px, 6.4cqw, 28px)/1 Georgia, "Microsoft JhengHei", serif; text-shadow: 0 2px 0 #7a1d00, 0 0 6px rgba(0, 0, 0, .7); }
     html body #m2.dv#m2 #m2-buy .bc-desc { left: 10%; right: 10%; top: 29%; color: #8fe6d6; font: 700 clamp(13px, 4.4cqw, 19px)/1.45 Georgia, "Microsoft JhengHei", serif; }
@@ -4170,13 +4171,13 @@
     html body #m2.dv#m2 #m2-buy .bc-rk { color: #ffd28a; font: 900 clamp(13px, 4.6cqw, 20px)/1 Georgia, "Microsoft JhengHei", serif; }
     html body #m2.dv#m2 #m2-buy .bc-step { position: relative; width: 51.4%; height: 100%; aspect-ratio: auto; background: none; overflow: visible; }
     html body #m2.dv#m2 #m2-buy .bc-step button { position: absolute; top: 50%; width: 30px !important; height: 29px !important; transform: translateY(-50%); background: center / contain no-repeat !important; }
-    html body #m2.dv#m2 #m2-buy .bc-step .bc-minus { left: -15px; background-image: url("./Source/Dev/Btn_Minus.webp") !important; }
-    html body #m2.dv#m2 #m2-buy .bc-step .bc-plus { right: -15px; background-image: url("./Source/Dev/Btn_Add.webp") !important; }
+    html body #m2.dv#m2 #m2-buy .bc-step .bc-minus { left: -15px; background-image: url("./Source/Image/Dev/Btn_Minus.webp") !important; }
+    html body #m2.dv#m2 #m2-buy .bc-step .bc-plus { right: -15px; background-image: url("./Source/Image/Dev/Btn_Add.webp") !important; }
     html body #m2.dv#m2 #m2-buy .bc-step button::before { content: none !important; }
     html body #m2.dv#m2 #m2-buy .bc-btns { left: 2%; right: 2%; top: 97%; bottom: auto; display: flex; gap: 4%; }
     html body #m2.dv#m2 #m2-buy .bc-btns button { aspect-ratio: 319 / 111 !important; background: center / 100% 100% no-repeat !important; color: #fff3c4 !important; font-size: clamp(16px, 5.6cqw, 24px) !important; }
-    html body #m2.dv#m2 #m2-buy .bc-btns .bc-cancel { background-image: url("./Source/Dev/Btn_Cancel.webp") !important; }
-    html body #m2.dv#m2 #m2-buy .bc-btns .bc-ok { background-image: url("./Source/Dev/Btn_Buy.webp") !important; }
+    html body #m2.dv#m2 #m2-buy .bc-btns .bc-cancel { background-image: url("./Source/Image/Dev/Btn_Cancel.webp") !important; }
+    html body #m2.dv#m2 #m2-buy .bc-btns .bc-ok { background-image: url("./Source/Image/Dev/Btn_Buy.webp") !important; }
   </style>
   <script>
     // H032 Dev 模式：塔可倍數區（倍數總和搬到塔可上）、訊息條待機圖、背景接縫位置；只在 #m2.dv 時顯示，關掉 Dev 模式不影響原版面
