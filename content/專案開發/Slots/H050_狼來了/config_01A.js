@@ -18289,7 +18289,7 @@ window.H050_CONFIG_01A = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋SCR：simulator.py 模擬機 Card On、彩金關 NB／EB 10^8、BF 10^7（2026-12-01）",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋SCR：simulator.py 模擬機 Card On NB／EB 10^8、BF 10^7，2.1.0.0 正式驗證實測（三層平均，2026-12-28）",
         "names": [
           "GRAND",
           "MAJOR",
@@ -18426,10 +18426,10 @@ window.H050_CONFIG_01A = {
         },
         "threshold": 10000000000,
         "scr": {
-          "NB_Newbie": 2928640000,
-          "NB": 2928960000,
-          "EB": 3128190000,
-          "BF": 16801970000
+          "NB_Newbie": 2933260000,
+          "NB": 2932900000,
+          "EB": 3126840000,
+          "BF": 16810990000
         },
         "pick_lots": {
           "A": {
@@ -22178,7 +22178,7 @@ window.H050_CONFIG_01A = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋SCR：simulator.py 模擬機 Card On、彩金關 NB／EB 10^8、BF 10^7（2026-12-01）",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋SCR：simulator.py 模擬機 Card On NB／EB 10^8、BF 10^7，2.1.0.0 正式驗證實測（三層平均，2026-12-28）",
         "names": [
           "GRAND",
           "MAJOR",
@@ -22315,10 +22315,10 @@ window.H050_CONFIG_01A = {
         },
         "threshold": 10000000000,
         "scr": {
-          "NB_Newbie": 2928640000,
-          "NB": 2928960000,
-          "EB": 3128190000,
-          "BF": 16801970000
+          "NB_Newbie": 2933260000,
+          "NB": 2932900000,
+          "EB": 3126840000,
+          "BF": 16810990000
         },
         "pick_lots": {
           "A": {
@@ -24489,7 +24489,7 @@ window.H050_CONFIG_01A = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋SCR：simulator.py 模擬機 Card On、彩金關 NB／EB 10^8、BF 10^7（2026-12-01）",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋SCR：simulator.py 模擬機 Card On NB／EB 10^8、BF 10^7，2.1.0.0 正式驗證實測（三層平均，2026-12-28）",
         "names": [
           "GRAND",
           "MAJOR",
@@ -24626,10 +24626,10 @@ window.H050_CONFIG_01A = {
         },
         "threshold": 10000000000,
         "scr": {
-          "NB_Newbie": 2928640000,
-          "NB": 2928960000,
-          "EB": 3128190000,
-          "BF": 16801970000
+          "NB_Newbie": 2933260000,
+          "NB": 2932900000,
+          "EB": 3126840000,
+          "BF": 16810990000
         },
         "pick_lots": {
           "A": {
