@@ -2374,7 +2374,7 @@
 | 規則說明 | ▪ 若玩家在免費遊戲特色期間中斷遊戲，系統將會自動計算遊戲結果，並將獲獎金額加入至餘額中。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261228-1358"></script>
+  <script src="./Versions/version_manifest.js?v=20261228-1651"></script>
   <script>
     const H026_CONFIG_FILES = ["config_01A.js"];   // 狼來了：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
@@ -2392,7 +2392,7 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261228b"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261228d"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
     // config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）→ 引擎沿用的舊欄位
     // （arr_reels、pay_table、drop_weight_a…）；與 simulator.py 的 engine_box() 同一套對照。舊格式（沒有 tables）原樣傳回。
     function toEngineBox(box) {
@@ -2624,9 +2624,11 @@
     }
     function emptyFrames() { return Array.from({ length: DISPLAY_WINDOW_SIZE }, () => Array(Box.reel_num).fill(0)); }
     // 狼來了：BG 可用專用的框倍數權重（config frame_multiplier_bg，倍數值同 frame_multiplier，只換權重）；沒設定時同 FG
-    function pickFrameValue(level, sceneMode = null) {
+    // 狼來了：木頭／磚頭框高低表（2026-12-28 修改紀錄 66，config frame_multiplier_low）：low＝true 時用低表
+    function pickFrameValue(level, sceneMode = null, low = false) {
       const key = FRAME_KEYS[level - 1];
-      const table = sceneMode === Box.scene_bg && Box.frame_multiplier_bg?.[key] ? Box.frame_multiplier_bg[key] : FRAME_TABLES[level];
+      const table = low && Box.frame_multiplier_low?.[key] ? Box.frame_multiplier_low[key]
+        : (sceneMode === Box.scene_bg && Box.frame_multiplier_bg?.[key] ? Box.frame_multiplier_bg[key] : FRAME_TABLES[level]);
       if (!table) return 0;   // 1 階只有框
       const total = table.weights.reduce((sum, w) => sum + Number(w), 0);
       let r = randInt(total);
@@ -2637,17 +2639,34 @@
       return Number(table.values[table.values.length - 1]);
     }
     // 狼來了：框規則固定（2026-12-18 拿掉 config frame_rule）：框上任何符號被消除就升一階；Mult＝1＋所有框倍數相加
+    // 高低表（BG、FG 都套用）：揭曉時盤面上有低表的框（木頭、磚頭）就先隨機挑 1 個用高表（frame_multiplier），
+    // 其餘木頭／磚頭用低表（frame_multiplier_low）；茅草只有一張表。挑選順序：先 randInt(低表框數) 決定高表框（逐列由上而下、由左而右數），再逐格抽倍數
     function revealFrames(frames, sceneMode = null) {
       const values = emptyFrames();
       const levelCount = Array(FRAME_LEVEL_MAX + 1).fill(0);
       let total = 0;
+      const lowTables = Box.frame_multiplier_low || null;
+      const hasLow = (level) => Boolean(lowTables && lowTables[FRAME_KEYS[level - 1]]);
+      let highIndex = -1;
+      let highPos = null;
+      if (lowTables) {
+        let n = 0;
+        frames.forEach((row) => row.forEach((level) => { if (level && hasLow(level)) n += 1; }));
+        if (n > 0) highIndex = randInt(n);
+      }
+      let k = 0;
       frames.forEach((row, r) => row.forEach((level, c) => {
         if (!level) return;
-        values[r][c] = pickFrameValue(level, sceneMode);
+        let low = false;
+        if (hasLow(level)) {
+          if (k === highIndex) highPos = [r, c]; else low = true;
+          k += 1;
+        }
+        values[r][c] = pickFrameValue(level, sceneMode, low);
         total += values[r][c];
         levelCount[level] += 1;
       }));
-      return { values, total, levelCount };
+      return { values, total, levelCount, highPos };
     }
     // 狼來了主題 icon（尚無美術）
     const PIG_ICON = {
@@ -3693,6 +3712,32 @@
       };
     }
 
+    // 初始金符號數（2026-12-28 修改紀錄 67，config initial_gold）：停輪後依表調整判獎列（不含頂端 peek 列）的金色符號數。
+    // min＝至少 N 個（不足就在可補金的輪、還不是金色的一般符號格隨機挑格改金色）；exact＝剛好 N 個（多的隨機改回一般、少的照上補）。
+    function applyInitialGold(tableId, board, goldMask) {
+      const ig = Box.initial_gold;
+      if (!ig) return;
+      if (!Box.__igRules) {
+        const cols = new Set((ig.reels || []).map((c) => Number(c) - 1));
+        Box.__igRules = { cols, byId: Object.keys(Box.tables).map((k) => (ig[k] && typeof ig[k] === "object" ? ig[k] : null)) };
+      }
+      const randInt = (n) => Math.floor(Math.random() * n);
+      const rule = Box.__igRules.byId[tableId];
+      if (!rule) return;
+      const cols = Box.__igRules.cols;
+      const golds = []; const cand = [];
+      for (let row = SCORE_ROW_OFFSET; row < DISPLAY_WINDOW_SIZE; row += 1) {
+        for (let col = 0; col < Box.reel_num; col += 1) {
+          if (goldMask[row][col]) golds.push([row, col]);
+          else if (cols.has(col) && GOLD_OF_BASE[board[row][col]] !== undefined) cand.push([row, col]);
+        }
+      }
+      const target = rule.exact !== undefined ? Number(rule.exact) : Math.max(golds.length, Number(rule.min || 0));
+      let have = golds.length;
+      while (have > target) { const [r, c] = golds.splice(randInt(golds.length), 1)[0]; goldMask[r][c] = 0; have -= 1; }
+      while (have < target && cand.length) { const [r, c] = cand.splice(randInt(cand.length), 1)[0]; goldMask[r][c] = 1; have += 1; }
+    }
+
     function generateBoard(tableId, reelStopOverrides = null) {
       const board = Array.from({ length: DISPLAY_WINDOW_SIZE }, () => Array(Box.reel_num).fill(0));
       const goldMask = Array.from({ length: DISPLAY_WINDOW_SIZE }, () => Array(Box.reel_num).fill(0));
@@ -3717,6 +3762,7 @@
           goldMask[row][col] = Box.is_gold_symbol[symbol];
         }
       }
+      applyInitialGold(tableId, board, goldMask);
       return { board, goldMask, multiMask, reelRng };
     }
 
@@ -5675,7 +5721,7 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-28 13:58"; window.DEMOGAME_TUNING_CODE = "IYOSUP";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-28 16:51"; window.DEMOGAME_TUNING_CODE = "10AYJ0";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
   <script src="../共用資料/demogame_common.js?v=20261218-165809"></script>
