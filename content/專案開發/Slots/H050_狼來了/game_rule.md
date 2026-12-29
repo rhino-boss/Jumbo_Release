@@ -32,7 +32,8 @@
 | Game ID | 101032（線上「iGaming 遊戲代號一覽」2026-11-30；Notion 未核對） |
 | ParSheet ID | H0501（同上；2026-11-30 專案資料夾與檔名由 H099 改為 H050） |
 | 遊戲中文名稱 | 狼來了（⏳ 暫定） |
-| 遊戲英文名 | Wolf Blast 2500（2026-12-16 使用者，同 game_spec 規格書 v1.1.1；前名 Piggy Wins 2500（12/02～12/15）、原暫名 Three Little Pigs） |
+| 遊戲英文名 | Wolf Blast 2500 |
+| 英文名沿革 | 2026-12-16 使用者定名（同 game_spec 規格書 v1.1.1）；前名 Piggy Wins 2500（12/02～12/15）、原暫名 Three Little Pigs |
 | 遊戲類型 | Video Slot - 20 Lines / Cascade / Multiplier |
 | 盤面規格 | 5 輪 × 3 列 |
 | 中獎方式 | 固定 20 線，由左至右 |
