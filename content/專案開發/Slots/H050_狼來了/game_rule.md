@@ -214,14 +214,14 @@ Demo 暫用主題 icon：
 - 觸發符號 C1：每一轉盤面停定後計分格有 C1（BG／BF 進場盤、FG 每一轉）各判一次，中了進 12 選 3 選幣小遊戲；Demo 用共用模板（`demogame_common.js`「op-jackpot」）。
 - 參數來源：`Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組＋`Jackpot Game Script.xlsx` v1，寫在 `config_01A.js` 各層級（97A_Bet1／Bet2／Bet300，三層相同）的 `jackpot` 區塊；Bet 欄 NB 1、EB 2、BF 75。
 - 系列：老手押注 ≥ 2.00 用 B（可中 GRAND／MAJOR）；老手押注 < 2.00 用 C、新手／卡片關用 A（都只可中 MINOR／MINI）。
-- SCR（每局出現 C1 的轉數 × Threshold 10¹⁰）：simulator.py 模擬機 Card On、彩金關實測（2026-12-01）；Simulator 正式驗證含彩金，Demo 彩金仍只是示意。
+- SCR（每局出現 C1 的轉數 × Threshold 10¹⁰）：simulator.py 模擬機 Card On 正式驗證實測（2026-12-29，2.1.0.0 修改紀錄 75；老手 NB／EB／BF 取小／中／大 Bet 三層平均，新手取中 Bet）；Simulator 正式驗證含彩金，Demo 彩金仍只是示意。
 
 | Bet Type | SCR | 每局出現 C1 的轉數 | 樣本 |
 | --- | --- | --- | --- |
-| NB_Newbie | 2,990,310,000 | 0.2990 | 10^8 局 |
-| NB | 2,983,370,000 | 0.2983 | 10^8 局 |
-| EB | 3,197,220,000 | 0.3197 | 10^8 局 |
-| BF | 16,787,770,000 | 1.679 | 10^7 局 |
+| NB_Newbie | 3,188,820,000 | 0.3189 | 10^8 局 |
+| NB | 3,188,910,000 | 0.3189 | 10^8 局 × 3 層 |
+| EB | 3,388,960,000 | 0.3389 | 10^8 局 × 3 層 |
+| BF | 16,805,440,000 | 1.681 | 10^7 局 × 3 層 |
 
 **卡片系統（`card_system`）**
 
