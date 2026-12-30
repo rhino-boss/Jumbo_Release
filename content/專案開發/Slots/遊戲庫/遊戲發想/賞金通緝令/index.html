@@ -340,6 +340,7 @@
             <li>購買特色 BF（規格階段，數值未調）：押注 50 倍購買，直接開始第 1 轉免費遊戲（不跳開場看板）；FG 共 10 轉，每轉倍數從 ×8 開始（8 → 16 → … → 2048）；FG 權重暫沿用 BG；結束顯示共用結算看板。新增倍數作用動畫（BG、FG 都有）：得分先顯示原分，倍數條目前那格往下飛打到分數變成乘完的分數（×1 不播）。腳本加 BF／BF 100x 以上／BF 500x 以上；批次模擬加 BF 模式；倍率線型只記 NB。（12/07）</li>
             <li>規格階段（數值未調）：購買特色改為押注 100 倍；新增額外押注 EB（押注 5 倍）：R1 中間格＋最下格兩個 WANTED 框、兩個通緝對象（一定不同），各自從 R2 判定、各自計分，同一次都抓到時一起消除、倍數只前進 1 格；警笛變成中間格的通緝對象；EB 可和 BF 同開（BF 價格不變，FG 也是兩個通緝對象）。EB 暫不套卡片（自然機率，卡片開時一轉 ≤ 5000x）。腳本加 EB／EB 雙兌獎同時中；批次模擬加 EB；倍率線型記 NB／EB。（12/07）</li>
             <li>12/21 規格調整：移除 C2 警笛；一般遊戲倍數到 ×1024 停、免費遊戲 ×8～×2048，倍數條只顯示該模式用得到的格；取消 R4 瞇牌；R4 每格 4% 出 WW＝全面通緝（所有嫌犯一起抓、倍數只進一格，R4 的 WW 不帶金額）；WW 改 😎、亮綠底版；卡片重解回 RTP 96%（NB、EB、BF 各動 2 格）。</li>
+            <li>Demo 展示用調整（未管 RTP，LUZMG9 定案候選原值已存 game_rule 第 8 節可還原）：金色每格 15% → 30%；一般遊戲卡片改為 3x 以上各區間 ×8.19、3x 以下 ×0.53（上限 5000x 不變），讓「金色變 WW 並帶錢入帳」每轉約 41%、任意連續 5 轉內看到約 92.6%（原 4.0%／18.3%）；Hit Rate 23.5% → 58.9%。（12/30）</li>
             <li>WW 改為黑衣人 🕴️（同其他嫌犯 emoji 與框）並一律視為通緝對象：R3 只有 WW（含 1 個）也能抓；卡片重解回 RTP 96%（NB、EB、BF 各動 2 格，Hit Rate 23.77% 不變），10^6 驗證皆通過；加腳本「只有 WW 也抓到」。（12/21）</li>
             <li>版面鏡像：通緝欄移到最右成為 R4，嫌犯牆改為 R1～R3（左→右）；R1→R2→R3→R4 逐輪停（R4 瞇牌演出 12/21 已取消）；判定改由 R3 往左連、補位改向右、警笛進到 R3 作用；Help、玩法簡介、訊息改新軸號。只換畫面位置，數學不變。（12/21）</li>
             <li>顯示調整：拿掉符號格右下角的抓捕序號角標；WW 下方改顯示金額（獎金倍率 × 押注，隨押注變動），Help 用語改「金額」。（12/21）</li>
@@ -422,7 +423,8 @@
       //   WW 可代替任何通緝對象（含 R2 起點）參與相連，被用到時才消除；每次抓捕至少要有 1 個真的通緝對象才成立
       //   2026-12-18 使用者：「金色太少了 金色會變WW並帶錢 這個錢會加進連線分 一起乘倍數」→ 金色每格 15%（3% → 15%）；
       //   WW 被用到時獎金（× 押注）加進該次抓捕的連線分，再一起乘目前倍數；沒被用到的 WW 獎金在該轉結束時不計
-      let GOLD_P = 0.15;
+      //   2026-12-30 Demo 展示用（未管 RTP；使用者經 C 管家：「demogame 發想區的都幫我把數值挑到特色在五八內看得到 不用管rtp」）：金色 15% → 30%；LUZMG9 定案候選原值與還原方式見 game_rule 第 8 節
+      let GOLD_P = 0.30;
       const WW_VALS = [1, 2, 3, 5, 10, 25, 50], WW_VAL_W = [40, 25, 15, 10, 6, 3, 1];   // WW 獎金（× 押注）分布（12-21 定案），平均約 3.7x
       const WW = "WW", isWW = (v) => typeof v === "string" && v.startsWith("WW"), wwVal = (v) => Number(String(v).split(":")[1]) || 0;
       const newWW = () => `WW:${pick(WW_VALS, WW_VAL_W)}`;
@@ -436,6 +438,8 @@
       //   12-21 移除 C2＋BG 到 ×1024 停＋FG ×8～×2048＋R4 WW 4%（全面通緝）後同一批格子最小變動重解：base_game (0,1] 87,274,423、(10,15] 6,191,884；eb_base_game 0x 539,854,997、(1000,2000] 121,181；buy_feature (15,20] 117,872,399、(1000,2000] 11,252,645（game_rule 7.6）
       //     新增 eb_base_game、buy_feature 兩組卡片，由模擬機自然機率（EB 10^8 局、BF 10^7 場）以 LP 最小相對變動（邊界 1/3～3）解出 RTP 96%（EB 以 5x 花費、BF 以 100x 購買價計）
       //   舊註：權重由自然機率（10^9 轉）的區間出現率以「有上下限的最小變動」解出（每張卡相對自然機率限制在 1/3～3 倍、RTP 調整平均攤到各區間，避免高倍卡被砍光）：RTP 96%、Hit Rate 23.77%（(-1,0] 卡 76.23%）、有得分時連消分布對齊 SA BG
+      //   2026-12-30 Demo 展示用（2T2W6N，未管 RTP）：base_game 改為 LUZMG9 卡片「3x 以上各格 ×8.189、3x 以下各格（含 0x）×0.5332」（形狀不變、總和 10^9、5000x 上限不變），
+      //     目的：一般遊戲 WW 帶錢入帳每轉約 41%、任意連續 5 轉看得到約 92.6%（Hit Rate 約 59%、RTP 約 620%）；eb_base_game、buy_feature 不動；LUZMG9 原值見 game_rule 第 8 節
       //   retry_limit：高倍區間自然出現率很低（(4000,5000] 約 1.9×10^-6），抽到時平均要重抽約 53 萬次，上限放寬到 10^7；
       //   萬一超過上限，改取第一把 ≤ 5000x 的結果（保證不破上限）
       window.BW_CONFIG = {
@@ -444,55 +448,55 @@
           enabled: true, retry_limit: 10000000, weight_threshold: 1000000000, max_win: 5000,
           profiles: { oldhand: {
           base_game: [
-            { "type": "range", "min": -1, "max": 0, "weight": 762299998 },
-            { "type": "range", "min": 0, "max": 1, "weight": 87274423 },
-            { "type": "range", "min": 1, "max": 2, "weight": 61397327 },
-            { "type": "range", "min": 2, "max": 3, "weight": 28055071 },
-            { "type": "range", "min": 3, "max": 4, "weight": 18644900 },
-            { "type": "range", "min": 4, "max": 5, "weight": 8029031 },
-            { "type": "range", "min": 5, "max": 6, "weight": 6090001 },
-            { "type": "range", "min": 6, "max": 7, "weight": 3854959 },
-            { "type": "range", "min": 7, "max": 8, "weight": 2505832 },
-            { "type": "range", "min": 8, "max": 9, "weight": 1470516 },
-            { "type": "range", "min": 9, "max": 10, "weight": 1492333 },
-            { "type": "range", "min": 10, "max": 15, "weight": 6191884 },
-            { "type": "range", "min": 15, "max": 20, "weight": 3870643 },
-            { "type": "range", "min": 20, "max": 25, "weight": 2527288 },
-            { "type": "range", "min": 25, "max": 30, "weight": 1643477 },
-            { "type": "range", "min": 30, "max": 35, "weight": 1200527 },
-            { "type": "range", "min": 35, "max": 40, "weight": 774081 },
-            { "type": "range", "min": 40, "max": 45, "weight": 570215 },
-            { "type": "range", "min": 45, "max": 50, "weight": 398636 },
-            { "type": "range", "min": 50, "max": 60, "weight": 525206 },
-            { "type": "range", "min": 60, "max": 70, "weight": 323120 },
-            { "type": "range", "min": 70, "max": 80, "weight": 214653 },
-            { "type": "range", "min": 80, "max": 90, "weight": 146517 },
-            { "type": "range", "min": 90, "max": 100, "weight": 97294 },
-            { "type": "range", "min": 100, "max": 120, "weight": 125114 },
-            { "type": "range", "min": 120, "max": 140, "weight": 75786 },
-            { "type": "range", "min": 140, "max": 160, "weight": 44959 },
-            { "type": "range", "min": 160, "max": 180, "weight": 29855 },
-            { "type": "range", "min": 180, "max": 200, "weight": 19272 },
-            { "type": "range", "min": 200, "max": 250, "weight": 31245 },
-            { "type": "range", "min": 250, "max": 300, "weight": 19598 },
-            { "type": "range", "min": 300, "max": 350, "weight": 10576 },
-            { "type": "range", "min": 350, "max": 400, "weight": 7271 },
-            { "type": "range", "min": 400, "max": 450, "weight": 6085 },
-            { "type": "range", "min": 450, "max": 500, "weight": 4758 },
-            { "type": "range", "min": 500, "max": 550, "weight": 4026 },
-            { "type": "range", "min": 550, "max": 600, "weight": 3411 },
-            { "type": "range", "min": 600, "max": 650, "weight": 2082 },
-            { "type": "range", "min": 650, "max": 700, "weight": 1807 },
-            { "type": "range", "min": 700, "max": 750, "weight": 1514 },
-            { "type": "range", "min": 750, "max": 800, "weight": 1148 },
-            { "type": "range", "min": 800, "max": 850, "weight": 1224 },
-            { "type": "range", "min": 850, "max": 900, "weight": 1022 },
-            { "type": "range", "min": 900, "max": 950, "weight": 785 },
-            { "type": "range", "min": 950, "max": 1000, "weight": 1009 },
-            { "type": "range", "min": 1000, "max": 2000, "weight": 6600 },
-            { "type": "range", "min": 2000, "max": 3000, "weight": 1766 },
-            { "type": "range", "min": 3000, "max": 4000, "weight": 703 },
-            { "type": "range", "min": 4000, "max": 5000, "weight": 452 },
+            { "type": "range", "min": -1, "max": 0, "weight": 406462546 },
+            { "type": "range", "min": 0, "max": 1, "weight": 46535202 },
+            { "type": "range", "min": 1, "max": 2, "weight": 32737392 },
+            { "type": "range", "min": 2, "max": 3, "weight": 14959118 },
+            { "type": "range", "min": 3, "max": 4, "weight": 152681973 },
+            { "type": "range", "min": 4, "max": 5, "weight": 65749256 },
+            { "type": "range", "min": 5, "max": 6, "weight": 49870655 },
+            { "type": "range", "min": 6, "max": 7, "weight": 31568029 },
+            { "type": "range", "min": 7, "max": 8, "weight": 20520109 },
+            { "type": "range", "min": 8, "max": 9, "weight": 12041968 },
+            { "type": "range", "min": 9, "max": 10, "weight": 12220626 },
+            { "type": "range", "min": 10, "max": 15, "weight": 50704969 },
+            { "type": "range", "min": 15, "max": 20, "weight": 31696465 },
+            { "type": "range", "min": 20, "max": 25, "weight": 20695811 },
+            { "type": "range", "min": 25, "max": 30, "weight": 13458335 },
+            { "type": "range", "min": 30, "max": 35, "weight": 9831044 },
+            { "type": "range", "min": 35, "max": 40, "weight": 6338903 },
+            { "type": "range", "min": 40, "max": 45, "weight": 4669457 },
+            { "type": "range", "min": 45, "max": 50, "weight": 3264406 },
+            { "type": "range", "min": 50, "max": 60, "weight": 4300881 },
+            { "type": "range", "min": 60, "max": 70, "weight": 2646010 },
+            { "type": "range", "min": 70, "max": 80, "weight": 1757781 },
+            { "type": "range", "min": 80, "max": 90, "weight": 1199819 },
+            { "type": "range", "min": 90, "max": 100, "weight": 796735 },
+            { "type": "range", "min": 100, "max": 120, "weight": 1024551 },
+            { "type": "range", "min": 120, "max": 140, "weight": 620607 },
+            { "type": "range", "min": 140, "max": 160, "weight": 368167 },
+            { "type": "range", "min": 160, "max": 180, "weight": 244481 },
+            { "type": "range", "min": 180, "max": 200, "weight": 157817 },
+            { "type": "range", "min": 200, "max": 250, "weight": 255863 },
+            { "type": "range", "min": 250, "max": 300, "weight": 160487 },
+            { "type": "range", "min": 300, "max": 350, "weight": 86606 },
+            { "type": "range", "min": 350, "max": 400, "weight": 59542 },
+            { "type": "range", "min": 400, "max": 450, "weight": 49830 },
+            { "type": "range", "min": 450, "max": 500, "weight": 38963 },
+            { "type": "range", "min": 500, "max": 550, "weight": 32969 },
+            { "type": "range", "min": 550, "max": 600, "weight": 27932 },
+            { "type": "range", "min": 600, "max": 650, "weight": 17049 },
+            { "type": "range", "min": 650, "max": 700, "weight": 14797 },
+            { "type": "range", "min": 700, "max": 750, "weight": 12398 },
+            { "type": "range", "min": 750, "max": 800, "weight": 9401 },
+            { "type": "range", "min": 800, "max": 850, "weight": 10023 },
+            { "type": "range", "min": 850, "max": 900, "weight": 8369 },
+            { "type": "range", "min": 900, "max": 950, "weight": 6428 },
+            { "type": "range", "min": 950, "max": 1000, "weight": 8263 },
+            { "type": "range", "min": 1000, "max": 2000, "weight": 54047 },
+            { "type": "range", "min": 2000, "max": 3000, "weight": 14462 },
+            { "type": "range", "min": 3000, "max": 4000, "weight": 5757 },
+            { "type": "range", "min": 4000, "max": 5000, "weight": 3701 },
             { "type": "range", "min": 5000, "max": 6000, "weight": 0 },
             { "type": "range", "min": 6000, "max": 7000, "weight": 0 },
             { "type": "range", "min": 7000, "max": 8000, "weight": 0 },
@@ -1427,7 +1431,7 @@
 | 規則說明 | ▪ [MINOR] 為紅利彩金，依照投注選項改變。 | ▪ [MINOR] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-21 14:44"; window.DEMOGAME_TUNING_CODE = "LUZMG9";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:57"; window.DEMOGAME_TUNING_CODE = "2T2W6N";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
   <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = true; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
   <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
   <script>window.DEMOGAME_OVERVIEW = { expect: "R1～R4 逐輪停下，最右邊 R4 通緝令決定這轉抓誰，連續抓捕把倍數一路翻到 ×1024（免費遊戲從 ×8 翻到 ×2048）。", changes: ["R4 中間格（WANTED）是通緝對象，R3 起往左逐軸相連就抓走。", "抓完向右補位，R4 往下滾換下一個通緝對象再抓。", "每次抓捕倍數往上翻：×1 → ×2 → ×4 … ×1024。", "R4 出現 WW 😎 時全面通緝，嫌犯牆上所有嫌犯一起抓。", "金色嫌犯被抓後原地變成帶金額的 WW 😎，WW 一律算通緝對象（只有 WW 也能抓），金額加進連線分一起乘倍數。", "額外押注同時通緝兩個；購買特色 10 場、倍數從 ×8 起。"] };</script>

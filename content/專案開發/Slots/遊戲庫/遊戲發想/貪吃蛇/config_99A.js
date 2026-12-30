@@ -7,6 +7,7 @@
 //   apple_count_weights：該次旋轉出現 0、1、2…顆蘋果的權重；apple_value_weights 對應 apple_values
 //   fg_profiles：first_min 首局最少蘋果數、every_min 每局最少蘋果數
 //   bet_modes：id 依 GameRule規範 §2.3（0 NB、1 EB、2 EB2、3 BF），多出的 Extra Bet 接 5 起；fg_chance＝FG 觸發機率倍數
+//   bg.apple_count_weights：2026-12-30 為 Demo 展示調高（[88, 9.5, 2, 0.4, 0.1] → [58, 31, 8.5, 2, 0.5]），5 轉內看得到蛇吃蘋果；不是競品原始數值，RTP 不管
 //   max_or_zero.apple_count_weights：由 3.87% 吃滿 25 格反推
 window.SLITHER_CONFIG_99A = {
   "config_name": "99A",
@@ -56,7 +57,7 @@ window.SLITHER_CONFIG_99A = {
       "epic": 40000
     },
     "bg": {
-      "apple_count_weights": [88, 9.5, 2, 0.4, 0.1],
+      "apple_count_weights": [58, 31, 8.5, 2, 0.5],
       "apple_value_weights": [60, 27, 10, 2.6, 0.35, 0.04, 0.01],
       "c1_tease_weights": [70, 25, 5]
     },

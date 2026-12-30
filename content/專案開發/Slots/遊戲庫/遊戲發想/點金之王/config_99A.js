@@ -35300,7 +35300,7 @@ window.H026_CONFIG_99A = {
                 "type": "range",
                 "min": -1,
                 "max": 0,
-                "weight": 717064058
+                "weight": 397064058
               },
               {
                 "type": "range",
@@ -35312,13 +35312,13 @@ window.H026_CONFIG_99A = {
                 "type": "range",
                 "min": 1,
                 "max": 2,
-                "weight": 31884715
+                "weight": 227084715
               },
               {
                 "type": "range",
                 "min": 2,
                 "max": 3,
-                "weight": 20422740
+                "weight": 145222740
               },
               {
                 "type": "range",

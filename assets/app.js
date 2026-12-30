@@ -57,6 +57,12 @@ window.Omni = (function () {
   var PRIVATE = !!PRIV;
   // 私人版網站根目錄（由 app.js 自己的網址推回），給 docs/ 連結用
   var SITE_ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/assets\/app\.js.*$/, "");
+  /* 遊戲連結的根目錄（2026-12-30 使用者：地端改完 Demo，從地端大廳點進去就要是最新的，不能等副本同步）：
+     從本機原稿開（file:// 或 localhost，路徑在 對外文件/宏羲工作的地方/）→ 直接連 ../../Slots/ 的工作檔，改完立刻生效；
+     其他地方（內網站的複本）→ 連 docs/遊戲區/ 的副本（tools/sync_games.py 複製）。 */
+  var LOCAL_SRC = /^(file:|https?:\/\/(localhost|127\.0\.0\.1)[:\/])/.test(SITE_ROOT) &&
+    /\/對外文件\/宏羲工作的地方\/$/.test((function () { try { return decodeURIComponent(SITE_ROOT); } catch (e) { return SITE_ROOT; } })());
+  var GAME_ROOT = LOCAL_SRC ? SITE_ROOT + "../../Slots/" : SITE_ROOT + "docs/" + encodeURIComponent("遊戲區") + "/";
   // 私人版：公開站網址若在 docs/ 有副本（private_docs.js 的 map：來源路徑 → docs 路徑）就改連本機（2026-12-10 使用者）
   function localUrl(url) {
     if (!PRIVATE || !PRIV.map || !url) return url;
@@ -288,7 +294,7 @@ window.Omni = (function () {
 
   /* 最後一次成功掃到的遊戲清單。API 額度用完時拿它頂著，
      總比讓整個 Demogame 區變空白好。 */
-  var LIST_KEY = "omniplay-games-v3";   // 2026-12-16 加 href（私人版連本機 Demo），換 key 丟掉舊快取
+  var LIST_KEY = "omniplay-games-v4";   // 2026-12-16 加 href（私人版連本機 Demo），換 key 丟掉舊快取
   var LIST_TTL = 24 * 60 * 60 * 1000;
   function saveGameList(games) {
     try { localStorage.setItem(LIST_KEY, JSON.stringify({ at: Date.now(), games: games })); }
@@ -402,7 +408,7 @@ window.Omni = (function () {
               hasDemo: !!hasDemo[folder],
               playUrl: demoBase + "/",
               // 點擊連結：私人版（文件總覽）連 docs/遊戲區 的副本（tools/sync_games.py 從 Slots 複製，2026-12-24 使用者；原本直接連 ../Slots），公開站連 Pages
-              href: PRIVATE ? SITE_ROOT + "docs/" + encPath("遊戲區/" + folder) + "/index.html" : demoBase + "/",
+              href: PRIVATE ? GAME_ROOT + encPath(folder) + "/index.html" : demoBase + "/",
               coverUrl: hasCover[info.id]
                 ? COVER_BASE + "/" + encodeURIComponent(info.id) + ".png" : "",
               ruleUrl: rule.hasRule
@@ -487,7 +493,7 @@ window.Omni = (function () {
   function withClones(games) {
     var list = (games || []).filter(function (g) { return !g.clone; });
     if (PRIVATE) (window.PRIVATE_GAMES || []).forEach(function (c) {
-      var ts = Date.parse(c.tuned) || 0, url = SITE_ROOT + "docs/" + encPath("遊戲區/" + c.folder) + "/index.html";
+      var ts = Date.parse(c.tuned) || 0, url = GAME_ROOT + encPath(c.folder) + "/index.html";
       list.push({ folder: c.folder, id: "", name: c.name, idea: false, clone: true, kind: "克隆遊戲", tuned: ts, updated: ts, sortDate: ts,
         dateFrom: "調性日期", inProgress: false, play: "", version: "", hasDemo: true, playUrl: url, href: url,
         coverUrl: "", iconSrc: c.icon, ruleUrl: "", docs: [] });
@@ -505,13 +511,13 @@ window.Omni = (function () {
       }
       var idea = /^遊戲庫\/遊戲發想\//.test(c.folder);
       var info = idea ? { id: "", name: c.folder.split("/").pop() } : parseFolderName(c.folder);
-      var base = SITE_ROOT + "docs/" + encPath("遊戲區/" + c.folder), url = base + "/index.html";
+      var base = GAME_ROOT + encPath(c.folder), url = base + "/index.html";
       var emoji = "";
       try { var t = decodeURIComponent(c.icon || "").match(/<text[^>]*>\s*([^<]+?)\s*<\/text>/); if (t) emoji = t[1]; } catch (e) {}
       list.push({ folder: c.folder, id: info.id, name: info.name, idea: idea, clone: false, kind: idea ? "遊戲發想" : "正式專案",
         tuned: ts, updated: ts, sortDate: ts, dateFrom: "調性日期", inProgress: !idea && inProgress(info.id),
         play: c.play || "", version: c.version || "", hasDemo: true, playUrl: url, href: url, localOnly: true,
-        coverUrl: c.cover && info.id !== "H051" ? SITE_ROOT + "docs/" + encPath("遊戲區/共用資料/遊戲資源") + "/" + encodeURIComponent(info.id) + ".png" : "",
+        coverUrl: c.cover && info.id !== "H051" ? GAME_ROOT + encPath("共用資料/遊戲資源") + "/" + encodeURIComponent(info.id) + ".png" : "",
         icon: emoji, iconSrc: emoji ? "" : (c.icon || ""), ruleUrl: "",
         docs: [{ label: "開發規範 (Spec)", url: SITE_ROOT + "docs/" + encPath("開發規範/開發") + "/specification_igaming.html" }]
           .concat(c.report ? [{ label: "數值報告", url: base + "/report.html" }] : []) });

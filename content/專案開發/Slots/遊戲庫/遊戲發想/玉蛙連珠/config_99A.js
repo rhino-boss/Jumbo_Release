@@ -9,7 +9,7 @@
 //     整段都是 WW 不算中獎（不派彩、不消除，WW 只當百搭）；C1 會斷開珠鏈
 //   symbol_weights：每格獨立抽符號的權重（bg／fg；fg 不出 C1）；BF 進場盤照 bg 權重抽、C1 另外放
 //   clump：停輪／補牌與石槽上相鄰那顆的關係（bg／fg）。值 > 0＝有這個機率直接複製相鄰那顆（成團）；值 < 0＝抽到和相鄰同一種時有 |值| 機率重抽一次（反成團）。
-//     stop＝停輪盤面、refill＝連鎖補進來的新珠；12/30 起 BG 停輪 −0.8、祭典停輪 −0.85（抽到和前一格同色有 80%／85% 機率重抽一次），補牌兩者都 −1（一定重抽一次）
+//     stop＝停輪盤面、refill＝連鎖補進來的新珠；BG 停輪 −0.2、祭典停輪 −0.72（抽到和前一格同色有 20%／72% 機率重抽一次；BG 12/30 由 −0.67 放鬆，讓玉蛙吐珠 5 轉內看得到），補牌兩者都 −1（一定重抽一次）
 //   clear_leaves_wild：消除後留下 WW——每一種符號只有最長那條珠鏈（一樣長取靠近玉蛙那條）有資格留 WW（使用者 12/03）；
 //     連在一起的中獎珠鏈（共用格子，例 紅 WW WW 綠；或首尾緊鄰，例 紅紅紅綠綠綠）合成一個區段，整個區段最多留 1 顆 WW（使用者 12/30），
 //     位置在區段中間（偶數顆取中間偏玉蛙那格＝區段起點 + ⌊區段長度/2⌋）；沒連在一起的珠鏈各自是一個區段；WW 跟一般珠子一樣沿石槽滑動
@@ -23,7 +23,7 @@
 //     放完推演不到 min_chain 次就往下減顆數，直到 0；插入點前段往石洞口退、最前面一顆被推出石槽；吐珠後的連消倍數停在停住當下那一階（不再 +1、不抽炸彈，12/30 方案 B）；祭典符文的連鎖次數接著算
 //   free_spins：一轉內累計看到的 C1（停輪＋連鎖中補進來的，被吞／被推出也算）≥ min_scatter → 金蓮祭典 spins 轉，每多 1 顆 +extra_per_scatter；祭典中不出 C1（不再觸發）
 //   rune：祭典中單轉連鎖 ≥ cascades 次點亮 1 個玉石符文，count 個全亮 → +extra_spins 轉
-//   extra_bet：Extra Bet（使用者 2026-12-30，功能同 H026 彩罐熱舞）：押注 cost_multiplier × bet，賠率仍以 bet 計；BG 停輪與補牌改用 symbol_weights_bg（只有 C1 19 → 34，祭典觸發約 5 倍；12/30 重調），其他全部同一般押注
+//   extra_bet：Extra Bet（使用者 2026-12-30，功能同 H026 彩罐熱舞）：押注 cost_multiplier × bet，賠率仍以 bet 計；BG 停輪與補牌改用 symbol_weights_bg（只有 C1 15 → 28，祭典觸發約 5 倍；12/30 重調），其他全部同一般押注
 //   buy_feature：購買價 cost_multiplier × 押注（100x 暫定）；進場盤剛好 scatter 顆 C1 且不得分、不吐珠，進祭典 spins 轉
 //   max_win：單一回合（含祭典）最高 × 押注；cascade_guard：單轉最多消除次數（防呆）
 //   jackpot：OP Jackpot，照抄 H032 亡靈派對 config_01A.js（JP0100 第 28 組＋SCR）；觸發符號 C1：每一轉結束時盤面上有 C1 就判定；Demo 示意用，批次模擬不含彩金
@@ -208,7 +208,7 @@ window.JADE_FROG_CONFIG_99A = {
         426,
         426,
         0,
-        18
+        15
       ],
       "fg": [
         178,
@@ -220,7 +220,7 @@ window.JADE_FROG_CONFIG_99A = {
       ]
     },
     "clump": {
-      "bg_stop": -0.67,
+      "bg_stop": -0.2,
       "bg_refill": -1,
       "fg_stop": -0.72,
       "fg_refill": -1
@@ -277,7 +277,7 @@ window.JADE_FROG_CONFIG_99A = {
     },
     "frog_shot": {
       "digits": [0, 1, 2, 3],
-      "digit_weights_bg": [3420, 1290, 860, 430],
+      "digit_weights_bg": [0, 1290, 860, 430],
       "digit_weights_fg": [3300, 1350, 900, 450],
       "min_chain": 2,
       "max_at": 2
@@ -300,7 +300,7 @@ window.JADE_FROG_CONFIG_99A = {
         426,
         426,
         0,
-        34
+        28
       ]
     },
     "buy_feature": {

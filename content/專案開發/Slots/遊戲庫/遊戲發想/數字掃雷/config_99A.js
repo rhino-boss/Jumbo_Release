@@ -81,8 +81,8 @@ window.SWEEP_CONFIG_99A = {
     },
     "gem_pay": [20, 12, 8, 4],
     "bg_tables": ["B1", "B2", "B3"],
-    "table_weight_nb": [9830, 160, 10],
-    "table_weight_eb": [9678, 160, 162],
+    "table_weight_nb": [7990, 2000, 10],
+    "table_weight_eb": [7838, 2000, 162],
     "fg_table_rule": [
       {
         "table": "F1",

@@ -2048,6 +2048,7 @@
           <li>黃金格框改用 Gemini（gemini-2.5-flash）設計：拋光金框帶斜紋雕刻、四角金釘、上方小王冠尖；Scatter 金權杖改用 emoji（🪄 金色化）暫代，符號本體一律 emoji。（12/03）</li>
           <li>符號改回原色：取消金色濾鏡，Wild 🤴、Scatter 🪄、M1～M5 🍎🦢🍷👑🌹 用 emoji 原本顏色，A K Q J 改各自顏色的字母（同太空發射站）；分頁圖示由彩罐 🪅 改 👑。（12/03）</li>
           <li>金框改成直接框住金色底的金邊（不用 Gemini 框圖，移除 goldtouch_frame.svg）；倍數標籤改同 H026 彩罐熱舞：金色、格子下方正中間、寫 ×N。（12/03）</li>
+          <li>特色 5 轉內看得到（不管 RTP）：NB Oldhand BG 卡片權重 -1～0x 717064058 → 397064058、1～2x 31884715 → 227084715、2～3x 20422740 → 145222740（總和與 FG 卡不變）；金光蔓延每轉 14.5% → 43.5%、任意 5 轉內看到 54% → 94%、點到已是黃金格 4.9% → 12.6%（Demo 邏輯 1.2 萬轉）。（12/30）</li>
         </ol>
       </article>
       </div>
@@ -2271,7 +2272,7 @@
     const H026_RNG_CONFIG_CODE = "Base";   // RNG 碼的 Config 欄位維持原值（原 config.js 推得 Base），舊 RNG 碼照樣可重播
     window.DEMOGAME_PRODUCT_LINE = "99";   // 產線編號（99＝發想遊戲）；Config 選單顯示 99-A-Base／99-A
     // 一個產線一個系列一份 config（config_99A.js）：base 疊上 tiers[層級]（source 不疊入）展開成 H026_BOX_DATA
-    document.write(`<script src="./${H026_ACTIVE_CONFIG}?c=20261201jp"><\/script>`);   // c＝config 更新日，改權重時同步改，避免線上吃舊快取
+    document.write(`<script src="./${H026_ACTIVE_CONFIG}?c=20261230fv"><\/script>`);   // c＝config 更新日，改權重時同步改，避免線上吃舊快取
     document.write(`<script>
       (() => {
         const set = window.H026_CONFIG_99A;
@@ -5044,7 +5045,7 @@
       appendLiveLog(`Config ${Box.rtp_label || "DRAFT"} loaded | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 11:14"; window.DEMOGAME_TUNING_CODE = "Q5CNVX";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:55"; window.DEMOGAME_TUNING_CODE = "NLHPKY";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞 1000（H026）", "expect": "國王的點金術：用掉的黃金格放出金光，把更多格子點成黃金，連續轉成黃金國王 Wild 收集倍數。", "changes": ["中間三軸的符號可能被點成黃金格，中獎後原位變成黃金國王 Wild，其餘中獎符號消除掉落。", "黃金格可帶倍數，消除時收集累積，Spin 結束乘上總得分。", "黃金格用掉後放出金光，蔓延到後四軸隨機幾格點成黃金；點到已是黃金格的位置直接消除並收集倍數。", "金權杖 Scatter 觸發免費遊戲「黃金寶庫」，累積倍數整段不重置。", "提供 Extra Bet 與 Buy Feature。"]};</script>
   <script src="../../../共用資料/demogame_common.js?v=20261230-155721"></script>

@@ -2022,6 +2022,7 @@
           <li>火箭也作用到最上面露半格的第 4 排：該格變倍數百搭（Scatter 跳過、既有百搭加倍數），下方消除時會往下掉進盤面參與得分；Set RNG 腳本加「多火箭同時發射」（同一次消除 2 支以上火箭）。（12/03）</li>
           <li>Scatter 名稱一律叫 Scatter（不再叫發射倒數按鈕／LAUNCH），符號圖文字改 SCATTER。（12/03）</li>
           <li>M2 太空梭改外星人（一般符號不用火箭造型，避免跟火箭特色混淆）；金框翻開直接顯示結果：倍數百搭狀態翻開就是倍數百搭，火箭狀態翻開就是火箭並接著往上飛，起飛後原位才變倍數百搭。（12/03）</li>
+          <li>Demo 特色曝光調整（不管 RTP，觸發率不變）：金框中獎後兩種狀態 倍數百搭 70% → 50%、火箭 30% → 50%（rocket_chance 0.3 → 0.5，BG／FG 共用）；BG 表 B1～B3 停輪權重重配（R1 A、K 停點 ×8；R2 金框 A、K ×12；R3 A、K ×8、金框 A、K ×12；R4 金框 A、K ×6；同一軸依有無 C1 分組維持總權重，有 C1 的停點再 ×0.94；整數化 ×1000；舊權重見 git 2f5a98d3 的 config_99A.js），主遊戲火箭每轉出現率 5.3% → 40%、連續 5 轉內看到 24% → 92%。（12/30）</li>
         </ol>
       </article>
       </div>
@@ -2249,7 +2250,7 @@
     window.DEMOGAME_CARD_SYSTEM_SUPPORTED = false;   // 發想：只有自然機率（Card System 關閉）
     window.DEMOGAME_PRODUCT_LINE = "99";   // 產線編號（99＝發想遊戲）；Config 選單顯示 99-A-Base／99-A
     // 一個產線一個系列一份 config（config_99A.js）：base 疊上 tiers[層級]（source 不疊入）展開成 H026_BOX_DATA
-    document.write(`<script src="./${H026_ACTIVE_CONFIG}?c=20261201jp"><\/script>`);   // c＝config 更新日，改權重時同步改，避免線上吃舊快取
+    document.write(`<script src="./${H026_ACTIVE_CONFIG}?c=20261230"><\/script>`);   // c＝config 更新日，改權重時同步改，避免線上吃舊快取
     document.write(`<script>
       (() => {
         const set = window.H026_CONFIG_99A;
@@ -4934,7 +4935,7 @@
       appendLiveLog(`Config ${Box.rtp_label || "DRAFT"} loaded | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 10:32"; window.DEMOGAME_TUNING_CODE = "VJ93ED";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:56"; window.DEMOGAME_TUNING_CODE = "NYHA94";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞 1000（H026）", "expect": "金色燃料艙中獎後點燃成倍數能量核心，或發射火箭讓整排變能量核心，倍數套在中獎線上。", "changes": ["太空發射站主題的 5×3、20 線連消，玩法以 H026 彩罐熱舞為底，拿掉 R3 整條金框。", "R2～R4 的符號可能裝在金色燃料艙裡，中獎後不消除，原位點燃成一個帶倍數的能量核心（百搭）。", "燃料艙有機會改成發射火箭：從原位往上飛到頂，連最上面露半格的那排也算，尾焰經過的格子都變成帶隨機倍數的能量核心，遇到既有能量核心則倍數再往上加。", "半格那排變出的能量核心不會固定，下方消除時會掉進盤面參與得分。", "能量核心的倍數只套在它參與的中獎線，同一條線上多個倍數相加。", "免費遊戲中能量核心不會在每局結束清空，一直留到參與中獎才消除，火箭可以把同一顆的倍數越疊越高。", "提供 Extra Bet 與 Buy Feature。"]};</script>
   <script src="../../../共用資料/demogame_common.js?v=20261230-155721"></script>

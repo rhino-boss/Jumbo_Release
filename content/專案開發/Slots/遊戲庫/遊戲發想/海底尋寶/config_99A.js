@@ -117,7 +117,7 @@ window.BRICK_CONFIG_99A = {
     "gold": {
       "reels": [1, 2, 3],
       "prob": {
-        "bg": 0.1235
+        "bg": 0.25
       },
       "count_values": [1, 2, 3, 4, 5, 6, 7, 8, 9],
       "count_weights": {
@@ -130,8 +130,8 @@ window.BRICK_CONFIG_99A = {
         "fg": 0
       },
       "mult_prob": {
-        "nb": 0.35,
-        "eb": 0.88,
+        "nb": 1,
+        "eb": 1,
         "fg": 0.3
       },
       "mult_values": [2, 3, 5, 8, 10, 15, 20, 25, 50, 100, 500, 1000],
@@ -266,7 +266,7 @@ window.BRICK_CONFIG_99A = {
     "card_system": {
       "enabled": true,
       "retry_limit": 10000,
-      "note": "海底尋寶發想：只有 Oldhand 一層。BG 卡＝本轉 BG 贏分落在 (min, max] 倍押注（不觸發 FG）或 free_game＝觸發 FG；FG 卡＝FG 總贏分區間；不符合就整轉重抽（上限 retry_limit）。權重＝自然分布 × 區間平均倍數^λ（自然機率 < 3e-4 的區間不給權重，避免重抽上限），對到 NB BG 70%／FG 22%、FG 週期 240、EB 92%、BF 92%（2026-12-07）",
+      "note": "海底尋寶發想：只有 Oldhand 一層。BG 卡＝本轉 BG 贏分落在 (min, max] 倍押注（不觸發 FG）或 free_game＝觸發 FG；FG 卡＝FG 總贏分區間；不符合就整轉重抽（上限 retry_limit）。權重＝自然分布 × 區間平均倍數^λ（自然機率 < 3e-4 的區間不給權重，避免重抽上限），對到 NB BG 70%／FG 22%、FG 週期 240、EB 92%、BF 92%（2026-12-07）。2026-12-30 起 NB／EB 的 BG 卡改配到招牌特色 5 轉內看得到（不管 RTP），free_game 卡與 FG 卡不變",
       "oldhand": {
         "normal_bet": {
           "weight_bg": [
@@ -274,97 +274,97 @@ window.BRICK_CONFIG_99A = {
               "type": "range",
               "min": -1,
               "max": 0,
-              "weight": 720987815
+              "weight": 423833332
             },
             {
               "type": "range",
               "min": 0,
               "max": 1,
-              "weight": 182227091
+              "weight": 110000000
             },
             {
               "type": "range",
               "min": 1,
               "max": 2,
-              "weight": 24314926
+              "weight": 160000000
             },
             {
               "type": "range",
               "min": 2,
               "max": 3,
-              "weight": 21423106
+              "weight": 50000000
             },
             {
               "type": "range",
               "min": 3,
               "max": 4,
-              "weight": 8795866
+              "weight": 69230857
             },
             {
               "type": "range",
               "min": 4,
               "max": 5,
-              "weight": 5179770
+              "weight": 40769143
             },
             {
               "type": "range",
               "min": 5,
               "max": 6,
-              "weight": 5670848
+              "weight": 31026084
             },
             {
               "type": "range",
               "min": 6,
               "max": 7,
-              "weight": 3112388
+              "weight": 17028355
             },
             {
               "type": "range",
               "min": 7,
               "max": 8,
-              "weight": 2500093
+              "weight": 13678394
             },
             {
               "type": "range",
               "min": 8,
               "max": 9,
-              "weight": 1920517
+              "weight": 10507445
             },
             {
               "type": "range",
               "min": 9,
               "max": 10,
-              "weight": 1418297
+              "weight": 7759722
             },
             {
               "type": "range",
               "min": 10,
               "max": 15,
-              "weight": 6416470
+              "weight": 25346131
             },
             {
               "type": "range",
               "min": 15,
               "max": 20,
-              "weight": 3709683
+              "weight": 14653869
             },
             {
               "type": "range",
               "min": 20,
               "max": 25,
-              "weight": 2628938
+              "weight": 6592920
             },
             {
               "type": "range",
               "min": 25,
               "max": 30,
-              "weight": 2168550
+              "weight": 5438347
             },
             {
               "type": "range",
               "min": 30,
               "max": 35,
-              "weight": 1582539
+              "weight": 3968733
             },
             {
               "type": "range",
@@ -388,7 +388,7 @@ window.BRICK_CONFIG_99A = {
               "type": "range",
               "min": 50,
               "max": 60,
-              "weight": 1776435
+              "weight": 6000000
             },
             {
               "type": "range",
@@ -1052,121 +1052,121 @@ window.BRICK_CONFIG_99A = {
               "type": "range",
               "min": -1,
               "max": 0,
-              "weight": 721055524
+              "weight": 417931958
             },
             {
               "type": "range",
               "min": 0,
               "max": 1,
-              "weight": 188337874
+              "weight": 110000000
             },
             {
               "type": "range",
               "min": 1,
               "max": 2,
-              "weight": 17715829
+              "weight": 160000000
             },
             {
               "type": "range",
               "min": 2,
               "max": 3,
-              "weight": 15895457
+              "weight": 50000000
             },
             {
               "type": "range",
               "min": 3,
               "max": 4,
-              "weight": 6070689
+              "weight": 64310419
             },
             {
               "type": "range",
               "min": 4,
               "max": 5,
-              "weight": 4312944
+              "weight": 45689581
             },
             {
               "type": "range",
               "min": 5,
               "max": 6,
-              "weight": 4421537
+              "weight": 28123811
             },
             {
               "type": "range",
               "min": 6,
               "max": 7,
-              "weight": 2649248
+              "weight": 16850916
             },
             {
               "type": "range",
               "min": 7,
               "max": 8,
-              "weight": 2282438
+              "weight": 14517770
             },
             {
               "type": "range",
               "min": 8,
               "max": 9,
-              "weight": 1825693
+              "weight": 11612578
             },
             {
               "type": "range",
               "min": 9,
               "max": 10,
-              "weight": 1398432
+              "weight": 8894924
             },
             {
               "type": "range",
               "min": 10,
               "max": 15,
-              "weight": 6619723
+              "weight": 24763727
             },
             {
               "type": "range",
               "min": 15,
               "max": 20,
-              "weight": 4072889
+              "weight": 15236273
             },
             {
               "type": "range",
               "min": 20,
               "max": 25,
-              "weight": 3056448
+              "weight": 6553872
             },
             {
               "type": "range",
               "min": 25,
               "max": 30,
-              "weight": 2527607
+              "weight": 5419891
             },
             {
               "type": "range",
               "min": 30,
               "max": 35,
-              "weight": 1877666
+              "weight": 4026237
             },
             {
               "type": "range",
               "min": 35,
               "max": 40,
-              "weight": 1460751
+              "weight": 1508012
             },
             {
               "type": "range",
               "min": 40,
               "max": 45,
-              "weight": 1328412
+              "weight": 1371392
             },
             {
               "type": "range",
               "min": 45,
               "max": 50,
-              "weight": 986229
+              "weight": 1018138
             },
             {
               "type": "range",
               "min": 50,
               "max": 60,
-              "weight": 2036567
+              "weight": 2102458
             },
             {
               "type": "range",
@@ -2219,7 +2219,7 @@ window.BRICK_CONFIG_99A = {
   },
   "tiers": {
     "base": {
-      "source": "0.1.0.0：由 H026 彩罐熱舞規格改（無 R3 整條金框、無累積倍數）；金框中獎變 WW（帶金框倍數，沒有則 x1），WW 蓋在盤面上，被得分線用到才移一格、倍數＋初始倍數（BG 往右、FG 在 R2～R5 來回並留到 FG 結束；撞到合體相加）；FG 10／15／20 局；押注與彩金同 01；FG 每轉 1～3 框、x1 章魚不成長不加總，Card System 調到純遊戲 RTP 92%（2026-12-07）",
+      "source": "0.1.0.0：由 H026 彩罐熱舞規格改（無 R3 整條金框、無累積倍數）；金框中獎變 WW（帶金框倍數，沒有則 x1），WW 蓋在盤面上，被得分線用到才移一格、倍數＋初始倍數（BG 往右、FG 在 R2～R5 來回並留到 FG 結束；撞到合體相加）；FG 10／15／20 局；押注與彩金同 01；FG 每轉 1～3 框、x1 章魚不成長不加總，Card System 調到純遊戲 RTP 92%（2026-12-07）；2026-12-30 起 BG 框 25%、NB／EB 框必帶倍數、BG 卡配到特色 5 轉內看得到，不再對 RTP 92%",
       "game_id": "",
       "excel_version": "0.1.0.0"
     }

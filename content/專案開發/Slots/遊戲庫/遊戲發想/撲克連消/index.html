@@ -256,6 +256,8 @@
             <li>中間兩輪（第 3～4 輪）全部金框：一般符號停輪與補牌都帶金框（機率 30% → 100%）。改規格階段，未重跑模擬、卡片權重未重解。（12/07）</li>
             <li>試調（中間兩輪全金框）：用新版自然分布重解卡片（線型同 PG 賞金大對決，精算 RTP 96%：主遊戲 70.28%、FG 25.72%、BF 96%），輪帶不動。卡片開 12 萬局：RTP 98.5%（FG 週期 1/209 偏快）、Hit Rate 28.5%、金框使用率 28.2%、FG 每場超級百搭平均 1.82 張、有得分時連消 1 次 51.1%、BG 5 連 11.7%／6 連 2.3%、高分符號 42.5%。（12/07）</li>
             <li>主遊戲金框變百搭時變超級百搭 3.7% → 6.3%（卡片開實測約 5%，BG 超級百搭約每 30 轉一次）；卡片未重解。（12/07）</li>
+            <li>超級百搭一個畫面（每次消除）最多翻出 1 個：同一次消除已翻出 W2，其餘金框都變 WW。（12/08）</li>
+            <li>超級百搭 5 轉內看得到（使用者交辦、不管 RTP）：主遊戲金框變超級百搭 6.3% → 100%（每次消除仍最多 1 個）；主遊戲卡 (-1, 0] 714,000,000 → 600,000,000、其他區間卡等比 × 1.4048（free_game 卡 4,399,472 不動）。卡片開 2 萬局：超級百搭每轉 3.0% → 40.0%、任意連續 5 轉看到 14.3% → 92.2%；RTP 92.7% → 125.7%（主遊戲 72.1% → 97.3%）、Hit Rate 28.9% → 40.2%。（12/30）</li>
           </ol>
         </article>
       </div>
@@ -287,7 +289,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261207c"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261230a"></script>
   <script>
     (() => {
       "use strict";
@@ -1356,7 +1358,7 @@
 | --- | --- | --- |
 | 主要標題 | 金框符號 | GOLDEN SYMBOL |
 | 規則說明 | ▪ 第 {3}～{4} 輪的一般符號全部帶金框（停輪與補牌都是）。 | ▪ ALL REGULAR SYMBOLS ON REELS {3}-{4} HAVE A GOLDEN FRAME. |
-| 規則說明 | ▪ 金框符號中獎被消除時，原地變成 [WW]（不補新符號），少數變成 [W2]。 | ▪ A WINNING GOLDEN SYMBOL TURNS INTO [WW] (OR SOMETIMES [W2]) IN PLACE. |
+| 規則說明 | ▪ 金框符號中獎被消除時，原地變成 [WW] 或 [W2]（不補新符號）。 | ▪ A WINNING GOLDEN SYMBOL TURNS INTO [WW] (OR [W2]) IN PLACE. |
 
 ## CASCADE MULTIPLIER
 
@@ -1401,11 +1403,11 @@
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;   // 倍數由盤面上方的倍數條顯示</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-08 17:15"; window.DEMOGAME_TUNING_CODE = "G5NHRY";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:52"; window.DEMOGAME_TUNING_CODE = "LLTDAS";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW = { competitor: "Slot Test 3（roadmap 試玩 Demo）；數學對標 PG 賞金大對決", expect: "連消把倍數從 x1 推到 x10，金框符號變百搭，超級百搭打開特色框（BG x10～x1000、FG x20～x1000）。", changes: [
     "6 輪 3／4／5／5／4／3 共 3600 Ways，連消原地補牌。",
     "連消倍數：主遊戲 x1 → x2 → x3 → x5 → x10、FG x2 → x4 → x6 → x10，x10 框就是特色框。",
-    "第 3～4 輪一般符號全部帶金框，中獎變百搭，少數變超級百搭（一個畫面最多 1 個）推進特色框（BG x10～x1000／FG x20～x1000），之後連消改乘特色框。",
+    "第 3～4 輪一般符號全部帶金框，中獎變百搭，優先變超級百搭（一個畫面最多 1 個）推進特色框（BG x10～x1000／FG x20～x1000），之後連消改乘特色框。",
     "3／4／5 顆小丑進 FG 8／10／12 局：開場特色框 x20、整場累積，保證至少 x40。",
     "Buy Feature 為 50 倍押注。"
   ] };</script>

@@ -175,7 +175,7 @@ window.DUEL_CONFIG_99A = {
         "gold_mult_rate": 80,
         "gold_mult_weight": [560, 280, 100, 35, 15, 5, 3, 1, 1, 0, 0, 0],
         "duel_weight": [330, 280, 200, 95, 50, 25, 12, 5, 2, 1],
-        "duel_start": [947, 20, 20, 13],
+        "duel_start": [560, 20, 20, 400],
         "duel_wait_start": [1, 0],
         "duel_refill": [994, 3, 3, 0],
         "duel_wait_refill": [88, 12]

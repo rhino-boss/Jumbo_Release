@@ -105,7 +105,7 @@ window.POKER_CASCADE_CONFIG_99A = {
       "prob": 1
     },
     "super_wild": {
-      "from_gold_bg": 0.063,
+      "from_gold_bg": 1,
       "from_gold_fg": 0.04,
       "step_weights": {
         "1": 75,
@@ -246,7 +246,7 @@ window.POKER_CASCADE_CONFIG_99A = {
       "enabled": true,
       "retry_limit": 10000,
       "weight_threshold": 1000000000,
-      "note": "卡片倍率線型＝PG 賞金大對決（BG：側錄 10,463 局未進 FG 的局；FG／BF：35 場平滑），傾斜到 BG RTP 70.28%、FG 平均 58.5x、BF 平均 48x；Hit Rate 28.6%、FG 1/227.3；自然機率 < 0.05% 的區間不配權重；BG Trigger Cap 90x",
+      "note": "卡片倍率線型＝PG 賞金大對決（BG：側錄 10,463 局未進 FG 的局；FG／BF：35 場平滑），傾斜到 BG RTP 70.28%、FG 平均 58.5x、BF 平均 48x；Hit Rate 28.6%、FG 1/227.3；自然機率 < 0.05% 的區間不配權重；BG Trigger Cap 90x；2026-12-30 特色 5 轉內看得到（使用者交辦、不管 RTP）：BG 卡 (-1, 0] 714000000 → 600000000，其他區間卡等比 ×1.4048（free_game 卡 4399472 不動）",
       "profiles": {
         "oldhand": {
           "base_game": [
@@ -254,103 +254,103 @@ window.POKER_CASCADE_CONFIG_99A = {
               "type": "range",
               "min": -1,
               "max": 0,
-              "weight": 714000000
+              "weight": 600000000
             },
             {
               "type": "range",
               "min": 0,
               "max": 1,
-              "weight": 186610463
+              "weight": 262155751
             },
             {
               "type": "range",
               "min": 1,
               "max": 2,
-              "weight": 32653060
+              "weight": 45871959
             },
             {
               "type": "range",
               "min": 2,
               "max": 3,
-              "weight": 15238061
+              "weight": 21406867
             },
             {
               "type": "range",
               "min": 3,
               "max": 4,
-              "weight": 8111812
+              "weight": 11395707
             },
             {
               "type": "range",
               "min": 4,
               "max": 5,
-              "weight": 6973543
+              "weight": 9796634
             },
             {
               "type": "range",
               "min": 5,
               "max": 6,
-              "weight": 4537723
+              "weight": 6374724
             },
             {
               "type": "range",
               "min": 6,
               "max": 7,
-              "weight": 4750145
+              "weight": 6673140
             },
             {
               "type": "range",
               "min": 7,
               "max": 8,
-              "weight": 4168926
+              "weight": 5856627
             },
             {
               "type": "range",
               "min": 8,
               "max": 9,
-              "weight": 3681777
+              "weight": 5172266
             },
             {
               "type": "range",
               "min": 9,
               "max": 10,
-              "weight": 1296595
+              "weight": 1821494
             },
             {
               "type": "range",
               "min": 10,
               "max": 15,
-              "weight": 4912932
+              "weight": 6901828
             },
             {
               "type": "range",
               "min": 15,
               "max": 20,
-              "weight": 2625120
+              "weight": 3687844
             },
             {
               "type": "range",
               "min": 20,
               "max": 25,
-              "weight": 1014921
+              "weight": 1425790
             },
             {
               "type": "range",
               "min": 25,
               "max": 30,
-              "weight": 1222766
+              "weight": 1717777
             },
             {
               "type": "range",
               "min": 30,
               "max": 35,
-              "weight": 1431501
+              "weight": 2011014
             },
             {
               "type": "range",
               "min": 35,
               "max": 40,
-              "weight": 1025544
+              "weight": 1440714
             },
             {
               "type": "range",
@@ -362,31 +362,31 @@ window.POKER_CASCADE_CONFIG_99A = {
               "type": "range",
               "min": 45,
               "max": 50,
-              "weight": 618323
+              "weight": 868638
             },
             {
               "type": "range",
               "min": 50,
               "max": 60,
-              "weight": 103350
+              "weight": 145189
             },
             {
               "type": "range",
               "min": 60,
               "max": 70,
-              "weight": 207395
+              "weight": 291354
             },
             {
               "type": "range",
               "min": 70,
               "max": 80,
-              "weight": 208023
+              "weight": 292237
             },
             {
               "type": "range",
               "min": 80,
               "max": 90,
-              "weight": 208548
+              "weight": 292974
             },
             {
               "type": "range",

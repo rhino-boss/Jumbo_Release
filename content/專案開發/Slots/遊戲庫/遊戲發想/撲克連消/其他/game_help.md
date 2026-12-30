@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | 主要標題 | 金框符號 | GOLDEN SYMBOL |
 | 規則說明 | ▪ 第 {3}～{4} 輪的一般符號全部帶金框（停輪與補牌都是）。 | ▪ ALL REGULAR SYMBOLS ON REELS {3}-{4} HAVE A GOLDEN FRAME. |
-| 規則說明 | ▪ 金框符號中獎被消除時，原地變成 [WW]（不補新符號），少數變成 [W2]。 | ▪ A WINNING GOLDEN SYMBOL TURNS INTO [WW] (OR SOMETIMES [W2]) IN PLACE. |
+| 規則說明 | ▪ 金框符號中獎被消除時，原地變成 [WW] 或 [W2]（不補新符號）。 | ▪ A WINNING GOLDEN SYMBOL TURNS INTO [WW] (OR [W2]) IN PLACE. |
 
 ## CASCADE MULTIPLIER
 

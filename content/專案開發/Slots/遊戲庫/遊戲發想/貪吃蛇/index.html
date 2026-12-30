@@ -232,6 +232,7 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
         <article class="change-log-entry"><h4>v0（0.1.0.0）</h4><ol>
+          <li>Demo 展示用：基礎遊戲蘋果出現率調高（每轉約 12% → 42%），5 轉內看得到蛇吃蘋果；非競品原始數值，RTP 未調。（12/30）</li>
           <li>重新整理時不再先閃出線條蛇（蛇的圖還沒載好就先不畫）。玩法維持 19 線、無消除。（12/29）</li>
           <li>中獎線改為逐條走線動畫（光點沿線、經過才亮格、標該線得分並累加），最後全部線一起顯示；點盤面可跳過。（12/29）</li>
           <li>符號改為原創手作黏土風（3D 渲染）；蛇重新設計為「條紋小英雄」：只有 1 格時盤起來、頭依方向轉、會眨眼，畫面改草地果園場景、免費遊戲為星空露營；新增蘋果晃動／爆開、咬、眨眼、點頭、吞嚥、身體擺動、中獎跳動動畫。（12/29）</li>
@@ -337,7 +338,7 @@
 | 主要標題 | 賠付線 | PAYLINES |
 | 規則說明 | [走線圖 19 LINE] | [PAYLINE DIAGRAM 19 LINE] |
   </script>
-  <script src="./config_99A.js?v=20261229-175341"></script>
+  <script src="./config_99A.js?v=20261230-185017"></script>
   <script>
     (() => {
       "use strict";
@@ -1271,7 +1272,7 @@
   <script>
     window.DEMOGAME_CARD_SYSTEM_SUPPORTED = false;   // 只有自然機率
     window.DEMOGAME_HISTORY = true;
-    window.DEMOGAME_LAST_TUNING = "2026-12-29 17:53"; window.DEMOGAME_TUNING_CODE = "KHGVKL";   // 改調性時同步更新
+    window.DEMOGAME_LAST_TUNING = "2026-12-30 18:50"; window.DEMOGAME_TUNING_CODE = "HVEU4Q";   // 改調性時同步更新
     window.DEMOGAME_PHONE_TOP = ["#meter"];   // 手機版：蛇的長度與倍數移到盤面上方
     window.DEMOGAME_OVERVIEW = { competitor: "Terminal Games Slither", expect: "蛇一路吃蘋果，身體越長、倍數越高，蛇身每一格都是 Wild。", changes: ["5×5 盤面、19 條線", "每局蛇從盤面中央出發，長度 1 格、倍數 1x", "每吃一顆蘋果長 1 格，蘋果倍數加進蛇的倍數；中獎線有蛇身就乘上倍數", "3／4／5 個 C1 進三種免費遊戲，各 8 局，蛇的位置、長度、倍數整段保留，每個 C1 再加 1 局", "較高階的免費遊戲保證出現蘋果", "Extra Bet 5：有蘋果就再轉一次，占滿 25 格得最高獎，否則歸零"] };
   </script>
