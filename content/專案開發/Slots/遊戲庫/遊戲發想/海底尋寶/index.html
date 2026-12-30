@@ -54,15 +54,15 @@
       -webkit-text-stroke: 1.5px #7a3d00; text-shadow: 0 0 10px rgba(255, 200, 60, .95), 0 2px 0 #7a3d00; }
     /* 章魚倍數飛到上方 Mult */
     .hp-fly { position: fixed; z-index: 9999; pointer-events: none; padding: 2px 8px; border-radius: 9px; font: 900 15px/1.2 Arial Black, Segoe UI, sans-serif;
-      background: linear-gradient(180deg, #b8f4ff, #2a8cff); color: #04224a; box-shadow: 0 0 12px rgba(80, 180, 255, .95); white-space: nowrap; }
-    .hp-fly.hp-throw { font-size: 22px; padding: 3px 12px; background: linear-gradient(180deg, #fff3a8, #ffb21e); color: #4a2600; box-shadow: 0 0 16px rgba(255, 200, 60, .95); }
+      background: #fff; color: #d92f5a; box-shadow: 0 0 0 2px #ef476f, 0 3px 6px rgba(0, 18, 31, .5); white-space: nowrap; }
+    .hp-fly.hp-throw { font-size: 22px; padding: 3px 12px; background: #ffd166; color: #083a4e; box-shadow: 0 0 0 2.5px #fff4e0, 0 4px 8px rgba(0, 18, 31, .55); }
     /* 消除倍數浮字 */
     body.hp .hp-multpop { position: absolute; left: 50%; top: 44%; z-index: 46; transform: translate(-50%, -50%); pointer-events: none;
       font: 900 44px "Segoe UI", system-ui, sans-serif; color: #9fe6ff; text-shadow: 0 0 14px #2a8cff, 0 3px 0 #04224a; animation: hp-pop 900ms ease-out both; }
     @keyframes hp-pop { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -70%) scale(1); opacity: 0; } }
     /* 金框符號（同 H026，R2～R4）：CSS 金框；共用 CSS 會清掉格子框線，改畫在偽元素 */
-    /* 珊瑚框：3D 算圖（2026-12-30，畫面設計 A 款） */
-    body.hp #board .cell.gold::before { content: ""; position: absolute; inset: -4px -3px; z-index: 2; pointer-events: none; background: url("Source/Image/Coral_Frame.webp") center / 100% 100% no-repeat; }
+    /* 珊瑚框：桃紅花邊剪紙（2026-12-30，剪紙立體書） */
+    body.hp #board .cell.gold::before { content: ""; position: absolute; inset: -4px -3px; z-index: 2; pointer-events: none; background: url("Source/Image/Coral_Frame.webp?v=2") center / 100% 100% no-repeat; }
     body.hp #board .cell.gold .hp-tag { background: linear-gradient(180deg, #ffd6c8, #ff6f61); color: #4a0d05; box-shadow: 0 0 8px rgba(255, 120, 100, .9); }
     /* 動物被往右游一步 */
     body.hp .cell.ww-step .card { animation: ww-hop var(--ww-hop, 300ms) ease-out; }
@@ -105,73 +105,84 @@
     @keyframes hpBarHit { from { transform: scale(1.08); filter: brightness(2); } to { transform: scale(1); filter: brightness(1); } }
   </style>
   <style id="hp-skin">
-    /* 畫面設計 A 款「陽光珊瑚礁」（2026-12-30 使用者選定）：背景、盤面框、珊瑚框、章魚為 3D 算圖（Source/Image/*.webp），符號維持 emoji。
+    /* 畫面設計「剪紙立體書」（2026-12-30 使用者選定）：背景、花邊盤面框、珊瑚框、章魚為剪紙圖層（Source/Image/*.webp），符號維持 emoji。
        #m2#m2 是為了蓋過共用主題的 !important；手機框內的設定／押注／購買視窗沿用共用樣式，只換色票 */
-    body.hp #m2#m2:not(.dv) { --dgt-pg: #0a5fb4; --dgt-pn: #0b4f9e; --dgt-dk: #073a7c; --dgt-ch: #3f9fe0; --dgt-tx: #fff; --dgt-sb: #d3f1ff; --dgt-ac: #f0603a; --dgt-hi: #ffd24a;
-      --sim-panel: #0b4f9e; --sim-surface: #073a7c; --sim-border: #3f9fe0; --sim-text: #fff; --sim-sub: #d3f1ff;
-      --sk-pn: rgba(6, 72, 155, .76); --sk-ln: inset 0 0 0 1.5px #8fe9ff; background: #0a6fc8 url("Source/Image/Background.webp") center / 100% 100% no-repeat !important;
-      box-shadow: 0 0 0 1px #2f3a44, 0 16px 40px rgba(0, 0, 0, .4) !important; }
-    /* 免費遊戲：同一片海換成暮色紫（預先載入，進場不閃），一眼分得出場景 */
-    body.hp.fg-mode #m2#m2:not(.dv) { background: #6a34c8 url("Source/Image/Background_FG.webp") center / 100% 100% no-repeat !important; --sk-pn: rgba(70, 28, 140, .78); --sk-ln: inset 0 0 0 1.5px #ffb3e6; }
-    body.hp #m2#m2:not(.dv) :is(#m2-jp, #demogame-info-bar, #credit-bar) { background: var(--sk-pn) !important; border-color: transparent !important; box-shadow: var(--sk-ln) !important; }
-    body.hp #m2#m2:not(.dv) #m2-jp { border-radius: 28px; }
+    body.hp #m2#m2:not(.dv) { --dgt-pg: #0c4660; --dgt-pn: #0f5468; --dgt-dk: #083a4e; --dgt-ch: #4fb4b8; --dgt-tx: #fff4e0; --dgt-sb: #bfe9dd; --dgt-ac: #ef476f; --dgt-hi: #ffd166;
+      --sim-panel: #0f5468; --sim-surface: #083a4e; --sim-border: #4fb4b8; --sim-text: #fff4e0; --sim-sub: #bfe9dd;
+      --sk-pn: #fff4e0; --sk-tx: #0c3d50; --sk-ac: #d92f5a; --sk-sh: 0 3px 5px rgba(0, 18, 31, .45); --sk-well: #0f5468; --sk-lo: #17687f;
+      background: #0c4660 url("Source/Image/Background.webp?v=2") center / 100% 100% no-repeat !important; box-shadow: 0 0 0 1px #2f3a44, 0 16px 40px rgba(0, 0, 0, .4) !important; }
+    /* 免費遊戲：同一組紙層換成暮色紫（預先載入，進場不閃），一眼分得出場景 */
+    body.hp.fg-mode #m2#m2:not(.dv) { background: #4b2065 url("Source/Image/Background_FG.webp?v=2") center / 100% 100% no-repeat !important; --sk-tx: #4b2065; --sk-well: #4b2065; --sk-lo: #67307c; }
+    body.hp #m2#m2:not(.dv) :is(#m2-jp, #demogame-info-bar, #credit-bar) { background: var(--sk-pn) !important; border-color: transparent !important; box-shadow: var(--sk-sh) !important; }
+    body.hp #m2#m2:not(.dv) #m2-jp { border-radius: 16px; }
+    body.hp #m2#m2:not(.dv) #m2-jp .jp-v { color: var(--sk-tx) !important; text-shadow: none !important; }
+    body.hp #m2#m2:not(.dv) #m2-jp .jp-grand .jp-k { color: #c2283f !important; }
+    body.hp #m2#m2:not(.dv) #m2-jp .jp-major .jp-k { color: #7a3fc0 !important; }
+    body.hp #m2#m2:not(.dv) #m2-jp .jp-minor .jp-k { color: #1c6fb8 !important; }
+    body.hp #m2#m2:not(.dv) #m2-jp .jp-mini .jp-k { color: #12804a !important; }
     body.hp #m2#m2:not(.dv) #demogame-info-bar { border-radius: 15px; }
-    body.hp #m2#m2:not(.dv) #demogame-info-bar .dib-k { color: #fff; }
-    body.hp #m2#m2:not(.dv) #demogame-info-bar .dib-v { color: #ffec5c; }
+    body.hp #m2#m2:not(.dv) #demogame-info-bar .dib-k { color: var(--sk-tx); text-shadow: none; }
+    body.hp #m2#m2:not(.dv) #demogame-info-bar .dib-v { color: var(--sk-ac); text-shadow: none; }
     body.hp #m2#m2:not(.dv) #credit-bar { border-radius: 16px; }
-    body.hp #m2#m2:not(.dv) #credit-bar :is(.i-label, .i-label *) { color: #d3f1ff !important; }
-    body.hp #m2#m2:not(.dv) #winValue { color: #ffec5c !important; }
+    body.hp #m2#m2:not(.dv) #credit-bar :is(.i-label, .i-label *) { color: var(--sk-tx) !important; }
+    body.hp #m2#m2:not(.dv) #credit-bar :is(#balanceValue, #betValue, .i-value) { color: var(--sk-tx) !important; text-shadow: none !important; }
+    body.hp #m2#m2:not(.dv) #winValue { color: var(--sk-ac) !important; text-shadow: none !important; }
     /* Logo */
     body.hp #m2#m2:not(.dv) #m2-logo { container-type: size; background: none !important; box-shadow: none !important; border: 0 !important; overflow: visible; }
     body.hp #m2#m2:not(.dv) #m2-logo::before, body.hp #m2#m2:not(.dv) #m2-mult::before, body.hp #m2#m2:not(.dv) #m2-mult::after { visibility: hidden; }
-    body.hp #m2#m2:not(.dv) #m2-logo > .lg-fg { inset: 0 78px 13px; filter: drop-shadow(0 4px 4px rgba(0, 20, 60, .5)); }
+    body.hp #m2#m2:not(.dv) #m2-logo > .lg-fg { inset: 0 78px 13px; filter: drop-shadow(0 3px 2px rgba(0, 18, 31, .4)); }
     @container (min-height: 100px) { body.hp #m2#m2:not(.dv) #m2-logo > .lg-fg { inset: 0 44px 13px; } }   /* 高螢幕：標題區夠高、碰不到章魚，字放大 */
     body.hp #m2#m2:not(.dv) #m2-logo > .lg-fg > svg { overflow: visible; }
-    /* 盤面：深藍底＋珊瑚外框（九宮格貼圖，盤面比例變了也不變形），右上角坐一隻章魚 */
-    body.slot-simulator.hp #m2#m2:not(.dv) #grid-panel { position: relative; padding: 12px 30px; overflow: visible; border-radius: 22px; box-shadow: inset 0 3px 14px rgba(0, 10, 50, .5) !important;
-      background: linear-gradient(rgba(12, 111, 201, .93), rgba(6, 60, 142, .95)) !important; }
-    body.hp.fg-mode #m2#m2:not(.dv) #grid-panel { background: linear-gradient(rgba(122, 52, 190, .93), rgba(52, 22, 122, .95)) !important; }
-    body.hp #m2#m2:not(.dv) #grid-panel::after { content: ""; position: absolute; inset: -47px -40.5px; z-index: 5; pointer-events: none; border: 105px solid transparent; border-image: url("Source/Image/Board_Frame.webp") 210 / 105px stretch;
-      filter: drop-shadow(0 4px 4px rgba(0, 10, 40, .45)); }
+    /* 盤面：深青紙底＋雙層花邊紙框（整張貼圖，比例同盤面區），右上角坐一隻章魚 */
+    body.slot-simulator.hp #m2#m2:not(.dv) #grid-panel { position: relative; padding: 12px 26px; overflow: visible; border-radius: 22px; box-shadow: inset 0 8px 10px rgba(0, 18, 31, .5) !important; background: var(--sk-well) !important; }
+    /* 花邊框內緣距外緣 25px：框外擴後剛好貼齊符號區 */
+    body.hp #m2#m2:not(.dv) #grid-panel::after { content: ""; position: absolute; inset: -14px -3px; z-index: 5; pointer-events: none; background: url("Source/Image/Board_Frame.webp?v=2") center / 100% 100% no-repeat; }
     /* 彩金列／標題／Mult／珊瑚框上緣之間各留約 8px（珊瑚框比盤面高出 13px，Mult 要往上讓） */
     body.hp #m2#m2:not(.dv) #m2-mult { position: relative; z-index: 7; }
     body.hp #m2#m2:not(.dv) #m2-logo.on ~ #m2-mult { top: -14px; }
     body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar { height: 26px !important; }
     body.hp #m2#m2:not(.dv) #m2-stage { position: relative; z-index: 6; }
-    body.hp #m2#m2:not(.dv) #m2-stage::after { content: ""; position: absolute; right: -8px; top: -74px; width: 96px; height: 85px; z-index: 6; pointer-events: none; background: url("Source/Image/WW_Symbol.webp") center / contain no-repeat;
+    body.hp #m2#m2:not(.dv) #m2-stage::after { content: ""; position: absolute; right: -8px; top: -74px; width: 96px; height: 85px; z-index: 6; pointer-events: none; background: url("Source/Image/WW_Symbol.webp?v=2") center / contain no-repeat;
       filter: drop-shadow(0 4px 4px rgba(0, 10, 40, .5)); animation: sk-bob 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
     /* 矮螢幕放不下標題：盤面往下讓出 Mult 的空間，章魚縮小、不蓋到彩金數字 */
     body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-stage { margin-top: 14px; }
     body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-stage::after { width: 58px; height: 51px; top: -45px; right: 0; }
     @keyframes sk-bob { 50% { transform: translateY(-3px) rotate(-3deg); } }
     @media (prefers-reduced-motion: reduce) { body.hp #m2#m2:not(.dv) #m2-stage::after { animation: none; } }
-    body.hp #m2#m2:not(.dv) .cell { background: rgba(255, 255, 255, .07); border-radius: 16px; }
+    /* 每顆符號一張紙卡（跟著符號一起捲、一起落）：高分動物奶油色、寶藏金黃、低分深青；章魚沒有紙卡 */
+    body.hp #m2#m2:not(.dv) .cell { border-radius: 14px; }
+    body.hp #m2#m2:not(.dv) .cell .card { background: var(--sk-lo); border-radius: 14px; }
+    body.hp #m2#m2:not(.dv) .cell:is([data-symbol-id="M1"], [data-symbol-id="M2"], [data-symbol-id="M3"], [data-symbol-id="M4"], [data-symbol-id="M5"]) .card { background: #fff4e0; box-shadow: 0 3px 4px rgba(0, 18, 31, .45); }
+    body.hp #m2#m2:not(.dv) .cell[data-symbol-id="C1"] .card { background: #ffd166; box-shadow: 0 3px 4px rgba(0, 18, 31, .45); }
+    body.hp #m2#m2:not(.dv) .cell[data-symbol-id="WW"] .card { background: none; }
     body.hp #m2#m2:not(.dv) .cell.peek-row { border-radius: 0 0 14px 14px; }
     body.hp #m2#m2:not(.dv) .card.hp-special img { width: 100%; height: 100%; }
     body.hp #m2#m2:not(.dv) .cell[data-symbol-id="WW"] { z-index: 3; }
     body.hp #m2#m2:not(.dv) .cell[data-symbol-id="WW"] .card { inset: -5px -7px -3px; }
     /* 得分藍框改畫成陰影、不佔格子空間：共用樣式用 1.6px 框線，得分時符號會縮一下再彈回來 */
-    body.hp #m2#m2 #board#board .cell.hit:not(#dg-x) { border: 0 !important; box-shadow: inset 0 0 0 1.6px #4fc3ff, 0 0 8px rgba(79, 195, 255, .45) !important; }
-    body.hp #m2#m2 #board#board .cell.hit.gold:not(#dg-x) { box-shadow: 0 0 0 2px #4fc3ff, 0 0 8px rgba(79, 195, 255, .45) !important; }
-    /* 珊瑚框與章魚的倍數：金色標籤放在符號下緣 */
-    body.hp #m2#m2 #board .cell .hp-tag { top: auto; bottom: 2px; transform-origin: 50% 100%; padding: 0 7px; border-radius: 9px; background: linear-gradient(#fff3a0, #ffab1c); color: #5a1d00; font-size: calc(var(--hp-cell) * .23); line-height: 1.25;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, .45), 0 0 0 1.5px #fff; }
+    body.hp #m2#m2 #board#board .cell.hit:not(#dg-x) { border: 0 !important; box-shadow: inset 0 0 0 2.5px #2aa8ff, 0 0 9px rgba(120, 215, 255, .9) !important; }
+    body.hp #m2#m2 #board#board .cell.hit.gold:not(#dg-x) { box-shadow: 0 0 0 2.5px #2aa8ff, 0 0 9px rgba(120, 215, 255, .9) !important; }
+    /* 珊瑚框與章魚的倍數：白紙標籤放在符號下緣 */
+    body.hp #m2#m2 #board .cell .hp-tag { top: auto; bottom: 2px; transform-origin: 50% 100%; padding: 0 7px; border-radius: 9px; background: #fff; color: #d92f5a; font-size: calc(var(--hp-cell) * .23); line-height: 1.25;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, .5); }
     /* 訊息、押注模式鈕、操作列 */
-    body.hp #m2#m2:not(.dv) #messageBar { padding-top: 8px !important; text-shadow: 0 1px 3px #02244f, 0 0 6px #02244f; }
+    body.hp #m2#m2:not(.dv) #messageBar { padding-top: 8px !important; color: #fff4e0; text-shadow: 0 1px 2px #04222f, 0 0 5px #04222f, 0 0 8px #04222f; }
     body.hp #m2#m2:not(.dv) #messageBar::before, body.hp #m2#m2:not(.dv) #messageBar::after { visibility: hidden; }
-    body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button { border: 0 !important; border-radius: 26px !important; box-shadow: 0 4px 0 #07306d, inset 0 2px 1px rgba(255, 255, 255, .65) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .55) !important; }
-    body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button.m2-eb { background: linear-gradient(#35c878, #0c8a50) !important; }
-    body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button.m2-eb.is-active { background: linear-gradient(#7cf0a0, #11a562) !important; box-shadow: 0 4px 0 #07306d, 0 0 0 2.5px #fff36b, 0 0 14px #fff36b !important; }
-    body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button.demogame-buy-btn { background: linear-gradient(#ffab3d, #e8492a) !important; }
-    /* 停用中：背景花，改用壓暗不用半透明 */
+    body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button { border: 0 !important; border-radius: 16px !important; box-shadow: 0 4px 5px rgba(0, 18, 31, .5) !important; text-shadow: none !important; }
+    body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button.m2-eb { background: #068a6d !important; }
+    body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button.m2-eb.is-active { background: #06a884 !important; box-shadow: 0 4px 5px rgba(0, 18, 31, .5), 0 0 0 3px #ffd166 !important; }
+    body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button.demogame-buy-btn { background: #e0355f !important; }
+    /* 停用中：改用壓暗不用半透明，字才看得清楚 */
     body.hp #m2#m2:not(.dv) #bet-mode-panel .zone-body > button:is(:disabled, .is-locked, .dg-buy-active), body.hp #m2#m2:not(.dv) :is(#spinBtn, #betBtn):disabled { opacity: 1 !important; filter: saturate(.55) brightness(.72); }
-    body.hp #m2#m2:not(.dv) :is(#m2-fgbox, #m2-buybox, #m2-wins) { background: var(--sk-pn); border-color: transparent; border-radius: 18px; box-shadow: var(--sk-ln); }
-    body.hp #m2#m2:not(.dv) #m2-dock :is(.m2-key, #betBtn, #autoBtn) { width: 58px !important; height: 58px !important; border-radius: 50% !important; background: var(--sk-pn) !important; box-shadow: var(--sk-ln) !important; }
+    body.hp #m2#m2:not(.dv) :is(#m2-fgbox, #m2-buybox, #m2-wins) { background: var(--sk-pn); border-color: transparent; border-radius: 16px; box-shadow: var(--sk-sh); }
+    body.hp #m2#m2:not(.dv) :is(#m2-fgbox, #m2-buybox, #m2-wins), body.hp #m2#m2:not(.dv) :is(#m2-fgbox, #m2-buybox, #m2-wins) * { color: var(--sk-tx) !important; text-shadow: none !important; }
+    body.hp #m2#m2:not(.dv) #m2-dock :is(.m2-key, #betBtn, #autoBtn) { width: 58px !important; height: 58px !important; border-radius: 50% !important; background: var(--sk-pn) !important; box-shadow: var(--sk-sh) !important; color: var(--sk-tx) !important; text-shadow: none !important; }
     body.hp #m2#m2:not(.dv) #m2-dock .m2-key svg { width: 24px; height: 24px; }
-    body.hp #m2#m2:not(.dv) #m2-dock :is(#betBtn, #autoBtn)::before { width: 24px; height: 24px; }
-    body.hp #m2#m2:not(.dv) #m2-dock #m2-turboBtn.on, body.hp #m2#m2:not(.dv) #m2-dock #m2-menuBtn.on { color: #ffec5c !important; }
-    body.hp #m2#m2:not(.dv) #spinBtn { border: 0 !important; background: radial-gradient(circle at 35% 25%, #fff3b8, #ff9b3c 35%, #ee3f5f) !important;
-      box-shadow: 0 0 0 4px #fff, 0 0 0 7px #0c7fd8, 0 6px 14px rgba(0, 0, 0, .45), inset 0 -7px 11px #a01d58 !important; }
+    body.hp #m2#m2:not(.dv) #m2-dock :is(#betBtn, #autoBtn)::before { width: 24px; height: 24px; background-color: var(--sk-tx) !important; }
+    body.hp #m2#m2:not(.dv) #m2-dock :is(#betBtn, #autoBtn)::after { color: var(--sk-tx) !important; -webkit-text-fill-color: var(--sk-tx) !important; }
+    body.hp #m2#m2:not(.dv) #m2-dock #m2-turboBtn.on, body.hp #m2#m2:not(.dv) #m2-dock #m2-menuBtn.on { color: var(--sk-ac) !important; }
+    body.hp #m2#m2:not(.dv) #spinBtn { border: 0 !important; background: radial-gradient(circle, #ef476f 0 58%, #ffd166 59% 72%, #fff4e0 73%) !important;
+      box-shadow: 0 5px 7px rgba(0, 18, 31, .55) !important; }
   </style>
   <style id="dg-boot">
     html:not(.dg-css-ok) { background:#0b1424; }
@@ -299,6 +310,7 @@
             <li>依固定指標重調（純遊戲 RTP 94%→92%：BG 70%／FG 22%、FG 週期 240 場、Hit Rate BG 25～30%／FG 44%±1%）：新增停輪權重（不改輪帶符號，同軸最大÷最小 ≤ 10），珊瑚框機率 BG 10%→12.35%、FG 13.2%→5.5%，Buy Feature 的 FG 另用 6.4%；Extra Bet 帶倍數機率 100%→88%、倍數權重改回同 H026；賠率表不動。結果 NB 91.5%（BG 69.2%／FG 22.3%、FG 週期 242、Hit Rate BG 27.7%／FG 44.4%）、EB 92.5%、BF 91.4%（本機自然機率，非正式）。（12/04）</li>
             <li>沒倍數的章魚（x1）被用到照樣移動，但不成長、不加總進消除倍數，經過牠的線照原賠率；x1 章魚跟有倍數的章魚合體就變成有倍數的（只加有倍數的）；只有經過有倍數章魚的線乘消除倍數。FG 改成先停輪、再抽這轉幾個框（1／2／3 個 50／35／15%）、再放框（停輪時在得分線上的格子機率 2 倍），補入的符號不帶框；FG 框帶倍數 60%→30%，FG 停輪權重命中率調低。BG 不變。只有自然機率，RTP 未調（之後用 Card System 調）。結果 NB 約 226%（BG 57.4%／FG 329%、FG 週期 239、Hit Rate BG 27.6%／FG 47.5%）、EB 約 258%、BF 約 504%（本機自然機率，未調）。（12/07）</li>
             <li>改用 Card System 調 RTP（只有 Oldhand 一層，規則同三隻小豬：先抽卡、整轉重抽到符合，上限 1 萬次）：一般押注與 Extra Bet 各一組 BG 卡（贏分區間＋free_game）與 FG 卡，Buy Feature 一組 FG 卡；權重＝自然分布 × 區間平均倍數^λ，自然機率太低（重抽 1 萬次常抽不到）的區間不給權重（一般押注 BG 最高 60x 區間、Extra Bet 140x、FG／BF 最高 5,000x）；FG 停輪權重命中率調回較高（套卡片後 FG Hit Rate 才有 44%，卡片偏抽低贏分的 FG 會拉低命中率）；規則、框機率、BG 停輪權重、賠率表都不動。結果 NB 91.0%（BG 69.7%／FG 21.4%、FG 週期 239、Hit Rate BG 27.6%／FG 44.4%）、EB 93.5%、BF 92.1%；平均重抽 BG 約 48 次、FG 約 37 次（本機模擬，非正式）。（12/07）</li>
+            <li>倍數改成收集制（同皮納塔）：帶倍數的珊瑚框一消除，倍數就收到上方，從下一次消除起作用；章魚每次長大的倍數也收進去。收集倍數跨連消累加、乘該段所有得分線（原本每段重算、只乘經過章魚的線）；主遊戲每局清空，免費遊戲整場不歸零。輪帶、框機率、停輪權重、卡片權重、賠率表都不動，以自然分布換算純遊戲 RTP：NB 92.2%、EB 92.1%、BF 92.1%（本機，非正式）。（12/30）</li>
           </ol>
         </article>
       </div>
@@ -388,7 +400,7 @@
       }
       const countC1 = (g) => g.flat().filter((c) => c && c.s === C1).length;
       const fgSpinsFor = (n) => (n >= 3 ? Number(FS[Math.min(n, 5)]) : 0);
-      // 20 線由左至右：第一個非 WW 符號為該線符號，WW 替代一般符號、不替代 C1；線獎只照賠率，記下這條線用到的 WW（倍數改由該段消除倍數作用）
+      // 20 線由左至右：第一個非 WW 符號為該線符號，WW 替代一般符號、不替代 C1；線獎只照賠率，記下這條線用到的 WW（倍數由上方收集倍數作用）
       function evalLines(g) {
         const wins = [];
         LINES.forEach((line, li) => {
@@ -409,7 +421,7 @@
         return wins;
       }
       // 一轉（連消）。盤面分兩層：符號層 g（照常消除、落下、補位）＋章魚層 W（WW 蓋在符號上方，不隨連消掉落）
-      //   20 線判獎（被 WW 蓋住的格子當 WW）；該段倍數＝得分線用到的 WW 倍數相加（同一隻只算一次），經過 WW 的線獎相加 × 該段倍數，沒經過 WW 的線照原賠率，下一段重新算
+      //   20 線判獎（被 WW 蓋住的格子當 WW）；這段得分＝全部線獎 × 之前各段收集到的倍數；這段消掉的帶倍數珊瑚框、用到的章魚長大的倍數收進上方，下一段起作用
       //   → 消除：得分格的符號消掉（被 WW 蓋住的不消除）；金框得分格的章魚游出，WW 疊在該格上（倍數＝金框倍數，沒有則 start_mult）
       //   → 同時：這一段被得分線用到的 WW 移一格、倍數＋自己的初始倍數（上限 max_mult）；沒用到的、同段新 WW 不動
       //     BG 往右，R5 再被用到就離開；FG 在 R2～R5 來回走（到 R5 回頭、到 R2 再回頭）
@@ -422,7 +434,7 @@
       function resolveSpin(ctx, strips = STRIPS[ctx.scene]) {
         const { grid, next, ptr } = rollBoard(strips, ctx, strips === STRIPS[ctx.scene] ? STOPW[ctx.scene] : null);
         const isFg = ctx.scene === "fg";
-        const ACC = isFg && MW.fg_accum; let acc = ctx.acc || 0;
+        const acc0 = ctx.acc || 0; let acc = acc0;   // 收集倍數（畫面上方 Mult）：BG 每局從 0 開始，FG 整場不歸零
         const W = Array.from({ length: NREEL }, () => Array(ROWS).fill(null));
         (ctx.carry || []).forEach(([ri, row, m, dir, b, u]) => { W[ri][row] = { m, dir, b, u: u || 0 }; });
         const hot = new Set();
@@ -454,14 +466,11 @@
           if (!lines.length) break;
           const base = r2(lines.reduce((a, w) => a + w.base, 0));
           const usedMap = new Map();
-          lines.forEach((w) => w.ww.forEach(([ri, row]) => usedMap.set(`${ri}:${row}`, [ri, row, W[ri][row].b > 0 ? W[ri][row].m : 0])));   // 沒倍數的章魚（b＝0）倍數記 0，不加總
+          lines.forEach((w) => w.ww.forEach(([ri, row]) => usedMap.set(`${ri}:${row}`, [ri, row, W[ri][row].b > 0 ? W[ri][row].m : 0])));   // 沒倍數的章魚（b＝0）倍數記 0
           const used = [...usedMap.values()];
-          const sumU = used.reduce((a, u) => a + u[2], 0);
-          const mult = ACC ? Math.max(1, acc + sumU) : sumU > 0 ? sumU : 1;
-          // 只有經過有倍數章魚的線乘消除倍數；其他線照原賠率（fg_accum：FG 累積倍數乘全部線，試驗用）
-          const baseW = ACC ? base : r2(lines.filter((w) => w.ww.some(([ri, row]) => W[ri][row].b > 0)).reduce((a, w) => a + w.base, 0)), base0 = r2(base - baseW);   // 只有經過「有倍數章魚」的線乘消除倍數
-          const pay = r2(base0 + baseW * mult);
-          if (ACC) acc += sumU;
+          // 之前消除收集到的倍數，乘這一段所有得分線（沒收集到＝x1）；這一段新收集的從下一段起才作用（同皮納塔）
+          const mult = Math.max(1, acc);
+          const pay = r2(base * mult);
           win = r2(win + pay);
           if (mult > maxStepMult) maxStepMult = mult;
           const rm = new Set(lines.flatMap((w) => w.cells.map(([ri, row]) => `${ri}:${row}`)));
@@ -474,6 +483,10 @@
             if (c.g) { const m = c.m || START; created.push([ri, row, m]); made++; if (m > maxNewMult) maxNewMult = m; }
             g[ri][row] = null;
           });
+          // 收集倍數：剛消除的帶倍數珊瑚框＋用到的有倍數章魚這次長大的倍數（初始倍數），下一段起作用
+          const collected = created.filter((c) => c[2] > 1).map((c) => c.slice());
+          used.forEach(([ri, row]) => { const w = W[ri][row], add = w.b > 0 ? Math.min(w.b, CAP - w.m) : 0; if (add > 0) collected.push([ri, row, add]); });
+          acc += collected.reduce((a, c) => a + c[2], 0);
           // 2. 用到的 WW 移一格（同時移動，再處理落點）
           const moved = [], exited = [], movers = [];
           used.forEach(([ri, row]) => {
@@ -513,7 +526,7 @@
             const order = added.concat(movers2);
             free.forEach((row, i) => { g[ri][row] = order[i].c; if (order[i].from !== row) moves.push({ ri, row, from: order[i].from }); });
           }
-          events.push({ k: cascades, lines, base, baseW, base0, mult, used, pay, cells, created, moved, exited, before, beforePeek, wwBefore, mid, board: eff(), syms: copy(g), peek: peekNow(), moves });
+          events.push({ k: cascades, lines, base, mult, acc, collected, used, pay, cells, created, moved, exited, before, beforePeek, wwBefore, mid, board: eff(), syms: copy(g), peek: peekNow(), moves });
           cascades++;
         }
         const c1Cells = [];
@@ -521,7 +534,7 @@
         const c1 = c1Cells.length;   // C1 算符號層（含被 WW 蓋住的）
         const carry = isFg ? wwList() : [];
         const final = eff();
-        return { grid: startBoard, gridSyms: copy(grid), peek: next, board: isFg ? final : copy(g), boardWW: final, peekFinal: peekNow(), c1, c1Cells, carry, events, cascades, win, maxStepMult, made, reachR5, maxNewMult, frames, acc };
+        return { grid: startBoard, gridSyms: copy(grid), peek: next, board: isFg ? final : copy(g), boardWW: final, peekFinal: peekNow(), c1, c1Cells, carry, events, cascades, win, maxStepMult, made, reachR5, maxNewMult, frames, acc0, acc };
       }
       // gp：珊瑚框機率用哪一組（自然觸發 fg；Buy Feature 有 bf 時用 bf）
       function planFreeGames(count, mw = "fg", gp = "fg") {
@@ -744,11 +757,10 @@
       const svgUri = (body) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${body}</svg>`);
       const LABEL = (txt, size, fill, stroke, y = 88) => `<text x='50' y='${y}' text-anchor='middle' font-family='Arial Black,Impact,Segoe UI,sans-serif' font-weight='900' font-size='${size}' letter-spacing='.5' fill='${fill}' stroke='${stroke}' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'>${txt}</text>`;
       const EMOJI = (e, y, size) => `<text x='50' y='${y}' text-anchor='middle' font-size='${size}' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${e}</text>`;
-      // WW＝從珊瑚游出來的章魚（3D 算圖）；C1＝寶藏＋金光（畫面設計 A 款，圖上不寫字）
+      // WW＝從珊瑚游出來的章魚（剪紙圖）；C1＝寶藏（金黃紙卡底由樣式畫，圖上不寫字）
       const SPECIAL_SVG = {
-        WW: "Source/Image/WW_Symbol.webp",
-        C1: svgUri(`<defs><radialGradient id='g' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff6b0'/><stop offset='.5' stop-color='#ffbe2e'/><stop offset='1' stop-color='#ffbe2e' stop-opacity='0'/></radialGradient></defs>
-          <circle cx='50' cy='50' r='50' fill='url(#g)'/>${EMOJI("💰", 72, 62)}`)
+        WW: "Source/Image/WW_Symbol.webp?v=2",
+        C1: svgUri(`${EMOJI("💰", 71, 60)}`)
       };
       // emoji 圖形在字框裡高低不一（海龜、熱帶魚、螃蟹偏低）：畫到畫布量實際範圍，回傳圖形中心相對基線／行框中心的位移（em）
       const inkOf = (() => {
@@ -769,12 +781,10 @@
           return (memo[e] = r);
         };
       })();
-      // M1～M5＝海底生物：emoji＋氣泡底（不寫符號名稱）
+      // M1～M5＝海底生物：emoji，紙卡底由樣式畫（不寫符號名稱）
       CODES.forEach((code, i) => {
         if (i >= 5 || SPECIAL_SVG[code]) return;
-        SPECIAL_SVG[code] = svgUri(`<defs><radialGradient id='b' cx='.36' cy='.28' r='.78'><stop offset='0' stop-color='#fff' stop-opacity='.7'/><stop offset='.25' stop-color='#9ff1ff' stop-opacity='.38'/><stop offset='.7' stop-color='#3fc4ff' stop-opacity='.24'/><stop offset='1' stop-color='#d6fbff' stop-opacity='.7'/></radialGradient></defs>
-          <circle cx='50' cy='50' r='48' fill='url(#b)' stroke='#c9f8ff' stroke-opacity='.75' stroke-width='2'/><ellipse cx='30' cy='21' rx='9' ry='5' fill='#fff' opacity='.85' transform='rotate(-35 30 21)'/>
-          <text x='${(50 - 60 * inkOf(ICONS[i]).x).toFixed(1)}' y='${(50 - 60 * inkOf(ICONS[i]).y).toFixed(1)}' text-anchor='middle' font-size='60' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${ICONS[i]}</text>`);
+        SPECIAL_SVG[code] = svgUri(`<text x='${(50 - 60 * inkOf(ICONS[i]).x).toFixed(1)}' y='${(50 - 60 * inkOf(ICONS[i]).y).toFixed(1)}' text-anchor='middle' font-size='60' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${ICONS[i]}</text>`);
       });
       let useSymbolImages = true;
       // 一格：{ s, g（金框＝珊瑚框）, m（珊瑚框／WW 倍數） }；珊瑚框＝CSS（keep-symbol-frame），有倍數時上方顯示綠色倍數；WW 上方顯示藍色倍數
@@ -809,7 +819,7 @@
       function drawLines(lines) {
         window.demogameWinLines?.draw(boardEl, (lines || []).map((w) => CFG.paylines[w.line].map((row, ri) => cellEl(ri, row))));
       }
-      // 盤面上方 Mult：這一段的消除倍數（得分線用到的章魚倍數相加，沒用到＝x1）；每段重新算
+      // 盤面上方 Mult：收集到的倍數（帶倍數珊瑚框一消除就收、章魚每次長大再加），下一段消除起作用；BG 每局清空、FG 整場不歸零
       function meterEl() {
         const items = [...document.querySelectorAll("#demogame-info-bar .dib-item")].filter((e) => e.getBoundingClientRect().width > 0);
         const mirror = items.find((e) => /mult/i.test(e.textContent)) || items[0];
@@ -911,7 +921,7 @@
       const lineText = (w) => `L${w.line + 1} ${CODES[w.sym]}×${w.len}${w.ww.length ? " (WW)" : ""}`;
       async function playSpin(sp, ctx) {
         const { isFg, winBase } = ctx;
-        setMeter(1);
+        setMeter(Math.max(1, sp.acc0 || 0));
         say(() => tr(isFg ? "freeSpin" : "spin"));
         drawLines(null);
         const prevColumns = cellEls.map((col, ri) => [peekEls[ri], ...col].map((n, i) => {
@@ -937,7 +947,7 @@
           await Promise.all(fade.map((el) => animDone(el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.7)" }], { duration: fms, fill: "forwards" }), fms)));
           fade.forEach((el) => el.remove());
         }
-        setMeter(1);
+        setMeter(isFg ? Math.max(1, sp.acc || 0) : 1);   // FG 收集倍數留到下一局
         if (sp.win > 0) {
           setWinShown(winBase + sp.win * bet());
           sayHit(() => `WIN ${fmt(sp.win * bet())}`);
@@ -950,17 +960,17 @@
       }
       // 等動畫結束（加逾時：分頁沒在畫面上時動畫時間軸會停住，不能讓整局卡住）
       const animDone = (a, ms) => Promise.race([a.finished.catch(() => {}), sleep(ms + 250)]);
-      // 用到的章魚倍數飛到上方 Mult，邊飛邊加總
-      async function flyToMeter(used, ms) {
+      // 收集到的倍數飛到上方 Mult，邊飛邊加總（from＝原本已收集的倍數）
+      async function flyToMeter(items, from, ms) {
         const pill = meterEl().getBoundingClientRect();
         const tx = pill.left + pill.width / 2, ty = pill.top + pill.height / 2;
-        let sum = 0;
-        await Promise.all(used.map(([ri, row, m], i) => new Promise((done) => {
+        let sum = from;
+        await Promise.all(items.map(([ri, row, m], i) => new Promise((done) => {
           const r = cellEl(ri, row).getBoundingClientRect();
           const x = r.left + r.width / 2, y = r.top + r.height * 0.18;
           const el = document.createElement("div");
           el.className = "hp-fly";
-          el.textContent = `x${m}`;
+          el.textContent = `+${m}x`;
           Object.assign(el.style, { left: `${x}px`, top: `${y}px` });
           document.body.appendChild(el);
           const a = el.animate([
@@ -970,7 +980,7 @@
           animDone(a, ms + i * 110).then(() => { el.remove(); sum += m; setMeter(sum, true); done(); });
         })));
       }
-      // 累加好的消除倍數從上方 Mult 丟到下方贏分列作用
+      // 已收集的倍數從上方 Mult 丟到下方贏分列作用
       async function throwToWin(m, ms) {
         const from = meterEl().getBoundingClientRect(), to = $("messageBar").getBoundingClientRect();
         const x = from.left + from.width / 2, y = from.top + from.height / 2;
@@ -988,10 +998,10 @@
         await animDone(a, ms);
         el.remove();
       }
-      // 連消一段：標出得分格與得分線 → 消除（珊瑚框游出章魚、被章魚蓋住的格子不消），同時：用到的章魚倍數飛到上方累加、算這段的分
-      //   → 上方 Mult 的累加倍數丟到下方贏分列、作用到這段所有得分 → 用到的章魚移一格、倍數＋初始倍數，同時符號層落下補位；下一段倍數重新算
+      // 連消一段：標出得分格與得分線 → 消除（珊瑚框游出章魚、被章魚蓋住的格子不消）→ 上方已收集的倍數丟到下方贏分列、作用到這段得分
+      //   → 這段消掉的帶倍數珊瑚框、章魚長大的倍數飛到上方收集（下一段起作用）→ 用到的章魚移一格，同時符號層落下補位
       async function playWin(ev, winBase, paidBefore) {
-        setMeter(1);
+        setMeter(ev.mult);
         renderGrid(ev.before, ev.cells, ev.lines, ev.beforePeek);
         const paid = r2(paidBefore + ev.pay);
         sayHit(() => `WIN ${fmt(ev.base * bet())}`);
@@ -1006,18 +1016,18 @@
           el.classList.add("hp-cleared");
         });
         ev.created.forEach(([ri, row, m]) => { const el = cellEl(ri, row); fillCell(el, { s: WW, g: 0, m }); el.classList.add("hp-wild-in"); });
-        // 同時：倍數累加（飛到上方）＋算分
         setWinShown(winBase + r2(paidBefore + ev.base) * bet());
-        if (ev.mult > 1) await flyToMeter(ev.used.filter((u) => u[2] > 0), Math.max(280, 560 / speed()));   // 總倍數 x1 不作用，不演倍數動畫
-        else await sleep(Math.max(220, 380 / speed()));
-        // 累加倍數作用到這段所有得分
+        // 之前收集到的倍數作用到這段得分（x1 不演）
         if (ev.mult > 1) {
           await sleep(Math.max(120, 240 / speed()));
           await throwToWin(ev.mult, Math.max(320, 600 / speed()));
-          sayHit(() => `${fmt(ev.baseW * bet())} × ${ev.mult}${ev.base0 ? ` + ${fmt(ev.base0 * bet())}` : ""} = WIN ${fmt(ev.pay * bet())}`);
+          sayHit(() => `${fmt(ev.base * bet())} × ${ev.mult} = WIN ${fmt(ev.pay * bet())}`);
           setWinShown(winBase + paid * bet());
           await sleep(delay() * 2);
         } else setWinShown(winBase + paid * bet());
+        // 這段收集到的倍數飛到上方，下一段消除起作用
+        if (ev.collected.length) await flyToMeter(ev.collected, ev.mult > 1 ? ev.mult : 0, Math.max(280, 560 / speed()));
+        else if (ev.mult <= 1) await sleep(Math.max(220, 380 / speed()));
         if (ev.created.length) { sayHit(() => tr("wwNew")(ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" "))); await sleep(Math.max(160, 300 / speed())); }
         // 用到的章魚移一格（倍數＋初始倍數）的同時，符號層往下補位；被蓋住的符號在章魚離開後重新露出；合體跳「+Nx」
         await playMoveDrop(ev);
@@ -1136,22 +1146,23 @@
 
       // ── Debug：逐步檢視（最後一轉）────────────────────────────────────
       function captureFrames(sp, winBase) {
-        const frames = [{ grid: sp.grid, peek: sp.peek, mult: 1, win: winBase, label: "Stop" }];
+        const frames = [{ grid: sp.grid, peek: sp.peek, mult: Math.max(1, sp.acc0 || 0), win: winBase, label: "Stop" }];
         let paid = 0;
         sp.events.forEach((ev) => {
           paid = r2(paid + ev.pay);
           frames.push({ grid: ev.before, peek: ev.beforePeek, hits: ev.cells, lines: ev.lines, mult: ev.mult, win: winBase + paid * bet(),
-            label: `Cascade ${ev.k + 1} | ${ev.lines.map(lineText).join(" · ")} | ${ev.mult > 1 ? `${fmt(ev.baseW * bet())} × (${ev.used.filter((u) => u[2] > 0).map((u) => u[2]).join("+")})${ev.base0 ? ` + ${fmt(ev.base0 * bet())}` : ""}` : fmt(ev.base * bet())} = +${fmt(ev.pay * bet())}` });
+            label: `Cascade ${ev.k + 1} | ${ev.lines.map(lineText).join(" · ")} | ${ev.mult > 1 ? `${fmt(ev.base * bet())} × ${ev.mult}` : fmt(ev.base * bet())} = +${fmt(ev.pay * bet())}` });
           if (ev.created.length || ev.moved.length || ev.exited.length) {
             const parts = [];
+            if (ev.collected.length) parts.push(`Collect ${ev.collected.map((c) => `+${c[2]}x`).join(" ")} → x${ev.acc}`);
             if (ev.created.length) parts.push(`New WW ${ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" ")}`);
             if (ev.moved.length) parts.push(`Move ${ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} ${m.add ? `x${m.ta}+${m.wa}=${m.m} (merge)` : `x${m.m}`}${m.over >= 0 && !m.add ? ` (cover ${CODES[m.over]})` : ""}`).join(" ")}`);
             if (ev.exited.length) parts.push(`Out ${ev.exited.map(posText).join(" ")}`);
-            frames.push({ grid: ev.mid, peek: ev.beforePeek, mult: 1, win: winBase + paid * bet(), label: parts.join(" | ") });
+            frames.push({ grid: ev.mid, peek: ev.beforePeek, mult: Math.max(1, ev.acc), win: winBase + paid * bet(), label: parts.join(" | ") });
           }
-          frames.push({ grid: ev.board, peek: ev.peek, mult: 1, win: winBase + paid * bet(), label: `Refill ${ev.moves.length}` });
+          frames.push({ grid: ev.board, peek: ev.peek, mult: Math.max(1, ev.acc), win: winBase + paid * bet(), label: `Refill ${ev.moves.length}` });
         });
-        frames.push({ grid: sp.board, peek: sp.peekFinal, mult: 1, win: winBase + sp.win * bet(),
+        frames.push({ grid: sp.board, peek: sp.peekFinal, mult: Math.max(1, sp.acc || 0), win: winBase + sp.win * bet(),
           label: `End | Cascade ${sp.cascades} | C1 ${sp.c1} | Win ${fmt(sp.win * bet())}` });
         st.frames = frames;
         st.frameIndex = frames.length - 1;
@@ -1560,22 +1571,22 @@
 | 規則說明 | ▪ 遊戲故障時，所有派彩與遊戲無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false;   // 消除倍數用共用盤面上方資訊條（#multPill 鏡射，同 H026 Mult 膠囊）</script>
-  <script>["Background_FG", "WW_Symbol", "Coral_Frame"].forEach((n) => { new Image().src = `Source/Image/${n}.webp`; });</script>
-  <script>window.DEMOGAME_LOGO = { fg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 320 78'><defs><linearGradient id='lgA' x1='0' y1='0' x2='0' y2='1'><stop offset='.15' stop-color='#fff36b'/><stop offset='.9' stop-color='#ff8a1f'/></linearGradient></defs><g font-family='Microsoft JhengHei,PingFang TC,Noto Sans TC,sans-serif' font-weight='900' font-size='70' text-anchor='middle' stroke-linejoin='round'><g fill='none' stroke='#fff' stroke-width='15'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='none' stroke='#0a3f8c' stroke-width='10'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='url(#lgA)'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g></g></svg>" };</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:33"; window.DEMOGAME_TUNING_CODE = "HXR9JK";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一中獎，章魚游出來蓋在盤面上當百搭；章魚每被得分線用到一次，就往前游一格、倍數加上自己的初始倍數，用到的章魚倍數飛到上方加總，經過章魚的得分線乘上這個倍數。免費遊戲章魚整場不清除、來回游動。", changes: [
-    "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉第三輪整條金框與累積倍數；主題是海底尋寶。",
+  <script>["Background_FG", "WW_Symbol", "Coral_Frame"].forEach((n) => { new Image().src = `Source/Image/${n}.webp?v=2`; });</script>
+  <script>window.DEMOGAME_LOGO = { fg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 320 82'><g font-family='Microsoft JhengHei,PingFang TC,Noto Sans TC,sans-serif' font-weight='900' font-size='70' text-anchor='middle' stroke-linejoin='round'><g fill='#083a4e' stroke='#083a4e' stroke-width='16' transform='translate(0 5)'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='#fff6e6' stroke='#fff6e6' stroke-width='13'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='#ef476f'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g></g></svg>" };</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:44"; window.DEMOGAME_TUNING_CODE = "3R3ZFQ";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一中獎，章魚游出來蓋在盤面上當百搭；章魚每被得分線用到一次，就往前游一格、倍數加上自己的初始倍數，珊瑚框一消除，倍數就收到上方，從下一次消除起乘上贏分。免費遊戲章魚與收集倍數整場不清除、來回游動。", changes: [
+    "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉第三輪整條金框；主題是海底尋寶。",
     "中間三輪的符號可能帶珊瑚框，珊瑚框可能帶倍數（同彩罐，x2～x1000）；中獎後章魚游出來變百搭，初始倍數就是珊瑚框的倍數；沒有倍數的章魚只當百搭，不成長也不加倍數。",
     "章魚蓋在盤面上方：被蓋住的格子當百搭、不會被消除，章魚離開後下面的符號重新出現。",
     "只有被得分線用到的章魚才往右游一格，有倍數的章魚倍數加上自己的初始倍數（例：三倍 → 六倍 → 九倍，最高 2048）；游到另一隻章魚身上就合體，倍數和初始倍數都相加，沒倍數的吃到有倍數的就變有倍數；第五輪的章魚再被用到就離開。",
-    "每次消除時，得分線用到的有倍數章魚倍數加總飛到上方，再往下作用到經過這些章魚的得分線（其他線照原賠率），下一次消除重新算；章魚游之前頭上會跳出這次加了多少倍。",
+    "帶倍數的珊瑚框一消除，倍數就飛到上方收集，從下一次消除起乘上所有贏分；章魚每次長大的倍數也會收進去，一路累加。主遊戲每局清空，免費遊戲整場不歸零。",
     "三、四、五個寶藏進免費遊戲十、十五、二十局；免費遊戲每局都有一到三個珊瑚框，章魚整場不清除，在第二到第五輪之間來回游動。"
-  ], en: { expect: "An undersea treasure-hunt take on Pinata Party: octopuses hide in coral frames; when a coral symbol wins, the octopus swims out and sits on top of the reels as a wild. Each time it is used in a winning line it swims one reel on and adds its starting multiplier; octopus multipliers used in a cascade add up and multiply the winning lines that pass through an octopus. In free spins octopuses stay for the whole feature and swim back and forth.", changes: [
-    "Same board, paylines, cascades and pays as Pinata Party, without the full golden reel 3 or the collected multiplier; undersea treasure-hunt theme.",
+  ], en: { expect: "An undersea treasure-hunt take on Pinata Party: octopuses hide in coral frames; when a coral symbol wins, the octopus swims out and sits on top of the reels as a wild. Each time it is used in a winning line it swims one reel on and adds its starting multiplier; coral multipliers are collected at the top as soon as the coral is cleared and multiply every win from the next cascade on. In free spins octopuses and the collected multiplier stay for the whole feature and swim back and forth.", changes: [
+    "Same board, paylines, cascades and pays as Pinata Party, without the full golden reel 3; undersea treasure-hunt theme.",
     "Symbols on the middle three reels may sit in a coral frame, which may carry a multiplier from x2 to x1000 (same as Pinata Party); when it wins, the octopus swims out as a wild whose starting multiplier is the coral multiplier, or a plain wild with no multiplier that never grows if there is none.",
     "Octopuses sit on top of the reels: a covered position counts as wild and is not removed, and the symbol underneath reappears when the octopus moves away.",
     "Only octopuses used in a winning line swim one reel right, and those with a multiplier add their starting multiplier (e.g. x3 → x6 → x9, up to x2048); two octopuses on the same cell merge, adding both multipliers and starting multipliers, and a plain octopus that merges with a multiplied one takes its multiplier; an octopus on reel 5 leaves the next time it is used.",
-    "On each cascade, the multipliers of octopuses with a multiplier used in winning lines add up at the top and multiply the winning lines that pass through them (other lines pay normally), then reset; a popup shows how much each octopus grows before it swims.",
+    "When a coral with a multiplier is cleared, its multiplier is collected at the top and applies to all wins from the next cascade on; every growth of an octopus is collected too. The total resets after each base-game spin but is kept for the whole free-spin feature.",
     "3/4/5 treasures award 10/15/20 free spins; every free spin has 1-3 coral frames, and octopuses stay for the whole feature and swim back and forth between reels 2 and 5."
   ] } };</script>
   <script src="../../../共用資料/demogame_common.js?v=20261230-155721"></script>
