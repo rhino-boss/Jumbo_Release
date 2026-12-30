@@ -2159,9 +2159,9 @@
     const BET_OPTIONS_MONEY = Box.bet_options;
     const SAVED_LANGUAGE = (() => {
       try {
-        return localStorage.getItem("slotDemoLanguage") === "zh" ? "zh" : "en";
+        return localStorage.getItem("slotDemoLanguage2") === "en" ? "en" : "zh";
       } catch (_) {
-        return "en";
+        return "zh";
       }
     })();
     const state = {
@@ -2573,7 +2573,7 @@
       renderSpinResultList(state.activeSpin);
       if (gameHelpMarkdown) renderGameHelpRules(gameHelpMarkdown);
       try {
-        localStorage.setItem("slotDemoLanguage", state.language);
+        localStorage.setItem("slotDemoLanguage2", state.language);
       } catch (_) {
         // Language still works for this session when storage is unavailable.
       }

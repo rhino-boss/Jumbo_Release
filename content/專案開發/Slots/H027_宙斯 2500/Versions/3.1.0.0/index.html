@@ -643,7 +643,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     [MODE_EXTRA]: "normal",
     [MODE_BUY]: "featurebuy"
   };
-  const LANGUAGE_STORAGE_KEY = "slotDemoLanguage";
+  const LANGUAGE_STORAGE_KEY = "slotDemoLanguage2";
   const UI_TEXT = {
     en: {
       baseGame: "Base Game", freeGame: "Free Game", buyFeature: "Buy Feature",
@@ -667,7 +667,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     }
   };
   function savedLanguage() {
-    try { return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "zh" ? "zh" : "en"; } catch (_) { return "en"; }
+    try { return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "en" ? "en" : "zh"; } catch (_) { return "zh"; }
   }
   const state = {
     language: savedLanguage(),
@@ -1909,6 +1909,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     updateFeatureBar(state.lastSpin); updateStats(); updateControls();
     if (state.helpMarkdown && el.helpDialog.open) renderHelp(state.helpMarkdown);
     if (showMessage) writeMessage(tr("Language changed to English", "語言已切換為中文"), "result");
+    else if (/^Ready — press Spin$/i.test(el.message.textContent.trim())) setText(el.message, t("ready"));   // 開場訊息跟著語言
   }
 
   window.h027BindCommonControls = () => {

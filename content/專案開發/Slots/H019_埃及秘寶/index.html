@@ -2169,7 +2169,7 @@
     [MODE_BUY]: "featurebuy",
     [MODE_SUPER]: "superfeaturebuy"
   };
-  const LANGUAGE_STORAGE_KEY = "slotDemoLanguage";
+  const LANGUAGE_STORAGE_KEY = "slotDemoLanguage2";
   const UI_TEXT = {
     en: {
       gameName: "Egypt's Treasure", baseGame: "Base Game", freeGame: "Free Game", buyFeature: "Buy Feature",
@@ -2195,7 +2195,7 @@
     }
   };
   function savedLanguage() {
-    try { return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "zh" ? "zh" : "en"; } catch (_) { return "en"; }
+    try { return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "en" ? "en" : "zh"; } catch (_) { return "zh"; }
   }
   const state = {
     language: savedLanguage(),

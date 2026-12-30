@@ -2712,7 +2712,7 @@
   });
   const GOLD_FRAME_ASSET = "./Source/Image/Frame_Symbol.webp";
   const HELP_PATH = "./game_rule.md";
-  const STORAGE_KEY = "slotDemoLanguage";
+  const STORAGE_KEY = "slotDemoLanguage2";
   const BET_LEVELS = [...new Set([...(Box.bet_options?.length ? Box.bet_options : [1, 2, 5, 10]), 2000, 3000, 5000].map(Number))];   // Bet Currency 最大押注 2000／3000／5000
 
   const T = {
@@ -2751,7 +2751,7 @@
   };
 
   const initialLanguage = (() => {
-    try { return localStorage.getItem(STORAGE_KEY) === "zh" ? "zh" : "en"; } catch (_) { return "en"; }
+    try { return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "zh"; } catch (_) { return "zh"; }
   })();
 
   const state = {
