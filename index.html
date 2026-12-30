@@ -10,16 +10,11 @@
 <meta name="theme-color" content="#14181d">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
-<link rel="stylesheet" href="assets/lobby.css?v=20261221c">
-<link rel="stylesheet" href="assets/home.css?v=20261223g"><!-- 首頁深色大廳風格（2026-12-23 使用者）；底色與卡片沿用 lobby.css -->
+<link rel="stylesheet" href="assets/lobby.css?v=20261224a">
+<link rel="stylesheet" href="assets/home.css?v=20261228e"><!-- 首頁深色大廳風格（2026-12-23 使用者）；底色與卡片沿用 lobby.css -->
 <title>Omniplay</title>
 </head>
 <body class="lobby home">
-
-<nav>
-  <a href="index.html"><img src="assets/favicon.svg" alt="">Omniplay</a>
-  <span class="r">歡迎提供建議</span>
-</nav>
 
 <div id="lobby"><div class="lb-view on">
   <!-- 主打輪播：進行中的遊戲（同遊戲總覽大廳） -->
@@ -46,10 +41,10 @@
     <div class="lb-rail" id="demo-body"></div>
   </section>
 
-  <!-- ── 開發規範（2026-12-09 起首頁不顯示；保留結構以免 JS 找不到元素） ── -->
-  <section class="lb-sec" id="sec-spec" hidden>
-    <div class="lb-sec-h"><a href="content/專案開發/Slots/all.html?cat=spec">開發規範</a><span class="n" id="n-spec"></span></div>
-    <div class="spec-cols" id="spec-body"></div>
+  <!-- ── 開發規範：開發／區域／對外三張清單卡左右並排，放不下可左右滑（2026-12-28 使用者選定；同日補回首頁）；只在私人版顯示（data-private，公開站沒有規範） ── -->
+  <section class="lb-sec" id="sec-spec" data-private style="display:none">
+    <div class="lb-sec-h"><a href="content/專案開發/Slots/all.html?cat=spec">📐 開發規範</a><span class="n" id="n-spec"></span></div>
+    <div class="hm-spec hm-rail" id="spec-body"></div>
   </section>
 
   <!-- ── 報告（分頁：數值報告／競品分析／設計討論）：最新一份大卡＋清單 ── -->
@@ -74,8 +69,8 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="assets/catalog.js?v=20261210b"></script>
-<script src="assets/app.js?v=20261223d"></script>
+<script src="assets/catalog.js?v=20261229a"></script>
+<script src="assets/app.js?v=20261229b"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -191,26 +186,9 @@
   function skel(n) { var s = ""; while (n--) s += '<div class="lb-card"><div class="lb-skel"></div><div class="lb-meta">&nbsp;</div></div>'; return s; }
   /* 有圖的卡片：下方漸層用圖片自己的色系（取圖片下半部、偏鮮豔像素的加權平均色） */
   var tintCache = {};
-  function tint(img) {
-    var key = img.getAttribute("src"), cap = img.parentElement.querySelector(".cap");
-    if (!cap) return;
-    if (!tintCache[key]) {
-      try {
-        var c = document.createElement("canvas"); c.width = 24; c.height = 24; var x = c.getContext("2d");
-        x.drawImage(img, 0, img.naturalHeight * 0.45, img.naturalWidth, img.naturalHeight * 0.55, 0, 0, 24, 24);
-        var d = x.getImageData(0, 0, 24, 24).data, r = 0, g = 0, b = 0, w = 0;
-        for (var i = 0; i < d.length; i += 4) {
-          var k = (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 255 + 0.05;
-          r += d[i] * k; g += d[i + 1] * k; b += d[i + 2] * k; w += k;
-        }
-        r /= w; g /= w; b /= w;
-        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2 / 255;
-        var sat = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255)), h = 0;
-        if (mx !== mn) { h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h = (h * 60 + 360) % 360; }
-        tintCache[key] = "hsl(" + h.toFixed(0) + " " + Math.min(85, Math.max(55, sat * 130)).toFixed(0) + "% " + Math.min(42, Math.max(30, l * 80)).toFixed(0) + "%)";
-      } catch (e) { tintCache[key] = "rgba(0,0,0,.7)"; }
-    }
-    cap.style.setProperty("--tint", tintCache[key]);
+  function tint(img) {   // 2026-12-30 使用者：有圖的卡片統一用「整張圖＋下方深色漸層」（原本取圖片色系當底色，取不到才用深色）
+    var cap = img.parentElement.querySelector(".cap");
+    if (cap) cap.style.setProperty("--tint", "rgba(0,0,0,.7)");
   }
   root.addEventListener("load", function (e) { if (e.target.classList && e.target.classList.contains("art")) tint(e.target); }, true);
   root.addEventListener("error", function (e) {
@@ -285,7 +263,8 @@
   var TONE_COLOR = { rose: "#b0304f", blue: "#1f5fd1", beige: "#8a6a2f", sage: "#3f7a5a" };
   var TONE_ICON = { rose: "📊", blue: "🔍", beige: "💡", sage: "📄" };
   function gameOf(it) { var id = it.game; return /^H\d{3}$/.test(id || "") ? games.filter(function (g) { return g.id === id && !g.clone; })[0] : null; }
-  function renderFeature(id, items, q, unit, emptyMsg, tone, moreHref) {
+  function renderFeature(id, items, q, unit, emptyMsg, tone, moreHref, opt) {
+    opt = opt || {};
     var body = document.getElementById(id + "-body");
     var list = items.filter(function (i) { return matches(i, q); });
     var busy = loading[id] && !items.length;
@@ -299,13 +278,13 @@
     var g = gameOf(hero), art, color;
     if (g && g.coverUrl) { art = '<img class="cv" src="' + e(g.coverUrl) + '" alt="">'; color = "#2a3440"; }
     else if (g) { art = '<span class="em">' + phOf(g) + '</span>'; color = tintOf(g); }
-    else { art = '<span class="em">' + (TONE_ICON[tone] || "📄") + '</span>'; color = TONE_COLOR[tone] || "#2f3a44"; }
+    else { art = '<span class="em">' + (opt.icon || TONE_ICON[tone] || "📄") + '</span>'; color = opt.color || TONE_COLOR[tone] || "#2f3a44"; }
     var t = tagOf(hero);
     var heroHtml = '<a class="hm-feat" style="--t:' + color + '" href="' + e(hero.url) + '">' + art +
       // 2026-12-10 使用者：置頂的不顯示「置頂」字樣
-      (hero.pinned ? '' : '<span class="lab">最新</span>') +
+      (hero.pinned || opt.lab === "" ? '' : '<span class="lab">' + e(opt.lab || "最新") + '</span>') +
       '<h3>' + e(hero.title) + '</h3>' + (hero.desc ? '<p>' + e(hero.desc) + '</p>' : '') +
-      '<div class="ft">' + (t ? '<span>' + e(t) + '</span>' : '') + (hero.date ? '<span>' + e(hero.date) + '</span>' : '') + '<span class="go">看報告 →</span></div></a>';
+      '<div class="ft">' + (t ? '<span>' + e(t) + '</span>' : '') + (hero.date ? '<span>' + e(hero.date) + '</span>' : '') + '<span class="go">' + e(opt.go || "看報告") + ' →</span></div></a>';
     var rows = shown.map(function (it) {
       var tg = tagOf(it);
       return '<a class="hm-row" href="' + e(it.url) + '"' + (it.desc ? ' title="' + e(it.desc) + '"' : '') + '>' +
@@ -314,32 +293,23 @@
     body.innerHTML = '<div class="hm-rep">' + heroHtml + (rows ? '<div class="hm-rows">' + rows + '</div>' : '') + '</div>';
   }
 
-  /* ---------- 開發規範：三欄（開發／區域／對外），完整頁是同一批文件 ---------- */
+  /* ---------- 開發規範：開發／區域／對外三張清單卡左右並排，放不下可左右滑（2026-12-28 使用者選定）；完整頁是同一批文件 ---------- */
   function renderSpecCols(q) {
-    var body = document.getElementById("spec-body");
-    var inCols = specItems().filter(function (s) { return matches(s, q); });
-    setCount("spec", loading.spec && !specs.length ? null : inCols.length + " 份");
-    if (loading.spec && !specs.length) { body.innerHTML = Omni.skeletonCards(3, false, { lines: 2 }); return; }
-    // U2 樣式：一行一份，名稱＋右邊日期（MM-DD）
-    var item = function (s) {
-      return '<a class="sc-it" href="' + Omni.esc(s.url) + '"' + (s.desc ? ' title="' + Omni.esc(s.desc) + '"' : '') + '><b>' +
-        Omni.esc(s.title) + '</b><small>' + Omni.esc(mmdd(s.date)) + '</small></a>';
-    };
+    var body = document.getElementById("spec-body"), e = Omni.esc;
+    var all = specItems().filter(function (s) { return matches(s, q); });
+    setCount("spec", loading.spec && !specs.length ? null : all.length + " 份");
+    if (loading.spec && !specs.length) { body.innerHTML = '<div class="col"><div class="hm-skel"></div></div><div class="col"><div class="hm-skel"></div></div><div class="col"><div class="hm-skel"></div></div>'; return; }
     body.innerHTML = Omni.SPEC_GROUPS.map(function (col) {
-      var its = inCols.filter(function (s) { return s._group === col.key; });
-      var html;
-      if (col.key === "region") {
-        // 區域：Php／Sws／Mex 固定順序，沒有規範頁的顯示「尚未建立」（搜尋時不顯示佔位）
-        html = Omni.REGIONS.map(function (r) {
-          var hit = its.filter(function (s) { return r.re.test(s.url); })[0];
-          if (hit) return item(hit);
-          return "";   // 2026-12-07 使用者：沒有規範頁的區域（Php）不顯示佔位，等規範頁建好自動出現
-        }).join("");
-      } else {
-        html = its.map(item).join("");
-      }
-      if (!html) html = '<div class="sc-it todo"><b>' + (q ? "沒有符合的項目" : "—") + '</b></div>';
-      return '<div class="spec-col"><h3>' + col.label + '</h3>' + html + '</div>';
+      var its = all.filter(function (s) { return s._group === col.key; });
+      // 區域：PHP／SWS／MEX 固定順序；沒有規範頁的區域不顯示（2026-12-07 使用者）
+      if (col.key === "region") its = Omni.REGIONS.map(function (r) { return its.filter(function (s) { return r.re.test(s.url); })[0]; }).filter(Boolean);
+      // 每張卡預設只列 3 份、三張卡等高（不足 3 份也是 3 份的高度）；超出的從卡片右上「看全部」到開發規範完整頁找（2026-12-28 使用者）；搜尋時全部列出
+      var more = q ? 0 : Math.max(0, its.length - 3);
+      var rows = (more ? its.slice(0, 3) : its).map(function (s) {
+        return '<a href="' + e(s.url) + '"' + (s.desc ? ' title="' + e(s.desc) + '"' : '') + '><b>' + e(s.title) + '</b><small>' + e(mmdd(s.date)) + '</small></a>';
+      }).join("") || '<div class="none">' + (q ? "沒有符合的項目" : "—") + '</div>';
+      return '<div class="col" data-g="' + col.key + '"><h4><i></i>' + col.label +
+        (more ? '<a class="more" href="content/專案開發/Slots/all.html?cat=spec" title="還有 ' + more + ' 份">' + its.length + ' 份・看全部 →</a>' : '<span>' + its.length + ' 份</span>') + '</h4>' + rows + '</div>';
     }).join("");
   }
 

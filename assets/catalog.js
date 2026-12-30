@@ -31,6 +31,13 @@
 window.CATALOG = [
   /* ---- 其他報告：數值報告（各專案根目錄 report.html；規則見 專案需知/開發流程.md §5.9）---- */
   {
+    title: "狼來了", kind: "數值報告",
+    url: "content/專案開發/Slots/H050_狼來了/report.html",
+    cat: "report", game: "H050",
+    desc: "Wolf Blast 2500 vs Piñata Wins：基本指標、押注模式、存活模擬、框與連消、倍率線型",
+    date: "2026-12-29"
+  },
+  {
     title: "塔可派對", kind: "數值報告",
     url: "content/專案開發/Slots/H032_塔可派對/report.html",
     cat: "report", game: "H032",

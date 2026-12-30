@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#14181d">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
-<link rel="stylesheet" href="assets/lobby.css?v=20261221c">
-<link rel="stylesheet" href="assets/home.css?v=20261223g"><!-- 深色版完整頁（2026-12-23 使用者；樣式與首頁共用） -->
+<link rel="stylesheet" href="assets/lobby.css?v=20261224a">
+<link rel="stylesheet" href="assets/home.css?v=20261228e"><!-- 深色版完整頁（2026-12-23 使用者；樣式與首頁共用） -->
 <title>Omniplay</title>
 </head>
 <body>
@@ -51,11 +51,11 @@
 
 <footer>made with ☕ by c</footer>
 
-<script src="assets/catalog.js?v=20261210b"></script>
-<script src="assets/app.js?v=20261223d"></script>
+<script src="assets/catalog.js?v=20261229a"></script>
+<script src="assets/app.js?v=20261229b"></script>
 <script src="assets/live_games.js?v=20261218b"></script><!-- 上線情境模擬：已上線遊戲倍率分布（tools/build_live_games.py 產生） -->
-<script src="assets/live_sim.js?v=20261223a"></script><!-- 上線情境模擬：讀 docs/遊戲區/live_state.js（AI 玩家），在線人數、#sim 頁 -->
-<script src="assets/lobby.js?v=20261221a"></script>
+<script src="assets/live_sim.js?v=20261224a"></script><!-- 上線情境模擬：讀 docs/遊戲區/live_state.js（AI 玩家），在線人數、#sim 頁 -->
+<script src="assets/lobby.js?v=20261230a"></script>
 <script src="assets/live_board.js?v=20261219h"></script><!-- 已上線頁下方的排行榜／我的最佳紀錄／留言區（自己掛載，不改 lobby.js） --><!-- 遊戲總覽（?cat=games）的大廳式版面；其他分類不會啟動 -->
 <script>
 (function () {
@@ -263,7 +263,7 @@
   });
 
   /* ---------- 深色版的列與大卡 ---------- */
-  var KCLS = { "競品分析": "a", "設計討論": "d", "數值報告": "n" };
+  var KCLS = { "競品分析": "a", "設計討論": "d", "數值報告": "n", "開發": "s", "區域": "a", "對外": "d" };   // 開發規範三群：綠／藍／金，與首頁卡片同色（2026-12-28 使用者）
   var KTONE = { "數值報告": ["#b0304f", "📊"], "競品分析": ["#1f5fd1", "🔍"], "設計討論": ["#8a6a2f", "💡"] };
   function tagOf(it) {
     if (it.cat === "links") return it.game || "";
@@ -338,7 +338,9 @@
       return Object.assign({}, it, { date: it.launch ? "上線 " + it.launch : "未排定" });
     });
     var newest = sortKey === "date" && sortDesc && !q;
-    body.innerHTML = '<div class="hm-rep">' + darkHero(shown[0], newest) +
+    // 開發規範不放主要大卡，全部列成清單（2026-12-28 使用者）；報告／其他照舊第一份放大卡
+    if (cat === "spec") { body.innerHTML = '<div class="hm-rep"><div class="hm-rows">' + shown.map(darkRow).join("") + '</div></div>'; }
+    else body.innerHTML = '<div class="hm-rep">' + darkHero(shown[0], newest) +
       (shown.length > 1 ? '<div class="hm-rows">' + shown.slice(1).map(darkRow).join("") + '</div>' : '') + '</div>';
   }
 

@@ -2,7 +2,7 @@
    2026-12-18 使用者指定。只在 body.lobby 生效，其他分類的完整頁不受影響。 */
 body.lobby { --lb-bg: #14181d; --lb-fg: #e9eef2; --lb-line: #333c46; --lb-input: #0c0f13; --lb-sub: #8d99a5; --lb-btn: #2a323b; background: var(--lb-bg); color: var(--lb-fg); }
 body.lobby > .hero, body.lobby > .container { display: none; }
-body.lobby nav { background: #0c0f13; border-color: var(--lb-line); }
+body.lobby nav { background: none; border: 0; }   /* 2026-12-24 使用者：黑色底板拿掉，路徑文字直接放在頁面底色上 */
 body.lobby nav a, body.lobby nav .current { color: var(--lb-fg); }
 body.lobby footer { color: var(--lb-sub); background: none; border-color: var(--lb-line); }
 

@@ -6,7 +6,7 @@
    Demogame 清單取自 Slots 子樹：
      Demogame  ← Slots/<代號_名稱>/
      遊戲發想   ← Slots/遊戲庫/遊戲發想/<遊戲名>/（沒有 Game ID 的發想中遊戲）
-     克隆遊戲   ← Slots/遊戲庫/克隆遊戲/<遊戲名>/
+     克隆遊戲   ← 只在私人版：assets/private_games.js（tools/sync_games.py 產生；2026-12-29 使用者：不上公開站）
      （2026-12-01：Jumbo 把 Slots/其他/其他遊戲 搬到 Slots/遊戲庫、Slots/其他 改名 Slots/共用資料）
      競品分析   ← 競品分析/report_*.html
      其他報告／常用連結 ← catalog.js（手動）
@@ -401,8 +401,8 @@ window.Omni = (function () {
               dateFrom: logDate ? "修改紀錄" : (rule.docDate ? "撰寫日期" : ""),
               hasDemo: !!hasDemo[folder],
               playUrl: demoBase + "/",
-              // 點擊連結：私人版（文件總覽）連本機 工作區/專案開發/Slots 的 Demo，公開站連 Pages（2026-12-16 使用者）
-              href: PRIVATE ? SITE_ROOT + "../Slots/" + encPath(folder) + "/index.html" : demoBase + "/",
+              // 點擊連結：私人版（文件總覽）連 docs/遊戲區 的副本（tools/sync_games.py 從 Slots 複製，2026-12-24 使用者；原本直接連 ../Slots），公開站連 Pages
+              href: PRIVATE ? SITE_ROOT + "docs/" + encPath("遊戲區/" + folder) + "/index.html" : demoBase + "/",
               coverUrl: hasCover[info.id]
                 ? COVER_BASE + "/" + encodeURIComponent(info.id) + ".png" : "",
               ruleUrl: rule.hasRule
@@ -481,6 +481,44 @@ window.Omni = (function () {
           : "Demogame 掃描失敗（" + err.message + "）");
         return [];
       });
+  }
+
+  /* 克隆遊戲（2026-12-29 使用者）：不上公開站，私人版改讀 assets/private_games.js，GitHub 掃到的一律略過 */
+  function withClones(games) {
+    var list = (games || []).filter(function (g) { return !g.clone; });
+    if (PRIVATE) (window.PRIVATE_GAMES || []).forEach(function (c) {
+      var ts = Date.parse(c.tuned) || 0, url = SITE_ROOT + "docs/" + encPath("遊戲區/" + c.folder) + "/index.html";
+      list.push({ folder: c.folder, id: "", name: c.name, idea: false, clone: true, kind: "克隆遊戲", tuned: ts, updated: ts, sortDate: ts,
+        dateFrom: "調性日期", inProgress: false, play: "", version: "", hasDemo: true, playUrl: url, href: url,
+        coverUrl: "", iconSrc: c.icon, ruleUrl: "", docs: [] });
+    });
+    /* 本機遊戲清單（2026-12-29 使用者：新遊戲做好還沒上傳，地端大廳也要直接看得到）：
+       private_games.js 的 PRIVATE_LOCAL_GAMES 是 tools/sync_games.py 掃本機 Slots 產生的。
+       GitHub 清單裡沒有的遊戲（還沒上傳）補進來；已經有的，調性日期與版本以本機為準。 */
+    if (PRIVATE) (window.PRIVATE_LOCAL_GAMES || []).forEach(function (c) {
+      var ts = Date.parse(c.tuned) || 0;
+      var hit = list.filter(function (g) { return g.folder === c.folder; })[0];
+      if (hit) {
+        if (ts && ts > (hit.tuned || 0)) { hit.tuned = ts; hit.sortDate = ts; }
+        if (c.version) hit.version = c.version;
+        return;
+      }
+      var idea = /^遊戲庫\/遊戲發想\//.test(c.folder);
+      var info = idea ? { id: "", name: c.folder.split("/").pop() } : parseFolderName(c.folder);
+      var base = SITE_ROOT + "docs/" + encPath("遊戲區/" + c.folder), url = base + "/index.html";
+      var emoji = "";
+      try { var t = decodeURIComponent(c.icon || "").match(/<text[^>]*>\s*([^<]+?)\s*<\/text>/); if (t) emoji = t[1]; } catch (e) {}
+      list.push({ folder: c.folder, id: info.id, name: info.name, idea: idea, clone: false, kind: idea ? "遊戲發想" : "正式專案",
+        tuned: ts, updated: ts, sortDate: ts, dateFrom: "調性日期", inProgress: !idea && inProgress(info.id),
+        play: c.play || "", version: c.version || "", hasDemo: true, playUrl: url, href: url, localOnly: true,
+        coverUrl: c.cover && info.id !== "H051" ? SITE_ROOT + "docs/" + encPath("遊戲區/共用資料/遊戲資源") + "/" + encodeURIComponent(info.id) + ".png" : "",
+        icon: emoji, iconSrc: emoji ? "" : (c.icon || ""), ruleUrl: "",
+        docs: [{ label: "開發規範 (Spec)", url: SITE_ROOT + "docs/" + encPath("開發規範/開發") + "/specification_igaming.html" }]
+          .concat(c.report ? [{ label: "數值報告", url: base + "/report.html" }] : []) });
+    });
+    return list.sort(function (a, b) {
+      return (b.inProgress ? 1 : 0) - (a.inProgress ? 1 : 0) || (b.sortDate || 0) - (a.sortDate || 0) || a.id.localeCompare(b.id);
+    });
   }
 
   /* ---------- 競品分析：解析 競品分析/_README.md 的表格（2026-12-11 起 README.md 改名 _README.md）---------- */
@@ -1004,11 +1042,11 @@ window.Omni = (function () {
     CAT_LABEL: CAT_LABEL,
     notes: notes,
     esc: esc,
-    loadGames: loadGames,
+    loadGames: function () { return loadGames().then(withClones); },
     shortTag: shortTag,
     linkTile: linkTile,
     slideTabs: slideTabs,
-    cachedGameList: cachedGameList,   // 上次成功的遊戲清單（大廳先用它立刻畫出來，再等新資料）
+    cachedGameList: function () { var c = cachedGameList(); return c ? withClones(c) : c; },   // 上次成功的遊戲清單（大廳先用它立刻畫出來，再等新資料）
     loadAnalysis: loadAnalysis,
     loadSpecs: loadSpecs,
     gameCard: gameCard,

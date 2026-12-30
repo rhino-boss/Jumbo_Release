@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slither — Demo Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='54' font-size='56' text-anchor='middle'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E">   <!-- 分頁圖示：🐍 蛇 -->
+  <style id="sl-by-game">
+    /* By Game 樣式：盤面、蛇、蘋果。共用區樣式由 demogame_common.css 提供。 */
+    body.sl, body.sl * { box-sizing: border-box; }
+    body.sl { --cell-size: calc((min(388px, 100vw - 48px) - 16px) / 5); }
+    body.slot-simulator.sl #grid-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; }
+    body.sl .board-shell { width: 100%; position: relative; }
+    body.sl .board-grid { display: grid; grid-template-columns: repeat(5, var(--cell-size)); gap: 4px; justify-content: center; }
+    body.sl.fg-mode #boardShell#boardShell#boardShell { background: none !important; border-color: transparent !important; }   /* FG 轉紫色黏土 */
+    body.sl .cell {
+      width: var(--cell-size); height: calc(var(--cell-size) * .86); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 2px solid rgba(38, 92, 137, .28); border-radius: 8px; background: #060d1a; overflow: hidden;
+    }
+    body.sl .cell.blank { opacity: .28; }
+    /* 蘋果 C2：代號上方、倍數下方 */
+    body.sl #board#board#board .cell.symbol-c2:not(.has-symbol-art) { background: radial-gradient(circle at 50% 35%, #ffd45a, #b36a00) !important; border-color: #ffe9a3 !important; }
+    body.sl #board#board#board .cell.has-value { display: block !important; }
+    body.sl #board#board#board .cell.has-value .slot-symbol-label { position: absolute !important; inset: 5px 0 auto 0 !important; width: 100%; height: auto !important; transform: none !important; text-align: center; font-size: 12px !important; line-height: 1 !important; }
+    body.sl .sym-value { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 900 19px/1.1 "Segoe UI", system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+    /* 符號圖：原創 3D 模型渲染（three.js，2026-12-29），Source/Image/<代號>.png；蛇＝SNAKE.png（尾 512＋身體循環 256）、SNAKE_HEAD.png（512 一格；欄：朝右／朝下／朝上／1 格盤起來，列：睜眼／眨眼） */
+    body.sl .sym-img { position: absolute; inset: 1%; width: 98%; height: 98%; filter: drop-shadow(0 3px 2px rgba(110, 60, 20, .35)); transition: opacity 120ms; object-fit: contain; pointer-events: none; }
+    body.sl .has-symbol-art .sym-value { bottom: auto; top: 58%; transform: translateY(-50%); font: 900 21px/1.1 "Segoe UI", system-ui, sans-serif; text-shadow: none; filter: drop-shadow(1px 0 0 #3a0508) drop-shadow(-1px 0 0 #3a0508) drop-shadow(0 1px 0 #3a0508) drop-shadow(0 -1px 0 #3a0508); }
+    /* 待機：蘋果晃動、C1 發光；中獎：符號跳動 */
+    body.sl .cell.symbol-c2 .sym-img { transform-origin: 50% 90%; animation: sl-apple 1.5s ease-in-out infinite; }
+    @keyframes sl-apple { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) scale(1.04); } }
+    body.sl .cell.symbol-c1 .sym-img { animation: sl-coin 1.4s ease-in-out infinite; }
+    @keyframes sl-coin { 50% { transform: scale(1.07); filter: brightness(1.1); } }
+    body.sl .cell.hit .sym-img { animation: sl-win 620ms ease-in-out infinite; }
+    @keyframes sl-win { 0%, 100% { transform: none; } 35% { transform: translateY(-5%) scale(1.12) rotate(-4deg); } 65% { transform: scale(1.06) rotate(4deg); } }
+    /* 吃蘋果：碎塊噴開 */
+    body.sl .sl-bit { position: absolute; z-index: 9; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50% 50% 50% 20%; pointer-events: none; border: 1.5px solid #3a0508; }
+    /* 蛇：canvas 沿路徑貼黏土蛇皮 */
+    body.sl .snake-cv { position: absolute; left: -24px; top: -24px; z-index: 5; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(110, 60, 20, .45)); }
+    body.sl .board-shell.moving .snake-cv { z-index: 7; }
+    body.sl .board-shell.scored .snake-cv { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #ff9a4d) drop-shadow(0 3px 3px rgba(110, 60, 20, .4)); }
+    body.sl .board-shell:has(.dg-fg-banner, .jp-game) .snake-cv { visibility: hidden; }
+    /* 手作黏土風（使用者選定，2026-12-29）：陶土框、米色底、壓印格 */
+    body.sl .board-shell { isolation: isolate; border: 0 !important; background: none !important; box-shadow: none !important; }
+    body.sl #board#board#board .cell { border: 2px solid transparent !important; border-radius: 13px !important; background: rgba(205, 150, 95, .2) !important; box-shadow: inset 0 2px 4px rgba(140, 84, 36, .2) !important; }
+    body.slot-simulator.sl #board#board#board#board .cell.hit { background: #fffaf0 !important; border-color: #ef7d3c !important; box-shadow: 0 0 0 2px #ffd39a, 0 3px 8px rgba(150, 70, 10, .4) !important; }
+    body.sl .board-shell.scored .cell:not(.hit) .sym-img { opacity: .5; }
+    body.sl .cell.under-snake :is(.sym-img, .sym-value, .sym-plus) { opacity: 0 !important; }
+    @media (prefers-reduced-motion: reduce) { body.sl .sym-img { animation: none !important; } }
+    body.sl .sym-plus { position: absolute; right: 3px; bottom: 2px; font: 800 11px/1 "Segoe UI", sans-serif; color: #fff; background: #1a7f4b; border-radius: 6px; padding: 2px 4px; }
+
+    /* 蛇的狀態：長度格＋倍數 */
+    body.sl .sl-meter { width: 100%; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 14px; border: 3px solid #5c9f49; background: linear-gradient(180deg, #f4f3cf, #e2e8b4); color: #3f6b2c; box-shadow: 0 4px 8px rgba(110, 60, 20, .28), inset 0 2px 4px rgba(90, 110, 40, .2); }
+    body.sl .sl-meter .k { font: 700 11px/1 "Microsoft JhengHei", "Segoe UI", sans-serif; opacity: .8; white-space: nowrap; }
+    body.sl .sl-meter .len { font: 800 13px/1 "Segoe UI", sans-serif; min-width: 38px; }
+    body.sl .sl-bar { flex: 1; height: 12px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 1px; }
+    body.sl .sl-bar i { background: rgba(92, 159, 73, .25); border-radius: 3px; }
+    body.sl .sl-bar i.on { background: #5fb548; }
+    body.sl .sl-meter .v { font: 900 21px/1 "Segoe UI", system-ui, sans-serif; color: #d9503f; text-shadow: none; min-width: 54px; text-align: right; }
+    body.sl .sl-meter.hit .v { animation: sl-pop 320ms ease-out; }
+    body.sl .sl-meter.no-mult .v { visibility: hidden; }
+    @keyframes sl-pop { 0% { transform: scale(1.5); filter: brightness(1.8); } }
+
+    /* 蛇：連續的方塊身體，頭上顯示倍數；轉動時蓋在輪帶上，算分時退到得分線下方 */
+    body.sl .snake-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; width: 100%; height: 100%; overflow: visible; }
+    body.sl .board-shell.moving .snake-layer { z-index: 7; }
+    body.sl .snake-layer .edge { fill: none; stroke: #08331a; stroke-linecap: round; stroke-linejoin: round; }
+    body.sl .snake-layer .skin { fill: none; stroke: #2fc455; stroke-linecap: round; stroke-linejoin: round; }
+    body.sl .snake-layer .shine { fill: none; stroke: #86f59d; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+    body.sl .snake-layer .plate { fill: none; stroke: #08331a; stroke-linejoin: round; opacity: .6; }
+    body.sl .snake-layer .code { font: 400 14px Consolas, monospace; fill: #06280f; text-anchor: middle; dominant-baseline: central; }
+    body.sl .snake-head { position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; }
+    body.sl .snake-head .mult { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font: 900 22px/1 "Segoe UI", system-ui, sans-serif; color: #fff; white-space: nowrap;
+      filter: drop-shadow(1.5px 0 0 #2f6e34) drop-shadow(-1.5px 0 0 #2f6e34) drop-shadow(0 1.5px 0 #2f6e34) drop-shadow(0 -1.5px 0 #2f6e34); }
+    body.sl .snake-head.eat .mult { animation: sl-eat 320ms cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes sl-eat { from { transform: translate(-50%, -50%) scale(2); } }
+    body.sl .board-shell.scored .snake-layer .edge { stroke: #59ddff; }
+    body.sl .board-shell:has(.dg-fg-banner, .jp-game) :is(.snake-layer, .snake-head, .demogame-win-lines) { visibility: hidden; }   /* FG 看板、彩金小遊戲顯示時讓位 */
+    body.sl .sl-plus { position: absolute; z-index: 9; transform: translate(-50%, -50%); pointer-events: none; font: 900 21px/1 "Segoe UI", system-ui, sans-serif; color: #fff; filter: drop-shadow(1.5px 0 0 #b83a2c) drop-shadow(-1.5px 0 0 #b83a2c) drop-shadow(0 1.5px 0 #b83a2c) drop-shadow(0 -1.5px 0 #b83a2c); }
+
+    /* 畫面：草地果園（使用者選定，2026-12-29），免費遊戲切成星空露營；背景為原創黏土 3D 場景 Source/Image/BG.jpg、BG_FG.jpg */
+    body.slot-simulator.sl { --bg: url(./Source/Image/BG.jpg); --fr: #a8693c; --fr2: #7d4823; --in: linear-gradient(#fffbea,#f6efcf); --cell: rgba(150,190,90,.24); --cs: rgba(90,120,40,.25); --sh: rgba(30,70,20,.4); --pn: linear-gradient(#b87a48,#94582f); --pb: #d9a273; --tx: #3c5f22; --mb: rgba(255,255,255,.86); --mt: linear-gradient(#fffdf0,#eef3cf); --mtb: #6cb544; --mtx: #3f6b2c; --mv: #e0483a; --b1: linear-gradient(#ffc248,#ee9020); --b2: linear-gradient(#f4705f,#d23f3a); --sp: radial-gradient(circle at 50% 28%,#ff8a72,#dd3f35 78%); }
+    body.slot-simulator.sl.fg-mode { --bg: url(./Source/Image/BG_FG.jpg); --fr: #f0a848; --fr2: #a8631c; --in: linear-gradient(#efe6ff,#d9ccf5); --cell: rgba(110,85,180,.2); --cs: rgba(60,40,130,.28); --sh: rgba(8,4,40,.6); --pn: linear-gradient(#57489c,#3b2f7a); --pb: #8d7cd6; --tx: #ffe9a8; --mb: rgba(28,22,72,.72); --mt: linear-gradient(#4b3f8f,#342a6e); --mtb: #8d7cd6; --mtx: #e9e2ff; --mv: #ffd95e; --b1: linear-gradient(#35c6b4,#1f9a92); --b2: linear-gradient(#ff7ba4,#e0457a); --sp: radial-gradient(circle at 50% 28%,#ffd76a,#f0982a 78%); }
+    /* 盤面框掛在 #board 上，寬度跟著格子走，不會左右空一塊 */
+    html body.slot-simulator.sl #board#board#board { position: relative; width: fit-content !important; margin: 0 auto !important; }
+    html body.slot-simulator.sl #board#board#board::before { content: ""; position: absolute; z-index: -1; inset: -9px; border: 6px solid var(--fr); border-radius: 20px; background: var(--in); box-shadow: 0 0 0 2px var(--fr2), inset 0 3px 7px rgba(40,20,10,.3), 0 9px 16px var(--sh); }
+    html body.slot-simulator.sl #board#board#board .cell:not(.hit) { background: var(--cell) !important; box-shadow: inset 0 2px 4px var(--cs) !important; }
+    html body.slot-simulator.sl #m2#m2#m2#m2 { background: var(--bg) center/100% 100% no-repeat !important; }
+    html body.slot-simulator.sl #m2#m2#m2#m2 :is(#m2-jp, #credit-bar) { background: var(--pn) !important; border-color: var(--pb) !important; border-radius: 16px !important; box-shadow: inset 0 2px 3px rgba(255,255,255,.3), 0 4px 8px var(--sh) !important; }
+    html body.slot-simulator.sl #m2#m2#m2#m2 #messageBar { color: var(--tx) !important; background: var(--mb) !important; border-radius: 99px !important; width: fit-content !important; min-width: 45%; margin-inline: auto !important; padding-inline: 18px !important; }
+    html body.slot-simulator.sl #m2#m2#m2#m2 #messageBar::before, html body.slot-simulator.sl #m2#m2#m2#m2 #messageBar::after { display: none !important; }
+    html body.slot-simulator.sl #m2#m2#m2#m2 .sl-meter { background: var(--mt); border-color: var(--mtb); color: var(--mtx); }
+    html body.slot-simulator.sl #m2#m2#m2#m2 .sl-meter .v { color: var(--mv); }
+    html body.slot-simulator.sl #m2#m2#m2#m2 #extraBetBtn { background: var(--b1) !important; }
+    html body.slot-simulator.sl #m2#m2#m2#m2 #buyFeatureBtn { background: var(--b2) !important; }
+    html body.slot-simulator.sl #m2#m2#m2#m2 #spinBtn { background: var(--sp) !important; }
+    html body.slot-simulator.sl #m2#m2#m2#m2 .credit-cell { border-color: var(--pb) !important; }
+    html body.slot-simulator.sl #m2#m2#m2 #m2-fgbox { background: var(--pn) !important; border-color: var(--pb) !important; }
+    html body.slot-simulator.sl #m2#m2#m2 #grid-panel#grid-panel { background: none !important; box-shadow: none !important; border-color: transparent !important; }
+    html body.slot-simulator.sl #m2#m2#m2 #credit-bar .i-label { color: #ffe3c4 !important; }
+    html body.slot-simulator.sl #m2#m2#m2 #credit-bar #winValue { color: #ffe07a !important; }
+    html body.slot-simulator.sl #m2#m2#m2 #m2-logo { background: linear-gradient(180deg, #fdf1dc, #f3d3a8) !important; border-color: #b5754a !important; }
+    html body.slot-simulator.sl #m2#m2#m2 #m2-logo * { color: #a4522c !important; text-shadow: none !important; }
+
+    body.sl .message-bar { width: 100%; min-height: 30px; padding: 6px 10px; border-radius: 6px; color: #5a88aa; background: #0c2240; font-family: Consolas, monospace; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    body.sl .message-bar.error { color: #ff8aa5; }
+    #messageBar.fx-bar-hit { animation: sl-bar-hit 420ms ease-out; }
+    @keyframes sl-bar-hit { from { transform: scale(1.08); filter: brightness(2); box-shadow: 0 0 18px rgba(255, 200, 80, .9); } }
+    /* 中獎線：逐條走線（光點沿線跑、經過才亮格、標該線得分），最後全部線一起流動（2026-12-29） */
+    .demogame-win-lines path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .demogame-win-lines .rail { stroke-width: 3; opacity: .35; }
+    .demogame-win-lines .edge { stroke: rgba(50, 20, 5, .6); stroke-width: 10; }
+    .demogame-win-lines .body { stroke-width: 6.5; }
+    .demogame-win-lines .core { stroke: #fff; stroke-width: 2.2; opacity: .9; }
+    .demogame-win-lines.all .edge { stroke-width: 7; opacity: .7; }
+    .demogame-win-lines.all .body { stroke-width: 4.5; }
+    .demogame-win-lines.all .core { stroke-dasharray: 12 30; animation: ln-flow 700ms linear infinite; }
+    @keyframes ln-flow { to { stroke-dashoffset: -42; } }
+    .demogame-win-lines .ring { fill: none; stroke: #fff; stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: ln-ring 420ms ease-out forwards; }
+    @keyframes ln-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+    .ln-tag { position: absolute; z-index: 9; pointer-events: none; transform: translate(-50%, -50%); padding: 4px 11px; border-radius: 99px; color: #fff; font: 900 17px/1.1 "Segoe UI", system-ui, sans-serif; white-space: nowrap;
+      border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); animation: ln-tag 260ms cubic-bezier(.2, 1.7, .4, 1); }
+    @keyframes ln-tag { from { transform: translate(-50%, -20%) scale(.3); opacity: 0; } }
+    .board-shell.ln-on .cell:not(.hit) > * { opacity: .42; }
+    .board-shell.ln-on { cursor: pointer; }
+  </style>
+  <style id="dg-boot">
+    html:not(.dg-css-ok) { background:#0b1424; }
+    #dgBootMsg { animation:dgBootIn .2s 1.5s both; }
+    @keyframes dgBootIn { from { opacity:0; } to { opacity:1; } }
+    html:not(.dg-css-ok) body > *:not(#dgBootMsg) { visibility:hidden !important; }
+    #dgBootMsg { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
+    html.dg-css-ok #dgBootMsg { display:none; }
+  </style>
+  <link rel="stylesheet" href="../../../共用資料/demogame_common.css?v=20261216-171442" onload="document.documentElement.classList.add('dg-css-ok')">
+</head>
+
+<body class="slot-simulator sl">
+  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請確認 Slots/共用資料/demogame_common.css 存在</div>
+  <main class="phone">
+    <div id="feature-bar"><span id="game-title"><span id="gameName">Slither</span></span></div>
+    <div id="strip-bar" aria-label="Feature status">
+      <div class="feature-strip">
+        <span id="modeText">Base Game</span>
+        <span class="feature-pill hidden" id="fgLeftPill"><span class="k">FG Left</span><span class="v" id="fgLeftValue">0/0</span></span>
+      </div>
+    </div>
+
+    <div id="app-shell">
+      <section id="grid-panel">
+        <div class="sl-meter" id="meter">
+          <span class="k" data-sl-text="length">長度</span><span class="len" id="lenValue">1/25</span>
+          <span class="sl-bar" id="lenBar"></span>
+          <span class="k" id="multLabel" data-sl-text="mult">蛇倍數</span><span class="v" id="snakeMult">1x</span>
+        </div>
+        <div class="board-shell" id="boardShell">
+          <div class="board-grid" id="board"></div>
+          <svg class="snake-layer" id="snakeLayer"></svg>
+          <canvas class="snake-cv" id="snakeCv"></canvas>
+          <div class="snake-head" id="snakeHead"><span class="mult"></span></div>
+          <div id="fxLayer" class="slot-fx-layer"></div>
+        </div>
+        <div class="message-bar" id="messageBar">Ready — press Spin</div>
+      </section>
+
+      <aside id="right-panel">
+        <section id="credit-bar" aria-label="Player values">
+          <div class="credit-cell"><span class="i-label">Credit</span><span class="i-value hi" id="balanceValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Bet</span><span class="i-value" id="betValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Win</span><span class="i-value hi" id="winValue">0</span></div>
+        </section>
+        <section id="play-panel" class="control-zone action-zone">
+          <span class="zone-label">Play</span>
+          <div class="zone-body play-main-controls">
+            <button id="spinBtn" type="button">Spin</button>
+            <button id="autoBtn" type="button">Auto</button>
+            <div class="bet-stepper">
+              <button id="betMinusBtn" type="button" aria-label="Decrease bet">&minus;</button>
+              <button id="betBtn" type="button" aria-haspopup="listbox" aria-expanded="false">Bet 1.00</button>
+              <button id="betPlusBtn" type="button" aria-label="Increase bet">+</button>
+              <div class="bet-menu hidden" id="betMenu" role="listbox" aria-label="Bet levels"></div>
+            </div>
+            <label class="speed-control" for="speedRange">Speed
+              <input id="speedRange" type="range" min="1" max="5" step="1" value="1"><span id="speedValue">x1</span></label>
+          </div>
+          <div id="play-debug-controls" class="zone-body play-debug-controls debug-hidden">
+            <button id="previousStepBtn" type="button" disabled>&#9664;&#9664; Previous</button>
+            <button id="nextStepBtn" type="button" disabled>Next &#9654;&#9654;</button>
+          </div>
+        </section>
+        <section id="bet-mode-panel" class="control-zone mode-zone">
+          <span class="zone-label">Bet Mode</span>
+          <div class="zone-body">
+            <button class="mode-btn is-active" id="normalBetBtn" type="button">Normal Bet</button>
+            <button class="mode-btn" id="extraBetBtn" type="button">Extra Bet (3x)</button>
+            <button class="mode-btn" id="extraBet2Btn" type="button">Extra Bet 2 (15x)</button>
+            <button class="mode-btn" id="extraBet3Btn" type="button">Extra Bet 3 (500x)</button>
+            <button class="mode-btn" id="extraBet4Btn" type="button">Extra Bet 4 (1000x)</button>
+            <button class="mode-btn" id="extraBet5Btn" type="button">Extra Bet 5 (2000x)</button>
+            <button id="buyFeatureBtn" type="button">Buy Feature (300x)</button>
+          </div>
+        </section>
+        <section id="simulation-stats">
+          <h3>Simulation Stats</h3>
+          <div class="simulation-row"><span class="s-label">Total Rounds</span><span class="s-value" id="roundCountValue">0</span></div>
+          <div class="simulation-row"><span class="s-label">RTP</span><span class="s-value" id="rtpValue">0.00%</span></div>
+          <div class="simulation-row"><span class="s-label">Hit Rate</span><span class="s-value" id="hitRateValue">0.00%</span></div>
+          <div class="simulation-row"><span class="s-label">FG Trigger</span><span class="s-value hi" id="fgTriggerValue">0</span></div>
+          <div class="simulation-row"><span class="s-label">Max Multiplier</span><span class="s-value hi" id="maxMultiplierValue">x0</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-sl-text="maxMult">最大蛇倍數</span><span class="s-value" id="maxMultValue">x1</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-sl-text="maxLen">最長蛇身</span><span class="s-value" id="maxLenValue">1</span></div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="controls" class="debug-off">
+      <div id="set-rng-panel" class="control-zone set-rng-zone debug-hidden">
+        <span class="zone-label">Set RNG</span>
+        <div class="zone-body set-rng-controls" aria-label="RNG overrides">
+          <label class="debug-rng-field" for="scriptSelect">腳本<select id="scriptSelect"><option value="">無</option></select></label>
+          <label class="debug-rng-field" for="rngInput">RNG<input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="99A/NB/off/-/8f3a21b0"></label>
+          <button id="setRngResetBtn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+    <section id="live-log-wrap" class="diagnostic-region debug-only debug-hidden">
+      <div class="live-log-header diagnostic-header"><span>Log</span><button id="clearLogBtn" type="button">Clear</button></div>
+      <div id="liveLogBody" role="log" aria-live="polite" aria-label="Game log"></div>
+    </section>
+    <section id="change-log-wrap" class="diagnostic-region debug-only debug-hidden">
+      <div class="diagnostic-header">版本紀錄</div>
+      <div id="changeLogBody">
+        <article class="change-log-entry"><h4>v0（0.1.0.0）</h4><ol>
+          <li>重新整理時不再先閃出線條蛇（蛇的圖還沒載好就先不畫）。玩法維持 19 線、無消除。（12/29）</li>
+          <li>中獎線改為逐條走線動畫（光點沿線、經過才亮格、標該線得分並累加），最後全部線一起顯示；點盤面可跳過。（12/29）</li>
+          <li>符號改為原創手作黏土風（3D 渲染）；蛇重新設計為「條紋小英雄」：只有 1 格時盤起來、頭依方向轉、會眨眼，畫面改草地果園場景、免費遊戲為星空露營；新增蘋果晃動／爆開、咬、眨眼、點頭、吞嚥、身體擺動、中獎跳動動畫。（12/29）</li>
+          <li>初版（克隆 Terminal Games Slither）：5×5、19 線、蛇吃蘋果變長並累加倍數、三種 FG、5 種 Extra Bet、Buy Feature；權重為 demo 假值。（12/28）</li>
+        </ol></article>
+      </div>
+    </section>
+    <section id="settings-wrap" class="diagnostic-region">
+      <div class="setting-header diagnostic-header">Setting</div>
+      <div class="setting-body">
+        <label class="setting-toggle" for="debugModeInput"><input id="debugModeInput" type="checkbox"> Debug Mode</label>
+        <label class="config-control" for="versionSelect">Version <select id="versionSelect"></select></label>
+        <label class="config-control" for="configSelect">Config <select id="configSelect"></select></label>
+        <label class="config-control" for="languageSelect"><span>Language</span>
+          <select id="languageSelect"><option value="zh">繁中</option><option value="en">English</option></select></label>
+        <button id="helpBtn" type="button">Help</button>
+        <button id="resetBtn" type="button">Reset</button>
+      </div>
+    </section>
+    <div class="footer-note"></div>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
+    <div class="help-dialog-shell">
+      <div class="help-dialog-header"><h2 id="helpDialogTitle">Game Help</h2><button id="closeHelpBtn" type="button" aria-label="Close game help">Close</button></div>
+      <div id="helpContent" class="help-content"></div>
+    </div>
+  </dialog>
+
+  <script id="embeddedGameHelpMarkdown" type="text/plain">
+## PAYTABLE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 符號賠付值 | SYMBOL PAYOUT VALUES |
+| 規則說明 | ▪ 同一條賠付線上，由最左輪起連續 3 個以上相同符號即可獲獎，每條線只付最高獎。 | ▪ 3 OR MORE MATCHING SYMBOLS ON A PAYLINE FROM THE LEFTMOST REEL WIN. ONLY THE HIGHEST WIN PER LINE IS PAID. |
+
+### WILD
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 蛇身百搭 | SNAKE WILD |
+| 規則說明 | ▪ 蛇占據的每一格都是 [WW]，可替代除 [C1]、[C2] 以外的所有符號。 | ▪ EVERY CELL COVERED BY THE SNAKE IS [WW] AND SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1] AND [C2]. |
+| 規則說明 | ▪ 中獎組合包含蛇身時，該線得分乘上蛇的倍數，只乘一次。 | ▪ A LINE WIN THAT INCLUDES THE SNAKE IS MULTIPLIED ONCE BY THE SNAKE MULTIPLIER. |
+| 規則說明 | ▪ 全由 [WW] 組成的賠付線須滿 5 格才派彩，賠率 32 倍押注。 | ▪ A LINE MADE ONLY OF [WW] MUST HAVE ALL 5 TO PAY, AT 32X THE BET. |
+
+### SCATTER
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | BONUS 符號 | BONUS SYMBOL |
+| 規則說明 | ▪ 出現 3／4／5 個 [C1] 觸發三種不同的免費遊戲；免費遊戲中每個 [C1] 增加 1 局。 | ▪ 3, 4 OR 5 [C1] TRIGGER ONE OF THREE FREE GAMES. DURING FREE GAMES EACH [C1] ADDS 1 SPIN. |
+
+### APPLE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 蘋果 | APPLE |
+| 規則說明 | ▪ [C2] 帶有倍數，蛇吃掉後加進蛇的倍數，身體變長 1 格，本身不派彩。 | ▪ [C2] CARRIES A MULTIPLIER. WHEN EATEN IT IS ADDED TO THE SNAKE MULTIPLIER AND THE SNAKE GROWS BY 1 CELL. IT DOES NOT PAY. |
+
+## SNAKE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 貪吃蛇 | THE SNAKE |
+| 規則說明 | ▪ 每次付費旋轉，蛇都從盤面中央出發，長度 1 格、倍數 1x。 | ▪ ON EVERY PAID SPIN THE SNAKE STARTS IN THE CENTER WITH A LENGTH OF 1 AND A 1X MULTIPLIER. |
+| 規則說明 | ▪ 轉輪停止後，蛇逐一吃掉盤面上的 [C2]，全部吃完後才計算得分。 | ▪ AFTER THE REELS STOP THE SNAKE EATS EVERY [C2] ON THE BOARD, THEN WINS ARE EVALUATED. |
+| 規則說明 | ▪ 蛇離開的格子會露出底下的符號。 | ▪ CELLS THE SNAKE LEAVES REVEAL THE SYMBOL BENEATH. |
+
+## FREE GAME
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 免費遊戲 | FREE GAME |
+| 規則說明 | ▪ 每種免費遊戲都從 8 局開始，蛇的位置、長度與倍數保留到下一局。 | ▪ EVERY FREE GAME STARTS WITH 8 SPINS. THE SNAKE KEEPS ITS POSITION, LENGTH AND MULTIPLIER BETWEEN SPINS. |
+| 規則說明 | ▪ 3 個 [C1]：一般免費遊戲。 | ▪ 3 [C1]: STANDARD FREE GAME. |
+| 規則說明 | ▪ 4 個 [C1]：第 1 局至少出現 3 個 [C2]。 | ▪ 4 [C1]: THE FIRST SPIN HAS AT LEAST 3 [C2]. |
+| 規則說明 | ▪ 5 個 [C1]：每一局至少出現 1 個 [C2]，追加的局數也適用。 | ▪ 5 [C1]: EVERY SPIN HAS AT LEAST 1 [C2], INCLUDING ADDED SPINS. |
+
+## BET MODE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 押注模式 | BET MODES |
+| 規則說明 | ▪ Extra Bet（3x）：提高觸發免費遊戲的機率。 | ▪ EXTRA BET (3X): INCREASES THE CHANCE TO TRIGGER FREE GAME. |
+| 規則說明 | ▪ Extra Bet 2（15x）：觸發機率為 Extra Bet 的 5 倍。 | ▪ EXTRA BET 2 (15X): 5 TIMES THE TRIGGER CHANCE OF EXTRA BET. |
+| 規則說明 | ▪ Extra Bet 3（500x）：25% 為 3 個 [C1]、25% 為 4 個 [C1]、10% 為 5 個 [C1] 的免費遊戲，40% 無特色。 | ▪ EXTRA BET 3 (500X): 25% FREE GAME WITH 3 [C1], 25% WITH 4 [C1], 10% WITH 5 [C1], 40% NO FEATURE. |
+| 規則說明 | ▪ Extra Bet 4（1,000x）：該次旋轉至少出現 5 個 [C2]。 | ▪ EXTRA BET 4 (1,000X): THE SPIN HAS AT LEAST 5 [C2]. |
+| 規則說明 | ▪ Extra Bet 5（2,000x）：只要出現 [C2] 就再轉一次，沒有出現則結束且獎金為零；蛇占滿 25 格得 50,000 倍押注，機率 3.87%。此模式沒有倍數與賠付線。 | ▪ EXTRA BET 5 (2,000X): THE REELS SPIN AGAIN WHILE AT LEAST 1 [C2] LANDS. WITH NONE, THE ROUND ENDS WITH NO WIN. FILL ALL 25 CELLS TO WIN 50,000X THE BET, WITH A 3.87% CHANCE. NO MULTIPLIER OR PAYLINES IN THIS MODE. |
+| 規則說明 | ▪ Buy Feature（300x）：直接進入 4 個 [C1] 的免費遊戲。 | ▪ BUY FEATURE (300X): ENTERS THE 4 [C1] FREE GAME DIRECTLY. |
+
+## MAX WIN
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 最高獎 | MAX WIN |
+| 規則說明 | ▪ 單局最高 50,000 倍押注，達到即結束。 | ▪ THE MAXIMUM WIN IS 50,000X THE BET. THE ROUND ENDS WHEN IT IS REACHED. |
+
+## PAYLINES
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 賠付線 | PAYLINES |
+| 規則說明 | [走線圖 19 LINE] | [PAYLINE DIAGRAM 19 LINE] |
+  </script>
+  <script src="./config_99A.js?v=20261229-175341"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const REQUIRED_FIELDS = ["reel_num", "window_size", "symbol_codes", "pay_table", "paylines", "wild_pay", "apple_values", "symbol_weights", "fg_odds", "bg", "fg_profiles", "bet_modes", "max_win", "bet_options", "initial_balance"];
+      const CFG = (() => {   // base 疊上 tiers[default_tier]（source 不疊入）；展開結果掛 window.*_CONFIG 供共用模組讀
+        const set = window.SLITHER_CONFIG_99A, tier = set?.tiers?.[set.default_tier];
+        if (!set?.base || !tier) return null;
+        const { source, ...override } = tier;
+        return (window.SLITHER_CONFIG = { ...set.base, ...override });
+      })();
+      const missing = CFG ? REQUIRED_FIELDS.filter((k) => !(k in CFG)) : REQUIRED_FIELDS;
+      if (!CFG || missing.length) {
+        const bar = $("messageBar");
+        bar.textContent = !CFG ? "Config load failed: ./config_99A.js" : `Config missing fields: ${missing.join(", ")}`;
+        bar.classList.add("error");
+        throw new Error(bar.textContent);
+      }
+
+      const BET_LEVELS = CFG.bet_options.map(Number);
+      const SYM_CODE = CFG.symbol_codes;
+
+      // <engine> 數學核心：只用 CFG、bet() 與 Math.random；整局在 demogameRng.run(seed, …) 內一次算完（BG＋整段 FG）
+      const REELS = CFG.reel_num, ROWS = CFG.window_size, CELLS = REELS * ROWS;
+      const NORMAL_N = CFG.normal_count, FS = CFG.fs_index, BLANK = -1;
+      const PAY = CFG.pay_table, LINES = CFG.paylines, VALUES = CFG.apple_values;
+      const MODES = Object.fromEntries(CFG.bet_modes.map((m) => [m.key, m]));
+      const CENTER = (CELLS - 1) / 2;
+      const rand = () => Math.random();
+      const rngW = (w) => {
+        let r = rand() * w.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; }
+        return w.length - 1;
+      };
+      const pickOne = (list) => list[Math.floor(rand() * list.length)];
+      function shuffled(list) {
+        const a = list.slice();
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        return a;
+      }
+      const keyOf = (r, c) => r * REELS + c;
+      const NEAR = Array.from({ length: CELLS }, (_, k) => {
+        const r = Math.floor(k / REELS), c = k % REELS;
+        return [r > 0 && k - REELS, r < ROWS - 1 && k + REELS, c > 0 && k - 1, c < REELS - 1 && k + 1].filter((v) => v !== false);
+      });
+
+      // 蛇（body[0]＝頭）到各格的最短路。身體會跟著前進：走第 k 步時，舊身體只剩前 L−k 節擋路。回傳 from[]（-1＝到不了）
+      function reach(body, blocked) {
+        const L = body.length, at = Array(CELLS).fill(-1), from = Array(CELLS).fill(-1);
+        body.forEach((k, i) => { at[k] = i; });
+        const seen = Array(CELLS).fill(false);
+        seen[body[0]] = true;
+        let front = [body[0]];
+        for (let step = 1; front.length; step++) {
+          const next = [];
+          for (const k of front) for (const n of NEAR[k]) {
+            if (seen[n] || blocked.has(n) || (at[n] >= 0 && at[n] < L - step)) continue;
+            seen[n] = true; from[n] = k; next.push(n);
+          }
+          front = next;
+        }
+        return from;
+      }
+      function pathTo(from, head, target) {
+        const path = [];
+        for (let k = target; k !== head; k = from[k]) path.unshift(k);
+        return path;
+      }
+      // 沿 path 前進，最後一步吃到蘋果：尾巴那一步不動，身體多 1 格
+      const advance = (body, path) => [...path.slice().reverse(), ...body].slice(0, body.length + 1);
+
+      // 走位評分：2＝到得了自己的尾巴（可一直跟著尾巴走，不會困住）、且還有新格子可去；1＝還有新格子；0＝會困住
+      function roomScore(body) {
+        const from = reach(body, new Set()), own = new Set(body);
+        if (!from.some((f, k) => f >= 0 && !own.has(k))) return 0;
+        return NEAR[body[body.length - 1]].some((n) => n === body[0] || from[n] >= 0) ? 2 : 1;
+      }
+
+      // 逐顆放蘋果並決定吃的順序：每顆都放在蛇走得到的格子，所以畫面上的蘋果一定全部吃到
+      function feed(body, count, valueW, c1) {
+        const passed = new Set(body), apples = [], legs = [];
+        for (let i = 0; i < count; i++) {
+          let best = null;
+          for (const blocked of [c1, new Set()]) {   // 先避開 C1，走不通（或會困住自己）才穿過
+            const from = reach(body, blocked);
+            const spots = from.map((f, k) => (f >= 0 && !passed.has(k) && !c1.has(k) ? k : -1)).filter((k) => k >= 0);
+            for (const k of spots) {
+              const score = roomScore(advance(body, pathTo(from, body[0], k)));
+              if (!best || score > best.score) best = { from, score, list: [k] };
+              else if (score === best.score && best.from === from) best.list.push(k);
+            }
+            if (best?.score === 2) break;
+          }
+          if (!best) break;
+          const target = pickOne(best.list), path = pathTo(best.from, body[0], target), value = VALUES[rngW(valueW)];
+          body = advance(body, path);
+          path.forEach((k) => passed.add(k));
+          apples.push({ key: target, value });
+          legs.push({ path, value });
+        }
+        return { body, apples, legs };
+      }
+
+      // 19 線由左至右；蛇身每格都是 Wild。得分組合含蛇身就乘蛇的倍數（只乘一次）；整條只有 Wild 時要滿 5 格才派彩
+      function evalLines(board, snake, mult) {
+        const wild = new Set(snake), wins = [];
+        LINES.forEach((line, li) => {
+          let sym = -1, len = 0, used = false;
+          for (; len < REELS; len++) {
+            if (wild.has(keyOf(line[len], len))) { used = true; continue; }
+            const s = board[line[len]][len];
+            if (s < 0 || s >= NORMAL_N || (sym >= 0 && s !== sym)) break;
+            sym = s;
+          }
+          if (len < 3 || (sym < 0 && len < REELS)) return;
+          const base = sym < 0 ? CFG.wild_pay : PAY[sym][len - 3], m = used ? mult : 1;
+          wins.push({ li, sym, len, base, mult: m, pay: base * m * bet() });
+        });
+        return wins;
+      }
+
+      // 一次 Spin。o：{ snake, mult, apples 顆數, valueW, fsN }
+      function runSpin(o) {
+        const board = Array.from({ length: ROWS }, () => Array.from({ length: REELS }, () => rngW(CFG.symbol_weights)));
+        const covered = new Set(o.snake), fsCells = [];
+        for (const c of shuffled([...Array(REELS).keys()])) {   // C1 每輪最多 1 個，不會落在蛇身底下
+          if (fsCells.length >= o.fsN) break;
+          const rows = [...Array(ROWS).keys()].filter((r) => !covered.has(keyOf(r, c)));
+          if (!rows.length) continue;
+          const r = pickOne(rows);
+          board[r][c] = FS;
+          fsCells.push(keyOf(r, c));
+        }
+        const c1 = new Set(fsCells);
+        let f = feed(o.snake, o.apples, o.valueW, c1);
+        for (let i = 0; i < 40 && f.apples.length < o.apples; i++) {   // 路線把空格走光時重排，盡量放足顆數
+          const g = feed(o.snake, o.apples, o.valueW, c1);
+          if (g.apples.length > f.apples.length) f = g;
+        }
+        const mult = o.mult + f.apples.reduce((a, x) => a + x.value, 0);
+        const wins = evalLines(board, f.body, mult);
+        return { board, fsCells, apples: f.apples, legs: f.legs, snake0: o.snake, mult0: o.mult, snake: f.body, mult, wins, total: wins.reduce((a, w) => a + w.pay, 0) };
+      }
+
+      function runFreeGames(type, snake, mult, winBefore, cap) {
+        const p = CFG.fg_profiles[type], list = [];
+        let left = CFG.fg_spins, win = 0, maxWin = false;
+        while (left > 0 && !maxWin && list.length < CFG.fg_spins_guard) {
+          const min = list.length ? p.every_min : p.first_min;
+          const s = runSpin({ snake, mult, apples: Math.max(min, rngW(p.apple_count_weights)), valueW: p.apple_value_weights, fsN: rngW(p.c1_count_weights) });
+          snake = s.snake; mult = s.mult;   // 位置、長度、倍數保留到下一局
+          s.extra = s.fsCells.length;       // 每個 C1 +1 局
+          left += s.extra - 1;
+          if (winBefore + win + s.total >= cap) { s.total = cap - winBefore - win; s.maxWin = maxWin = true; }
+          win += s.total;
+          list.push(s);
+        }
+        return { spins: list, win, maxWin };
+      }
+
+      // Max or Zero：只有空格與蘋果，有蘋果就再轉一次；占滿 25 格得最高獎，沒有蘋果就歸零。
+      // 蛇沿 24 格環線前進（缺一個角），最後一顆在缺角，保證任何進度都還能吃滿
+      const LOOP = (() => {   // 缺右下角 (4,4) 的環線
+        const p = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4], [3, 4], [3, 3], [4, 3], [4, 2], [4, 1], [4, 0], [3, 0], [3, 1], [3, 2], [2, 2], [2, 3], [1, 3], [1, 2], [1, 1], [2, 1], [2, 0], [1, 0]];
+        return p;
+      })();
+      function runMaxOrZero(w) {
+        const flipR = rand() < 0.5, flipC = rand() < 0.5, swap = rand() < 0.5, back = rand() < 0.5;
+        const map = ([r, c]) => { if (swap) [r, c] = [c, r]; return keyOf(flipR ? ROWS - 1 - r : r, flipC ? REELS - 1 - c : c); };
+        const loop = LOOP.map(map), corner = map([4, 4]);
+        if (back) loop.reverse();
+        const N = loop.length, list = [];
+        let snake = [CENTER], end = false;
+        while (!end) {
+          const board = Array.from({ length: ROWS }, () => Array(REELS).fill(BLANK));
+          const s = { board, fsCells: [], apples: [], legs: [], snake0: snake, mult0: 0, mult: 0, wins: [], total: 0, blank: true };
+          const n = Math.min(rngW(w), CELLS - snake.length);
+          let room = N - snake.length;   // 本次起始時環線上的空格，蘋果只放在這些格子
+          for (let i = 0; i < n; i++) {
+            let path;
+            const at = loop.indexOf(snake[0]);
+            if (snake.length === N) {   // 環線已滿：繞到缺角旁，再吃最後一格
+              path = [];
+              let q = at;
+              while (!NEAR[corner].includes(loop[q])) { q = (q + 1) % N; path.push(loop[q]); }
+              path.push(corner);
+            } else {
+              const step = 1 + Math.floor(rand() * Math.min(5, room - (n - 1 - i)));
+              room -= step;
+              path = Array.from({ length: Math.max(1, step) }, (_, j) => loop[(at + 1 + j) % N]);
+            }
+            snake = advance(snake, path);
+            s.apples.push({ key: path[path.length - 1], value: null });
+            s.legs.push({ path, value: null });
+          }
+          s.snake = snake;
+          if (!n) end = true;
+          else if (snake.length === CELLS) { s.maxWin = end = true; s.total = CFG.max_win * bet(); }
+          list.push(s);
+        }
+        return list;
+      }
+
+      const FS_COUNT = { bonus: 3, super: 4, epic: 5 };
+      function drawFgType(m) {
+        if (m.kind === "BF") return "super";
+        if (m.override) return null;
+        const odds = m.mystery ? null : CFG.fg_odds, r = rand();
+        let acc = 0;
+        for (const type of ["epic", "super", "bonus"]) { acc += m.mystery ? m.mystery[type] : (m.fg_chance || 1) / odds[type]; if (r < acc) return type; }
+        return null;
+      }
+
+      // 一局完整結果（BG／購買入場盤＋整段 FG；Max or Zero 為一串重轉）；供遊玩與 Simulation 共用
+      function computeRound(modeKey) {
+        const m = MODES[modeKey], cap = CFG.max_win * bet(), none = { spins: [], win: 0, maxWin: false };
+        if (m.max_or_zero) {
+          const chain = runMaxOrZero(m.max_or_zero.apple_count_weights), last = chain[chain.length - 1];
+          return { mode: modeKey, bg: last, chain, fgType: null, fg: none, total: last.total, maxWin: Boolean(last.maxWin) };
+        }
+        const type = drawFgType(m), a = m.override || CFG.bg;
+        const bg = runSpin({ snake: [CENTER], mult: 1, apples: rngW(a.apple_count_weights), valueW: a.apple_value_weights, fsN: type ? FS_COUNT[type] : m.override ? 0 : rngW(CFG.bg.c1_tease_weights) });
+        if (bg.total >= cap) { bg.total = cap; bg.maxWin = true; }
+        const fg = type && !bg.maxWin ? runFreeGames(type, bg.snake, bg.mult, bg.total, cap) : none;
+        return { mode: modeKey, bg, chain: [bg], fgType: fg.spins.length ? type : null, fg, total: bg.total + fg.win, maxWin: Boolean(bg.maxWin || fg.maxWin) };
+      }
+      // </engine>
+
+      // ── By Game 文字 ──────────────────────────────────────────────────────
+      const TEXT = {
+        en: { baseGame: "Base Game", length: "Length", mult: "Snake", maxMult: "Max Snake Multiplier", maxLen: "Longest Snake", respin: "Apple landed — spin again", zero: "No apple — round ends",
+          spin: "Spin", freeSpin: "Free Spin", nextFg: "Next FG", auto: "Auto", stop: "Stop", ready: "Ready — press Spin", noWin: "No Win", rngReset: "Set RNG cleared",
+          insufficient: "Insufficient balance", maxWin: "MAX WIN reached — round ends", 
+          scripts: { apple: "Apple eaten + win", apple3: "3 or more apples", fg: "Free Game", super: "Super Free Game", epic: "Epic Free Game", fg100: "Free Game 100x or more", none: "None" } },
+        zh: { baseGame: "基礎遊戲", length: "長度", mult: "蛇倍數", maxMult: "最大蛇倍數", maxLen: "最長蛇身", respin: "出現蘋果，再轉一次", zero: "沒有蘋果，本局結束",
+          spin: "Spin", freeSpin: "Free Spin", nextFg: "下一局 FG", auto: "自動", stop: "停止", ready: "準備完成 — 請按 Spin", noWin: "未中獎", rngReset: "Set RNG 已重置",
+          insufficient: "餘額不足", maxWin: "達最高獎，本局結束", 
+          scripts: { apple: "吃到蘋果且得分", apple3: "3 顆以上蘋果", fg: "有觸發 FG", super: "觸發 SUPER", epic: "觸發 EPIC", fg100: "FG 100x 以上", none: "無" } }
+      };
+      const lang = () => (/^zh/i.test($("languageSelect")?.value || "") ? "zh" : "en");
+      const tr = (key) => TEXT[lang()][key] ?? TEXT.en[key] ?? key;
+      let messageBuild = null;
+      function say(build, flash = false) {
+        messageBuild = typeof build === "function" ? build : () => build;
+        const bar = $("messageBar");
+        bar.textContent = messageBuild();
+        if (flash) { bar.classList.remove("fx-bar-hit"); void bar.offsetWidth; bar.classList.add("fx-bar-hit"); }
+      }
+
+      // ── 狀態 ──────────────────────────────────────────────────────────────
+      const freshFg = () => ({ remaining: 0, total: 0, played: 0, type: null, spins: [], win: 0, base: 0, jp: 0, spinning: false });
+      const st = { balance: CFG.initial_balance, betIndex: 0, mode: "normal", busy: false, auto: false, autoTimer: null,
+        rounds: 0, totalBet: 0, totalWin: 0, hitRounds: 0, fgRounds: 0, maxX: 0, maxMult: 1, maxLen: 1, fg: freshFg(), winShown: 0, frames: [], frameIndex: -1, bgSpin: null };
+      const bet = () => BET_LEVELS[st.betIndex];
+      const isBuy = (key) => MODES[key].kind === "BF";
+      const modeCost = (key = st.mode) => bet() * MODES[key].cost;   // 扣款用模式成本；派彩以底注計算
+      const fmt = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtX = (n) => `${Number(n).toLocaleString("en-US")}x`;
+      const speed = () => Number($("speedRange").value || 1);
+      const wait = (ms) => new Promise((r) => setTimeout(r, Math.max(30, ms / speed())));
+      const finished = (anim, ms) => Promise.race([anim.finished.catch(() => {}), new Promise((r) => setTimeout(r, ms + 80))]);   // 背景分頁動畫會暫停，計時保底
+
+      // ── Render ───────────────────────────────────────────────────────────
+      const boardEl = $("board"), shellEl = $("boardShell"), layerEl = $("snakeLayer"), headEl = $("snakeHead");
+      const cellEl = (k) => boardEl.children[k];
+      $("lenBar").innerHTML = "<i></i>".repeat(CELLS);
+
+      // 符號圖：載入失敗時共用框架會關閉圖片、退回代號
+      const ART = Object.fromEntries(Object.values(SYM_CODE).filter((c) => /^(M[1-5]|A|K|Q|J|TE|C[12]|WW)$/.test(c)).map((c) => [c, `./Source/Image/${c}.png`]));
+      const snakeImg = new Image();
+      snakeImg.src = "./Source/Image/SNAKE.png";
+      const headImg = new Image();
+      headImg.src = "./Source/Image/SNAKE_HEAD.png";
+      new Image().src = "./Source/Image/BG_FG.jpg";   // 先載好，進免費遊戲不閃
+      window.DEMOGAME_SYMBOL_ART = ART;
+      let artOn = true;
+      const repaint = () => { if (!lastPaint) return; renderBoard(...lastPaint); if (st.snakeNow) restSnake(st.snakeNow.body, st.snakeNow.mult); };
+      let lastPaint = null;
+      window.DEMOGAME_IMAGE_TOGGLE = { defaultEnabled: true, images: () => [...Object.values(ART), snakeImg.src, headImg.src], setEnabled: (on) => { if (on === artOn) return; artOn = on; repaint(); } };
+      function paintCell(k, s, apple, plus) {   // apple：該格目前有蘋果；吃掉後露出底下符號
+        const cell = cellEl(k), sym = apple ? CFG.apple_index : s;
+        cell.className = sym === BLANK ? "cell blank" : `cell symbol-${SYM_CODE[sym].toLowerCase()}${apple?.value ? " has-value" : ""}${artOn && ART[SYM_CODE[sym]] ? " has-symbol-art" : ""}`;
+        cell.innerHTML = sym === BLANK ? "" : `${artOn && ART[SYM_CODE[sym]] ? `<img class="sym-img" src="${ART[SYM_CODE[sym]]}" alt="${SYM_CODE[sym]}" draggable="false">` : ""}<span class="slot-symbol-label">${SYM_CODE[sym]}</span>${apple?.value ? `<span class="sym-value">${apple.value}x</span>` : ""}${plus ? `<span class="sym-plus">+1</span>` : ""}`;
+      }
+      const symAt = (spin, k) => spin.board[Math.floor(k / REELS)][k % REELS];
+      function renderBoard(spin, eaten = 0) {   // eaten：已吃掉前幾顆
+        lastPaint = [spin, eaten];
+        if (boardEl.children.length !== CELLS) boardEl.innerHTML = "<div></div>".repeat(CELLS);
+        const left = new Map(spin.apples.slice(eaten).map((a) => [a.key, a]));
+        for (let k = 0; k < CELLS; k++) {
+          cellEl(k).style.visibility = "";
+          paintCell(k, symAt(spin, k), left.get(k), spin.fgType && symAt(spin, k) === FS);
+        }
+        window.demogameTagSymbols?.();
+      }
+      function setMeter(len, mult, hit = false) {
+        $("lenValue").textContent = `${len}/${CELLS}`;
+        [...$("lenBar").children].forEach((n, i) => n.classList.toggle("on", i < len));
+        $("snakeMult").textContent = mult ? fmtX(mult) : "";
+        $("multLabel").style.visibility = mult ? "" : "hidden";
+        if (hit) { $("meter").classList.remove("hit"); void $("meter").offsetWidth; $("meter").classList.add("hit"); }
+      }
+
+      // ── 蛇 ───────────────────────────────────────────────────────────────
+      function geometry() {   // 各格中心（盤面未縮放座標；共用版面會整體縮放，要除回來）
+        const box = shellEl.getBoundingClientRect(), k = box.width / (shellEl.offsetWidth || box.width || 1);
+        const pts = Array.from({ length: CELLS }, (_, i) => { const r = cellEl(i).getBoundingClientRect(); return [(r.left + r.width / 2 - box.left) / k - shellEl.clientLeft, (r.top + r.height / 2 - box.top) / k - shellEl.clientTop]; });
+        const r = cellEl(0).getBoundingClientRect();
+        return { pts, w: r.width / k, h: r.height / k };
+      }
+      // 3D 蛇：把條紋貼圖切成細條，沿圓角路徑由尾貼到脖子；頭永遠正立、依方向換臉；只有 1 格時盤起來；待機時身體微擺、點頭、眨眼
+      const cv = $("snakeCv"), ctx = cv.getContext("2d");
+      let snk = null;
+      function snakePath(P, back, r) {   // P：尾 → 頭；轉角取圓角，回傳等距取樣點
+        const raw = [P[0]], out = [];
+        for (let i = 1; i < P.length - 1; i++) {
+          const [a, b, c] = [P[i - 1], P[i], P[i + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), k = Math.min(r, la / 2, lc / 2);
+          if (k < .5) { raw.push(b); continue; }
+          const p = [b[0] + (a[0] - b[0]) / la * k, b[1] + (a[1] - b[1]) / la * k], q = [b[0] + (c[0] - b[0]) / lc * k, b[1] + (c[1] - b[1]) / lc * k];
+          for (let j = 0; j <= 48; j++) { const t = j / 48, u = 1 - t; raw.push([u * u * p[0] + 2 * u * t * b[0] + t * t * q[0], u * u * p[1] + 2 * u * t * b[1] + t * t * q[1]]); }
+        }
+        raw.push(P[P.length - 1]);
+        const step = 1; let carry = 0;
+        for (let i = 1; i < raw.length; i++) {
+          const [x0, y0] = raw[i - 1], dx = raw[i][0] - x0, dy = raw[i][1] - y0, l = Math.hypot(dx, dy);
+          if (l < 1e-6) continue;
+          for (; carry <= l; carry += step) out.push([x0 + dx * carry / l, y0 + dy * carry / l, Math.atan2(dy, dx)]);
+          carry -= l;
+        }
+        return out;
+      }
+      function drawSnake() {
+        const W = shellEl.offsetWidth + 48, H = shellEl.offsetHeight + 48, q = Math.min(3, (window.devicePixelRatio || 1) * 1.5);
+        if (cv.width !== Math.round(W * q) || cv.height !== Math.round(H * q)) { cv.width = Math.round(W * q); cv.height = Math.round(H * q); cv.style.width = `${W}px`; cv.style.height = `${H}px`; }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        if (!snk) return;
+        const { points, geo, dir, rest, bite, gulp } = snk, cell = Math.min(geo.w, geo.h), D = cell * .64, now = performance.now(), ox = 24 + shellEl.clientLeft, oy = 24 + shellEl.clientTop;
+        const blink = rest && now % 3700 < 150 ? 512 : 0, pop = Math.sin((bite ? Math.min(1, (now - bite) / 280) : 1) * Math.PI) * .16;
+        const sprite = (col, x, y, size, sx, sy, flip) => { ctx.setTransform(q * sx * (flip ? -1 : 1), 0, 0, q * sy, x * q, y * q); ctx.drawImage(headImg, col * 512, blink, 512, 512, -size / 2, -size / 2, size, size); };
+        if (points.length === 1 && rest) {   // 只有 1 格：盤起來，底部不動、上下呼吸
+          const size = geo.w * 1.32, br = Math.sin(now / 480) * .018 + pop, y = points[0][1] + oy - geo.h * .06;
+          sprite(3, points[0][0] + ox, y - size * .45 * br, size, 1 - br * .5, 1 + br, dir[0] < 0);
+          return;
+        }
+        const P = points.map((p) => [p[0] + ox, p[1] + oy]).reverse(), tail = P[0], nx = P[1];
+        const td = nx && Math.hypot(nx[0] - tail[0], nx[1] - tail[1]) > .5 ? [nx[0] - tail[0], nx[1] - tail[1]] : dir, tl = Math.hypot(...td), back = cell * (points.length > 1 ? .4 : 1.2);
+        P.unshift([tail[0] - td[0] / tl * back, tail[1] - td[1] / tl * back]);
+        const S = snakePath(P, back, cell * .5), n = S.length, step = 1, neck = Math.max(1, n - Math.round(D * .3 / step)), len = neck * step / D, T = Math.min(2.2, Math.max(.4, len * .6));
+        const put = (sx, sw, x, y, a, dw, k) => { ctx.setTransform(q * Math.cos(a), q * Math.sin(a), -q * Math.sin(a), q * Math.cos(a), x * q, y * q); ctx.drawImage(snakeImg, sx, 0, sw, 384, -dw / 2, -D * .75 * k, dw, D * 1.5 * k); };
+        const g = gulp ? (1 - (now - gulp) / (380 / speed())) * len : -9;
+        for (let i = 0; i < neck; i++) {
+          const a = i * step / D, [x, y, r] = S[i], w = rest ? Math.sin(a * 1.7 - now / 420) * D * .07 * Math.min(1, (neck - i) * step / D) : 0, k = 1 + .3 * Math.exp(-(((a - g) / .45) ** 2));
+          const sx = a < T ? a / T * 508 : 512 + ((a - T) / 1.3 % 1) * 252;
+          put(sx, 3, x - Math.sin(r) * w, y + Math.cos(r) * w, r, 2.2, k);
+        }
+        const h = S[n - 1], b = S[Math.max(0, n - Math.round(cell * .4 / step))], dx = h[0] - b[0], dy = h[1] - b[1];
+        const nod = rest ? Math.sin(now / 420) * cell * .018 : 0, side = Math.abs(dx) >= Math.abs(dy);
+        sprite(side ? 0 : dy > 0 ? 1 : 2, h[0], h[1] - cell * .03 + nod, cell * 1.42, 1 + pop, 1 + pop * .7, side && dx < 0);
+      }
+      setInterval(() => { if (snk?.rest && !document.hidden) drawSnake(); }, 33);
+      let artFailed = false;   // 蛇的圖載入失敗才退回線條蛇；還在載入時先不畫，重新整理不會閃一下線條蛇
+      for (const im of [snakeImg, headImg]) {
+        im.addEventListener("load", () => { if (st.snakeNow) restSnake(st.snakeNow.body, st.snakeNow.mult); });
+        im.addEventListener("error", () => { artFailed = true; if (st.snakeNow) restSnake(st.snakeNow.body, st.snakeNow.mult); });
+      }
+      // points：頭 → 尾的中心點；dir：頭的朝向；codes：是否標示每節代號
+      function paintSnake(points, geo, dir, mult, codes) {
+        if (artOn && snakeImg.naturalWidth && headImg.naturalWidth) {
+          layerEl.innerHTML = "";
+          snk = { points, geo, dir, rest: !!codes, bite: codes === "bite" ? performance.now() : 0, gulp: 0 };
+          drawSnake();
+          const [x, y] = points[0], off = points.length > 1 ? [-dir[0] * geo.w * .92, -dir[1] * geo.h * .95] : [0, geo.h * .47];   // 倍數放頭後面那節身體（1 格時放腳下），不蓋臉
+          headEl.style.transform = `translate(${(x + off[0]).toFixed(1)}px,${(y + off[1]).toFixed(1)}px)`;
+          headEl.firstElementChild.textContent = mult ? fmtX(mult) : "";
+          return;
+        }
+        snk = null; drawSnake();
+        if (artOn && !artFailed) { layerEl.innerHTML = ""; headEl.firstElementChild.textContent = ""; return; }   // 圖還沒載好
+        const w = Math.min(geo.w, geo.h) * .8, d = points.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+        const line = (cls, sw, extra = "") => `<polyline class="${cls}" points="${points.length > 1 ? d : `${d} ${d}`}" stroke-width="${sw.toFixed(1)}" ${extra}/>`;
+        const [hx, hy] = points[0], ang = Math.atan2(dir[1], dir[0]) * 180 / Math.PI, s = w * .56;
+        layerEl.innerHTML = line("edge", w + 5) + line("skin", w) + line("shine", w * .28) + (points.length > 1 ? line("plate", w, `stroke-dasharray="2 ${(w * .42).toFixed(1)}"`) : "")
+          + `<g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)}) rotate(${ang.toFixed(1)})">
+              <path d="M${-s},${-s * .95}H${s * .45}L${s * 1.15},${-s * .5}V${s * .5}L${s * .45},${s * .95}H${-s}Z" fill="#3ddc68" stroke="#08331a" stroke-width="3" stroke-linejoin="round"/>
+              <g fill="#f6ffd0" stroke="#08331a" stroke-width="1.5"><circle cx="${s * .42}" cy="${-s * .6}" r="${s * .2}"/><circle cx="${s * .42}" cy="${s * .6}" r="${s * .2}"/></g>
+              <g fill="#08331a"><circle cx="${s * .5}" cy="${-s * .6}" r="${s * .09}"/><circle cx="${s * .5}" cy="${s * .6}" r="${s * .09}"/></g></g>`
+          + (codes && !artOn ? points.slice(1).map((p) => `<text class="code" x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}">WW</text>`).join("") : "");
+        headEl.style.transform = `translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px)`;
+        headEl.firstElementChild.textContent = mult ? fmtX(mult) : "";
+      }
+      let facing = [0, 1];
+      function restSnake(body, mult, bite = false) {
+        const geo = geometry();
+        for (let k = 0; k < CELLS; k++) cellEl(k).classList.toggle("under-snake", artOn && body.includes(k));
+        if (body.length > 1) facing = [0, 1].map((i) => Math.sign(geo.pts[body[0]][i] - geo.pts[body[1]][i]));
+        paintSnake(body.map((k) => geo.pts[k]), geo, facing, mult, bite ? "bite" : true);
+        st.snakeNow = { body, mult };
+      }
+      const stepMs = (total) => Math.max(18, (total > 14 ? 90 : 150) / speed());
+      // 沿 path 滑行：頭往下一格、尾巴同步收回；最後一步吃到蘋果，尾巴不動
+      async function slide(body, path, mult, ms) {
+        const geo = geometry();
+        for (let i = 0; i < path.length; i++) {
+          const grow = i === path.length - 1, from = geo.pts[body[0]], to = geo.pts[path[i]], tail = body.length - 1, t0 = performance.now();
+          facing = [Math.sign(Math.round(to[0] - from[0])), Math.sign(Math.round(to[1] - from[1]))];
+          const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+          await new Promise((resolve) => {
+            const tick = () => {
+              const t = Math.min(1, (performance.now() - t0) / ms), head = mix(from, to, t), pts = body.map((k) => geo.pts[k]);
+              if (!grow) { if (tail) pts[tail] = mix(pts[tail], pts[tail - 1], t); else pts.pop(); }
+              paintSnake([head, ...pts], geo, facing, mult, false);
+              if (t < 1) setTimeout(tick, 16); else resolve();
+            };
+            tick();
+          });
+          if (!grow) cellEl(body[tail]).classList.remove("under-snake");
+          if (artOn) cellEl(path[i]).classList.add("under-snake");
+          body = grow ? [path[i], ...body] : [path[i], ...body.slice(0, -1)];
+        }
+        return body;
+      }
+      function floatPlus(key, text) {
+        const geo = geometry(), el = document.createElement("div"), [x, y] = geo.pts[key], ms = Math.max(200, 600 / speed());
+        el.className = "sl-plus";
+        el.textContent = text;
+        el.style.cssText = `left:${x}px;top:${y}px`;
+        shellEl.appendChild(el);
+        finished(el.animate([{ marginTop: `${-geo.h * .55}px` }, { marginTop: `${-geo.h * 1.15}px`, opacity: 0 }], { duration: ms, easing: "ease-out", fill: "forwards" }), ms).then(() => el.remove());
+      }
+      // 吃到蘋果：碎塊噴開＋吞下的鼓包沿身體往尾巴傳
+      function burst(key) {
+        const geo = geometry(), [x, y] = geo.pts[key], ms = Math.max(180, 460 / speed());
+        for (let i = 0; i < 9; i++) {
+          const el = document.createElement("i"), a = i / 9 * Math.PI * 2 + .3, d = geo.w * (.55 + (i % 3) * .14);
+          el.className = "sl-bit";
+          el.style.cssText = `left:${x}px;top:${y}px;background:${["#ff3b45", "#ffe9b8", "#5fd04a"][i % 3]}`;
+          shellEl.appendChild(el);
+          finished(el.animate([{ transform: "scale(1.2)" }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 6}px) rotate(200deg) scale(1)`, offset: .6 }, { transform: `translate(${Math.cos(a) * d * 1.15}px,${Math.sin(a) * d + 14}px) rotate(320deg) scale(.3)`, opacity: 0 }], { duration: ms, easing: "cubic-bezier(.15,.7,.4,1)", fill: "forwards" }), ms).then(() => el.remove());
+        }
+      }
+      function swallow() { if (snk) snk.gulp = performance.now(); }
+      async function eatApples(spin) {
+        let body = spin.snake0, mult = spin.mult0;
+        const ms = stepMs(spin.legs.reduce((a, g) => a + g.path.length, 0));
+        for (let i = 0; i < spin.legs.length; i++) {
+          const { path, value } = spin.legs[i], at = path[path.length - 1];
+          body = await slide(body, path, mult, ms);
+          mult += value || 0;
+          paintCell(at, symAt(spin, at), null, false);
+          window.demogameTagSymbols?.();
+          restSnake(body, mult, true);
+          burst(at); swallow();
+          setMeter(body.length, mult, true);
+          headEl.classList.remove("eat"); void headEl.offsetWidth; headEl.classList.add("eat");
+          floatPlus(at, value ? `+${value}x` : "+1");
+          await wait(spin.blank ? 140 : 260);
+        }
+      }
+      const clearOverlays = () => { shellEl.classList.remove("scored"); clearLines(); };
+      window.addEventListener("resize", () => { if (st.snakeNow && !st.busy) restSnake(st.snakeNow.body, st.snakeNow.mult); });
+
+      // 轉輪滾動（同 急速糖果 2／H020 連續輪帶）：每輪蓋一條輪帶往下捲、停在結果格；只做畫面，不動結果
+      async function reelStripSpin(board, columns, prevColumns = null) {   // prevColumns：前一盤每輪由上到下的格子複本
+        const motion = window.demogameMotion;
+        const spinMs = motion ? motion.reelSpinMs() : 380;
+        const gapMs = motion ? motion.stopStaggerMs() : 80;
+        const pool = columns.flat().filter(Boolean);
+        if (!board || !pool.length) return;
+        const copyCell = (node, width, height, x, y) => {
+          const copy = node.cloneNode(true);
+          [...copy.classList].forEach((name) => { if (name.startsWith("fx-") || name === "hit") copy.classList.remove(name); });
+          copy.style.cssText += `;position:absolute;margin:0;left:${x}px;top:${y}px;width:${width}px;height:${height}px;box-sizing:border-box;animation:none;transition:none;visibility:visible`;
+          return copy;
+        };
+        const windows = [];
+        const jobs = columns.map((list, reel) => {
+          const cells = (list || []).filter(Boolean);
+          if (!cells.length) return Promise.resolve();
+          const ms = spinMs + gapMs * reel;
+          const win = document.createElement("div");
+          win.className = "dg-reel-window";
+          win.style.cssText = "position:absolute;overflow:hidden;z-index:6;pointer-events:none;margin:0;padding:0;border:0;background:transparent";
+          board.appendChild(win);
+          windows.push(win);
+          const host = win.offsetParent || document.body;
+          const hostRect = host.getBoundingClientRect();
+          const boxes = (() => {   /* 用輪帶窗本身量「left/top=0 的實際位置」與縮放比，外層有 zoom／transform（共用版面縮放）也對得上，2026-12-01 */
+        win.style.left = "0px"; win.style.top = "0px"; const p0 = win.getBoundingClientRect(); win.style.left = "100px"; const sc = ((win.getBoundingClientRect().left - p0.left) / 100) || 1;
+        return cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - p0.left) / sc, y: (r.top - p0.top) / sc, w: r.width / sc, h: r.height / sc }; });
+      })();
+          const left = Math.min(...boxes.map((b) => b.x)) - 3, top = Math.min(...boxes.map((b) => b.y));
+          const right = Math.max(...boxes.map((b) => b.x + b.w)) + 3, bottom = Math.max(...boxes.map((b) => b.y + b.h));
+          Object.assign(win.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
+          const last = boxes[boxes.length - 1];
+          const pitch = boxes.length > 1 ? (last.y - boxes[0].y) / (boxes.length - 1) : last.h;
+          const extra = Math.max(boxes.length + 3, Math.round(ms / 60), (window.demogameMotion?.level() ?? 1) < 5 ? 10 : 0);
+          const strip = document.createElement("div");
+          strip.style.cssText = `position:absolute;left:0;top:0;width:100%;height:${last.y - top + last.h + extra * pitch}px;will-change:transform`;
+          boxes.forEach((b) => strip.appendChild(copyCell(b.cell, b.w, b.h, b.x - left, b.y - top)));
+          for (let k = 1; k <= extra; k += 1) {
+            // 輪帶最下面 boxes.length 格接前一個盤面：動畫起點就是舊盤面，先往下捲走，新盤面再從上方捲進來
+            const prevRow = k - (extra - boxes.length + 1);
+            const prevCell = prevRow >= 0 ? prevColumns?.[reel]?.[prevRow] : null;
+            const pick = prevCell || pool[Math.floor(Math.random() * pool.length)];
+            strip.appendChild(copyCell(pick, last.w, last.h, last.x - left, last.y - top + k * pitch));
+          }
+          win.appendChild(strip);
+          cells.forEach((cell) => { cell.style.visibility = "hidden"; });
+          const above = pool[Math.floor(Math.random() * pool.length)];
+          strip.appendChild(copyCell(above, boxes[0].w, boxes[0].h, boxes[0].x - left, boxes[0].y - top - pitch));
+          strip.style.transform = `translateY(${-extra * pitch}px)`;
+          const anim = strip.animate([
+            { transform: `translateY(${-extra * pitch}px)`, easing: "cubic-bezier(.2,.65,.35,1)" },
+            { transform: `translateY(${pitch * 0.18}px)`, offset: 0.82, easing: "cubic-bezier(.35,0,.4,1)" },
+            { transform: "translateY(0)" }
+          ], { duration: ms, fill: "both" });
+          return new Promise((resolve) => { anim.onfinish = resolve; setTimeout(resolve, ms + 60); });
+        });
+        await Promise.all(jobs);
+        windows.forEach((win) => win.remove());
+        pool.forEach((cell) => { cell.style.visibility = ""; });
+      }
+      const columnsOf = () => Array.from({ length: REELS }, (_, c) => Array.from({ length: ROWS }, (_, r) => cellEl(keyOf(r, c))));
+
+      // ── 播放一轉 ──────────────────────────────────────────────────────────
+      const setWinShown = (v) => { st.winShown = v; $("winValue").textContent = fmt(v); };
+      const clearHits = () => boardEl.querySelectorAll(".hit").forEach((n) => n.classList.remove("hit"));
+      const markWin = (spin, w, c) => { const k = keyOf(LINES[w.li][c], c); if (!spin.snake.includes(k)) cellEl(k).classList.add("hit"); };
+      const markLines = (spin, list) => shellEl.classList.toggle("scored", list.some((w) => w.mult > 1 || LINES[w.li].some((r, c) => c < w.len && spin.snake.includes(keyOf(r, c)))));   // 線上有蛇，蛇身發光
+      // ── 中獎線動畫：逐條走線 → 最後全部一起顯示；點盤面可跳過逐條 ─────────────────
+      const LINE_COLORS = ["#ffc21f", "#22c77a", "#1f9dff", "#ff4fb8", "#ff7a1f", "#9a63ff", "#ff4545", "#14c4d8"];
+      let lineRun = 0, lineSkip = false, linesShown = null;
+      const lineNode = (tag, attrs, parent) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+      const linePoints = (w) => {   // 該線 5 格中心（除回共用版面的縮放）
+        const box = shellEl.getBoundingClientRect(), k = box.width / (shellEl.offsetWidth || box.width || 1);
+        return LINES[w.li].map((r, c) => { const b = cellEl(keyOf(r, c)).getBoundingClientRect(); return [(b.left + b.width / 2 - box.left) / k - shellEl.clientLeft, (b.top + b.height / 2 - box.top) / k - shellEl.clientTop]; });
+      };
+      const pathOf = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("");
+      function lineLayer(all) {
+        shellEl.querySelectorAll(":scope > .demogame-win-lines, :scope > .ln-tag").forEach((n) => n.remove());
+        return lineNode("svg", { class: `demogame-win-lines${all ? " all" : ""}`, viewBox: `0 0 ${shellEl.clientWidth} ${shellEl.clientHeight}` }, shellEl);
+      }
+      function addLine(svg, w, rail) {   // 整條淡線打底，得分的那幾格才是亮線
+        const pts = linePoints(w), color = LINE_COLORS[w.li % LINE_COLORS.length], d = pathOf(pts.slice(0, w.len)), g = lineNode("g", {}, svg);
+        if (rail) lineNode("path", { class: "rail", d: pathOf(pts), stroke: color }, g);
+        const runs = [lineNode("path", { class: "edge", d }, g), lineNode("path", { class: "body", d, stroke: color }, g), lineNode("path", { class: "core", d }, g)];
+        return { pts, color, runs, g };
+      }
+      function clearLines() {
+        lineRun += 1; linesShown = null;
+        shellEl.classList.remove("ln-on");
+        shellEl.querySelectorAll(":scope > .demogame-win-lines, :scope > .ln-tag").forEach((n) => n.remove());
+      }
+      function showWins(spin) {   // 全部線＋全部得分格
+        spin.wins.forEach((w) => { for (let c = 0; c < w.len; c++) markWin(spin, w, c); });
+        markLines(spin, spin.wins);
+        const svg = lineLayer(true);
+        spin.wins.forEach((w) => addLine(svg, w, false));
+        linesShown = spin;
+      }
+      const ticks = (ms, run, step) => new Promise((resolve) => {   // 計時器推進，背景分頁也會走完
+        const t0 = performance.now();
+        const go = () => { const t = lineSkip || run !== lineRun ? 1 : Math.min(1, (performance.now() - t0) / ms); step(t); if (t < 1) setTimeout(go, 16); else resolve(); };
+        go();
+      });
+      async function playLines(spin, winBase) {
+        const list = spin.wins, run = ++lineRun, n = list.length;
+        lineSkip = false;
+        const drawMs = Math.max(170, Math.min(420, 2400 / n)) / speed(), holdMs = Math.max(140, Math.min(520, 3000 / n)) / speed();
+        let shown = 0;
+        shellEl.classList.add("ln-on");
+        for (const w of list) {
+          if (lineSkip || run !== lineRun) break;
+          clearHits();
+          markLines(spin, [w]);
+          const svg = lineLayer(false), { pts, color, runs, g } = addLine(svg, w, true), win = pts.slice(0, w.len);
+          const total = runs[0].getTotalLength(), stops = win.map((p, i) => win.slice(1, i + 1).reduce((a, q, j) => a + Math.hypot(q[0] - win[j][0], q[1] - win[j][1]), 0));
+          runs.forEach((p) => { p.style.strokeDasharray = `${total} ${total}`; });
+          const halo = lineNode("circle", { r: 15, fill: color, opacity: .5 }, g), dot = lineNode("circle", { r: 7.5, fill: "#fff" }, g);
+          let lit = 0;
+          await ticks(drawMs, run, (t) => {
+            const at = total * (1 - (1 - t) ** 1.6), p = runs[0].getPointAtLength(at);
+            runs.forEach((x) => { x.style.strokeDashoffset = String(total - at); });
+            for (const c of [halo, dot]) { c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); }
+            while (lit < w.len && at >= stops[lit] - .5) { markWin(spin, w, lit); lineNode("circle", { class: "ring", cx: win[lit][0], cy: win[lit][1], r: 24 }, g); lit += 1; }
+          });
+          if (run !== lineRun) return;
+          halo.remove(); dot.remove();
+          shown = Math.min(spin.total, shown + w.pay);
+          const tag = document.createElement("div"), at = win[Math.floor((w.len - 1) / 2)];
+          tag.className = "ln-tag"; tag.textContent = `+${fmt(w.pay)}`;
+          tag.style.cssText = `left:${at[0]}px;top:${at[1]}px;background:${color}`;
+          shellEl.appendChild(tag);
+          setWinShown(winBase + shown);
+          say(() => `LINE ${w.li + 1} · ${w.mult > 1 ? `${fmt(w.base * bet())} × ${w.mult} = ` : ""}${fmt(w.pay)}`);
+          await ticks(holdMs, run, () => {});
+        }
+        if (run !== lineRun) return;
+        shellEl.classList.remove("ln-on");
+        clearHits();
+        showWins(spin);
+      }
+      shellEl.addEventListener("pointerdown", () => { if (shellEl.classList.contains("ln-on")) lineSkip = true; });
+      window.addEventListener("resize", () => { if (linesShown) showWins(linesShown); });
+      function winMessage(spin) {
+        const m = spin.wins[0]?.mult || 1, raw = spin.wins.reduce((a, w) => a + w.base * bet(), 0);
+        return m > 1 && !spin.maxWin && spin.wins.every((w) => w.mult === m) ? `WIN ${fmt(raw)} × ${m} = ${fmt(spin.total)}` : `WIN ${fmt(spin.total)}`;
+      }
+      async function playSpin(spin, winBase) {
+        const prev = columnsOf().map((list) => list.map((node) => node?.cloneNode(true)));   // 前一盤先捲走，不先變牌
+        clearOverlays();
+        shellEl.classList.add("moving");
+        renderBoard(spin);
+        restSnake(spin.snake0, spin.mult0);
+        setMeter(spin.snake0.length, spin.mult0);
+        say(() => tr(spin.fgType ? "freeSpin" : "spin"));
+        await reelStripSpin(boardEl, columnsOf(), prev);
+        if (spin.legs.length) { await wait(260); await eatApples(spin); }
+        shellEl.classList.remove("moving");
+        st.maxMult = Math.max(st.maxMult, spin.mult);
+        st.maxLen = Math.max(st.maxLen, spin.snake.length);
+        if (spin.wins.length || spin.total) {
+          if (spin.wins.length) await playLines(spin, winBase);
+          setWinShown(winBase + spin.total);
+          say(() => winMessage(spin), true);
+          await wait(spin.legs.length ? 1000 : 700);
+        }
+        if (spin.maxWin) { say(() => tr("maxWin")); await wait(1200); }
+      }
+
+      // ── 逐幀回看：落定 → 每吃一顆 → 得分（Max or Zero 為整串重轉）──────────────
+      function captureFrames(list, winBase) {
+        const f = [];
+        list.forEach((spin, n) => {
+          let body = spin.snake0, mult = spin.mult0;
+          const tag = list.length > 1 ? `#${n + 1} ` : "";
+          f.push({ spin, eaten: 0, body, mult, win: winBase, label: `${tag}Land` });
+          spin.legs.forEach((g, i) => {
+            body = advance(body, g.path); mult += g.value || 0;
+            f.push({ spin, eaten: i + 1, body, mult, win: winBase, label: `${tag}Eat ${i + 1}/${spin.legs.length}${g.value ? ` +${g.value}x` : ""}` });
+          });
+          if (spin.total) f.push({ spin, eaten: spin.legs.length, body, mult, win: winBase + spin.total, label: winMessage(spin), wins: true });
+        });
+        st.frames = f;
+        st.frameIndex = f.length - 1;
+      }
+      function showFrame(i) {
+        if (!st.frames.length || st.busy) return;
+        st.frameIndex = Math.max(0, Math.min(i, st.frames.length - 1));
+        const f = st.frames[st.frameIndex];
+        clearOverlays(); renderBoard(f.spin, f.eaten); restSnake(f.body, f.mult); setMeter(f.body.length, f.mult);
+        if (f.wins) showWins(f.spin);
+        $("winValue").textContent = fmt(f.win);
+        say(() => `Step ${st.frameIndex + 1}/${st.frames.length} | ${f.label}`);
+        updateStepButtons();
+      }
+      function updateStepButtons() {
+        const on = $("debugModeInput").checked && !st.busy && st.frames.length > 0;
+        $("previousStepBtn").disabled = !on || st.frameIndex <= 0;
+        $("nextStepBtn").disabled = !on || st.frameIndex >= st.frames.length - 1;
+      }
+
+      const pendingLog = [];
+      const appendLog = (text, type = "info") => (window.demogameLog ? window.demogameLog(text, type) : pendingLog.push([text, type]));
+      document.addEventListener("DOMContentLoaded", () => pendingLog.splice(0).forEach((x) => window.demogameLog?.(...x)));
+      const spinLog = (s) => `Apple ${s.apples.map((a) => (a.value ? `${a.value}x` : "o")).join(",") || "-"} | Snake ${s.snake.length}${s.mult ? ` / ${s.mult}x` : ""} | C1 ${s.fsCells.length} | Win ${fmt(s.total)} (${(s.total / bet()).toFixed(2)}x)`;
+
+      // ── UI ───────────────────────────────────────────────────────────────
+      window.demogameAddCredit = (n) => { st.balance += n; updateStats(); };
+      const inFg = () => st.fg.remaining > 0;
+      function updateStats() {
+        const fg = inFg();
+        $("balanceValue").textContent = fmt(st.balance);
+        $("betValue").textContent = fmt(modeCost(st.mode));
+        $("betBtn").textContent = `Bet ${fmt(bet())}`;
+        $("winValue").textContent = fmt(st.winShown);
+        $("roundCountValue").textContent = st.rounds;
+        $("rtpValue").textContent = `${(st.totalBet ? st.totalWin / st.totalBet * 100 : 0).toFixed(2)}%`;
+        $("hitRateValue").textContent = `${(st.rounds ? st.hitRounds / st.rounds * 100 : 0).toFixed(2)}%`;
+        $("fgTriggerValue").textContent = `${(st.rounds ? st.fgRounds / st.rounds * 100 : 0).toFixed(3)}% (${st.fgRounds})`;
+        $("maxMultiplierValue").textContent = `x${st.maxX.toFixed(2)}`;
+        $("maxMultValue").textContent = `x${st.maxMult}`;
+        $("maxLenValue").textContent = st.maxLen;
+        $("fgLeftPill").classList.toggle("hidden", !fg);
+        $("fgLeftValue").textContent = `${Math.max(0, st.fg.remaining - (st.fg.spinning ? 1 : 0))}/${st.fg.total}`;
+        $("modeText").textContent = fg ? CFG.fg_names[st.fg.type] : tr("baseGame");
+        $("spinBtn").textContent = tr(fg ? "nextFg" : "spin");
+        document.body.classList.toggle("fg-mode", fg);
+      }
+      const MODE_BTN = Object.fromEntries(CFG.bet_modes.map((m) => [m.key, m.key === "normal" ? "normalBetBtn" : m.key === "buy" ? "buyFeatureBtn" : `extraBet${m.key === "eb1" ? "" : m.key.slice(2)}Btn`]));
+      function updateControls() {
+        try { jpSetView(); } catch (_) { /* 初始化早期略過 */ }
+        const lock = st.busy || inFg();
+        $("spinBtn").disabled = st.busy;
+        $("autoBtn").textContent = tr(st.auto ? "stop" : "auto");
+        for (const [key, id] of Object.entries(MODE_BTN)) { $(id).disabled = lock; if (!isBuy(key)) $(id).classList.toggle("is-active", st.mode === key); }
+        $("betMinusBtn").disabled = lock || st.betIndex === 0;
+        $("betPlusBtn").disabled = lock || st.betIndex === BET_LEVELS.length - 1;
+        $("betBtn").disabled = lock;
+        updateStepButtons();
+      }
+      function buildBetMenu() {
+        $("betMenu").innerHTML = "";
+        BET_LEVELS.forEach((value, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `bet-option${i === st.betIndex ? " is-active" : ""}`;
+          b.textContent = fmt(value);
+          b.addEventListener("click", () => { setBetIndex(i); $("betMenu").classList.add("hidden"); });
+          $("betMenu").appendChild(b);
+        });
+      }
+      function setBetIndex(i) {
+        if (st.busy || inFg()) return;
+        st.betIndex = Math.max(0, Math.min(i, BET_LEVELS.length - 1));
+        buildBetMenu(); updateStats(); updateControls();
+      }
+      function selectMode(key) {
+        if (st.busy || inFg()) return;
+        st.mode = st.mode === key ? "normal" : key;
+        updateStats(); updateControls();
+      }
+
+      // ── 可重現 RNG：碼 <Config>/<NB|EB|BF>/off/<-|eN|s腳本|eN.s腳本>/<種子> ─────────────
+      window.DEMOGAME_PRODUCT_LINE = "99";
+      const optsOf = (key, script) => [MODES[key].kind === "EB" ? `e${key.slice(2)}` : "", script ? `s${script}` : ""].filter(Boolean).join(".");
+      function takeRngCode() {
+        const code = window.demogameRng.takeInput();
+        if (!code) return null;
+        const m = /^(?:e([1-5]))?\.?(?:s(\w+))?$/.exec(String(code.opts || "").replace(/^-$/, ""));
+        const key = code.mode === "NB" ? "normal" : code.mode === "BF" ? "buy" : code.mode === "EB" ? `eb${m?.[1] || 1}` : null;
+        if (!m || !key || (m[2] && !SCRIPTS[m[2]])) throw new Error(`RNG ${code.mode}/${code.opts || "-"} not supported`);
+        return { ...code, key, script: m[2] || "" };
+      }
+      // 腳本：用自然機率重抽到符合條件；只作用在一般押注與 Extra Bet 1～2
+      const SCRIPTS = {
+        apple: (r) => !r.fgType && r.bg.apples.length > 0 && r.bg.wins.some((w) => w.mult > 1),
+        apple3: (r) => !r.fgType && r.bg.apples.length >= 3,
+        fg: (r) => Boolean(r.fgType),
+        super: (r) => r.fgType === "super",
+        epic: (r) => r.fgType === "epic",
+        fg100: (r) => Boolean(r.fgType) && r.fg.win >= 100 * bet()
+      };
+      const SCRIPT_TRIES = 250000;
+      const scriptOk = (key) => key === "normal" || /^eb[12]$/.test(key);
+      function drawRound(key, script) {
+        const ok = script && scriptOk(key) ? SCRIPTS[script] : null;
+        let round = computeRound(key);
+        for (let i = 1; ok && !ok(round) && i < SCRIPT_TRIES; i++) round = computeRound(key);
+        round.scriptMiss = Boolean(ok && !ok(round));
+        return round;
+      }
+
+      // ── OP Jackpot（共用模板，示意值）：每一轉停定後，該轉有 C1 就判一次；FG 中的獎金到 FG 結束才入帳 ──
+      const JP = CFG.jackpot?.enabled ? CFG.jackpot : null;
+      const jpContext = (key = st.mode) => ({ jackpot: JP, mode: { NB: 0, EB: 1, BF: 2 }[MODES[key].kind], wager: modeCost(key), betUnit: bet(), series: "A", unlocked: false, newbie: false });
+      function jpSetView() {
+        const c = (inFg() && st.jpRound) || jpContext();
+        if (JP) window.demogameJackpot?.setView?.({ jackpot: c.jackpot, mode: c.mode, betUnit: c.betUnit, unlocked: c.unlocked });
+      }
+      async function jpSettle(spin) {
+        if (!JP || !window.demogameJackpot || !spin.fsCells.length) return 0;
+        const prize = await window.demogameJackpot.settle({ ...st.jpRound, cells: spin.fsCells.map(cellEl), auto: st.auto, speed: speed(), force: undefined, log: (t) => appendLog(`${t} | JP0100A（示意值）`, "result") });
+        return prize > 0 ? prize : 0;
+      }
+
+      // ── 回合流程 ──────────────────────────────────────────────────────────
+      async function playPaid(key) {
+        const code = takeRngCode();
+        if (code) key = code.key;
+        const cost = modeCost(key), script = code ? code.script : $("scriptSelect").value;
+        if (st.balance < cost) throw Object.assign(new Error(tr("insufficient")), { logMessage: TEXT.en.insufficient });
+        const seed = code ? code.seed : window.demogameRng.newSeed();
+        const round = window.demogameRng.run(seed, () => drawRound(key, script));
+        st.winShown = 0; st.balance -= cost; st.totalBet += cost; st.rounds++;
+        st.jpRound = jpContext(key);
+        window.demogameJackpot?.accrue(st.jpRound);
+        appendLog(`#${st.rounds} ${MODES[key].label} | Bet ${fmt(cost)}${code ? " | Replay" : ""}`, "mode");
+        appendLog(`RNG ${window.demogameRng.format({ config: CFG.config_code, mode: MODES[key].kind, card: false, opts: optsOf(key, scriptOk(key) ? script : ""), seed })}`, "rng");
+        if (round.scriptMiss) appendLog(`Script ${script} not reached in ${SCRIPT_TRIES} draws, last draw used`, "error");
+        st.maxX = Math.max(st.maxX, round.total / bet());
+        updateStats();
+
+        const spin = round.bg;
+        st.bgSpin = spin;
+        captureFrames(round.chain, 0);
+        for (const [i, s] of round.chain.entries()) {
+          await playSpin(s, 0);
+          if (!s.blank || s.maxWin) continue;
+          const more = i < round.chain.length - 1;
+          appendLog(`Respin ${i + 1} | ${spinLog(s)}`, more ? "cascade" : "info");
+          say(() => tr(more ? "respin" : "zero"));
+          await wait(more ? 200 : 600);
+        }
+        const jp = await jpSettle(spin), win = spin.total + jp;
+        if (round.total + jp > 0) st.hitRounds++;
+        st.totalWin += win; st.balance += win;
+        setWinShown(win);
+        appendLog(`${isBuy(key) ? "BF Entry" : "BG"} | ${spinLog(spin)}`, win > 0 ? "result" : "info");
+        window.demogameHistory?.record({ bg: win / bet() });
+        const chart = !script && !isBuy(key) ? MODES[key].kind : null;
+        if (!round.fgType) {
+          say(() => (win > 0 ? `WIN ${fmt(win)}` : tr("noWin")));
+          if (chart) window.demogameLineChart?.record(win / cost, chart);
+          return;
+        }
+        st.fgRounds++;
+        appendLog(`Free Game triggered | ${CFG.fg_names[round.fgType]} | ${CFG.fg_spins} spins`, "mode");
+        await window.demogameFgBanner?.trigger({ spins: CFG.fg_spins, icon: "C1", auto: st.auto });
+        st.fg = { ...freshFg(), remaining: CFG.fg_spins, total: CFG.fg_spins, type: round.fgType, spins: round.fg.spins, base: win, chart, wager: cost };
+        say(() => CFG.fg_names[round.fgType], true);
+      }
+
+      async function playFreeSpin() {
+        const fg = st.fg, spin = fg.spins[fg.played], base = fg.base + fg.win;
+        spin.fgType = fg.type;
+        fg.spinning = true; updateStats();
+        captureFrames([spin], base);
+        await playSpin(spin, base);
+        fg.jp += await jpSettle(spin);   // FG 中彩金先暫存，結算時一起入帳
+        fg.spinning = false;
+        fg.played++; fg.total += spin.extra; fg.remaining += spin.extra - 1;
+        if (spin.maxWin) fg.remaining = 0;
+        fg.win += spin.total; st.totalWin += spin.total; st.balance += spin.total;
+        setWinShown(fg.base + fg.win);
+        const i = fg.played, n = fg.total;
+        appendLog(`FG ${i}/${n} | ${spinLog(spin)}`, spin.total > 0 ? "cascade" : "info");
+        say(() => `FG ${i}/${n} · ${spin.total > 0 ? `WIN ${fmt(spin.total)}` : tr("noWin")}${spin.extra ? ` · +${spin.extra} FG` : ""}`);
+        if (fg.remaining > 0) return;
+        const total = fg.win + fg.jp;
+        st.totalWin += fg.jp; st.balance += fg.jp;
+        setWinShown(fg.base + total);
+        appendLog(`FG complete | Total ${fmt(total)} (${(total / bet()).toFixed(2)}x)`, "result");
+        window.demogameHistory?.record({ fg: total / bet() });
+        if (fg.chart) window.demogameLineChart?.record((fg.base + total) / fg.wager, fg.chart);
+        await window.demogameFgBanner?.end({ win: total, bet: bet(), format: fmt, auto: st.auto });
+        st.fg = freshFg();
+        clearOverlays(); renderBoard(st.bgSpin, st.bgSpin.legs.length); restSnake(st.bgSpin.snake, st.bgSpin.mult); setMeter(st.bgSpin.snake.length, st.bgSpin.mult);   // 回到觸發局的 BG 盤面
+        updateStats();
+        document.dispatchEvent(new Event("dg-feature-end"));
+      }
+
+      async function play(key = null) {
+        if (st.busy) return;
+        st.busy = true; updateControls();
+        try {
+          if (inFg()) await playFreeSpin(); else await playPaid(key || st.mode);
+          updateStats();
+          await (st.auto ? new Promise((r) => setTimeout(r, 250)) : window.demogameRoundPause?.());
+        } catch (err) {
+          say(err.message);
+          $("messageBar").classList.add("error");
+          setTimeout(() => $("messageBar").classList.remove("error"), 2500);
+          appendLog(`Error | ${err.logMessage || err.message}`, "error");
+          st.auto = false;
+        } finally {
+          st.busy = false; updateStats(); updateControls();
+          if (st.auto) st.autoTimer = setTimeout(() => play(), 90);
+        }
+      }
+
+      // ── 批次模擬介面（不播動畫、不動畫面狀態）───────────────────────────────
+      window.demogameSimulationModes = CFG.bet_modes.map((m) => ({ value: m.key, label: m.label }));
+      window.demogameSimulationBets = BET_LEVELS.map((v) => ({ value: v, label: `Bet ${v.toFixed(2)}` }));
+      window.demogameSimulationBetDefault = () => bet();
+      window.demogameSimulateRound = ({ mode, bet: simBet } = {}) => {
+        const key = MODES[mode] ? mode : st.mode, i = BET_LEVELS.indexOf(Number(simBet)), keep = st.betIndex;
+        if (i >= 0) st.betIndex = i;
+        try {
+          const r = computeRound(key), cost = modeCost(key);
+          return { multiplier: r.total / cost, lineMultiplier: r.total / (isBuy(key) ? bet() : cost), fgTriggered: Boolean(r.fgType), maxMultiplier: r.total / bet(), retryLimitExceeded: 0, retryCount: 0, bgMultiplier: r.bg.total / bet(), fgMultiplier: r.fg.win / bet() };
+        } finally { st.betIndex = keep; }
+      };
+
+      function toggleDebug(on) {
+        ["play-debug-controls", "set-rng-panel", "live-log-wrap", "change-log-wrap", "batch-simulation"].forEach((id) => $(id)?.classList.toggle("debug-hidden", !on));
+        $("controls").classList.toggle("debug-off", !on);
+        updateStepButtons();
+      }
+      function applyLanguage() {
+        const zh = lang() === "zh";
+        document.documentElement.lang = zh ? "zh-Hant" : "en";
+        $("gameName").textContent = zh ? CFG.game_name_zh : CFG.display_name;
+        document.querySelectorAll("[data-sl-text]").forEach((n) => { n.textContent = tr(n.dataset.slText); });
+        CFG.bet_modes.forEach((m) => { const b = $(MODE_BTN[m.key]); b.textContent = m.cost > 1 ? `${m.label} (${m.cost}x)` : m.label; b.title = m.origin; });
+        const picked = $("scriptSelect").value;
+        $("scriptSelect").innerHTML = `<option value="">${tr("scripts").none}</option>` + Object.keys(SCRIPTS).map((k) => `<option value="${k}">${tr("scripts")[k]}</option>`).join("");
+        $("scriptSelect").value = picked;
+        if (messageBuild) $("messageBar").textContent = messageBuild();
+        updateStats(); updateControls();
+      }
+      const idleSpin = () => ({ board: Array.from({ length: ROWS }, () => Array.from({ length: REELS }, () => rngW(CFG.symbol_weights))), apples: [], legs: [], fsCells: [], wins: [] });
+
+      window.slBindCommonControls = () => {
+        window.slotBindCommonControls({
+          spin: () => play(),
+          toggleAuto: () => { st.auto = !st.auto; clearTimeout(st.autoTimer); updateControls(); if (st.auto && !st.busy) play(); },
+          normalMode: () => { if (st.mode !== "normal") selectMode("normal"); },
+          extraMode: () => selectMode("eb1"),
+          buyFeatureMode: () => { st.auto = false; play("buy"); },
+          betMinus: () => setBetIndex(st.betIndex - 1),
+          betPlus: () => setBetIndex(st.betIndex + 1),
+          toggleBetMenu: (e) => { e.stopPropagation(); $("betMenu").classList.toggle("hidden"); },
+          documentClick: (e) => { if (!$("betMenu").contains(e.target) && e.target !== $("betBtn")) $("betMenu").classList.add("hidden"); },
+          speedChange: () => { $("speedValue").textContent = `x${$("speedRange").value}`; },
+          previousStep: () => showFrame(st.frameIndex - 1),
+          nextStep: () => showFrame(st.frameIndex + 1),
+          debugChange: () => toggleDebug($("debugModeInput").checked),
+          rngChanged: updateControls,
+          resetRng: () => { $("rngInput").value = ""; $("scriptSelect").value = ""; say(() => tr("rngReset")); },
+          clearLog: () => { $("liveLogBody").innerHTML = ""; },
+          languageChange: applyLanguage,
+          openHelp: () => window.demogameHelp.open({ baseBet: 1, bet, format: fmt, config: CFG }),
+          closeHelp: () => $("helpDialog").close(),
+        });
+        for (let n = 2; n <= 5; n++) $(`extraBet${n}Btn`).addEventListener("click", () => selectMode(`eb${n}`));
+      };
+
+      document.title = `${CFG.display_name} — Demo Game`;
+      $("versionSelect").innerHTML = `<option selected>${CFG.excel_version}</option>`;
+      $("configSelect").innerHTML = `<option value="config_99A.js" selected>${CFG.rtp_label}</option>`;
+      buildBetMenu(); toggleDebug(false);
+      renderBoard(idleSpin()); setMeter(1, 1); requestAnimationFrame(() => restSnake([CENTER], 1)); setTimeout(() => restSnake(st.snakeNow?.body || [CENTER], st.snakeNow?.mult ?? 1), 400);   // 共用版面載入後會縮放，再對位一次
+      applyLanguage();
+      say(() => tr("ready"));
+      document.addEventListener("DOMContentLoaded", () => appendLog(`Config 99-A loaded | Version ${CFG.excel_version} | Card System Off`, "result"));
+    })();
+  </script>
+  <script>
+    window.DEMOGAME_CARD_SYSTEM_SUPPORTED = false;   // 只有自然機率
+    window.DEMOGAME_HISTORY = true;
+    window.DEMOGAME_LAST_TUNING = "2026-12-29 17:53"; window.DEMOGAME_TUNING_CODE = "KHGVKL";   // 改調性時同步更新
+    window.DEMOGAME_PHONE_TOP = ["#meter"];   // 手機版：蛇的長度與倍數移到盤面上方
+    window.DEMOGAME_OVERVIEW = { competitor: "Terminal Games Slither", expect: "蛇一路吃蘋果，身體越長、倍數越高，蛇身每一格都是 Wild。", changes: ["5×5 盤面、19 條線", "每局蛇從盤面中央出發，長度 1 格、倍數 1x", "每吃一顆蘋果長 1 格，蘋果倍數加進蛇的倍數；中獎線有蛇身就乘上倍數", "3／4／5 個 C1 進三種免費遊戲，各 8 局，蛇的位置、長度、倍數整段保留，每個 C1 再加 1 局", "較高階的免費遊戲保證出現蘋果", "Extra Bet 5：有蘋果就再轉一次，占滿 25 格得最高獎，否則歸零"] };
+  </script>
+  <script src="../../../共用資料/demogame_common.js?v=20261230-145731"></script>
+  <script>window.slBindCommonControls();</script>
+</body>
+
+</html>

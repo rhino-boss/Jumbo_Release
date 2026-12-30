@@ -1202,6 +1202,125 @@
     }, 0), { once: true });
   })();
 
+  // 除錯模式開關（2026-12-30 使用者）：預設關＝右欄只有「玩法簡介」「指定 RNG」「紀錄」；打開＝右欄全部區塊（基本資訊、特殊指標、線型、上一步／下一步、版本紀錄、模擬…）。
+  // 各遊戲的指定 RNG 都綁在原本的 #debugModeInput（沒勾就不吃腳本／RNG 碼），所以原開關維持勾選並藏起來，
+  // 另放一個只管右欄顯示的開關 #dgDebugViewInput（body.dg-simple＝非除錯）。正式頁（body.dg-live）不套用。
+  (() => {
+    const src = document.querySelector("#debugModeInput, #debugInput");
+    if (!src || document.getElementById("dgDebugViewInput")) return;
+    const srcLabel = src.closest("label") || src;
+    const style = document.createElement("style");
+    style.textContent = `
+      .dg-debug-src, body.dg-live .dg-debug-view { display: none !important; }
+      /* 紀錄：黑底內縮，四周露出面板底色與框線（同其他區塊，2026-12-30 使用者：黑色跟背景融在一起） */
+      html body.slot-simulator #live-log-wrap > #liveLogBody { margin: 10px 14px 14px !important; border-radius: 8px !important; }
+      html body.dg-simple:not(.dg-live) #right-panel > :not(#demogame-overview):not(#set-rng-panel):not(#live-log-wrap):not(:has(#set-rng-panel)),
+      html body.dg-simple:not(.dg-live) #right-panel > :has(#set-rng-panel) > :not(#set-rng-panel):not(#live-log-wrap):not(#dg-x),
+      html body.dg-simple:not(.dg-live) #debugAreas > :not(#set-rng-panel):not(#live-log-wrap) { display: none !important; }`;
+    document.head.appendChild(style);
+    srcLabel.classList.add("dg-debug-src");
+    const label = document.createElement("label");
+    label.className = "setting-toggle dg-debug-view";
+    label.htmlFor = "dgDebugViewInput";
+    label.innerHTML = `<input id="dgDebugViewInput" type="checkbox"> <span></span>`;
+    srcLabel.insertAdjacentElement("afterend", label);
+    const input = label.querySelector("input"), lang = document.getElementById("languageSelect");
+    const setText = () => { label.querySelector("span").textContent = /^en/i.test(lang?.value || "zh") ? "Debug Mode" : "除錯模式"; };
+    const apply = () => {
+      document.body.classList.toggle("dg-simple", !input.checked);
+      if (input.checked) dispatchEvent(new Event("resize"));   // 藏著時畫的圖表寬度是 0，打開時重畫
+    };
+    lang?.addEventListener("change", () => setTimeout(setText, 0));
+    input.addEventListener("change", apply);
+    setText(); apply();
+    // 原開關自動勾選時，部分遊戲會在訊息列寫「Debug Mode 已開啟」：非除錯模式下換回準備文字
+    addEventListener("load", () => setTimeout(() => {
+      const mb = document.getElementById("messageBar");
+      if (mb && document.body.classList.contains("dg-simple") && /debug mode/i.test(mb.textContent)) mb.textContent = /^en/i.test(lang?.value || "zh") ? "Ready — Press Spin" : "準備完成 — 請按 Spin";
+    }, 60), { once: true });
+  })();
+
+  // 腳本圖示方塊（2026-12-30 使用者選「圖示方塊」版）：只在非除錯模式取代腳本下拉選單，點一下＝套用該腳本並直接轉一局，轉完自動清掉；除錯模式照舊用下拉選單。
+  // 圖示依腳本名稱自動配 emoji；要指定時頁面設 window.DEMOGAME_SCRIPT_ICONS = { 腳本值: "🎁" }。沒有 #scriptSelect 的遊戲不會出現。
+  (() => {
+    const sel = document.getElementById("scriptSelect"), panel = document.getElementById("set-rng-panel"), body = panel?.querySelector(".set-rng-controls") || sel?.closest(".zone-body");
+    if (!sel || !body || document.getElementById("dgScriptTiles")) return;
+    const RULES = [
+      [/GRAND/i, "👑"], [/MAJOR/i, "🏆"], [/MINOR/i, "🥈"], [/MINI/i, "🥉"],
+      [/彩金|jackpot/i, "🎰💰"], [/SUPER|EPIC/i, "🌟💫"], [/^(BF|購買)/i, "🛒💳"], [/^EB/i, "🎟️🎫"],
+      [/茅草|straw/i, "🌾"], [/木頭|wood/i, "🪵"], [/磚頭|brick/i, "🧱"], [/鍋/, "🍲🥘"], [/章魚|octopus/i, "🐙🦑"], [/珊瑚|coral/i, "🪸🐚"], [/火箭|rocket/i, "🚀🛸"],
+      [/蛙/, "🐸"], [/符文/, "🔮"], [/蘋果|apple/i, "🍎🍏"], [/爆|炸|bomb/i, "💣💥"], [/對戰|VS\b/i, "⚔️🥊"], [/招財貓/, "🐱"], [/大鬼|joker/i, "🃏"], [/神秘/, "❓"], [/通緝/, "🤠"], [/堤基|C2/, "🗿⛩️"], [/箭頭/, "↔️"], [/復活/, "❤️‍🔥✨"], [/收集/, "🧺🧲"], [/蔓延|金光/, "✨🌟"],
+      [/\d{2,}\s*(x|倍)|[x×]\s*\d{2,}/i, "🔥💥🚀"], [/再觸發|retrigger/i, "🔁"], [/觸發|free|\bFG\b|祭典|寶庫/i, "🎁🎉"], [/重轉|re-?spin/i, "🔄🔁"], [/boost|升級/i, "⚡🔋"],
+      [/百搭|wild|\bWW\b/i, "🃏⭐🌈"], [/金框|金色|金符號|gold/i, "🟨🏅"], [/倍數|mult/i, "✖️💯"], [/連消|連鎖|消除|cascade|combo/i, "💥🧨"], [/框|延展|frame/i, "🔲🪟"], [/得分|入帳|win/i, "💵💎"]
+    ];
+    const SPARE = "🎯🎲🎈🧩🎪🪄";
+    const seg = (t) => typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(t)].map((s) => s.segment) : [...t];
+    const short = (t) => t.replace(/^有觸發\s*/, "觸發 ").replace(/\s*[次顆個格倍]?\s*以上(?=（|$)/, (m) => (/倍/.test(m) ? " 倍+" : "+")).replace(/（BG）$/, "").trim();
+    const style = document.createElement("style");
+    style.textContent = `
+      #dgScriptTiles { display: none; }
+      html body.dg-simple:not(.dg-live) #set-rng-panel:not(.dg-folded) #dgScriptTiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 0 0 12px; width: 100%; }
+      html body.dg-simple:not(.dg-live) #set-rng-panel .set-rng-controls > label:has(#scriptSelect), html body.dg-simple:not(.dg-live) #debugAreas label:has(#scriptSelect) { display: none !important; }
+      html body #dgScriptTiles > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 74px; margin: 0; padding: 6px 4px; box-sizing: border-box; cursor: pointer;
+        color: var(--sim-text, #e8edf2); background: var(--sim-surface-2, #2f3944); border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; font: 600 12px/1.25 "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
+      html body #dgScriptTiles > button > i { font: normal 22px/1 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+      html body #dgScriptTiles > button > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: center; overflow-wrap: anywhere; text-transform: none !important; letter-spacing: 0 !important; }
+      html body #dgScriptTiles > button:hover:not(:disabled) { filter: brightness(1.2); }
+      html body #dgScriptTiles > button:active:not(:disabled) { transform: scale(.96); }
+      html body #dgScriptTiles > button:disabled { opacity: .45; cursor: default; }
+      html body #dgScriptTiles > button.on { opacity: 1; background: var(--dgt-ac, #1f6fd6); border-color: #9cc8ff; color: #fff; }`;
+    document.head.appendChild(style);
+    const box = document.createElement("div");
+    box.id = "dgScriptTiles"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "腳本");
+    body.insertAdjacentElement("beforebegin", box);
+
+    const spin = () => document.getElementById("spinBtn");
+    const simple = () => document.body.classList.contains("dg-simple");
+    const modal = () => /modal-open/.test(document.documentElement.className) || !!document.querySelector("dialog[open]");
+    const busy = () => { const b = spin(); return !b || b.disabled || sel.disabled || /^(next spin|queued|已排入|next fg)$/i.test(b.textContent.trim()) || document.body.classList.contains("fg-mode") || modal(); };
+    let fromTile = false, watching = 0;
+    const paint = () => {
+      const off = busy();
+      for (const b of box.children) {
+        const on = b.dataset.v === sel.value, opt = [...sel.options].find((o) => o.value === b.dataset.v);
+        b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.disabled = off || !!opt?.disabled;
+      }
+    };
+    const clear = () => { if (sel.value) sel.value = ""; paint(); };   // 不送 change：避免蓋掉訊息列的得分文字
+    const build = () => {
+      const used = new Set(), icons = window.DEMOGAME_SCRIPT_ICONS || {};
+      const pick = (t) => {
+        const all = RULES.filter(([re]) => re.test(t)).flatMap(([, e]) => seg(e)), e = all.find((x) => !used.has(x)) || seg(SPARE).find((x) => !used.has(x)) || all[0] || "🎯";
+        used.add(e); return e;
+      };
+      box.replaceChildren(...[...sel.options].filter((o) => o.value && !o.hidden).map((o) => {
+        const t = o.textContent.trim(), b = document.createElement("button"), i = document.createElement("i"), s = document.createElement("span");
+        b.type = "button"; b.dataset.v = o.value; b.title = t; i.setAttribute("aria-hidden", "true"); i.textContent = icons[o.value] || pick(t); s.textContent = short(t);
+        b.append(i, s); return b;
+      }));
+      paint();
+    };
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.disabled || busy()) return;
+      sel.value = b.dataset.v;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));   // 走各遊戲原本的處理，並清掉卡片區間／RNG 碼
+      fromTile = true;
+      try { spin().click(); } finally { fromTile = false; }
+      const t0 = Date.now(); let idle = 0;
+      clearInterval(watching); paint();
+      watching = setInterval(() => {
+        idle = busy() ? 0 : idle + 1;
+        if (idle >= 4 && Date.now() - t0 > 1200) { clearInterval(watching); watching = 0; if (simple()) clear(); }
+      }, 200);
+    });
+    // 非除錯模式下腳本只管點的那一局：自己按 Spin／自動時先清掉（看板開著時的點擊是關看板，不算）
+    addEventListener("click", (e) => { if (!fromTile && simple() && sel.value && e.target.closest?.("#spinBtn, #autoBtn") && !modal()) clear(); }, true);
+    new MutationObserver(build).observe(sel, { childList: true, subtree: true, characterData: true });
+    setInterval(() => { if (simple() && box.offsetParent) paint(); }, 250);
+    build();
+  })();
+
   function updateSharedSimulationContext() {
     const note = document.getElementById("batchSimulationNote");
     if (!note) return;
@@ -2275,7 +2394,7 @@
     addEventListener("keydown", (e) => {
       const id = e.key === "ArrowLeft" ? "previousStepBtn" : e.key === "ArrowRight" ? "nextStepBtn" : "";
       if (!id || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || skip(e.target)) return;
-      if (!document.getElementById("debugModeInput")?.checked) return;
+      if (!document.getElementById("debugModeInput")?.checked || document.body.classList.contains("dg-simple")) return;
       if (document.querySelector("dialog[open]") || document.getElementById("demogame-guide") || document.querySelector("#demogame-zoom.open")) return;
       const btn = document.getElementById(id);
       if (!btn || btn.disabled || !btn.getClientRects().length) return;
@@ -2307,8 +2426,10 @@
         zh: "玩法簡介：競品與本作的玩法重點", en: "Overview: the competitor and this game's key rules" },
       { el: () => document.getElementById("demogame-cumulative-chart"),
         zh: "倍率線型：你玩過的局依倍數區間的分布；「＋」放大", en: "Multiplier distribution of the rounds you played; \"+\" to enlarge" },
-      { el: () => document.querySelector("#debugModeInput, #debugInput")?.closest("label"),
-        zh: "除錯模式：用 RNG 碼重現同一局，或選腳本抽指定情境", en: "Debug: replay a round by RNG code, or pick a script scenario" },
+      { el: () => document.getElementById("set-rng-panel"),
+        zh: "指定 RNG：用 RNG 碼重現同一局，或選腳本抽指定情境", en: "Set RNG: replay a round by RNG code, or pick a script scenario" },
+      { el: () => document.getElementById("dgDebugViewInput")?.closest("label"),
+        zh: "除錯模式：打開後右欄多出指標、線型、逐步重播、版本紀錄與模擬", en: "Debug mode: adds metrics, charts, step replay, change log and simulation to the right column" },
       { el: () => document.querySelector("#settings-wrap > .setting-body") || document.getElementById("settings-wrap"),
         zh: "設定：「顯示符號 ID」勾選後盤面每個符號正中間顯示代號（M1、M2…）；版本、Config 切換調性，語言切換中英文",
         en: "Settings: tick \"Show Symbol ID\" to show each symbol's code (M1, M2…) on the board; Version and Config switch the tuning, Language switches Chinese / English" }
@@ -2425,8 +2546,8 @@
     }
     // 2026-11-12 使用者：每台裝置第一次進遊戲才自動播（localStorage 記看過，所有遊戲共用）；之後要看按標題列「導覽」
     {
-      // 導覽內容有改時把 GUIDE_REV 加 1，看過舊版的裝置會再自動播一次（2026-11-20 加「設定／符號ID」→ 2）
-      const SEEN_KEY = "demogameGuideSeen", GUIDE_REV = "2";
+      // 導覽內容有改時把 GUIDE_REV 加 1，看過舊版的裝置會再自動播一次（2026-11-20 加「設定／符號ID」→ 2；2026-12-30 指定 RNG／除錯模式分開 → 3）
+      const SEEN_KEY = "demogameGuideSeen", GUIDE_REV = "3";
       let seen = false;
       try { seen = localStorage.getItem(SEEN_KEY) === GUIDE_REV; } catch (_) {}
       // 等預載畫面與版面就緒再開始
@@ -4536,13 +4657,38 @@
   "use strict";
   const SPIN = [700, 520, 380, 260, 180, 90];   // 第 6 格＝加速 x10（2026-12-07 使用者「x10 沒有 x10 的效果」：原本 x10 被鎖成 x5）
   const STAGGER = [120, 100, 80, 60, 0, 0];
-  const level = () => { const v = Math.max(1, Math.round(Number(document.getElementById("speedRange")?.value) || 1)); return v > 5 ? 6 : v; };
+  // 急停＝快轉（2026-12-30 使用者「一直點會急停，但不要沒有過程直接變結果」）：轉動中再按 Spin 時呼叫 quick(true)，
+  // 正在播的動畫與等待立刻加快，之後的滾輪／掉落用加速 x5 的時間播完；這一局結束呼叫 quick(false) 還原。[禁止] 跳過動畫直接顯示結果。
+  const QUICK = 4;
+  let quickOn = false;
+  const waits = new Set();
+  const speedUp = () => document.getAnimations?.().forEach((a) => {
+    const el = a.effect?.target;
+    if (!el?.closest?.("#board, #grid-panel, #m2") || el.closest("#spinBtn") || a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.playbackRate !== 1) return;
+    a.playbackRate = QUICK;
+  });
+  const level = () => { const v = Math.max(quickOn ? 5 : 1, Math.round(Number(document.getElementById("speedRange")?.value) || 1)); return v > 5 ? 6 : v; };
   const style = document.createElement("style");
   style.textContent = `@keyframes demogame-grow{0%{transform:scale(0);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
     #board .cell.demogame-grow > *{animation:demogame-grow var(--dg-grow-ms,380ms) cubic-bezier(.2,.8,.3,1) both}`;
   document.head.appendChild(style);
   const motion = {
     level,
+    isQuick: () => quickOn,
+    quick(on) {
+      if (quickOn === !!on) return;
+      quickOn = !!on;
+      if (quickOn) { speedUp(); waits.forEach((w) => w.hurry()); }
+      else document.getElementById("speedRange")?.dispatchEvent(new Event("input", { bubbles: true }));   // 遊戲依滑桿還原原本的速度
+    },
+    // 可被快轉縮短的等待：遊戲的 sleep 一律走這裡
+    wait(ms) {
+      return new Promise((resolve) => {
+        const end = performance.now() + ms;
+        const w = { timer: 0, done() { waits.delete(w); resolve(); }, hurry() { clearTimeout(w.timer); w.timer = setTimeout(w.done, Math.max(0, end - performance.now()) / QUICK); } };
+        waits.add(w); w.timer = setTimeout(w.done, ms);
+      });
+    },
     reelSpinMs: () => SPIN[level() - 1],
     stopStaggerMs: () => STAGGER[level() - 1],
     dropMs: () => SPIN[level() - 1],

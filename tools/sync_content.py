@@ -29,11 +29,11 @@ SRC = r"C:\Users\rhinshen\Mine\個人工作區\工作區"
 SLOTS = "專案開發/Slots/"
 DEST = os.path.join(RELEASE, "content")
 KEEP = {"專案開發/Slots/all.html"}   # 入口站完整頁（由 sync_portal 從 文件總覽 複製），鏡像時不刪
-PORTAL = os.path.join(SRC, "專案開發", "文件總覽")
-PORTAL_SKIP = {"private_docs.js"}
+PORTAL = os.path.join(SRC, "專案開發", "對外文件", "宏羲工作的地方")   # 入口站原稿（2026-12-24 使用者：原 專案開發/文件總覽；發佈副本在 \\192.168.139.6\Simulate\宏羲工作的地方）
+PORTAL_SKIP = {"private_docs.js", "private_games.js"}
 
-# 遊戲資料夾（相對 Slots）：頂層 代號_名稱、遊戲庫/遊戲發想/<名>、遊戲庫/克隆遊戲/<名>
-G = r"(?:[A-Za-z0-9]+_[^/]+|遊戲庫/(?:遊戲發想|克隆遊戲)/[^/]+)"
+# 遊戲資料夾（相對 Slots）：頂層 代號_名稱、遊戲庫/遊戲發想/<名>；克隆遊戲不公開，只放內網大廳（2026-12-29 使用者）
+G = r"(?:[A-Za-z0-9]+_[^/]+|遊戲庫/遊戲發想/[^/]+)"
 IMG = r"\.(?:webp|png|jpg|jpeg|gif|svg)"
 
 # Demo 會載入的檔（路徑相對 專案開發/Slots/）
@@ -60,7 +60,7 @@ DATA_RULES = [re.compile("^" + p + "$") for p in [
     SLOTS + G + r"/report\.html",
     SLOTS + G + r"/修改紀錄\.md",
     SLOTS + G + r"/其他/數值報告[^/]*\.html",
-    r"專案開發/對外文件/[^/]+/[^/_][^/]*\.html",
+    r"專案開發/對外文件/\d{6}_[^/]+/[^/_][^/]*\.html",   # 只收 YYMMDD_主題；宏羲工作的地方（入口站原稿）不公開
     r"專案開發/進度追蹤/遊戲上線總表\.html",
     r"其他任務/競品分析/(?:_?README\.md|索引\.html|report_[^/]+\.html|遊戲數據_[^/]+\.html)",
     r"其他任務/261028_三款遊戲數值分析/熱門遊戲數值分析\.html",
@@ -147,7 +147,7 @@ def portal_files():
         if fn not in PORTAL_SKIP and os.path.isfile(os.path.join(PORTAL, "assets", fn)):
             out["assets/" + fn] = open(os.path.join(PORTAL, "assets", fn), "rb").read()
     # 上線情境模擬（2026-12-18 使用者）：AI 玩家狀態快照＋逐把紀錄 CSV（網頁讀 docs/遊戲區/live_state.js，匯出讀 逐把紀錄/）
-    gz = os.path.join(PORTAL, "docs", "遊戲區")
+    gz = os.path.join(PORTAL, "docs", "遊戲區", "上線情境模擬")   # 2026-12-24：模擬資料收進子資料夾；公開站位置不變
     if os.path.isfile(os.path.join(gz, "live_state.js")):
         t = open(os.path.join(gz, "live_state.js"), encoding="utf-8").read().strip()
         st = json.loads(t[t.index("=") + 1:].rstrip(";"))

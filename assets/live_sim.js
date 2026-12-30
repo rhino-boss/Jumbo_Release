@@ -2,15 +2,15 @@
    上線情境模擬（2026-12-18 使用者）— 顯示端
    ------------------------------------------------------------
    資料來源：tools/ai_players.js（10 名真的 AI 玩家，本機 claude CLI 在關鍵時刻決策，每把真的隨機抽倍數）
-   每 5 秒寫 docs/遊戲區/live_state.js（window.LIVE_STATE）；本檔每 5 秒用 script 標籤（加 ?t=）重新載入。
-   完整逐把：docs/遊戲區/逐把紀錄/YYYY-MM-DD.csv；思考：思考紀錄/*.jsonl；入金：入金紀錄.csv
+   每 5 秒寫 docs/遊戲區/上線情境模擬/live_state.js（window.LIVE_STATE）；本檔每 5 秒用 script 標籤（加 ?t=）重新載入。
+   完整逐把：docs/遊戲區/上線情境模擬/逐把紀錄/YYYY-MM-DD.csv；思考：思考紀錄/*.jsonl；入金：入金紀錄.csv
    版面：分頁 總覽／遊戲／玩家／逐把紀錄（一次只看一種資訊）
    「已上線」名單仍以 assets/live_games.js 為準（沒有 live_state 時也能分類）
    對外 API（lobby.js 用）：window.LiveSim = { ready(cb), isLive(code), online(code), totalOnline(), mount(el) }
    ============================================================ */
 window.LiveSim = (function () {
   var GAMES = window.LIVE_GAMES || {};
-  var SRC = "docs/遊戲區/live_state.js";   // 相對 <base>（文件總覽/）
+  var SRC = (window.PRIVATE_DOCS ? "docs/遊戲區/上線情境模擬/" : "docs/遊戲區/") + "live_state.js";   // 私人版在子資料夾（2026-12-24 使用者），公開站網址不變；   // 相對 <base>（文件總覽/）
   var S = null, readyCbs = [], isReady = false, mountEl = null, loading = false;
 
   function api() { return {
@@ -86,7 +86,7 @@ window.LiveSim = (function () {
     else { clk.className = "ls-clock"; clk.innerHTML = '<i class="dot"></i><b>即時 ' + esc(String(S.更新時間).slice(11, 19)) + '</b>'; }
     [].forEach.call(mountEl.querySelectorAll(".ls-tabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === TAB); });
     var body = mountEl.querySelector("#ls-body"); CH = {};
-    if (!S) { body.innerHTML = '<div class="ls-empty" style="margin-top:16px">讀不到 docs/遊戲區/live_state.js：AI 玩家程式（tools/ai_players.js）沒在跑，或這個網址看不到私人資料。</div>'; return; }
+    if (!S) { body.innerHTML = '<div class="ls-empty" style="margin-top:16px">讀不到 ' + SRC + '：AI 玩家程式（tools/ai_players.js）沒在跑，或這個網址看不到私人資料。</div>'; return; }
     if (TAB === "rec") { body.removeAttribute("data-t"); renderRecTab(body); return; }
     if (TAB === "ov") { body.removeAttribute("data-t"); body.innerHTML = htmlOverview(); return; }
     // 遊戲／玩家分頁：搜尋框常駐（每 5 秒只重畫下方清單，打字不會被打斷）

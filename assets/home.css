@@ -137,3 +137,29 @@ body.home .pg .toolbar { flex-wrap: nowrap; }
 .hm-rep.swap { animation: hmSwap .32s ease both; }
 @keyframes hmSwap { from { opacity: 0; transform: translateY(10px); } }
 /* 不跟系統的「減少動態效果」設定：這台 Windows 有開，跟著關的話使用者要的動畫就看不到 */
+
+/* ── 首頁「開發規範」區（2026-12-28 使用者選定）：開發／區域／對外三張清單卡左右並排，放不下左右滑（可拖曳，同 .hm-rail） ── */
+.hm-spec { display: flex; gap: 14px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; align-items: flex-start; }
+.hm-spec::-webkit-scrollbar { display: none; }
+.hm-spec .col { flex: 1 0 280px; min-width: 0; border-radius: 14px; background: #1b2128; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); padding: 12px 14px 6px; --t: #3ddc97; }
+.hm-spec .col[data-g="region"] { --t: #4aa3ff; }
+.hm-spec .col[data-g="external"] { --t: #f5b942; }
+.hm-spec h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; color: var(--t); }
+.hm-spec h4 i { width: 8px; height: 8px; border-radius: 2px; background: var(--t); }
+.hm-spec h4 span { margin-left: auto; color: var(--lb-sub); font-weight: 400; font-size: 12px; }
+#lobby .hm-spec a { display: flex; gap: 10px; padding: 11px 0; border-top: 1px solid var(--lb-line); font-size: 14px; }
+#lobby .hm-spec h4 + a { border-top: 0; }
+#lobby .hm-spec a:hover b { color: var(--t); }
+.hm-spec a b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-spec a small { margin-left: auto; flex: none; color: var(--lb-sub); font-size: 12px; font-variant-numeric: tabular-nums; }
+.hm-spec .none { padding: 11px 0; color: var(--lb-sub); font-size: 14px; }
+.hm-spec .hm-skel { height: 120px; }
+.hm-spec.dragging { cursor: grabbing; user-select: none; }
+.hm-spec.dragging a { pointer-events: none; }
+.hm-spec { overscroll-behavior-x: contain; }
+/* 三張卡等高（不足 3 份也撐到 3 份的高度）；超出 3 份的在卡片右上放「N 份・看全部 →」 */
+.hm-spec { align-items: stretch; }
+#lobby .hm-spec h4 a.more { display: inline; margin-left: auto; padding: 0; border: 0; font-size: 12px; font-weight: 600; color: var(--lb-sub); }
+#lobby .hm-spec h4 a.more:hover { color: var(--t); }
+.pg-row .k.s { background: rgba(31,212,135,.16); color: #3ddc97; }
+.hm-spec .col { min-height: 162px; }   /* 3 份的高度；三群都不足 3 份時也維持 */

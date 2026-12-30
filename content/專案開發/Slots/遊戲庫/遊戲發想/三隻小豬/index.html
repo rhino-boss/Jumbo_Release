@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 
 <head>
-  <script>/* 三隻小豬已轉成正式專案 H050（2026-11-27 建立時暫用 H099，2026-11-30 改 H050）：發想版 Demo 自動轉到正式專案的 Demo，網址參數一併帶過去 */location.replace("../../../H050_三隻小豬/index.html" + location.search + location.hash);</script>
+  <script>/* 三隻小豬已轉成正式專案 H050（2026-11-27 建立時暫用 H099，2026-11-30 改 H050）：發想版 Demo 自動轉到正式專案的 Demo，網址參數一併帶過去 */location.replace("../../../H050_狼來了/index.html" + location.search + location.hash);</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Three Little Pigs — Demo Game</title>
@@ -2501,7 +2501,7 @@
     const setRngResetBtn = document.getElementById("setRngResetBtn");
     const scriptSelectEl = document.getElementById("scriptSelect");
 
-    function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+    function sleep(ms) { return window.demogameMotion?.wait ? window.demogameMotion.wait(ms) : new Promise((resolve) => setTimeout(resolve, ms)); }
     function randInt(max) { return Math.floor(Math.random() * max); }
 
     // ===== 可重現 RNG（共用 demogameRng，Set RNG 的 #rngInput）=====
@@ -4733,7 +4733,7 @@
     // → 金幣（只有倍數）飛上 Mult、每到一枚就加上去 → Mult 總倍數往下落到贏分訊息列
     async function revealFrameMultipliers(spin) {
       const ms = (value) => getPlaybackDelay(value);
-      const wait = (value) => new Promise((resolve) => setTimeout(resolve, value));
+      const wait = (value) => sleep(value);
       const windMs = ms(1500);
       const gustStart = windMs * 0.32;
       const gustMs = windMs * 0.6;
@@ -5070,6 +5070,7 @@
         state.debugSpinQueued = false;
         state.debugSkipPlayback = false;
         state.isBusy = false;
+        window.demogameMotion?.quick?.(false);
         updateSessionCards();
         updateSpinButtonState();
         updateDebugControls();
@@ -5242,7 +5243,9 @@
       if (state.isBusy) {
         if (!state.debugEnabled || state.debugSpinQueued) return;
         state.debugSpinQueued = true;
-        state.debugSkipPlayback = true;
+        // 急停＝快轉：加速播完這一局（保留滾輪、消除、掉落過程），不直接跳到結果（2026-12-30 使用者）
+        state.speedMultiplier = Math.max(5, state.speedMultiplier);
+        window.demogameMotion?.quick?.(true);
         updateSpinButtonState();
         return;
       }
@@ -5302,7 +5305,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "NH547G";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild 並加茅草框，同格再有金色符號中獎就升級：茅草 → 木頭 → 磚頭", "連消結束框開出倍數（茅草 1x 起、木頭 3x 起、磚頭 15x 起，最高 2500x），1＋框倍數總和乘該局得分", "BG 每局重置框；FG 框整場保留、可繼續升級", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中 3 個以上 Scatter 加 5 場", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>
-  <script src="../../../共用資料/demogame_common.js?v=20261216-172034"></script>
+  <script src="../../../共用資料/demogame_common.js?v=20261230-145731"></script>
 </body>
 
 </html>

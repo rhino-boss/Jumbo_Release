@@ -1,7 +1,7 @@
 /* ============================================================
    遊戲總覽大廳（docs/all.html?cat=games）— 2026-12-18 使用者指定版面
    ------------------------------------------------------------
-   · 上方主打：進行中的遊戲（catalog.js 的 IN_PROGRESS）輪播
+   · 上方主打：已上線的隨機一款（2026-12-24 使用者；原為進行中遊戲輪播）
    · 五個分類橫列：已上線／進行中／遊戲發想／克隆遊戲（這四類不重複）／全部遊戲（2026-12-18 使用者：原「進行中＋正式專案」改成「已上線＋進行中」）
    · 點分類標題 → 分類頁（#live／#dev／#idea／#clone／#all），該類遊戲全部列出，可搜尋、篩玩法、排序
    · 上線情境模擬（assets/live_sim.js）：已上線卡片顯示「● N 在玩」，#sim 為玩家與逐把紀錄頁
@@ -30,9 +30,8 @@
   /* 平台標籤（2026-12-18 使用者，樣式同 Stake 頂部標籤列）：CCC＝自家遊戲（目前這套大廳）；
      WEIIII 之後接入其他平台的遊戲（模擬），還沒接前顯示占位。新增平台只要在這裡加一筆 */
   var PLATS = [
-    { k: "ccc", t: "CCC", ico: "🪅" },
-    { k: "weiiii", t: "WEIIII", ico: "💎", soon: true }
-  ];
+    { k: "ccc", t: "CCC", ico: "🪅" }
+  ];   // 2026-12-24 使用者：平台標籤列（CCC／WEIIII）刪掉，只剩自家遊戲
   var plat = "ccc";
   try { plat = localStorage.getItem("lobby-plat") || "ccc"; } catch (e) {}
   if (!PLATS.some(function (p) { return p.k === plat; })) plat = "ccc";
@@ -47,9 +46,6 @@
       '<div class="lb-hero" id="lb-hero"></div>' +
       '<label class="lb-search">🔍<input id="lb-q" type="search" placeholder="搜尋遊戲名稱、代號、玩法、版本…" autocomplete="off"><kbd>Ctrl + K</kbd></label>' +
       '<div class="lb-notes" id="lb-notes" hidden></div>' +
-      '<div class="lb-tabs" id="lb-tabs">' + PLATS.map(function (p) {
-        return '<button type="button" data-plat="' + p.k + '"><span class="ico">' + p.ico + '</span>' + esc(p.t) + '</button>';
-      }).join("") + '</div>' +
       '<div id="lb-rails"></div>' +
     '</div>' +
     '<div class="lb-view" id="lb-cat">' +
@@ -113,26 +109,9 @@
 
   /* 有圖的卡片：下方漸層用圖片自己的色系（取圖片下半部、偏鮮豔像素的加權平均色） */
   var tintCache = {};
-  function tint(img) {
-    var key = img.getAttribute("src"), cap = img.parentElement.querySelector(".cap");
-    if (!cap) return;
-    if (!tintCache[key]) {
-      try {
-        var c = document.createElement("canvas"); c.width = 24; c.height = 24; var x = c.getContext("2d");
-        x.drawImage(img, 0, img.naturalHeight * 0.45, img.naturalWidth, img.naturalHeight * 0.55, 0, 0, 24, 24);
-        var d = x.getImageData(0, 0, 24, 24).data, r = 0, g = 0, b = 0, w = 0;
-        for (var i = 0; i < d.length; i += 4) {
-          var k = (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 255 + 0.05;
-          r += d[i] * k; g += d[i + 1] * k; b += d[i + 2] * k; w += k;
-        }
-        r /= w; g /= w; b /= w;
-        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2 / 255;
-        var sat = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255)), h = 0;
-        if (mx !== mn) { h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h = (h * 60 + 360) % 360; }
-        tintCache[key] = "hsl(" + h.toFixed(0) + " " + Math.min(85, Math.max(55, sat * 130)).toFixed(0) + "% " + Math.min(42, Math.max(30, l * 80)).toFixed(0) + "%)";
-      } catch (e) { tintCache[key] = "rgba(0,0,0,.7)"; }   // 取不到像素（跨網域沒開 CORS）就用深色
-    }
-    cap.style.setProperty("--tint", tintCache[key]);
+  function tint(img) {   // 2026-12-30 使用者：有圖的卡片統一用「整張圖＋下方深色漸層」（原本取圖片色系當底色，取不到才用深色）
+    var cap = img.parentElement.querySelector(".cap");
+    if (cap) cap.style.setProperty("--tint", "rgba(0,0,0,.7)");
   }
   root.addEventListener("load", function (e) { if (e.target.classList && e.target.classList.contains("art")) tint(e.target); }, true);
   // 圖片載入失敗（例：封面圖不允許跨網域讀取）→ 拿掉 crossorigin 再載一次，只是不取色
@@ -142,6 +121,7 @@
   }, true);
 
   /* 主打輪播 */
+  var heroPick = "";
   function show(n) {
     var slides = root.querySelectorAll(".lb-slide"), dots = root.querySelectorAll(".lb-dots i");
     if (!slides.length) return;
@@ -151,7 +131,13 @@
     if (slides.length > 1) timer = setInterval(function () { show(cur + 1); }, 4500);
   }
   function drawHero() {
-    var hot = games.filter(isHot);
+    /* 2026-12-24 使用者：上方改放「已上線」的隨機一款（每次開頁抽一次，重畫時不換；沒有已上線遊戲才退回進行中輪播） */
+    var hot = games.filter(isLive);
+    if (hot.length) {
+      var keep = hot.filter(function (g) { return (g.folder || g.name) === heroPick; })[0];
+      keep = keep || hot[Math.floor(Math.random() * hot.length)];
+      heroPick = keep.folder || keep.name; hot = [keep];
+    } else hot = games.filter(isHot);
     if (!hot.length) { $("lb-hero").innerHTML = ""; return; }
     $("lb-hero").innerHTML = hot.map(function (g, i) {
       var c = g.coverUrl ? esc(g.coverUrl) : "";

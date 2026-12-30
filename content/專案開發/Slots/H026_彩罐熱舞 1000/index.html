@@ -2053,6 +2053,30 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
       <article class="change-log-entry">
+        <h4>01 A／B 版 v8（8.1.0.1）</h4>
+        <ol>
+          <li>Source/01 六份：FG_Symbol (4) 掉落權重 A、B 的 2 Combo、3+ Combo 兩個區塊補成與 1 Combo 相同（各 62 格；原本留著 FG_Symbol 的舊值）。H026197A_2W_NP 的 BF_Symbol 同樣補齊（C1 列第 4、5 輪 0 → 9，各 2 格）。原因：12/16（8.0.0.1）用程式改模型時只寫了 1 Combo 區塊。config、simulator.py 與驗證用的值本來就是 1 Combo 那組，數學不變、不需重跑驗證。（12/28）</li>
+          <li>Source/01 六份 Description：FG 次數說明由「15 + (scatter_count - 3) * 2」改成「12 + (scatter_count - 3) * 2」（實際為 12／14／16，Overview、simulator.py、Demo 本來就是 12）。（12/28）</li>
+          <li>檢查：改前改後逐格比對只有上述格子不同；模型對 config 逐項比對 1,528 項相符、掉落權重三個區塊 × A／B × 九張表 × 六份全部一致；樣式檢查 ERROR 0。config_01A.js／config_01B.js 只改 excel_version 為 8.1.0.1，Source/01/version.txt 改 A 8.1.0.1／B 8.1.0.1，8.1.0.0 封存到 Versions/8.1.0.0。Demo 唯一碼不變（7WPPPE）。（12/28）</li>
+          <li>PARsheet/01 六份重出（逐格與來源差異 0、無公式、樣式檢查 ERROR 0）。數學文件說明（md 中英、英文 docx）：Version 改 8.1.0.1、工作表清單補 Multiplier_Weight_Hit50／Swing、補牌權重說明由「程式取用 2 Combo 區塊」改成「每張表只取用一組、三個區塊數值一致」。（12/28）</li>
+          <li>錯誤已記入 專案需知/開發規範/錯誤清單.md（2026-12-28）。（12/28）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
+        <h4>01 A／B 版 v8（8.1.0.0）</h4>
+        <ol>
+          <li>Source/01 六份（A 2W_NP／2W／1K、B 2W_NP／2W／3K）新增 Multiplier_Weight_Hit50、Multiplier_Weight_Swing 兩張工作表：版面複製 Multiplier_Weight_Oldhand（BG NB、FG NB、BG EB、FG EB 四段，拿掉 Buy Feature），自然機率沿用 Oldhand；只改 BG 兩段的 Fix Num，FG 段與原表相同（不觸發時不使用）。Oldhand、Newbie、Overview 等其他工作表不動。舊版封存在 Versions/8.0.1.0/。（12/24）</li>
+          <li>Hit50：不觸發 FG，整個 Game RTP（2W_NP 94%、其餘 92%）都放 BG，最高 5x（EB 以實際押注計，＝底注 10x）。A 版：有得分 50%，0～5x 照自然形狀傾斜（NB ≥ 1x 31.9%、3x 以上 10.7%）；B 版：≥ 1x 50%、拿掉 0～1x（NB 3x 以上 3.6%）。（12/24）</li>
+          <li>Swing：BG 只開 3～100x，平均 5x。A 版不觸發 FG、整個 Game RTP 放 BG（3x 以上 18.4%）；B 版 FG 觸發與 FG 卡片同原表、BG 預算同原表（NB 3x 以上 13.6%、EB 6.7%）。（12/24）</li>
+          <li>RTP：A 兩張表與 B Hit50 的 Game RTP＝原表目標（Overview 有效值）；B Swing 的 BG、FG 都與原表相同，有效 RTP 同原表。樣式檢查 ERROR 0。PARsheet、數學文件尚未更新。（12/24）</li>
+          <li>config_01A.js／config_01B.js：各層級 card_system 加 hit50、swing 卡組（normal_bet／extra_bet 各有 weight_bg、weight_fg，權重＝工作表 Weight 欄，逐格核對相同），base 加 dynamic_tone 參數（bucket_spins 50、rtp_min 0.8、rtp_max 1.3、miss_threshold 1、miss_streak 12、hit50_spins 10、flat_max_multiplier 3、swing_spins 20），excel_version 改 8.1.0.0；其餘欄位與 8.0.1.0 逐項相同。（12/24）</li>
+          <li>Demo（使用者 12/24：動態調性只要在 Demo 上看到、設定可開關、紀錄要標示）：設定加「動態調性」開關（預設關閉，記在瀏覽器）；開啟後老手 NB／EB 照動態調性 V1 流程換表，紀錄每局標「動態調性 否／Hit50 n/10／Swing n/20」，觸發與結束各寫一行；RNG 碼選項加 dh（Hit50）、ds（Swing），重播照碼。新手、Buy Feature、腳本／指定卡片區間／Force FG 的局不判定也不計入；N 局模擬面板一律用原表。後端尚未實作。最後調性更新 2026-12-24 11:46、唯一碼 7WPPPE。（12/24）</li>
+          <li>simulator.py：加環境變數 H026_CARD_TABLE=hit50／swing，老手 NB／EB 整段改用該卡組做單表 Card-On（報表檔名加 _hit50／_swing、Base Info 加 card_table）；不設＝原表，行為不變。換表的觸發流程不在 simulator 模擬。（12/24）</li>
+          <li>試調（不算正式驗證）：本機單表 Card-On 各 50 萬局，六份 × Hit50／Swing × NB／EB 共 24 組，Game RTP 都在目標 ±1.5pp 內（Hit50 ±0.3pp）；Hit50 有得分 49.8%～50.0%、Swing A 3x 以上 18.4%～18.8%、Swing B NB 13.6%／EB 7.0%、B Swing FG 觸發同原表。重抽超過上限每 50 萬局 0～9 次（原表 1～5 次）。平均重抽（97x_2W）：原表 NB 17～18／EB 19～22；Hit50 NB 21～26／EB 67～78；Swing NB 27～34／EB A 64、B 30——EB 的 Hit50 與 A 版 Swing 約原表 3.5～4 倍。Demo 6,000 轉（A 小 Bet NB）：Hit50 觸發 33 次（約每 180 轉 1 次）、Swing 0 次（近 50 轉 RTP 80%～130% 且最大 ≤ 3x 不會同時成立）。正式 Card-On 未跑。（12/24）</li>
+          <li>PARsheet/01 六份照 8.1.0.0 重出（逐格與來源差異 0、無公式、樣式檢查 ERROR 0）。上傳 SVN（使用者 12/24）：Slot\IGaming\H026\01 六份 Source＋version.txt（r18779）、Math_Release\IGaming\H026\01 六份 PARsheet R 檔＋version.txt（r18780）；SVN 原為 4.1.2.0，version.txt 補 8.0.0.0～8.1.0.0 的改動說明。數學文件（MDD）尚未更新。（12/24）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
         <h4>01 B 版 v8（8.0.1.0）</h4>
         <ol>
           <li>01B 升 8.0.1.0（使用者 12/17；只有 B 版，01A 維持 8.0.0.1）：OP Jackpot SCR 改用 B 自己的 8.0.0.1 Card-On 正式驗證報表實測值（原本三份 B 沿用 A 的 4.0.0.x 報表值，8.0.0.x 改 FG 後沒重填）。新值：新手 NB 3,359,277,400、EB 3,785,721,500；老手 NB 3,363,237,500／3,363,038,400／3,364,079,800、EB 3,779,903,800／3,780,146,200／3,780,021,500、BF 27,968,512,000／27,970,254,000／27,997,462,000（97B_2W_NP／97B_2W／97B_3K）；比原值 NB 約 −0.2%、EB 約 −1.3%、BF 約 −6.8%（新 FG 表下 FG 出現 C1 的轉數變少）。報表權重與現行 config 逐項相同、程式同 simulator.py；數學不變，不另跑模擬。8.0.0.1 的 config、Demo、規則、模擬程式與 Source/01 B 三份封存在 Versions/8.0.0.1/。（12/17）</li>
@@ -2264,6 +2288,10 @@
         <label class="setting-toggle" for="debugModeInput">
           <input id="debugModeInput" type="checkbox">
           Debug Mode
+        </label>
+        <label class="setting-toggle" for="dynamicToneInput">
+          <input id="dynamicToneInput" type="checkbox">
+          <span data-i18n="dynamicTone">Dynamic Tone</span>
         </label>
         <label class="config-control" for="configSelect">
           Config
@@ -2490,7 +2518,7 @@
       : { A: { mid: "97A_2W", small: "97A_2W_NP", big: "97A_1K" }, B: { mid: "97B_2W", small: "97B_2W_NP", big: "97B_3K" } }[H026_ACTIVE_CONFIG];
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261217a"><\/script>`);   // ?v=：2026-12-17 01-B 8.0.1.0 SCR 換實測值（a）；2026-12-16 01-A／01-B config 結構對齊（fg_table_select 同筆數、三層級帶輪帶／掉落欄位，數學不變）（d）；2026-12-16 01-A 97A_2W_NP 層級輪帶／掉落補 F4／F5（c）；2026-12-16 01-A 升 8.0.0.1（加 F4／F5 表與中性 fg_table_select，數學同 4.1.2.0）（b）；2026-12-16 01-B 升 8.0.0.1（excel_version，權重同 20261212b）（a）；2026-12-12 01-B 2W 老手 EB 補償 0.9588→0.9708（b）；2026-12-12 01-B 老手 NB／EB FG 重抽失敗補償（≥50x 縮放）＋3K BF 依 3K 實測重解（a）；2026-12-11 01-B BF 卡片改 c6（<80x 同 A 版形狀、贏錢率 30%）（c）；2026-12-11 01-B BF 卡片改 c2（贏錢率 30%）（b）；2026-12-11 01-B 8.0.0.0 FG 選表機制＋FG_Symbol (2)／(3) 停輪改 02（a）；2026-12-09 01-A／01-B 層級代號改檔名寫法、unlock_bet 1（c）；2026-12-09 02-A 7.0.0.1 96A 老手 NB 補償 0.889（b）／改回 0.873（a）；2026-12-08 02-A 7.0.0.1 老手 FG／BF 卡片重抽失敗補償；2026-12-04 02-A B 版卡片依新自然機率重解；02-A FG 改 01B 線型＋FG 停輪／掉落同 6.0.0.0；模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261228a"><\/script>`);   // ?v=：2026-12-28 01-A／01-B 8.1.0.1 只改 excel_version（a）；2026-12-24 01-A／01-B 8.1.0.0 加動態調性卡組 hit50／swing（a）；2026-12-17 01-B 8.0.1.0 SCR 換實測值（a）；2026-12-16 01-A／01-B config 結構對齊（fg_table_select 同筆數、三層級帶輪帶／掉落欄位，數學不變）（d）；2026-12-16 01-A 97A_2W_NP 層級輪帶／掉落補 F4／F5（c）；2026-12-16 01-A 升 8.0.0.1（加 F4／F5 表與中性 fg_table_select，數學同 4.1.2.0）（b）；2026-12-16 01-B 升 8.0.0.1（excel_version，權重同 20261212b）（a）；2026-12-12 01-B 2W 老手 EB 補償 0.9588→0.9708（b）；2026-12-12 01-B 老手 NB／EB FG 重抽失敗補償（≥50x 縮放）＋3K BF 依 3K 實測重解（a）；2026-12-11 01-B BF 卡片改 c6（<80x 同 A 版形狀、贏錢率 30%）（c）；2026-12-11 01-B BF 卡片改 c2（贏錢率 30%）（b）；2026-12-11 01-B 8.0.0.0 FG 選表機制＋FG_Symbol (2)／(3) 停輪改 02（a）；2026-12-09 01-A／01-B 層級代號改檔名寫法、unlock_bet 1（c）；2026-12-09 02-A 7.0.0.1 96A 老手 NB 補償 0.889（b）／改回 0.873（a）；2026-12-08 02-A 7.0.0.1 老手 FG／BF 卡片重抽失敗補償；2026-12-04 02-A B 版卡片依新自然機率重解；02-A FG 改 01B 線型＋FG 停輪／掉落同 6.0.0.0；模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_CONFIG_KEY + ".js";
@@ -2636,7 +2664,7 @@
     const rngInputEl = document.getElementById("rngInput");
     const setRngResetBtn = document.getElementById("setRngResetBtn");
 
-    function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+    function sleep(ms) { return window.demogameMotion?.wait ? window.demogameMotion.wait(ms) : new Promise((resolve) => setTimeout(resolve, ms)); }
     function randInt(max) { return Math.floor(Math.random() * max); }
 
     // ===== 可重現 RNG（共用 demogameRng，Set RNG 的 #rngInput）=====
@@ -2653,7 +2681,7 @@
       const tokens = String(opts || "").split(".").filter(Boolean);
       const range = tokens.find((token) => /^r\d+$/.test(token));
       const fgRange = tokens.find((token) => /^fr\d+$/.test(token));   // fr<索引>＝指定 FG 區間（2026-12-24）
-      return { rangeIndex: fgRange ? `f${fgRange.slice(2)}` : range ? Number(range.slice(1)) : null, forceFg: tokens.includes("f"), script: tokens.find((token) => H026_SCRIPTS.some((s) => s.key === token)) || "" };
+      return { rangeIndex: fgRange ? `f${fgRange.slice(2)}` : range ? Number(range.slice(1)) : null, forceFg: tokens.includes("f"), dyn: tokens.includes("dh") ? "hit50" : tokens.includes("ds") ? "swing" : null, script: tokens.find((token) => H026_SCRIPTS.some((s) => s.key === token)) || "" };
     }
     function runRoundRecorded(betMode, forceFg, debugOverrides) {
       return runRound(betMode, forceFg, debugOverrides);
@@ -2665,7 +2693,7 @@
       if (mode) window.demogameLineChart?.record((Number(round.total_win) - Number(round.jackpot_win || 0)) / Number(round.coin_in), mode);   // 線型不含彩金
     }
     // 算一整局：code 有值時暫時套用碼內的 Card System／Profile（不動畫面選單），結束還原
-    function runSeededRound(betMode, forceFg, cardIndex, code, scriptKey = "") {
+    function runSeededRound(betMode, forceFg, cardIndex, code, scriptKey = "", dynTable = null) {
       const savedCard = CARD_SYSTEM_ENABLED;
       const savedProfile = state.cardProfile;
       if (code) {
@@ -2680,13 +2708,19 @@
         const fgRangeIndex = useRange && typeof cardIndex === "string" ? Number(cardIndex.slice(1)) : null;   // "f<索引>"＝指定 FG 區間
         const rangeOverrides = !useRange ? null : fgRangeIndex !== null ? buildFgRangeOverrides(fgRangeIndex, betMode) : { card_range: buildCardRangeOverride(cardIndex, betMode) };
         const overrides = scriptKey ? { ...(rangeOverrides || {}), script: scriptKey } : rangeOverrides;
-        const opts = [useRange ? (fgRangeIndex !== null ? `fr${fgRangeIndex}` : `r${cardIndex}`) : "", forceFg ? "f" : "", scriptKey].filter(Boolean).join(".");
+        // 動態調性換表：只用在老手 NB／EB 的一般局（RNG 碼選項 dh＝Hit50、ds＝Swing，重播照碼）
+        const useDyn = dynTable && CARD_SYSTEM_ENABLED && !scriptKey && !useRange && !forceFg && betMode !== Box.mode_featurebuy
+          && state.cardProfile === "oldhand" && Box.card_system?.[dynTable] ? dynTable : null;
+        dynRoundTable = useDyn;
+        const opts = [useRange ? (fgRangeIndex !== null ? `fr${fgRangeIndex}` : `r${cardIndex}`) : "", forceFg ? "f" : "", useDyn ? DYN_RNG_TOKEN[useDyn] : "", scriptKey].filter(Boolean).join(".");
         const seed = code ? code.seed : window.demogameRng.newSeed();
         const rngText = window.demogameRng.format({ config: rngConfigLabel(), mode: RNG_MODE_OF[betMode] || "NB", card: CARD_SYSTEM_ENABLED, opts, seed });
         const round = window.demogameRng.run(seed, () => runRoundRecorded(betMode, forceFg, overrides));
         round.script_key = scriptKey || "";
+        round.dyn_table = useDyn;
         return { round, rngText };
       } finally {
+        dynRoundTable = null;
         CARD_SYSTEM_ENABLED = savedCard;
         state.cardProfile = savedProfile;
         applyBoxTier(uiBoxTier());   // 算完回到畫面押注對應的那份（Card Range 選項以它為準）；回放只讀 round 資料
@@ -2744,6 +2778,7 @@
         spinResult: "Spin Result",
         lineWins: "Line Wins",
         playerProfile: "Player",
+        dynamicTone: "Dynamic Tone",
         gameHelp: "Game Help",
         close: "Close",
         loadingRules: "Loading game rules...",
@@ -2759,6 +2794,7 @@
         spinResult: "Spin 結果",
         lineWins: "Line Wins",
         playerProfile: "玩家",
+        dynamicTone: "動態調性",
         gameHelp: "遊戲 Help",
         close: "關閉",
         loadingRules: "正在載入遊戲規則...",
@@ -3356,7 +3392,69 @@
     }
     window.DEMOGAME_SYMBOL_ART = new Proxy({}, { get: (_, code) => getAsset(String(code)) });   // Help 賠率表符號圖（共用 demogame_common.js）
 
+    // ==== 動態調性 V1（System/機制_動態調性/動態調性 V1；8.1.0.0，只在 Demo 示意，後端尚未實作）====
+    // 設定「動態調性」開啟時：老手 NB／EB 依近 N 轉 RTP、連續沒中、玩得很平，換上 Hit50／Swing 卡組（config card_system.hit50／swing），
+    // 用完指定轉數換回原表；參數讀 Box.dynamic_tone，程式不寫死。一局（含整場 FG）算一轉，倍數＝總得分 ÷ 實際押注。
+    // 不判定也不計入：新手、Buy Feature、Card System 關閉、腳本／指定卡片區間／Force FG／RNG 重播的局；N 局模擬（Simulation 面板）一律用原表。
+    const DYN_TABLE_LABEL = { hit50: "Hit50", swing: "Swing" };
+    const DYN_RNG_TOKEN = { hit50: "dh", swing: "ds" };
+    const dynTone = { enabled: false, streak: 0, bucketSpins: 0, bucketBet: 0, bucketWin: 0, bucketMax: 0, lastBucket: null, table: null, remaining: 0, total: 0 };
+    let dynRoundTable = null;   // 這一局實際使用的換表（runSeededRound 設定、getCardSystemProfileCards 讀；null＝原表）
+    try { dynTone.enabled = localStorage.getItem("h026_dynamic_tone") === "1"; } catch (error) { /* storage 不可用時維持關閉 */ }
+    function dynToneParams() { return Box.dynamic_tone && Box.dynamic_tone.enabled !== false ? Box.dynamic_tone : null; }
+    function dynToneResetState() {
+      Object.assign(dynTone, { streak: 0, bucketSpins: 0, bucketBet: 0, bucketWin: 0, bucketMax: 0, lastBucket: null, table: null, remaining: 0, total: 0 });
+    }
+    function dynToneEligible(betMode) {
+      return dynTone.enabled && Boolean(dynToneParams()) && CARD_SYSTEM_ENABLED && state.cardProfile === "oldhand"
+        && (betMode === Box.mode_normalbet || betMode === Box.mode_extrabet);
+    }
+    function dynToneTableFor(betMode) {   // 這一局要用的換表；沒有換表回 null
+      if (!dynToneEligible(betMode) || !dynTone.table || dynTone.remaining <= 0) return null;
+      return Box.card_system?.[dynTone.table] ? dynTone.table : null;
+    }
+    // 一局結算後更新狀態（規格第 2 節判定時程）；回傳要寫進紀錄的事件文字
+    function dynToneAfterRound(round, usedTable) {
+      const p = dynToneParams();
+      const events = [];
+      if (!p) return events;
+      const x = Number(round.total_win) / Number(round.coin_in);
+      dynTone.streak = x < Number(p.miss_threshold) ? dynTone.streak + 1 : 0;
+      dynTone.bucketSpins += 1;
+      dynTone.bucketBet += Number(round.coin_in);
+      dynTone.bucketWin += Number(round.total_win);
+      dynTone.bucketMax = Math.max(dynTone.bucketMax, x);
+      let bucketDone = false;
+      if (dynTone.bucketSpins >= Number(p.bucket_spins)) {
+        dynTone.lastBucket = { rtp: dynTone.bucketWin / dynTone.bucketBet, max: dynTone.bucketMax };
+        dynTone.bucketSpins = 0; dynTone.bucketBet = 0; dynTone.bucketWin = 0; dynTone.bucketMax = 0;
+        bucketDone = true;
+      }
+      if (usedTable) {   // 換表期間：剩餘轉數減 1，歸零就換回原表、連續沒中歸零；期間不判定新的換表
+        dynTone.remaining -= 1;
+        if (dynTone.remaining <= 0) {
+          events.push(`動態調性結束 | ${DYN_TABLE_LABEL[usedTable]} 表 ${dynTone.total} 轉用完，下一轉換回原表`);
+          dynTone.table = null; dynTone.remaining = 0; dynTone.total = 0; dynTone.streak = 0;
+        }
+        return events;
+      }
+      const last = dynTone.lastBucket;   // 還沒有完成的桶就不判定
+      if (!last || last.rtp < Number(p.rtp_min) || last.rtp >= Number(p.rtp_max)) return events;
+      const start = (table, spins, reason) => {
+        if (!Box.card_system?.[table] || !(spins > 0)) return;
+        dynTone.table = table; dynTone.remaining = spins; dynTone.total = spins;
+        events.push(`動態調性觸發 | ${reason}（近 ${p.bucket_spins} 轉 RTP ${(last.rtp * 100).toFixed(1)}%）→ 下一轉起換 ${DYN_TABLE_LABEL[table]} 表 ${spins} 轉`);
+      };
+      if (dynTone.streak >= Number(p.miss_streak)) start("hit50", Number(p.hit50_spins), `連續 ${dynTone.streak} 轉沒中`);
+      else if (bucketDone && last.max <= Number(p.flat_max_multiplier)) start("swing", Number(p.swing_spins), `近 ${p.bucket_spins} 轉最大倍數 ${last.max.toFixed(2)}x`);
+      return events;
+    }
+
     function getCardSystemProfileCards(profileKey, betMode = Box.mode_normalbet) {
+      if (dynRoundTable && (profileKey === "weight_bg" || profileKey === "weight_fg")) {   // 動態調性換表中：BG、FG 卡都讀換上的卡組
+        const dynCards = Box.card_system?.[dynRoundTable]?.[betMode === Box.mode_extrabet ? "extra_bet" : "normal_bet"]?.[profileKey];
+        if (Array.isArray(dynCards) && dynCards.length) return dynCards;
+      }
       // 新手卡組只放中 Bet（newbie_tier＝97x_2W，2026-12-02）：小 Bet／大 Bet 沒有 newbie 時，新手的 BG／FG 卡讀中 Bet；新手 BF 照本層級老手 BF
       const ownCardSystem = Box.card_system || {};
       const midCardSystem = window.H026_BOX_SET?.mid?.card_system || {};
@@ -5279,13 +5377,20 @@
           }
         } else {
           writeMessage("Spin");
-          const { round, rngText } = runSeededRound(betMode, forceFgThisSpin, cardIndex, rngCode, scriptThisSpin);   // 先算好整局結果（含 FG），滾輪才能逐輪停在最終符號
+          // 動態調性：一般局才判定（RNG 重播照碼內的表、不計入狀態）
+          const dynCounted = !rngCode && cardIndex === null && !forceFgThisSpin && !scriptThisSpin && dynToneEligible(betMode);
+          const dynTableThisSpin = rngCode ? parseRngOpts(rngCode.opts).dyn : dynCounted ? dynToneTableFor(betMode) : null;
+          const { round, rngText } = runSeededRound(betMode, forceFgThisSpin, cardIndex, rngCode, scriptThisSpin, dynTableThisSpin);
+          const dynMark = round.dyn_table
+            ? ` | 動態調性 ${DYN_TABLE_LABEL[round.dyn_table]}${dynCounted ? ` ${dynTone.total - dynTone.remaining + 1}/${dynTone.total}` : "（重播）"}`
+            : dynCounted ? " | 動態調性 否" : "";
+          const dynEvents = dynCounted ? dynToneAfterRound(round, round.dyn_table) : [];   // 先算好整局結果（含 FG），滾輪才能逐輪停在最終符號
           round.jp_ctx = jpContext(betMode);   // OP Jackpot：這一局的層級、系列、押注（整局含 FG 共用）
           state.jpViewMode = betMode === Box.mode_featurebuy ? 2 : null;
           window.demogameJackpot?.accrue({ jackpot: round.jp_ctx.jackpot, series: round.jp_ctx.series, wager: round.jp_ctx.wager, betUnit: round.jp_ctx.betUnit, mode: round.jp_ctx.mode, unlocked: round.jp_ctx.unlocked });   // 每局押注累進 GRAND／MAJOR
           window.demogameLineChart?.setMode(betMode === Box.mode_featurebuy ? "BF" : null);   // Buy Feature 不是 is-active 切換，買的局顯示 BF（不記錄）；NB／EB 依按鈕
           const rangeSet = cardIndex !== null && !scriptThisSpin && (rngCode ? rngCode.card : CARD_SYSTEM_ENABLED) && betMode !== Box.mode_featurebuy;
-          appendLiveLog(`#${state.roundCount} ${roundModeLabel(round)} | Bet ${formatMoney(round.coin_in)}${rangeSet ? " | Card Range set" : ""}${forceFgThisSpin ? " | Force FG" : ""}${scriptThisSpin ? ` | Script ${scriptThisSpin}` : ""}${round.script_missed ? " | Script 未抽到，用最後一把" : ""}${round.retry_count ? ` | Card retry ${round.retry_count}` : ""}${round.ceiling_reroll_count ? ` | Ceiling reroll ${round.ceiling_reroll_count}` : ""}${round.retry_limit_exceeded ? " | Retry limit" : ""}${rngCode ? " | Replay" : ""}`, "mode");
+          appendLiveLog(`#${state.roundCount} ${roundModeLabel(round)} | Bet ${formatMoney(round.coin_in)}${dynMark}${rangeSet ? " | Card Range set" : ""}${forceFgThisSpin ? " | Force FG" : ""}${scriptThisSpin ? ` | Script ${scriptThisSpin}` : ""}${round.script_missed ? " | Script 未抽到，用最後一把" : ""}${round.retry_count ? ` | Card retry ${round.retry_count}` : ""}${round.ceiling_reroll_count ? ` | Ceiling reroll ${round.ceiling_reroll_count}` : ""}${round.retry_limit_exceeded ? " | Retry limit" : ""}${rngCode ? " | Replay" : ""}`, "mode");
           appendLiveLog(`RNG ${rngText}`, "rng");   // 共用模組讓這行可點：複製並填入 #rngInput
           await animateReels(round.spins[0].board_init, { r3Feature: isR3FeatureSpin(round.spins[0]) });
           syncDisplayForRoundStart(round);
@@ -5295,6 +5400,7 @@
           await jpSettle(round, scriptThisSpin === "jp");   // 盤面停定後出現 C1 就判一次彩金（腳本 jp＝指定中彩金）
           const baseSpin = round.spins[0];
           appendLiveLog(`${round.bet_mode === Box.mode_featurebuy ? "BF Entry" : "BG"} | ${baseSpin.table_name} | Cascade ${baseSpin.board_steps.length} | C1 ${baseSpin.scatter_count} | Win ${formatMoney(baseSpin.final_pay)} (${(baseSpin.final_pay / roundBaseBet(round)).toFixed(2)}x)`, baseSpin.final_pay > 0 ? "result" : "info");
+          dynEvents.forEach((text) => appendLiveLog(text, "mode"));   // 動態調性：觸發／結束（結果出來後才寫）
           window.demogameHistory?.record({ bg: baseSpin.final_pay / roundBaseBet(round) });   // 共用歷史紀錄：BG 最大倍數（BF 進場盤面也算 BG）
           if (round.spins.length > 1) {
             const fgRetriggers = round.spins.slice(1).filter((item) => item.retrigger_awarded > 0).length;
@@ -5324,6 +5430,7 @@
         state.debugSpinQueued = false;
         state.debugSkipPlayback = false;
         state.isBusy = false;
+        window.demogameMotion?.quick?.(false);
         updateSessionCards();
         updateSpinButtonState();
         updateDebugControls();
@@ -5422,6 +5529,7 @@
       speedRangeEl.value = "1";
       debugModeInputEl.checked = false;
       forceFgInputEl.checked = false;
+      dynToneResetState();   // 動態調性：桶、連續沒中、換表剩餘轉數歸零（開關保留）
       renderCardRangeOptions();   // Set RNG 設定保留，按 Set RNG Reset 才清
       closeBetMenu();
       clearLiveLog();
@@ -5454,6 +5562,17 @@
 
     previousStepBtn.addEventListener("click", goPreviousStep);
     nextStepBtn.addEventListener("click", goNextStep);
+
+    // 動態調性開關（設定）：切換時狀態歸零；記在 localStorage，預設關閉
+    const dynamicToneInputEl = document.getElementById("dynamicToneInput");
+    dynamicToneInputEl.checked = dynTone.enabled;
+    dynamicToneInputEl.addEventListener("change", () => {
+      dynTone.enabled = dynamicToneInputEl.checked;
+      dynToneResetState();
+      try { localStorage.setItem("h026_dynamic_tone", dynTone.enabled ? "1" : "0"); } catch (error) { /* storage 不可用時只在這次有效 */ }
+      const p = dynToneParams();
+      appendLiveLog(`動態調性 ${dynTone.enabled ? "On" : "Off"}${dynTone.enabled ? (p ? ` | 近 ${p.bucket_spins} 轉 RTP ${p.rtp_min * 100}%～${p.rtp_max * 100}%；連續 ${p.miss_streak} 轉沒中 → Hit50 ${p.hit50_spins} 轉；最大倍數 ≤ ${p.flat_max_multiplier}x → Swing ${p.swing_spins} 轉（老手 NB／EB）` : " | 這份 Config 沒有動態調性卡組") : ""}`, "mode");
+    });
 
     debugModeInputEl.addEventListener("change", () => {
       state.debugEnabled = debugModeInputEl.checked;
@@ -5496,7 +5615,9 @@
       if (state.isBusy) {
         if (!state.debugEnabled || state.debugSpinQueued) return;
         state.debugSpinQueued = true;
-        state.debugSkipPlayback = true;
+        // 急停＝快轉：加速播完這一局（保留滾輪、消除、掉落過程），不直接跳到結果（2026-12-30 使用者）
+        state.speedMultiplier = Math.max(5, state.speedMultiplier);
+        window.demogameMotion?.quick?.(true);
         updateSpinButtonState();
         return;
       }
@@ -5555,11 +5676,11 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-12 16:43"; window.DEMOGAME_TUNING_CODE = "H71694";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-24 11:46"; window.DEMOGAME_TUNING_CODE = "7WPPPE";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "主遊戲 R3 有機會整輪金框；免費遊戲 R3 必定整輪金框", "3／4／5 個 Scatter 觸發 12／14／16 場免費遊戲，FG 倍數不重置", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261218-165809"></script>
+  <script src="../共用資料/demogame_common.js?v=20261230-145731"></script>
 </body>
 
 </html>
