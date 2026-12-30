@@ -1213,7 +1213,10 @@
     style.textContent = `
       .dg-debug-src, body.dg-live .dg-debug-view { display: none !important; }
       /* 紀錄：黑底內縮，四周露出面板底色與框線（同其他區塊，2026-12-30 使用者：黑色跟背景融在一起） */
-      html body.slot-simulator #live-log-wrap > #liveLogBody { margin: 10px 14px 14px !important; border-radius: 8px !important; }
+      html body.slot-simulator #live-log-wrap > #liveLogBody, html body.slot-simulator #change-log-wrap > #changeLogBody { margin: 0 !important; }
+      html body.slot-simulator #live-log-wrap, html body.slot-simulator #change-log-wrap { position: relative; }
+      /* 面板外框是內側陰影，會被滿版黑底蓋住：用同一組陰影再疊一層在最上面（2026-12-30 使用者：黑底滿版、外框跟其他區域一樣） */
+      html body.slot-simulator #live-log-wrap::after, html body.slot-simulator #change-log-wrap::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inherit; pointer-events: none; }
       html body.dg-simple:not(.dg-live) #right-panel > :not(#demogame-overview):not(#set-rng-panel):not(#live-log-wrap):not(:has(#set-rng-panel)),
       html body.dg-simple:not(.dg-live) #right-panel > :has(#set-rng-panel) > :not(#set-rng-panel):not(#live-log-wrap):not(#dg-x),
       html body.dg-simple:not(.dg-live) #debugAreas > :not(#set-rng-panel):not(#live-log-wrap) { display: none !important; }`;
@@ -1240,7 +1243,7 @@
     }, 60), { once: true });
   })();
 
-  // 腳本圖示方塊（2026-12-30 使用者選「圖示方塊」版）：只在非除錯模式取代腳本下拉選單，點一下＝套用該腳本並直接轉一局，轉完自動清掉；除錯模式照舊用下拉選單。
+  // 腳本圖示方塊（2026-12-30 使用者選「圖示方塊」版）：只在非除錯模式取代腳本下拉選單。點一下＝選定（亮起）並直接轉一局，之後每次按 Spin／自動都用這個腳本；再點一次取消（不轉）。
   // 圖示依腳本名稱自動配 emoji；要指定時頁面設 window.DEMOGAME_SCRIPT_ICONS = { 腳本值: "🎁" }。沒有 #scriptSelect 的遊戲不會出現。
   (() => {
     const sel = document.getElementById("scriptSelect"), panel = document.getElementById("set-rng-panel"), body = panel?.querySelector(".set-rng-controls") || sel?.closest(".zone-body");
@@ -1261,10 +1264,10 @@
       #dgScriptTiles { display: none; }
       html body.dg-simple:not(.dg-live) #set-rng-panel:not(.dg-folded) #dgScriptTiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 0 0 12px; width: 100%; }
       html body.dg-simple:not(.dg-live) #set-rng-panel .set-rng-controls > label:has(#scriptSelect), html body.dg-simple:not(.dg-live) #debugAreas label:has(#scriptSelect) { display: none !important; }
-      html body #dgScriptTiles > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 74px; margin: 0; padding: 6px 4px; box-sizing: border-box; cursor: pointer;
+      html body #dgScriptTiles > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: auto; min-height: 74px; white-space: normal !important; margin: 0; padding: 6px 4px; box-sizing: border-box; cursor: pointer;
         color: var(--sim-text, #e8edf2); background: var(--sim-surface-2, #2f3944); border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; font: 600 12px/1.25 "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
       html body #dgScriptTiles > button > i { font: normal 22px/1 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
-      html body #dgScriptTiles > button > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: center; overflow-wrap: anywhere; text-transform: none !important; letter-spacing: 0 !important; }
+      html body #dgScriptTiles > button > span { display: block; width: 100%; min-width: 0; line-height: 1.3; white-space: normal !important; text-wrap: balance; text-align: center; overflow-wrap: anywhere; text-transform: none !important; letter-spacing: 0 !important; }
       html body #dgScriptTiles > button:hover:not(:disabled) { filter: brightness(1.2); }
       html body #dgScriptTiles > button:active:not(:disabled) { transform: scale(.96); }
       html body #dgScriptTiles > button:disabled { opacity: .45; cursor: default; }
@@ -1278,7 +1281,6 @@
     const simple = () => document.body.classList.contains("dg-simple");
     const modal = () => /modal-open/.test(document.documentElement.className) || !!document.querySelector("dialog[open]");
     const busy = () => { const b = spin(); return !b || b.disabled || sel.disabled || /^(next spin|queued|已排入|next fg)$/i.test(b.textContent.trim()) || document.body.classList.contains("fg-mode") || modal(); };
-    let fromTile = false, watching = 0;
     const paint = () => {
       const off = busy();
       for (const b of box.children) {
@@ -1286,7 +1288,6 @@
         b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.disabled = off || !!opt?.disabled;
       }
     };
-    const clear = () => { if (sel.value) sel.value = ""; paint(); };   // 不送 change：避免蓋掉訊息列的得分文字
     const build = () => {
       const used = new Set(), icons = window.DEMOGAME_SCRIPT_ICONS || {};
       const pick = (t) => {
@@ -1303,19 +1304,11 @@
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b || b.disabled || busy()) return;
-      sel.value = b.dataset.v;
+      sel.value = sel.value === b.dataset.v ? "" : b.dataset.v;
       sel.dispatchEvent(new Event("change", { bubbles: true }));   // 走各遊戲原本的處理，並清掉卡片區間／RNG 碼
-      fromTile = true;
-      try { spin().click(); } finally { fromTile = false; }
-      const t0 = Date.now(); let idle = 0;
-      clearInterval(watching); paint();
-      watching = setInterval(() => {
-        idle = busy() ? 0 : idle + 1;
-        if (idle >= 4 && Date.now() - t0 > 1200) { clearInterval(watching); watching = 0; if (simple()) clear(); }
-      }, 200);
+      if (sel.value) spin().click();
+      paint();
     });
-    // 非除錯模式下腳本只管點的那一局：自己按 Spin／自動時先清掉（看板開著時的點擊是關看板，不算）
-    addEventListener("click", (e) => { if (!fromTile && simple() && sel.value && e.target.closest?.("#spinBtn, #autoBtn") && !modal()) clear(); }, true);
     new MutationObserver(build).observe(sel, { childList: true, subtree: true, characterData: true });
     setInterval(() => { if (simple() && box.offsetParent) paint(); }, 250);
     build();
