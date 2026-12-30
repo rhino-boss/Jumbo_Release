@@ -53,6 +53,14 @@
 | 規則說明 | ▪ 祭典中不會出現 [C1]。 | ▪ [C1] DOES NOT APPEAR DURING THE FESTIVAL. |
 | 規則說明 | ▪ 單一回合（含金蓮祭典）最高贏 {5000} 倍押注。 | ▪ THE MAXIMUM WIN PER ROUND (INCLUDING THE FESTIVAL) IS {5000}X BET. |
 
+## EXTRA BET
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 額外投注 | EXTRA BET |
+| 規則說明 | ▪ 玩家可選擇額外投注模式進行旋轉。 | ▪ THE PLAYER MAY SELECT THE EXTRA BET MODE. |
+| 規則說明 | ▪ 額外投注的投注金額為 {2}x 總投注，並可提高觸發金蓮祭典的機會。 | ▪ EXTRA BET COSTS {2}X TOTAL BET AND INCREASES THE CHANCE TO TRIGGER THE LOTUS FESTIVAL. |
+
 ## BUY FEATURE
 
 | Item | 繁中 | 英文 |

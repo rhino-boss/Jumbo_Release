@@ -18,6 +18,7 @@
 //   frog_shot：一轉停輪後沒中獎時，prob 機率玉蛙吐 1～2 顆 WW（shot_weights），插在「已有 3 顆（min_cluster − 1）相連同色」旁邊（找不到才隨機），插入點前段往石洞口退、最前面一顆被推出石槽
 //   free_spins：一轉內累計看到的 C1（停輪＋連鎖中補進來的，被吞／被推出也算）≥ min_scatter → 金蓮祭典 spins 轉，每多 1 顆 +extra_per_scatter；祭典中不出 C1（不再觸發）
 //   rune：祭典中單轉連鎖 ≥ cascades 次點亮 1 個玉石符文，count 個全亮 → +extra_spins 轉
+//   extra_bet：Extra Bet（使用者 2026-12-30，功能同 H026 彩罐熱舞）：押注 cost_multiplier × bet，賠率仍以 bet 計；BG 停輪與補牌改用 symbol_weights_bg（只有 C1 11 → 20，祭典觸發約 5 倍），其他全部同一般押注
 //   buy_feature：購買價 cost_multiplier × 押注（100x 暫定）；進場盤剛好 scatter 顆 C1 且不得分、不吐珠，進祭典 spins 轉
 //   max_win：單一回合（含祭典）最高 × 押注；cascade_guard：單轉最多消除次數（防呆）
 //   jackpot：OP Jackpot，照抄 H032 亡靈派對 config_01A.js（JP0100 第 28 組＋SCR）；觸發符號 C1：每一轉結束時盤面上有 C1 就判定；Demo 示意用，批次模擬不含彩金
@@ -29,7 +30,7 @@ window.JADE_FROG_CONFIG_99A = {
   "game_id": "",
   "description": "玉蛙連珠（發想）Demo Config：產線 99、系列 A。只有自然機率（Card System 未實作），base 放全部內容、tiers 只有一層 base。",
   "default_tier": "base",
-  "tier_rule": "不分押注層級：只有自然機率一層 base；一般押注＋Buy Feature 100x（暫定）。",
+  "tier_rule": "不分押注層級：只有自然機率一層 base；一般押注＋Extra Bet 2x＋Buy Feature 100x（暫定）。",
   "base": {
     "game_id": "",
     "display_name": "Jade Frog Beads",
@@ -378,6 +379,17 @@ window.JADE_FROG_CONFIG_99A = {
       "cascades": 3,
       "count": 4,
       "extra_spins": 3
+    },
+    "extra_bet": {
+      "cost_multiplier": 2,
+      "symbol_weights_bg": [
+        183,
+        227,
+        256,
+        185,
+        16,
+        20
+      ]
     },
     "buy_feature": {
       "cost_multiplier": 100,
