@@ -247,7 +247,7 @@ window.H050_CONFIG_01A = {
       "19": 10
     },
     "initial_gold": {
-      "note": "2.1.0.0 修改紀錄 67、68、69、70、72、76：BG 初始盤面（判獎列，不含頂端 peek 列）金色符號數；bg_1（表 0 一般表）至少 2 個；bg_2（表 1 連消表）依 weights 抽剛好 0／1／2 個（weights[k]＝剛好 k 個的權重）；bg_3（表 2 高表）剛好 5 個；不足時在 reels（R2～R4）還不是金色的一般符號格隨機挑格改成同符號金色，多的隨機改回一般（不重抽盤面）",
+      "note": "2.1.0.0 修改紀錄 67、68、69、70、72、2.2.0.0 修改紀錄 76：BG 初始盤面（判獎列，不含頂端 peek 列）金色符號數；bg_1（表 0 一般表）至少 2 個；bg_2（表 1 連消表）依 weights 抽剛好 0／1／2 個（weights[k]＝剛好 k 個的權重）；bg_3（表 2 高表）剛好 5 個；不足時在 reels（R2～R4）還不是金色的一般符號格隨機挑格改成同符號金色，多的隨機改回一般（不重抽盤面）",
       "reels": [
         2,
         3,
@@ -16589,7 +16589,7 @@ window.H050_CONFIG_01A = {
       "config_code": "97A_2W_NP",
       "rtp_label": "97A_2W_NP",
       "tier_note": "小 Bet（NB／EB 實際押注 ≤ $1、BF 底注 ≤ $1）：Game 94%（NB BG 68%＋FG 26%、EB BG 38%＋FG 56%、BF 92.5%）",
-      "excel_version": "2.1.0.0",
+      "excel_version": "2.2.0.0",
       "base_excel_version": "1",
       "card_multiplier_denominator": "normal_bet_base_cost",
       "rtp_target": {
@@ -18900,7 +18900,7 @@ window.H050_CONFIG_01A = {
       "config_code": "97A_2W",
       "rtp_label": "97A_2W",
       "tier_note": "中 Bet（$1 < 押注、底注 ≤ $300）：Game 92%（NB BG 68%＋FG 24%、EB BG 38%＋FG 54%、BF 92.5%）；新手 93%（NB BG 68%＋FG 25%、EB BG 36.5%＋FG 56.5%）",
-      "excel_version": "2.1.0.0",
+      "excel_version": "2.2.0.0",
       "base_excel_version": "1",
       "card_multiplier_denominator": "normal_bet_base_cost",
       "rtp_target": {
@@ -22789,7 +22789,7 @@ window.H050_CONFIG_01A = {
       "config_code": "97A_3K",
       "rtp_label": "97A_3K",
       "tier_note": "大 Bet（底注 > $300）：Game 92%（NB BG 68%＋FG 24%、EB BG 38%＋FG 54%、BF 92.5%），FG／BF 上限 3000x（天花板 $15,000,000 ÷ 最大押注 $5,000）",
-      "excel_version": "2.1.0.0",
+      "excel_version": "2.2.0.0",
       "base_excel_version": "1",
       "card_multiplier_denominator": "normal_bet_base_cost",
       "rtp_target": {
