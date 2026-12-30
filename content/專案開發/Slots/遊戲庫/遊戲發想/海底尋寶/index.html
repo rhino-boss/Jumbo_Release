@@ -35,7 +35,7 @@
 
     /* 符號：emoji icon（規範 2.3：無美術用 icon，加 has-symbol-art）；WW、C1 用 SVG 圖 */
     body.hp .card { position: absolute; inset: 1px; display: flex; align-items: center; justify-content: center; }
-    body.hp .sym-icon { font-size: calc(var(--hp-cell) * .6); line-height: 1; user-select: none; pointer-events: none;
+    body.hp .sym-icon { position: relative; font-size: calc(var(--hp-cell) * .6); line-height: 1; user-select: none; pointer-events: none;
       font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
     body.hp .card img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; user-select: none; }
     body.hp .card .glyph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 8px; background: #0c2240;
@@ -47,7 +47,7 @@
     body.hp .card.hp-special img { width: 94%; height: 94%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
     /* 百搭倍數（本作特色）：藍色標籤；往右走一步時跳一下 */
     body.hp .hp-tag.ww-tag { background: linear-gradient(180deg, #b8f4ff, #2a8cff); color: #04224a; box-shadow: 0 0 10px rgba(80, 180, 255, .95); }
-    body.hp .cell.ww-step .hp-tag { animation: ww-bump 560ms ease-out; }
+    body.hp .cell.ww-step .hp-tag { animation: ww-bump var(--ww-hop, 300ms) ease-out; }
     @keyframes ww-bump { 40% { transform: translateX(-50%) scale(1.7); filter: brightness(1.8); } }
     /* 兩隻章魚合體：+Nx 浮字 */
     .hp-plus { position: fixed; z-index: 9999; pointer-events: none; font: 900 22px/1 Arial Black, Segoe UI, sans-serif; color: #fff3a8; white-space: nowrap;
@@ -65,7 +65,7 @@
     body.hp #board .cell.gold::before { content: ""; position: absolute; inset: -4px -3px; z-index: 2; pointer-events: none; background: url("Source/Image/Coral_Frame.webp") center / 100% 100% no-repeat; }
     body.hp #board .cell.gold .hp-tag { background: linear-gradient(180deg, #ffd6c8, #ff6f61); color: #4a0d05; box-shadow: 0 0 8px rgba(255, 120, 100, .9); }
     /* 動物被往右游一步 */
-    body.hp .cell.ww-step .card { animation: ww-hop 460ms ease-out; }
+    body.hp .cell.ww-step .card { animation: ww-hop var(--ww-hop, 300ms) ease-out; }
     @keyframes ww-hop { 35% { transform: translateY(-22%) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
     body.hp #board .cell.peek-row.gold::before { top: auto; height: calc(var(--m2-cell-h, var(--hp-cell)) + 6px); }
     /* 金框得分：原位轉百搭 */
@@ -122,20 +122,27 @@
     body.hp #m2#m2:not(.dv) #credit-bar :is(.i-label, .i-label *) { color: #d3f1ff !important; }
     body.hp #m2#m2:not(.dv) #winValue { color: #ffec5c !important; }
     /* Logo */
-    body.hp #m2#m2:not(.dv) #m2-logo { background: none !important; box-shadow: none !important; border: 0 !important; overflow: visible; }
+    body.hp #m2#m2:not(.dv) #m2-logo { container-type: size; background: none !important; box-shadow: none !important; border: 0 !important; overflow: visible; }
     body.hp #m2#m2:not(.dv) #m2-logo::before, body.hp #m2#m2:not(.dv) #m2-mult::before, body.hp #m2#m2:not(.dv) #m2-mult::after { visibility: hidden; }
-    body.hp #m2#m2:not(.dv) #m2-logo > .lg-fg { inset: -7px 50px -7px 6px; filter: drop-shadow(0 4px 4px rgba(0, 20, 60, .5)); }
+    body.hp #m2#m2:not(.dv) #m2-logo > .lg-fg { inset: 0 78px 13px; filter: drop-shadow(0 4px 4px rgba(0, 20, 60, .5)); }
+    @container (min-height: 100px) { body.hp #m2#m2:not(.dv) #m2-logo > .lg-fg { inset: 0 44px 13px; } }   /* 高螢幕：標題區夠高、碰不到章魚，字放大 */
     body.hp #m2#m2:not(.dv) #m2-logo > .lg-fg > svg { overflow: visible; }
     /* 盤面：深藍底＋珊瑚外框（九宮格貼圖，盤面比例變了也不變形），右上角坐一隻章魚 */
-    body.slot-simulator.hp #m2#m2:not(.dv) #grid-panel { position: relative; padding: 12px 24px; overflow: visible; border-radius: 22px; box-shadow: inset 0 3px 14px rgba(0, 10, 50, .5) !important;
+    body.slot-simulator.hp #m2#m2:not(.dv) #grid-panel { position: relative; padding: 12px 30px; overflow: visible; border-radius: 22px; box-shadow: inset 0 3px 14px rgba(0, 10, 50, .5) !important;
       background: linear-gradient(rgba(12, 111, 201, .93), rgba(6, 60, 142, .95)) !important; }
     body.hp.fg-mode #m2#m2:not(.dv) #grid-panel { background: linear-gradient(rgba(122, 52, 190, .93), rgba(52, 22, 122, .95)) !important; }
     body.hp #m2#m2:not(.dv) #grid-panel::after { content: ""; position: absolute; inset: -47px -40.5px; z-index: 5; pointer-events: none; border: 105px solid transparent; border-image: url("Source/Image/Board_Frame.webp") 210 / 105px stretch;
       filter: drop-shadow(0 4px 4px rgba(0, 10, 40, .45)); }
-    body.hp #m2#m2:not(.dv) #m2-mult { position: relative; z-index: 7; top: -5px; }
+    /* 彩金列／標題／Mult／珊瑚框上緣之間各留約 8px（珊瑚框比盤面高出 13px，Mult 要往上讓） */
+    body.hp #m2#m2:not(.dv) #m2-mult { position: relative; z-index: 7; }
+    body.hp #m2#m2:not(.dv) #m2-logo.on ~ #m2-mult { top: -14px; }
+    body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar { height: 26px !important; }
     body.hp #m2#m2:not(.dv) #m2-stage { position: relative; z-index: 6; }
     body.hp #m2#m2:not(.dv) #m2-stage::after { content: ""; position: absolute; right: -8px; top: -74px; width: 96px; height: 85px; z-index: 6; pointer-events: none; background: url("Source/Image/WW_Symbol.webp") center / contain no-repeat;
       filter: drop-shadow(0 4px 4px rgba(0, 10, 40, .5)); animation: sk-bob 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
+    /* 矮螢幕放不下標題：盤面往下讓出 Mult 的空間，章魚縮小、不蓋到彩金數字 */
+    body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-stage { margin-top: 14px; }
+    body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-stage::after { width: 58px; height: 51px; top: -45px; right: 0; }
     @keyframes sk-bob { 50% { transform: translateY(-3px) rotate(-3deg); } }
     @media (prefers-reduced-motion: reduce) { body.hp #m2#m2:not(.dv) #m2-stage::after { animation: none; } }
     body.hp #m2#m2:not(.dv) .cell { background: rgba(255, 255, 255, .07); border-radius: 16px; }
@@ -143,6 +150,9 @@
     body.hp #m2#m2:not(.dv) .card.hp-special img { width: 100%; height: 100%; }
     body.hp #m2#m2:not(.dv) .cell[data-symbol-id="WW"] { z-index: 3; }
     body.hp #m2#m2:not(.dv) .cell[data-symbol-id="WW"] .card { inset: -5px -7px -3px; }
+    /* 得分藍框改畫成陰影、不佔格子空間：共用樣式用 1.6px 框線，得分時符號會縮一下再彈回來 */
+    body.hp #m2#m2 #board#board .cell.hit:not(#dg-x) { border: 0 !important; box-shadow: inset 0 0 0 1.6px #4fc3ff, 0 0 8px rgba(79, 195, 255, .45) !important; }
+    body.hp #m2#m2 #board#board .cell.hit.gold:not(#dg-x) { box-shadow: 0 0 0 2px #4fc3ff, 0 0 8px rgba(79, 195, 255, .45) !important; }
     /* 珊瑚框與章魚的倍數：金色標籤放在符號下緣 */
     body.hp #m2#m2 #board .cell .hp-tag { top: auto; bottom: 2px; transform-origin: 50% 100%; padding: 0 7px; border-radius: 9px; background: linear-gradient(#fff3a0, #ffab1c); color: #5a1d00; font-size: calc(var(--hp-cell) * .23); line-height: 1.25;
       box-shadow: 0 2px 4px rgba(0, 0, 0, .45), 0 0 0 1.5px #fff; }
@@ -740,12 +750,31 @@
         C1: svgUri(`<defs><radialGradient id='g' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff6b0'/><stop offset='.5' stop-color='#ffbe2e'/><stop offset='1' stop-color='#ffbe2e' stop-opacity='0'/></radialGradient></defs>
           <circle cx='50' cy='50' r='50' fill='url(#g)'/>${EMOJI("💰", 72, 62)}`)
       };
+      // emoji 圖形在字框裡高低不一（海龜、熱帶魚、螃蟹偏低）：畫到畫布量實際範圍，回傳圖形中心相對基線／行框中心的位移（em）
+      const inkOf = (() => {
+        const memo = {};
+        return (e) => {
+          if (memo[e]) return memo[e];
+          let r = { x: 0, y: -.355, top: 0 };
+          try {
+            const N = 160, F = 80, cv = document.createElement("canvas"); cv.width = cv.height = N;
+            const g = cv.getContext("2d", { willReadFrequently: true });
+            g.font = `${F}px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif`; g.textAlign = "center"; g.fillText(e, N / 2, 110);
+            const d = g.getImageData(0, 0, N, N).data; let l = N, rt = -1, t = N, b = -1;
+            for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 40) { const x = i % N, y = (i - x) / N; l = Math.min(l, x); rt = Math.max(rt, x); t = Math.min(t, y); b = Math.max(b, y); }
+            const m = g.measureText(e);
+            if (rt >= 0) { const y = ((t + b + 1) / 2 - 110) / F; r = { x: ((l + rt + 1) / 2 - N / 2) / F, y, top: -(m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 / F - y }; }
+            if (!Number.isFinite(r.top)) r.top = 0;
+          } catch { /* 量不到就用預設位置 */ }
+          return (memo[e] = r);
+        };
+      })();
       // M1～M5＝海底生物：emoji＋氣泡底（不寫符號名稱）
       CODES.forEach((code, i) => {
         if (i >= 5 || SPECIAL_SVG[code]) return;
         SPECIAL_SVG[code] = svgUri(`<defs><radialGradient id='b' cx='.36' cy='.28' r='.78'><stop offset='0' stop-color='#fff' stop-opacity='.7'/><stop offset='.25' stop-color='#9ff1ff' stop-opacity='.38'/><stop offset='.7' stop-color='#3fc4ff' stop-opacity='.24'/><stop offset='1' stop-color='#d6fbff' stop-opacity='.7'/></radialGradient></defs>
           <circle cx='50' cy='50' r='48' fill='url(#b)' stroke='#c9f8ff' stroke-opacity='.75' stroke-width='2'/><ellipse cx='30' cy='21' rx='9' ry='5' fill='#fff' opacity='.85' transform='rotate(-35 30 21)'/>
-          <text x='50' y='71' text-anchor='middle' font-size='60' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${ICONS[i]}</text>`);
+          <text x='${(50 - 60 * inkOf(ICONS[i]).x).toFixed(1)}' y='${(50 - 60 * inkOf(ICONS[i]).y).toFixed(1)}' text-anchor='middle' font-size='60' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${ICONS[i]}</text>`);
       });
       let useSymbolImages = true;
       // 一格：{ s, g（金框＝珊瑚框）, m（珊瑚框／WW 倍數） }；珊瑚框＝CSS（keep-symbol-frame），有倍數時上方顯示綠色倍數；WW 上方顯示藍色倍數
@@ -754,7 +783,8 @@
         const tag = c.s === WW ? ((c.m || WW_START) > 1 ? `<span class="hp-tag ww-tag">x${c.m || WW_START}</span>` : "") /* x1 不作用，不顯示 */ : c.g && c.m ? `<span class="hp-tag">x${c.m}</span>` : "";
         if (!useSymbolImages) return `<div class="card"><div class="glyph">${code}</div></div>${tag}`;
         if (SPECIAL_SVG[code]) return `<div class="card hp-special"><img src="${SPECIAL_SVG[code]}" alt="${code}" draggable="false"></div>${tag}`;
-        return `<div class="card"><span class="sym-icon">${ICONS[c.s]}</span></div>${tag}`;
+        const ink = inkOf(ICONS[c.s]);
+        return `<div class="card"><span class="sym-icon" style="left:${(-ink.x).toFixed(3)}em;top:${ink.top.toFixed(3)}em">${ICONS[c.s]}</span></div>${tag}`;
       }
       function fillCell(el, c) {
         const base = el.classList.contains("peek-row") ? "cell peek-row" : "cell";
@@ -827,7 +857,7 @@
           const ms = spinMs + gapMs * reel;
           const win = document.createElement("div");
           win.className = "dg-reel-window";
-          win.style.cssText = "position:absolute;overflow:hidden;z-index:6;pointer-events:none;margin:0;padding:0;border:0;background:transparent";
+          win.style.cssText = "position:absolute;overflow:hidden;z-index:3;pointer-events:none;margin:0;padding:0;border:0;background:transparent";
           boardEl.appendChild(win);
           windows.push(win);
           const host = win.offsetParent || document.body;
@@ -865,7 +895,7 @@
             { transform: `translateY(${pitch * 0.18}px)`, offset: 0.82, easing: "cubic-bezier(.35,0,.4,1)" },
             { transform: "translateY(0)" }
           ], { duration: ms, fill: "both" });
-          return new Promise((resolve) => { anim.onfinish = resolve; setTimeout(resolve, ms + 60); });
+          return new Promise((resolve) => { anim.onfinish = resolve; setTimeout(resolve, ms + 500); });   // 以動畫結束為準；計時器只防分頁在背景時動畫停住（原 +60ms 會提早切掉，第五輪停輪時跳位）
         });
         await Promise.all(jobs);
         windows.forEach((w) => w.remove());
@@ -884,7 +914,12 @@
         setMeter(1);
         say(() => tr(isFg ? "freeSpin" : "spin"));
         drawLines(null);
-        const prevColumns = cellEls.map((col, ri) => [peekEls[ri], ...col].map((n) => n.cloneNode(true)));
+        const prevColumns = cellEls.map((col, ri) => [peekEls[ri], ...col].map((n, i) => {
+          const copy = n.cloneNode(true), under = i > 0 && isFg && st.grid?.[ri]?.[i - 1]?.s === WW ? st.syms?.[ri]?.[i - 1] : null;
+          if (under) fillCell(copy, under);
+          return copy;
+        }));
+        st.syms = sp.events.length ? sp.events[sp.events.length - 1].syms : sp.gridSyms;
         // FG 上一局留下的章魚：轉輪時固定不動（分身蓋在上面），下面的符號照常轉
         const sticky = [];
         sp.grid.forEach((col, ri) => col.forEach((c, row) => { if (c && c.s === WW) sticky.push(wwGhost(ri, row, c.m)); }));
@@ -997,7 +1032,7 @@
         el.removeAttribute("id");
         el.classList.remove("hit", "hp-cleared", "hp-wild-in", "ww-step", "hp-sc-hit", "gold", "keep-symbol-frame", "peek-row");
         el.innerHTML = cardHtml({ s: WW, g: 0, m });
-        el.style.cssText += `;position:absolute;margin:0;z-index:8;pointer-events:none;left:${(r.left - hr.left) / sc - boardEl.clientLeft}px;top:${(r.top - hr.top) / sc - boardEl.clientTop}px;width:${r.width / sc}px;height:${r.height / sc}px;box-sizing:border-box;visibility:visible;transform:none;animation:none`;
+        el.style.cssText += `;position:absolute;margin:0;z-index:4;pointer-events:none;left:${(r.left - hr.left) / sc - boardEl.clientLeft}px;top:${(r.top - hr.top) / sc - boardEl.clientTop}px;width:${r.width / sc}px;height:${r.height / sc}px;box-sizing:border-box;visibility:visible;transform:none;animation:none`;
         boardEl.appendChild(el);
         return el;
       }
@@ -1058,16 +1093,25 @@
           { transform: `translateY(${pitch * 0.06}px)`, offset: 0.82, easing: "cubic-bezier(.3,0,.4,1)" },
           { transform: "translateY(0)" }
         ], { duration: ms }));
-        reels.forEach((ri) => anims.push(peekEls[ri].animate([{ transform: `translateY(${-pitch}px)` }, { transform: "translateY(0)" }], { duration: ms, easing: "ease-out" })));
+        reels.forEach((ri) => {
+          const n = Math.max(1, ...ev.moves.filter((m) => m.ri === ri).map((m) => m.row - m.from));   // 這一輪補了幾顆，露出列就跟著走幾格
+          anims.push(peekEls[ri].animate([
+            { transform: `translateY(${-n * pitch}px)`, easing: "cubic-bezier(.5,0,.75,.55)" },
+            { transform: `translateY(${pitch * 0.06}px)`, offset: 0.82, easing: "cubic-bezier(.3,0,.4,1)" },
+            { transform: "translateY(0)" }
+          ], { duration: ms }));
+        });
         slides.forEach(({ m, el }) => anims.push(el.animate([{ transform: "translateX(0)" }, { transform: `translateX(${(m.to[0] - m.from[0]) * px}px)` }], { duration: ms, easing: "cubic-bezier(.3,0,.3,1)", fill: "forwards" })));
         outs.forEach((el) => anims.push(el.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${px * 0.7}px) scale(.6)`, opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" })));
         if (ev.moved.length || ev.exited.length) {
           sayHit(() => tr("wwMove")([...ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} ${m.add && m.ta && m.wa ? `x${m.ta}+${m.wa}=${m.m}` : m.m > 1 ? `x${m.m}` : "WW"}`), ...ev.exited.map((e) => `${posText(e)} OUT`)].join(" · ")));
         }
-        await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => {}))), sleep(ms + 150)]);
+        await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => {}))), sleep(ms + 500)]);
         reels.forEach((ri) => reelEls[ri].classList.toggle("hp-clip", false));
         // 4. 落定後換回正式盤面（章魚畫回格子上），合體的落點先維持不動那隻的倍數
         renderGrid(ev.board, null, null, ev.peek);
+        const hop = Math.max(180, 300 / speed());
+        boardEl.style.setProperty("--ww-hop", `${hop}ms`);
         slides.forEach(({ m }) => {
           const to = cellEl(m.to[0], m.to[1]);
           if (m.add) setWWTag(to, m.add);
@@ -1084,7 +1128,10 @@
           setWWTag(to, m.m, true);
         });
         if (merges.length) await sleep(Math.max(420, 760 / speed()));
-        else if (ev.moved.length || ev.exited.length) await sleep(Math.max(100, 200 / speed()));
+        else if (ev.moved.length) {   // 等落地的小跳演完，否則下一段重畫時章魚會瞬間掉回格子
+          const hops = ev.moved.flatMap((m) => cellEl(m.to[0], m.to[1]).getAnimations({ subtree: true }));
+          await Promise.race([Promise.all(hops.map((a) => a.finished.catch(() => {}))), sleep(hop + 300)]);
+        } else if (ev.exited.length) await sleep(Math.max(100, 200 / speed()));
       }
 
       // ── Debug：逐步檢視（最後一轉）────────────────────────────────────
@@ -1514,8 +1561,8 @@
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false;   // 消除倍數用共用盤面上方資訊條（#multPill 鏡射，同 H026 Mult 膠囊）</script>
   <script>["Background_FG", "WW_Symbol", "Coral_Frame"].forEach((n) => { new Image().src = `Source/Image/${n}.webp`; });</script>
-  <script>window.DEMOGAME_LOGO = { fg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='10 0 328 92'><defs><linearGradient id='lgA' x1='0' y1='0' x2='0' y2='1'><stop offset='.15' stop-color='#fff36b'/><stop offset='.9' stop-color='#ff8a1f'/></linearGradient></defs><g font-family='Microsoft JhengHei,PingFang TC,Noto Sans TC,sans-serif' font-weight='900' font-size='70' text-anchor='middle' stroke-linejoin='round'><g fill='none' stroke='#fff' stroke-width='17'><text x='60' y='78' transform='rotate(-7 60 52)'>海</text><text x='136' y='70' transform='rotate(-2 136 44)'>底</text><text x='212' y='70' transform='rotate(3 212 44)'>尋</text><text x='288' y='78' transform='rotate(8 288 52)'>寶</text></g><g fill='none' stroke='#0a3f8c' stroke-width='11'><text x='60' y='78' transform='rotate(-7 60 52)'>海</text><text x='136' y='70' transform='rotate(-2 136 44)'>底</text><text x='212' y='70' transform='rotate(3 212 44)'>尋</text><text x='288' y='78' transform='rotate(8 288 52)'>寶</text></g><g fill='url(#lgA)'><text x='60' y='78' transform='rotate(-7 60 52)'>海</text><text x='136' y='70' transform='rotate(-2 136 44)'>底</text><text x='212' y='70' transform='rotate(3 212 44)'>尋</text><text x='288' y='78' transform='rotate(8 288 52)'>寶</text></g></g></svg>" };</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:08"; window.DEMOGAME_TUNING_CODE = "EJHVG2";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LOGO = { fg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 320 78'><defs><linearGradient id='lgA' x1='0' y1='0' x2='0' y2='1'><stop offset='.15' stop-color='#fff36b'/><stop offset='.9' stop-color='#ff8a1f'/></linearGradient></defs><g font-family='Microsoft JhengHei,PingFang TC,Noto Sans TC,sans-serif' font-weight='900' font-size='70' text-anchor='middle' stroke-linejoin='round'><g fill='none' stroke='#fff' stroke-width='15'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='none' stroke='#0a3f8c' stroke-width='10'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='url(#lgA)'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g></g></svg>" };</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:33"; window.DEMOGAME_TUNING_CODE = "HXR9JK";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一中獎，章魚游出來蓋在盤面上當百搭；章魚每被得分線用到一次，就往前游一格、倍數加上自己的初始倍數，用到的章魚倍數飛到上方加總，經過章魚的得分線乘上這個倍數。免費遊戲章魚整場不清除、來回游動。", changes: [
     "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉第三輪整條金框與累積倍數；主題是海底尋寶。",
     "中間三輪的符號可能帶珊瑚框，珊瑚框可能帶倍數（同彩罐，x2～x1000）；中獎後章魚游出來變百搭，初始倍數就是珊瑚框的倍數；沒有倍數的章魚只當百搭，不成長也不加倍數。",
