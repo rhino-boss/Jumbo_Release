@@ -41,7 +41,7 @@
 | --- | --- | --- |
 | 主要標題 | 玉蛙吐珠 | FROG SHOT |
 | 規則說明 | ▪ 一轉停輪後沒有得獎時，玉蛙有機會吐出 {1}～{2} 顆 [WW] 射進石槽。 | ▪ WHEN A SPIN LANDS WITH NO WIN, THE FROG MAY SHOOT {1}-{2} [WW] INTO THE TRACK. |
-| 規則說明 | ▪ 玉蛙會瞄準已經 {3} 顆相連的同色珠旁邊；插入點前面的珠子往石洞口退，最前面一顆被推出石槽。 | ▪ THE FROG AIMS NEXT TO {3} MATCHING BEADS. BEADS IN FRONT OF THE SHOT MOVE BACK TOWARDS THE TUNNEL AND THE FIRST ONE IS PUSHED OUT. |
+| 規則說明 | ▪ 玉蛙會瞄準已經 {2} 顆相連的同色珠旁邊；插入點前面的珠子往石洞口退，最前面一顆被推出石槽。 | ▪ THE FROG AIMS NEXT TO {2} MATCHING BEADS. BEADS IN FRONT OF THE SHOT MOVE BACK TOWARDS THE TUNNEL AND THE FIRST ONE IS PUSHED OUT. |
 
 ## FREE GAME
 
