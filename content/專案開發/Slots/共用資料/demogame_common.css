@@ -1020,3 +1020,23 @@ body.slot-simulator #feature-bar:has(#demogameTitleActions) {
 #board .dg-fg-banner .fg-banner-sub { font: 700 14px/1.2 system-ui, sans-serif; opacity: .92; }
 html.dg-modal-open, html.dg-modal-open body { overflow: hidden !important; overscroll-behavior: none; }
 @keyframes dg-fg-banner-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+
+/* ==== boot-cover：重整／換版本時整頁先蓋「載入中」，畫面完整才一次顯示（規範 3.3；2026-12-31 使用者） ====
+   CSS 在 <head> 載入，第一格就蓋住；何時掀開由 demogame_common.js 的 boot-cover 段判斷（加上 html.dg-boot-done）。
+   共用 JS 沒載到時（沒有 .dg-boot-js）6 秒後自動掀開，不會卡在載入畫面。 */
+@keyframes dgBootSpin { to { transform: rotate(360deg); } }
+@keyframes dgBootGiveUp { to { visibility: hidden; } }
+html:not(.dg-boot-done)::before {
+  content: "載入中…"; position: fixed; inset: 0; z-index: 2147483646; box-sizing: border-box; padding-top: 74px;
+  display: flex; align-items: center; justify-content: center; background: #0b1424; color: #cfd8e3;
+  font: 14px/1.8 "Microsoft JhengHei", "PingFang TC", sans-serif; letter-spacing: 1px; cursor: progress;
+}
+html:lang(en):not(.dg-boot-done)::before { content: "Loading…"; }
+html[data-dg-boot]:not(.dg-boot-done)::before { content: attr(data-dg-boot); }
+html:not(.dg-boot-done)::after {
+  content: ""; position: fixed; left: 50%; top: 50%; width: 36px; height: 36px; margin: -30px 0 0 -18px; z-index: 2147483647; box-sizing: border-box;
+  border: 3px solid rgba(207, 216, 227, .18); border-top-color: #f5c542; border-radius: 50%; animation: dgBootSpin .8s linear infinite; pointer-events: none;
+}
+html:not(.dg-boot-js):not(.dg-boot-done)::before { animation: dgBootGiveUp 0s 6s forwards; }
+html:not(.dg-boot-js):not(.dg-boot-done)::after { animation: dgBootSpin .8s linear infinite, dgBootGiveUp 0s 6s forwards; }
+/* ==== /boot-cover ==== */

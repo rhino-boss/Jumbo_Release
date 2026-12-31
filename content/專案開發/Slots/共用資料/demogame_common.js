@@ -542,6 +542,8 @@
   }
 
   function setPreloadOverlay(done, total) {
+    if (done < total) document.documentElement.setAttribute("data-dg-boot", /^en/i.test(document.documentElement.lang) ? `Loading ${done} / ${total}` : `載入中 ${done} / ${total}`);   // 開頁遮罩（boot-cover）上的進度
+    else document.documentElement.removeAttribute("data-dg-boot");
     if (!preloadOverlay) return;
     const text = preloadOverlay.querySelector(".demogame-preload-text");
     const bar = preloadOverlay.querySelector(".demogame-preload-bar > span");
@@ -617,7 +619,7 @@
     return { failed };
   }
 
-  window.DemogameImagePreload = { preload: preloadImages };
+  window.DemogameImagePreload = { preload: preloadImages, busy: () => preloadActive > 0 };
 
   async function preloadAdapterImages(adapter, onFailed) {
     const result = await preloadImages(getAdapterImages(adapter));
@@ -2543,13 +2545,13 @@
       const SEEN_KEY = "demogameGuideSeen", GUIDE_REV = "3";
       let seen = false;
       try { seen = localStorage.getItem(SEEN_KEY) === GUIDE_REV; } catch (_) {}
-      // 等預載畫面與版面就緒再開始
-      const wait = () => (document.querySelector(".demogame-preload:not(.done), #demogame-preload") ? setTimeout(wait, 300) : setTimeout(() => {
+      // 等畫面全部排好（boot-cover 掀開前一刻）就開始：遮罩一掀開，導覽跟遊戲一起出現，不會先看到畫面再跳出導覽
+      const go = () => {
         try { localStorage.setItem(SEEN_KEY, GUIDE_REV); } catch (_) {}
         start();
-      }, 600));
+      };
       if (!seen) {
-        if (document.readyState === "complete") wait(); else addEventListener("load", wait, { once: true });
+        if (document.documentElement.classList.contains("dg-boot-done")) go(); else document.addEventListener("dg-boot-settled", go, { once: true });
       }
     }
   }
@@ -7286,3 +7288,64 @@
     document.head.appendChild(s);
   } catch (_) {}
 })();
+
+// ==== boot-cover：重整／換版本時整頁先蓋「載入中」，畫面完整才一次顯示（規範 3.3；2026-12-31 使用者）====
+// 遮罩樣式在 demogame_common.css（第一格就蓋住）；這裡只判斷何時掀開：
+// ① 頁面與字型載完 ② 共用模組分批套版結束、版面不再變動 ③ 看得到的圖片（含背景圖）都解碼完 → 發 dg-boot-settled（導覽在這時開始）→ 掀開。
+// 最久等 20 秒：圖片壞掉或連線太慢也不會卡在載入畫面。
+(function () {
+  const root = document.documentElement, t0 = performance.now();
+  if (root.classList.contains("dg-boot-done")) return;
+  root.classList.add("dg-boot-js");
+  const MAX = 20000, SETTLE = 450, QUIET = 240, QUIET_MAX = 1800;   // SETTLE：load 後共用模組最晚 +400ms 還會套版；QUIET_MAX：盤面有常駐動畫時不無限等
+  const EVENTS = ["keydown", "pointerdown", "click"];
+  const block = (e) => { if (!e.isTrusted) return; e.preventDefault(); e.stopImmediatePropagation(); };   // 遮罩期間不吃玩家操作；程式自己觸發的照常
+  EVENTS.forEach((n) => addEventListener(n, block, true));
+  let loadedAt = 0, lastSig = "", sigAt = 0, pics = null, left = 0;
+  const loaded = () => { loadedAt = performance.now(); };
+  if (document.readyState === "complete") loaded(); else addEventListener("load", loaded, { once: true });
+  const visible = (el) => el.getClientRects().length > 0;
+  const signature = () => {
+    let s = "";
+    for (const el of document.querySelectorAll("body > *, body [id]")) { const r = el.getBoundingClientRect(); s += `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)};`; }
+    return s;
+  };
+  // 背景分頁的 decode() 不會完成：只等下載
+  const track = (img) => { left += 1; const done = () => { left -= 1; }; (document.hidden || !img.decode ? new Promise((r) => { if (img.complete) r(); else img.onload = img.onerror = r; }) : img.decode()).then(done, done); };
+  const collect = () => {
+    pics = new Set();
+    for (const img of document.images) if (visible(img) && img.loading !== "lazy") track(img);
+    for (const el of document.body.querySelectorAll("*")) {
+      if (!visible(el)) continue;
+      for (const pseudo of [null, "::before", "::after"]) {
+        const bg = getComputedStyle(el, pseudo).backgroundImage;
+        if (!bg || !bg.includes("url(")) continue;
+        for (const m of bg.matchAll(/url\("((?!data:)[^"]+)"\)/g)) if (!pics.has(m[1])) { pics.add(m[1]); const img = new Image(); img.src = m[1]; track(img); }
+      }
+    }
+  };
+  const open = () => {
+    EVENTS.forEach((n) => removeEventListener(n, block, true));
+    root.classList.add("dg-boot-done");
+    root.removeAttribute("data-dg-boot");
+    document.dispatchEvent(new Event("dg-boot-done"));
+  };
+  const settled = () => { try { document.dispatchEvent(new Event("dg-boot-settled")); } catch (_) {} setTimeout(open, 120); };   // 留 120ms 讓導覽畫好再掀開
+  const ready = () => {
+    const now = performance.now();
+    if (now - t0 > MAX) return true;
+    if (!loadedAt || now - loadedAt < SETTLE) return false;
+    if (document.fonts && document.fonts.status !== "loaded") return false;
+    if (window.DemogameImagePreload?.busy?.()) return false;
+    const main = document.querySelector("body > main, body > .phone, #board");
+    if (main && getComputedStyle(main).visibility === "hidden") return false;   // 遊戲自己還沒放行（例：狼來了的 dg-ready）
+    const s = signature();
+    if (s !== lastSig) { lastSig = s; sigAt = now; }
+    if (now - sigAt < QUIET && now - loadedAt < SETTLE + QUIET_MAX) return false;
+    if (!pics) collect();
+    return left <= 0;
+  };
+  const poll = () => { let ok = false; try { ok = ready(); } catch (_) { ok = true; } if (ok) settled(); else setTimeout(poll, 40); };
+  poll();
+})();
+// ==== /boot-cover ====

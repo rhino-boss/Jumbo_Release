@@ -110,7 +110,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../共用資料/demogame_common.css?v=20261216-171442" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../共用資料/demogame_common.css?v=20261231-1030" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator hp">
@@ -727,7 +727,7 @@
             { transform: `translateY(${pitch * 0.18}px)`, offset: 0.82, easing: "cubic-bezier(.35,0,.4,1)" },
             { transform: "translateY(0)" }
           ], { duration: ms, fill: "both" });
-          return new Promise((resolve) => { anim.onfinish = resolve; setTimeout(resolve, ms + 60); });
+          return new Promise((resolve) => { anim.onfinish = resolve; setTimeout(() => (document.hidden ? resolve() : setTimeout(resolve, 1000)), ms + 60); });   // 以動畫走完為準；計時器只接手背景分頁（提早切掉會讓符號跳位）
         });
         await Promise.all(jobs);
         windows.forEach((w) => w.remove());
@@ -787,7 +787,7 @@
             ? [{ transform: "translateY(0)" }, { transform: `translateY(${pitch * 0.82}px)`, offset: 0.8 }, { transform: `translateY(${pitch * 0.7}px)` }]
             : [{ transform: "translateY(0) scale(1)", opacity: 1 }, { transform: `translateY(${pitch * 0.75}px) scale(.55)`, opacity: 1, offset: 0.75 }, { transform: `translateY(${pitch}px) scale(.25)`, opacity: 0 }],
             { duration: ms, easing: "cubic-bezier(.45,0,.75,.6)", fill: "both" });
-          await new Promise((res) => { anim.onfinish = res; setTimeout(res, ms + 60); });
+          await new Promise((res) => { anim.onfinish = res; setTimeout(() => (document.hidden ? res() : setTimeout(res, 1000)), ms + 60); });   // 以動畫走完為準；計時器只接手背景分頁（提早切掉會讓符號跳位）
           fall.remove();
           if (isLid) {
             const lid = document.createElement("img");
@@ -883,7 +883,7 @@
           { transform: "translateY(0)" }
         ], { duration: ms }));
         reels.forEach((ri) => anims.push(peekEls[ri].animate([{ transform: `translateY(${-pitch}px)` }, { transform: "translateY(0)" }], { duration: ms, easing: "ease-out" })));
-        await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => {}))), sleep(ms + 150)]);
+        await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => {}))), sleep(ms + (document.hidden ? 150 : 1000))]);
         reels.forEach((ri) => reelEls[ri].classList.toggle("hp-clip", false));
       }
 
@@ -1334,7 +1334,7 @@
     "Multipliers that drop into the pot are collected; the pot reel then turns fully wild before lines are evaluated.",
     "12/14/16 free spins with a persistent multiplier; Extra Bet 2x, Buy Feature 75x."
   ] } };</script>
-  <script src="../../../共用資料/demogame_common.js?v=20261230-155721"></script>
+  <script src="../../../共用資料/demogame_common.js?v=20261231-1030"></script>
   <script>window.hpBindCommonControls();</script>
 </body>
 </html>
