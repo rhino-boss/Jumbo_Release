@@ -35,8 +35,6 @@
 
     /* 符號：emoji icon（規範 2.3：無美術用 icon，加 has-symbol-art）；WW、C1 用 SVG 圖 */
     body.hp .card { position: absolute; inset: 1px; display: flex; align-items: center; justify-content: center; }
-    body.hp .sym-icon { position: relative; font-size: calc(var(--hp-cell) * .6); line-height: 1; user-select: none; pointer-events: none;
-      font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
     body.hp .card img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; user-select: none; }
     body.hp .card .glyph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 8px; background: #0c2240;
       border: 1px solid rgba(147, 212, 255, .25); color: #cfe6ff; font: 400 calc(var(--hp-cell) * .26) / 1 Consolas, monospace; }
@@ -44,7 +42,7 @@
     body.hp .hp-tag { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); z-index: 3; padding: 1px 6px; border-radius: 8px; white-space: nowrap;
       background: linear-gradient(180deg, #ffe27a, #f0a020); color: #5a1d00; font: 900 calc(var(--hp-cell) * .19) / 1.15 "Segoe UI", system-ui, sans-serif;
       box-shadow: 0 0 8px rgba(255, 190, 40, .8); }
-    body.hp .card.hp-special img { width: 94%; height: 94%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
+    body.hp .card.hp-special img { width: 94%; height: 94%; }
     /* 百搭倍數（本作特色）：藍色標籤；往右走一步時跳一下 */
     body.hp .hp-tag.ww-tag { background: linear-gradient(180deg, #b8f4ff, #2a8cff); color: #04224a; box-shadow: 0 0 10px rgba(80, 180, 255, .95); }
     body.hp .cell.ww-step .hp-tag { animation: ww-bump var(--ww-hop, 300ms) ease-out; }
@@ -343,7 +341,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261230a"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261231a"></script>
   <script>
     // ══ 數學核心（整局在 demogameRng.run(seed, …) 內一次算完；抽樣一律用 Math.random）══════════
     window.createBrickMath = function (CFG) {
@@ -628,7 +626,7 @@
       const $ = (id) => document.getElementById(id);
 
       // ── Config 載入檢查（缺欄位明確報錯，不得靜默用舊值）──────────────────────
-      const REQUIRED = ["display_name", "game_name_zh", "excel_version", "config_code", "reel_num", "window_size", "paylines", "symbol_codes", "symbol_icons",
+      const REQUIRED = ["display_name", "game_name_zh", "excel_version", "config_code", "reel_num", "window_size", "paylines", "symbol_codes",
         "food_count", "wild_index", "scatter_index", "pay_table", "reel_strips", "gold", "moving_wild", "free_spins", "fg_max_spins", "max_win",
         "extra_bet", "buy_feature", "jackpot",
         "bet_options", "initial_balance"];
@@ -654,7 +652,7 @@
       const syncCardSystem = () => { const i = document.getElementById("cardSystemInput"); M.setCardSystem(!i || i.checked); };
       document.addEventListener("change", (e) => { if (e.target && e.target.id === "cardSystemInput") syncCardSystem(); });
       addEventListener("load", () => setTimeout(syncCardSystem, 0));
-      const NREEL = CFG.reel_num, ROWS = CFG.window_size, CODES = CFG.symbol_codes, ICONS = CFG.symbol_icons;
+      const NREEL = CFG.reel_num, ROWS = CFG.window_size, CODES = CFG.symbol_codes;
       const WW = CFG.wild_index, C1 = CFG.scatter_index, WW_START = Number(CFG.moving_wild.start_mult);
       const BET_LEVELS = CFG.bet_options.map(Number);
       const BUY_COST = Number(CFG.buy_feature.cost_multiplier), EB_COST = Number(CFG.extra_bet.cost_multiplier);
@@ -753,49 +751,15 @@
         }
       }
       const cellEl = (ri, row) => cellEls[ri]?.[row];
-      // 符號圖：沒有美術，用 emoji icon（規範 2.3）；WW、C1 用專屬 SVG
-      const emojiSvg = (e) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text x='32' y='51' font-size='50' text-anchor='middle' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${e}</text></svg>`);
-      const svgUri = (body) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${body}</svg>`);
-      const LABEL = (txt, size, fill, stroke, y = 88) => `<text x='50' y='${y}' text-anchor='middle' font-family='Arial Black,Impact,Segoe UI,sans-serif' font-weight='900' font-size='${size}' letter-spacing='.5' fill='${fill}' stroke='${stroke}' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'>${txt}</text>`;
-      const EMOJI = (e, y, size) => `<text x='50' y='${y}' text-anchor='middle' font-size='${size}' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${e}</text>`;
-      // WW＝從珊瑚游出來的章魚（剪紙圖）；C1＝寶藏（金黃紙卡底由樣式畫，圖上不寫字）
-      const SPECIAL_SVG = {
-        WW: "Source/Image/WW_Symbol.webp?v=2",
-        C1: svgUri(`${EMOJI("💰", 71, 60)}`)
-      };
-      // emoji 圖形在字框裡高低不一（海龜、熱帶魚、螃蟹偏低）：畫到畫布量實際範圍，回傳圖形中心相對基線／行框中心的位移（em）
-      const inkOf = (() => {
-        const memo = {};
-        return (e) => {
-          if (memo[e]) return memo[e];
-          let r = { x: 0, y: -.355, top: 0 };
-          try {
-            const N = 160, F = 80, cv = document.createElement("canvas"); cv.width = cv.height = N;
-            const g = cv.getContext("2d", { willReadFrequently: true });
-            g.font = `${F}px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif`; g.textAlign = "center"; g.fillText(e, N / 2, 110);
-            const d = g.getImageData(0, 0, N, N).data; let l = N, rt = -1, t = N, b = -1;
-            for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 40) { const x = i % N, y = (i - x) / N; l = Math.min(l, x); rt = Math.max(rt, x); t = Math.min(t, y); b = Math.max(b, y); }
-            const m = g.measureText(e);
-            if (rt >= 0) { const y = ((t + b + 1) / 2 - 110) / F; r = { x: ((l + rt + 1) / 2 - N / 2) / F, y, top: -(m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 / F - y }; }
-            if (!Number.isFinite(r.top)) r.top = 0;
-          } catch { /* 量不到就用預設位置 */ }
-          return (memo[e] = r);
-        };
-      })();
-      // M1～M5＝海底生物：emoji，紙卡底由樣式畫（不寫符號名稱）
-      CODES.forEach((code, i) => {
-        if (i >= 5 || SPECIAL_SVG[code]) return;
-        SPECIAL_SVG[code] = svgUri(`<text x='${(50 - 60 * inkOf(ICONS[i]).x).toFixed(1)}' y='${(50 - 60 * inkOf(ICONS[i]).y).toFixed(1)}' text-anchor='middle' font-size='60' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${ICONS[i]}</text>`);
-      });
+      // 符號圖（剪紙風）：M1～M5 海洋動物、A／K／Q／J 紙雕字母、WW 章魚、C1 寶箱；紙卡底由樣式畫
+      const SYMBOL_IMG = Object.fromEntries(CODES.map((code) => [code, `Source/Image/${code}_Symbol.webp?v=${code === "WW" ? 2 : 1}`]));
       let useSymbolImages = true;
       // 一格：{ s, g（金框＝珊瑚框）, m（珊瑚框／WW 倍數） }；珊瑚框＝CSS（keep-symbol-frame），有倍數時上方顯示綠色倍數；WW 上方顯示藍色倍數
       function cardHtml(c) {
         const code = CODES[c.s];
         const tag = c.s === WW ? ((c.m || WW_START) > 1 ? `<span class="hp-tag ww-tag">x${c.m || WW_START}</span>` : "") /* x1 不作用，不顯示 */ : c.g && c.m ? `<span class="hp-tag">x${c.m}</span>` : "";
         if (!useSymbolImages) return `<div class="card"><div class="glyph">${code}</div></div>${tag}`;
-        if (SPECIAL_SVG[code]) return `<div class="card hp-special"><img src="${SPECIAL_SVG[code]}" alt="${code}" draggable="false"></div>${tag}`;
-        const ink = inkOf(ICONS[c.s]);
-        return `<div class="card"><span class="sym-icon" style="left:${(-ink.x).toFixed(3)}em;top:${ink.top.toFixed(3)}em">${ICONS[c.s]}</span></div>${tag}`;
+        return `<div class="card hp-special"><img src="${SYMBOL_IMG[code]}" alt="${code}" draggable="false"></div>${tag}`;
       }
       function fillCell(el, c) {
         const base = el.classList.contains("peek-row") ? "cell peek-row" : "cell";
@@ -1400,7 +1364,7 @@
       };
 
       // ── Help（共用 API：其他/game_help.md，離線讀內嵌副本；賠率表由 Config 依目前押注產生）──
-      window.DEMOGAME_SYMBOL_ART = Object.fromEntries(CODES.map((c, i) => [c, SPECIAL_SVG[c] || emojiSvg(ICONS[i])]));
+      window.DEMOGAME_SYMBOL_ART = { ...SYMBOL_IMG };
       function openHelp() {
         if (window.demogameHelp?.open) window.demogameHelp.open({ config: CFG, baseBet: 1, bet: () => bet(), format: fmt });
         else $("helpDialog").showModal();
@@ -1425,7 +1389,7 @@
 
       // 符號圖（emoji icon）：共用 Setting；圖片載入失敗時共用模組改用代號文字
       window.DEMOGAME_IMAGE_TOGGLE = {
-        supported: true, defaultEnabled: true, images: Object.values(SPECIAL_SVG),
+        supported: true, defaultEnabled: true, images: Object.values(SYMBOL_IMG),
         setEnabled(on) { useSymbolImages = !!on; if (st.grid) renderGrid(st.grid); }
       };
       window.DEMOGAME_SYMBOL_ID = (cell) => cell?.dataset?.symbolId || null;
@@ -1574,7 +1538,7 @@
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false;   // 消除倍數用共用盤面上方資訊條（#multPill 鏡射，同 H026 Mult 膠囊）</script>
   <script>["Background_FG", "WW_Symbol", "Coral_Frame"].forEach((n) => { new Image().src = `Source/Image/${n}.webp?v=2`; });</script>
   <script>window.DEMOGAME_LOGO = { fg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 320 82'><g font-family='Microsoft JhengHei,PingFang TC,Noto Sans TC,sans-serif' font-weight='900' font-size='70' text-anchor='middle' stroke-linejoin='round'><g fill='#083a4e' stroke='#083a4e' stroke-width='16' transform='translate(0 5)'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='#fff6e6' stroke='#fff6e6' stroke-width='13'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='#ef476f'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g></g></svg>" };</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 18:53"; window.DEMOGAME_TUNING_CODE = "NCJARY";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-31 09:36"; window.DEMOGAME_TUNING_CODE = "YPAYR9";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一中獎，章魚游出來蓋在盤面上當百搭；章魚每被得分線用到一次，就往前游一格、倍數加上自己的初始倍數，珊瑚框一消除，倍數就收到上方，從下一次消除起乘上贏分。免費遊戲章魚與收集倍數整場不清除、來回游動。", changes: [
     "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉第三輪整條金框；主題是海底尋寶。",
     "中間三輪的符號可能帶珊瑚框，珊瑚框可能帶倍數（同彩罐，x2～x1000）；中獎後章魚游出來變百搭，初始倍數就是珊瑚框的倍數；沒有倍數的章魚只當百搭，不成長也不加倍數。",

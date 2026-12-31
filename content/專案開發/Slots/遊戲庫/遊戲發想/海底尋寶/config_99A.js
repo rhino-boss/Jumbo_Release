@@ -63,9 +63,8 @@ window.BRICK_CONFIG_99A = {
       [0, 2, 0, 2, 0]
     ],
     "symbol_codes": ["M1", "M2", "M3", "M4", "M5", "A", "K", "Q", "J", "WW", "C1"],
-    "symbol_names_zh": ["鯊魚", "海龜", "海豚", "河豚", "小丑魚", "螃蟹", "龍蝦", "蝦子", "貝殼", "章魚（百搭）", "寶藏（Scatter）"],
-    "symbol_names_en": ["SHARK", "SEA TURTLE", "DOLPHIN", "PUFFERFISH", "CLOWNFISH", "CRAB", "LOBSTER", "SHRIMP", "SEASHELL", "OCTOPUS (WILD)", "TREASURE (SCATTER)"],
-    "symbol_icons": ["🦈", "🐢", "🐬", "🐡", "🐠", "🦀", "🦞", "🦐", "🐚", "🐙", "💰"],
+    "symbol_names_zh": ["鯊魚", "海龜", "海豚", "河豚", "小丑魚", "A", "K", "Q", "J", "章魚（百搭）", "寶藏（Scatter）"],
+    "symbol_names_en": ["SHARK", "SEA TURTLE", "DOLPHIN", "PUFFERFISH", "CLOWNFISH", "A", "K", "Q", "J", "OCTOPUS (WILD)", "TREASURE (SCATTER)"],
     "food_count": 9,
     "wild_index": 9,
     "scatter_index": 10,
