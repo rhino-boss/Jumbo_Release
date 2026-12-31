@@ -2399,7 +2399,7 @@
   })();
 
   // ===== 新手導覽（共用，2026-11-11 使用者）=====
-  // 每次進 Demo（含重新整理）都自動顯示，設定彈窗裡的「導覽」可再看（2026-11-30 起按鈕併進設定；沒有設定彈窗的版面仍在標題列）。
+  // 預設不自動顯示（2026-12-31 使用者），按設定彈窗裡的「導覽」才開（2026-11-30 起按鈕併進設定；沒有設定彈窗的版面仍在標題列）。
   // 逐步導覽：一次一個區域（盤面、控制、餘額、押注模式、指標、玩法簡介、倍率線型、除錯模式、設定），找不到的略過。
   function setupGuideTour() {
     // 2026-11-11 使用者：手機版不要導覽（不自動播、標題列也不放「導覽」鈕）
@@ -2539,21 +2539,7 @@
       btn.addEventListener("click", start);
       group.insertBefore(btn, document.getElementById("helpBtn") || group.firstChild);
     }
-    // 2026-11-12 使用者：每台裝置第一次進遊戲才自動播（localStorage 記看過，所有遊戲共用）；之後要看按標題列「導覽」
-    {
-      // 導覽內容有改時把 GUIDE_REV 加 1，看過舊版的裝置會再自動播一次（2026-11-20 加「設定／符號ID」→ 2；2026-12-30 指定 RNG／除錯模式分開 → 3）
-      const SEEN_KEY = "demogameGuideSeen", GUIDE_REV = "3";
-      let seen = false;
-      try { seen = localStorage.getItem(SEEN_KEY) === GUIDE_REV; } catch (_) {}
-      // 等畫面全部排好（boot-cover 掀開前一刻）就開始：遮罩一掀開，導覽跟遊戲一起出現，不會先看到畫面再跳出導覽
-      const go = () => {
-        try { localStorage.setItem(SEEN_KEY, GUIDE_REV); } catch (_) {}
-        start();
-      };
-      if (!seen) {
-        if (document.documentElement.classList.contains("dg-boot-done")) go(); else document.addEventListener("dg-boot-settled", go, { once: true });
-      }
-    }
+    // 2026-12-31 使用者：所有遊戲預設不自動播導覽；要看按設定裡的「導覽」
   }
 
   setupGuideTour();
@@ -7291,7 +7277,7 @@
 
 // ==== boot-cover：重整／換版本時整頁先蓋「載入中」，畫面完整才一次顯示（規範 3.3；2026-12-31 使用者）====
 // 遮罩樣式在 demogame_common.css（第一格就蓋住）；這裡只判斷何時掀開：
-// ① 頁面與字型載完 ② 共用模組分批套版結束、版面不再變動 ③ 看得到的圖片（含背景圖）都解碼完 → 發 dg-boot-settled（導覽在這時開始）→ 掀開。
+// ① 頁面與字型載完 ② 共用模組分批套版結束、版面不再變動 ③ 看得到的圖片（含背景圖）都解碼完 → 發 dg-boot-settled → 掀開。
 // 最久等 20 秒：圖片壞掉或連線太慢也不會卡在載入畫面。
 (function () {
   const root = document.documentElement, t0 = performance.now();
@@ -7330,7 +7316,7 @@
     root.removeAttribute("data-dg-boot");
     document.dispatchEvent(new Event("dg-boot-done"));
   };
-  const settled = () => { try { document.dispatchEvent(new Event("dg-boot-settled")); } catch (_) {} setTimeout(open, 120); };   // 留 120ms 讓導覽畫好再掀開
+  const settled = () => { try { document.dispatchEvent(new Event("dg-boot-settled")); } catch (_) {} setTimeout(open, 120); };
   const ready = () => {
     const now = performance.now();
     if (now - t0 > MAX) return true;
