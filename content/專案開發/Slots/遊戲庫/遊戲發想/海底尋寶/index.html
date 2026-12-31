@@ -26,7 +26,6 @@
     body.hp .board-shell { width: 100%; position: relative; display: flex; justify-content: center; }
     body.hp #board { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: var(--hp-gap); }
     body.hp .reel { position: relative; display: flex; flex-direction: column; gap: var(--hp-gap); }
-    body.hp .reel.hp-clip { overflow: hidden; }
     body.hp .cell { width: var(--hp-cell); height: var(--m2-cell-h, var(--hp-cell)); position: relative; display: flex; align-items: center; justify-content: center; border-radius: 9px; }
     /* 露出第 4 排（peek 列，同 H026）：只露出符號下半截，頂端被盤面上緣截斷 */
     body.hp .cell.peek-row { height: calc(var(--m2-cell-h, var(--hp-cell)) * .55); overflow: hidden; border-radius: 0 0 8px 8px; align-items: flex-end; }
@@ -51,9 +50,11 @@
     .hp-plus { position: fixed; z-index: 9999; pointer-events: none; font: 900 22px/1 Arial Black, Segoe UI, sans-serif; color: #fff3a8; white-space: nowrap;
       -webkit-text-stroke: 1.5px #7a3d00; text-shadow: 0 0 10px rgba(255, 200, 60, .95), 0 2px 0 #7a3d00; }
     /* 章魚倍數飛到上方 Mult */
-    .hp-fly { position: fixed; z-index: 9999; pointer-events: none; padding: 2px 8px; border-radius: 9px; font: 900 15px/1.2 Arial Black, Segoe UI, sans-serif;
-      background: #fff; color: #d92f5a; box-shadow: 0 0 0 2px #ef476f, 0 3px 6px rgba(0, 18, 31, .5); white-space: nowrap; }
-    .hp-fly.hp-throw { font-size: 22px; padding: 3px 12px; background: #ffd166; color: #083a4e; box-shadow: 0 0 0 2.5px #fff4e0, 0 4px 8px rgba(0, 18, 31, .55); }
+    .hp-fly { position: fixed; z-index: 9999; pointer-events: none; font: 900 25px/1.1 "Arial Black", "Segoe UI", sans-serif; color: #e0315f; text-shadow: 2.2px 0.0px 0 #fff, 1.9px 1.1px 0 #fff, 1.1px 1.9px 0 #fff, 0.0px 2.2px 0 #fff, -1.1px 1.9px 0 #fff, -1.9px 1.1px 0 #fff, -2.2px 0.0px 0 #fff, -1.9px -1.1px 0 #fff, -1.1px -1.9px 0 #fff, -0.0px -2.2px 0 #fff, 1.1px -1.9px 0 #fff, 1.9px -1.1px 0 #fff, 0 3px 3px rgba(0, 18, 31, .55); white-space: nowrap; }   /* 只有字、沒有外框 */
+    .hp-fly.hp-throw { font-size: 34px; color: #ffd84a; text-shadow: 2.8px 0.0px 0 #5b0f3a, 2.4px 1.4px 0 #5b0f3a, 1.4px 2.4px 0 #5b0f3a, 0.0px 2.8px 0 #5b0f3a, -1.4px 2.4px 0 #5b0f3a, -2.4px 1.4px 0 #5b0f3a, -2.8px 0.0px 0 #5b0f3a, -2.4px -1.4px 0 #5b0f3a, -1.4px -2.4px 0 #5b0f3a, -0.0px -2.8px 0 #5b0f3a, 1.4px -2.4px 0 #5b0f3a, 2.4px -1.4px 0 #5b0f3a, 0 4px 3px rgba(0, 18, 31, .55); }
+    /* 珊瑚框的倍數還拿不到：倍數牌灰底加鎖頭、數字照樣看得清；變成章魚後才亮起來 */
+    body.hp #m2#m2 #board .cell.gold .hp-tag { padding: 0 .4em 0 1.15em; font-size: calc(var(--hp-cell) * .265); background: #5d717c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M5 11V7a5 5 0 0 1 10 0v4' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Crect x='2' y='10' width='16' height='12' rx='3' fill='%23fff'/%3E%3C/svg%3E") .38em 46% / .62em .75em no-repeat; color: #fff; box-shadow: 0 0 0 1.5px #dfe7ea, 0 2px 3px rgba(0, 18, 31, .45); }
+    .hp-fly.hp-miss { font-size: 23px; padding-left: .8em; color: #e8eef0; text-shadow: 2px 0 0 #4a5c66, -2px 0 0 #4a5c66, 0 2px 0 #4a5c66, 0 -2px 0 #4a5c66, 1.5px 1.5px 0 #4a5c66, -1.5px 1.5px 0 #4a5c66, 1.5px -1.5px 0 #4a5c66, -1.5px -1.5px 0 #4a5c66, 0 4px 3px rgba(0, 18, 31, .5); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M5 11V7a5 5 0 0 1 10 0v4' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Crect x='2' y='10' width='16' height='12' rx='3' fill='%23fff'/%3E%3C/svg%3E") 0 50% / .66em .8em no-repeat; }
     /* 消除倍數浮字 */
     body.hp .hp-multpop { position: absolute; left: 50%; top: 44%; z-index: 46; transform: translate(-50%, -50%); pointer-events: none;
       font: 900 44px "Segoe UI", system-ui, sans-serif; color: #9fe6ff; text-shadow: 0 0 14px #2a8cff, 0 3px 0 #04224a; animation: hp-pop 900ms ease-out both; }
@@ -62,9 +63,9 @@
     /* 珊瑚框：桃紅花邊剪紙（2026-12-30，剪紙立體書） */
     body.hp #board .cell.gold::before { content: ""; position: absolute; inset: -4px -3px; z-index: 2; pointer-events: none; background: url("Source/Image/Coral_Frame.webp?v=2") center / 100% 100% no-repeat; }
     body.hp #board .cell.gold .hp-tag { background: linear-gradient(180deg, #ffd6c8, #ff6f61); color: #4a0d05; box-shadow: 0 0 8px rgba(255, 120, 100, .9); }
-    /* 動物被往右游一步 */
+    /* 章魚逃到下一格：落地壓扁再彈回 */
     body.hp .cell.ww-step .card { animation: ww-hop var(--ww-hop, 300ms) ease-out; }
-    @keyframes ww-hop { 35% { transform: translateY(-22%) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
+    @keyframes ww-hop { 0% { transform: scale(1.22, .76); } 45% { transform: translateY(-8%) scale(.92, 1.1); } 75% { transform: scale(1.05, .95); } }
     body.hp #board .cell.peek-row.gold::before { top: auto; height: calc(var(--m2-cell-h, var(--hp-cell)) + 6px); }
     /* 金框得分：原位轉百搭 */
     body.hp #board .cell.hp-convert .card { animation: hp-wild-in 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
@@ -140,13 +141,137 @@
     body.hp #m2#m2:not(.dv) #m2-logo.on ~ #m2-mult { top: -14px; }
     body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar { height: 26px !important; }
     body.hp #m2#m2:not(.dv) #m2-stage { position: relative; z-index: 6; }
-    body.hp #m2#m2:not(.dv) #m2-stage::after { content: ""; position: absolute; right: -8px; top: -74px; width: 96px; height: 85px; z-index: 6; pointer-events: none; background: url("Source/Image/WW_Symbol.webp?v=2") center / contain no-repeat;
-      filter: drop-shadow(0 4px 4px rgba(0, 10, 40, .5)); animation: sk-bob 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
-    /* 矮螢幕放不下標題：盤面往下讓出 Mult 的空間，章魚縮小、不蓋到彩金數字 */
+    /* 上方收集倍數：數字放大、破出紙條；x20／x50／x100 各升一級（數字更大、換色、紙片爆炸框） */
+    body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar#demogame-info-bar { overflow: visible; transition: background .2s; }
+    body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar#demogame-info-bar .dib-item { overflow: visible; align-items: center; }
+    body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar#demogame-info-bar .dib-k { position: relative; z-index: 1; }
+    body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar#demogame-info-bar .dib-v { --fs: 29px; position: relative; z-index: 0; display: inline-block; margin: -30px 0 -30px 4px; line-height: 1; letter-spacing: -.02em; font-family: "Arial Black", "Segoe UI", sans-serif; font-weight: 900;
+      font-size: calc(var(--fs) * min(var(--fit, 1), var(--cap, 1))) !important; color: #e0315f !important; text-shadow: 2.4px 0.0px 0 #fff, 2.1px 1.2px 0 #fff, 1.2px 2.1px 0 #fff, 0.0px 2.4px 0 #fff, -1.2px 2.1px 0 #fff, -2.1px 1.2px 0 #fff, -2.4px 0.0px 0 #fff, -2.1px -1.2px 0 #fff, -1.2px -2.1px 0 #fff, -0.0px -2.4px 0 #fff, 1.2px -2.1px 0 #fff, 2.1px -1.2px 0 #fff, 0 4px 3px rgba(0, 18, 31, .45) !important; animation: var(--ti, none); }
+    body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar#demogame-info-bar .dib-v::before { content: none; position: absolute; z-index: -1; left: 50%; top: 50%; background: center / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgba(0, 18, 31, .45)); }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="1"] #demogame-info-bar#demogame-info-bar .dib-v { --fs: 37px; --ti: mult-beat 1.1s ease-in-out infinite; margin-left: 12px; color: #f2560d !important; text-shadow: 2.8px 0.0px 0 #fff, 2.4px 1.4px 0 #fff, 1.4px 2.4px 0 #fff, 0.0px 2.8px 0 #fff, -1.4px 2.4px 0 #fff, -2.4px 1.4px 0 #fff, -2.8px 0.0px 0 #fff, -2.4px -1.4px 0 #fff, -1.4px -2.4px 0 #fff, -0.0px -2.8px 0 #fff, 1.4px -2.4px 0 #fff, 2.4px -1.4px 0 #fff, 0 4px 3px rgba(0, 18, 31, .5) !important; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="1"] #demogame-info-bar#demogame-info-bar { background: #ffe9bd !important; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="1"] #demogame-info-bar#demogame-info-bar .dib-v::before { content: ""; width: calc(100% + .92em); height: 1.46em; margin: -.73em 0 0 calc(-50% - .46em); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpolygon points='198.0,60.0 179.5,72.6 184.9,89.0 158.2,94.5 149.0,110.2 121.3,107.1 100.0,118.0 78.7,107.1 51.0,110.2 41.8,94.5 15.1,89.0 20.5,72.6 2.0,60.0 20.5,47.4 15.1,31.0 41.8,25.5 51.0,9.8 78.7,12.9 100.0,2.0 121.3,12.9 149.0,9.8 158.2,25.5 184.9,31.0 179.5,47.4' fill='%23fff4e0'/%3E%3Cpolygon points='184.6,66.0 166.5,75.8 168.2,90.3 144.2,93.3 133.5,106.4 110.1,102.0 89.8,110.1 73.3,99.3 48.8,100.4 43.7,86.2 21.6,79.8 29.1,66.0 15.4,54.0 33.5,44.2 31.8,29.7 55.8,26.7 66.5,13.6 89.9,18.0 110.2,9.9 126.7,20.7 151.2,19.6 156.3,33.8 178.4,40.2 170.9,54.0' fill='%23ffc83d'/%3E%3C/svg%3E"); animation: mult-burst 1.1s ease-in-out infinite; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="2"] #demogame-info-bar#demogame-info-bar { background: #ffd166 !important; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="2"] #demogame-info-bar#demogame-info-bar .dib-v { --fs: 43px; --ti: mult-beat .8s ease-in-out infinite; margin-left: 16px; color: #fff !important; text-shadow: 3.0px 0.0px 0 #c81e4e, 2.6px 1.5px 0 #c81e4e, 1.5px 2.6px 0 #c81e4e, 0.0px 3.0px 0 #c81e4e, -1.5px 2.6px 0 #c81e4e, -2.6px 1.5px 0 #c81e4e, -3.0px 0.0px 0 #c81e4e, -2.6px -1.5px 0 #c81e4e, -1.5px -2.6px 0 #c81e4e, -0.0px -3.0px 0 #c81e4e, 1.5px -2.6px 0 #c81e4e, 2.6px -1.5px 0 #c81e4e, 0 5px 3px rgba(0, 18, 31, .5) !important; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="2"] #demogame-info-bar#demogame-info-bar .dib-v::before { content: ""; width: calc(100% + 1.02em); height: 1.54em; margin: -.77em 0 0 calc(-50% - .51em); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpolygon points='198.0,60.0 176.4,70.3 188.3,85.2 161.3,88.9 161.1,105.3 134.0,101.8 121.8,116.5 100.0,106.4 78.2,116.5 66.0,101.8 38.9,105.3 38.7,88.9 11.7,85.2 23.6,70.3 2.0,60.0 23.6,49.7 11.7,34.8 38.7,31.1 38.9,14.7 66.0,18.2 78.2,3.5 100.0,13.6 121.8,3.5 134.0,18.2 161.1,14.7 161.3,31.1 188.3,34.8 176.4,49.7' fill='%23fff4e0'/%3E%3Cpolygon points='185.6,66.1 164.9,73.8 172.7,87.5 148.4,89.1 145.3,103.4 122.3,98.6 109.0,110.8 91.7,100.5 70.9,108.0 62.8,94.4 38.5,95.8 41.3,81.5 18.4,76.5 31.4,64.3 14.4,53.9 35.1,46.2 27.3,32.5 51.6,30.9 54.7,16.6 77.7,21.4 91.0,9.2 108.3,19.5 129.1,12.0 137.2,25.6 161.5,24.2 158.7,38.5 181.6,43.5 168.6,55.7' fill='%23ff8a3d'/%3E%3C/svg%3E"); animation: mult-burst .8s ease-in-out infinite; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="3"] #demogame-info-bar#demogame-info-bar { background: #e0245a !important; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="3"] #demogame-info-bar#demogame-info-bar .dib-k { color: #fff4e0; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="3"] #demogame-info-bar#demogame-info-bar .dib-v { --fs: 50px; --ti: mult-rage .5s ease-in-out infinite; margin-left: .56em; top: .1em; color: #ffe44d !important; text-shadow: 3.6px 0.0px 0 #5b0f3a, 3.1px 1.8px 0 #5b0f3a, 1.8px 3.1px 0 #5b0f3a, 0.0px 3.6px 0 #5b0f3a, -1.8px 3.1px 0 #5b0f3a, -3.1px 1.8px 0 #5b0f3a, -3.6px 0.0px 0 #5b0f3a, -3.1px -1.8px 0 #5b0f3a, -1.8px -3.1px 0 #5b0f3a, -0.0px -3.6px 0 #5b0f3a, 1.8px -3.1px 0 #5b0f3a, 3.1px -1.8px 0 #5b0f3a, 0 6px 4px rgba(0, 18, 31, .6) !important; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="3"] #demogame-info-bar#demogame-info-bar .dib-v::before { content: ""; width: calc(100% + 1.2em); height: 1.6em; margin: -.8em 0 0 calc(-50% - .6em); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpolygon points='198.0,60.0 171.1,68.4 190.5,82.2 160.3,83.8 169.3,101.0 140.3,95.7 137.5,113.6 114.1,102.1 100.0,118.0 85.9,102.1 62.5,113.6 59.7,95.7 30.7,101.0 39.7,83.8 9.5,82.2 28.9,68.4 2.0,60.0 28.9,51.6 9.5,37.8 39.7,36.2 30.7,19.0 59.7,24.3 62.5,6.4 85.9,17.9 100.0,2.0 114.1,17.9 137.5,6.4 140.3,24.3 169.3,19.0 160.3,36.2 190.5,37.8 171.1,51.6' fill='%23ffd166'/%3E%3Cpolygon points='184.6,66.0 160.0,71.6 174.3,84.8 147.9,84.3 152.6,99.7 128.5,93.3 123.0,108.6 104.8,97.2 89.8,110.1 80.4,95.5 58.2,104.0 58.9,88.3 32.9,91.2 43.7,76.9 17.9,73.6 37.1,62.8 15.4,54.0 40.0,48.4 25.7,35.2 52.1,35.7 47.4,20.3 71.5,26.7 77.0,11.4 95.2,22.8 110.2,9.9 119.6,24.5 141.8,16.0 141.1,31.7 167.1,28.8 156.3,43.1 182.1,46.4 162.9,57.2' fill='%23fff4e0'/%3E%3Cpolygon points='173.3,70.6 150.6,74.0 160.9,86.4 137.7,84.4 139.1,98.2 119.1,91.1 111.5,104.1 97.6,93.0 82.1,103.4 76.4,90.0 55.4,96.0 58.8,82.3 35.5,83.2 47.5,71.3 25.4,66.8 44.2,58.6 26.7,49.4 49.4,46.0 39.1,33.6 62.3,35.6 60.9,21.8 80.9,28.9 88.5,15.9 102.4,27.0 117.9,16.6 123.6,30.0 144.6,24.0 141.2,37.7 164.5,36.8 152.5,48.7 174.6,53.2 155.8,61.4' fill='%23ef2f6b'/%3E%3C/svg%3E"); animation: mult-burst .5s ease-in-out infinite; }
+    body.hp #m2#m2:not(.dv) #m2-mult #demogame-info-bar#demogame-info-bar .dib-item.hp-bump .dib-v { animation: var(--ti, none), mult-bump .42s ease-out; }
+    body.hp #m2#m2:not(.dv) #m2-mult.tier-up #demogame-info-bar#demogame-info-bar .dib-item .dib-v { animation: mult-up .75s cubic-bezier(.2, 1.5, .4, 1); }
+    /* 往左讓一點、手機窄螢幕與矮螢幕縮小：不蓋到右上章魚的臉與彩金列 */
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="2"] #demogame-info-bar { position: relative; left: -8px; }
+    body.hp #m2#m2:not(.dv) #m2-mult[data-tier="3"] #demogame-info-bar { position: relative; left: -18px; }
+    @media (max-width: 480px) { body.hp #m2#m2:not(.dv) #m2-mult { --cap: .86; } }
+    body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-mult { --cap: .85; }
+    body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-mult[data-tier="1"] { --cap: .72; }
+    body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-mult:is([data-tier="2"], [data-tier="3"]) { --cap: .58; }
+    @keyframes mult-beat { 50% { transform: scale(1.08); } }
+    @keyframes mult-rage { 25% { transform: scale(1.07) rotate(-3deg); } 75% { transform: scale(1.07) rotate(3deg); } }
+    @keyframes mult-burst { 50% { transform: scale(1.08) rotate(2deg); } }
+    @keyframes mult-bump { 35% { transform: scale(1.4); } }
+    @keyframes mult-up { 0% { transform: scale(.5) rotate(-14deg); } 40% { transform: scale(1.65) rotate(7deg); } 100% { transform: scale(1); } }
+    /* 矮螢幕放不下標題：盤面往下讓出 Mult 的空間 */
     body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-stage { margin-top: 14px; }
-    body.hp #m2#m2:not(.dv) #m2-logo:not(.on) ~ #m2-stage::after { width: 58px; height: 51px; top: -45px; right: 0; }
-    @keyframes sk-bob { 50% { transform: translateY(-3px) rotate(-3deg); } }
-    @media (prefers-reduced-motion: reduce) { body.hp #m2#m2:not(.dv) #m2-stage::after { animation: none; } }
+    /* 會動的符號（2026-12-31）：M1～M5 與章魚拆成紙片圖層（<代號>_Parts.webp 橫排），各片繞自己的關節動；只動 transform／opacity。--t＝動作起點（重畫盤面時接續、不跳回） */
+    body.hp .card { container-type: size; }
+    .pz { position: absolute; inset: 0; margin: auto; width: min(100cqw, 100cqh * var(--r, 1)); aspect-ratio: var(--r, 1); pointer-events: none; animation: var(--idle, none) var(--d, 3s) ease-in-out var(--t, 0s) infinite; }
+    .pz .p, .pz .mir { position: absolute; inset: 0; }
+    .pz .mir { transform: scaleX(-1); }
+    .pz .p { background-size: calc(var(--n) * 100%) 100%; animation: var(--a, none) var(--d, 1s) ease-in-out var(--t, 0s) infinite; }
+    .pz .lid { opacity: 0; --a: pz-blink; --d: 4.6s; }
+    .pz-M1 { --n: 4; } .pz-M1 .p { background-image: url("Source/Image/M1_Parts.webp?v=1"); }
+    .pz-M1 .tail { background-position-x: 0%; transform-origin: 76.5% 49.4%; } .pz-M1 .body { background-position-x: 33.333%; transform-origin: 46.9% 54.9%; } .pz-M1 .fin { background-position-x: 66.667%; transform-origin: 48.8% 60.5%; } .pz-M1 .lid { background-position-x: 100%; transform-origin: 21.9% 45.6%; }
+    .pz-M2 { --n: 5; } .pz-M2 .p { background-image: url("Source/Image/M2_Parts.webp?v=1"); }
+    .pz-M2 .tail { background-position-x: 0%; transform-origin: 66.7% 55.0%; } .pz-M2 .head { background-position-x: 25%; transform-origin: 28.7% 51.3%; } .pz-M2 .body { background-position-x: 50%; transform-origin: 55.6% 51.3%; } .pz-M2 .fin { background-position-x: 75%; transform-origin: 46.3% 58.8%; } .pz-M2 .lid { background-position-x: 100%; transform-origin: 14.8% 37.5%; }
+    .pz-M3 { --n: 4; } .pz-M3 .p { background-image: url("Source/Image/M3_Parts.webp?v=1"); }
+    .pz-M3 .tail { background-position-x: 0%; transform-origin: 83.4% 67.9%; } .pz-M3 .body { background-position-x: 33.333%; transform-origin: 49.2% 47.5%; } .pz-M3 .fin { background-position-x: 66.667%; transform-origin: 48.2% 57.7%; } .pz-M3 .lid { background-position-x: 100%; transform-origin: 28.8% 43.8%; }
+    .pz-M4 { --n: 5; } .pz-M4 .p { background-image: url("Source/Image/M4_Parts.webp?v=1"); }
+    .pz-M4 .tail { background-position-x: 0%; transform-origin: 79.0% 48.5%; } .pz-M4 .spike { background-position-x: 25%; transform-origin: 47.5% 48.5%; } .pz-M4 .body { background-position-x: 50%; transform-origin: 47.5% 48.5%; } .pz-M4 .fin { background-position-x: 75%; transform-origin: 63.2% 57.8%; } .pz-M4 .lid { background-position-x: 100%; transform-origin: 43.8% 43.9%; }
+    .pz-M5 { --n: 6; } .pz-M5 .p { background-image: url("Source/Image/M5_Parts.webp?v=1"); }
+    .pz-M5 .tail { background-position-x: 0%; transform-origin: 69.0% 48.1%; } .pz-M5 .top { background-position-x: 20%; transform-origin: 47.7% 35.1%; } .pz-M5 .bot { background-position-x: 40%; transform-origin: 47.7% 66.6%; } .pz-M5 .body { background-position-x: 60%; transform-origin: 40.3% 48.1%; } .pz-M5 .fin { background-position-x: 80%; transform-origin: 47.7% 51.8%; } .pz-M5 .lid { background-position-x: 100%; transform-origin: 20.9% 42.5%; }
+    .pz-WW { --n: 8; --r: 306 / 285; } .pz-WW .p { background-image: url("Source/Image/WW_Parts.webp?v=1"); }
+    .pz-WW .armA { background-position-x: 0%; transform-origin: 40.2% 62.1%; } .pz-WW .armB { background-position-x: 14.286%; transform-origin: 33.3% 57.9%; } .pz-WW .armC { background-position-x: 28.571%; transform-origin: 47.1% 64.2%; } .pz-WW .head { background-position-x: 42.857%; transform-origin: 50.0% 65.3%; } .pz-WW .face { background-position-x: 57.143%; transform-origin: 50.0% 50.5%; } .pz-WW .scare { background-position-x: 71.429%; transform-origin: 50.0% 50.5%; } .pz-WW .drop { background-position-x: 85.714%; transform-origin: 83.3% 24.2%; } .pz-WW .lid { background-position-x: 100%; transform-origin: 50.0% 46.3%; }
+    /* 待機：鯊魚巡游擺尾、海龜划水探頭、海豚躍起、河豚鼓氣、小丑魚快擺尾 */
+    .pz-M1 { --idle: pz-cruise; --d: 3.2s; } .pz-M1 .tail { --a: pz-wag; --d: 1.07s; } .pz-M1 .fin { --a: pz-fin; --d: 1.6s; }
+    .pz-M2 { --idle: pz-bob; --d: 3.4s; } .pz-M2 .fin { --a: pz-paddle; --d: 1.7s; } .pz-M2 .tail { --a: pz-kick; --d: 1.7s; } .pz-M2 .head { --a: pz-nod; --d: 3.4s; } .pz-M2 .lid { --d: 5.2s; }
+    .pz-M3 { --idle: pz-leap; --d: 2.8s; } .pz-M3 .tail { --a: pz-fluke; --d: .93s; } .pz-M3 .fin { --a: pz-fin; --d: 1.4s; }
+    .pz-M4 { --idle: pz-bob; --d: 3s; } .pz-M4 .spike { --a: pz-puff; --d: 3s; } .pz-M4 .body { --a: pz-swell; --d: 3s; } .pz-M4 .tail { --a: pz-flap; --d: .5s; } .pz-M4 .fin { --a: pz-fin; --d: .5s; } .pz-M4 .lid { --d: 3.8s; }
+    .pz-M5 { --idle: pz-dart; --d: 2.4s; } .pz-M5 .tail { --a: pz-flap; --d: .6s; } .pz-M5 .fin { --a: pz-fin; --d: .6s; } .pz-M5 .top { --a: pz-ripple; --d: 1.2s; } .pz-M5 .bot { --a: pz-fin; --d: 1.2s; }
+    @keyframes pz-blink { 0%, 90%, 97%, 100% { opacity: 0; } 92%, 95% { opacity: 1; } }
+    @keyframes pz-cruise { 25% { transform: translate(-3%, -2%) rotate(-3deg); } 75% { transform: translate(3%, 2%) rotate(3deg); } }
+    @keyframes pz-bob { 25% { transform: translateY(-4%) rotate(-3deg); } 75% { transform: translateY(3%) rotate(3deg); } }
+    @keyframes pz-leap { 30% { transform: translateY(-6%) rotate(8deg); } 70% { transform: translateY(4%) rotate(-7deg); } }
+    @keyframes pz-dart { 20% { transform: translateX(-4%) rotate(3deg); } 45% { transform: translate(1%, -3%) rotate(-4deg); } 75% { transform: translate(3%, 2%) rotate(3deg); } }
+    @keyframes pz-wag { 25% { transform: rotate(-13deg) scaleX(.8); } 75% { transform: rotate(13deg) scaleX(.9); } }
+    @keyframes pz-flap { 50% { transform: scaleX(.62) rotate(5deg); } }
+    @keyframes pz-fin { 50% { transform: rotate(-20deg) scaleY(.88); } }
+    @keyframes pz-paddle { 40% { transform: rotate(28deg); } 70% { transform: rotate(-10deg); } }
+    @keyframes pz-kick { 40% { transform: rotate(-22deg); } 70% { transform: rotate(10deg); } }
+    @keyframes pz-nod { 30% { transform: translateX(-4%) rotate(-5deg); } 70% { transform: translateX(3%) rotate(5deg); } }
+    @keyframes pz-fluke { 25% { transform: rotate(-16deg); } 75% { transform: rotate(14deg); } }
+    @keyframes pz-puff { 50% { transform: scale(1.06) rotate(9deg); } }
+    @keyframes pz-swell { 50% { transform: scale(1.09); } }
+    @keyframes pz-ripple { 50% { transform: scaleY(.8) rotate(-4deg); } }
+    /* 中獎：開心跳、動作變快 */
+    body.hp #board .cell.hit .pz:not(.pz-WW) { animation: pz-joy .5s ease-in-out infinite; }
+    body.hp #board .cell.hit .pz:not(.pz-WW) .p:not(.lid) { animation-duration: calc(var(--d) * .45); }
+    @keyframes pz-joy { 25% { transform: translateY(-9%) rotate(-9deg) scale(1.1); } 75% { transform: translateY(-9%) rotate(9deg) scale(1.1); } }
+    /* 章魚：觸手輪流擺、眨眼 */
+    .pz-WW { --idle: pz-float; --d: 3s; } .pz-WW .armA { --a: pz-armA; --d: 1.9s; } .pz-WW .armB { --a: pz-armB; --d: 2.3s; } .pz-WW .armC { --a: pz-armC; --d: 1.6s; } .pz-WW .head { --a: pz-breathe; --d: 3s; }
+    .pz-WW .mir .p { animation-delay: calc(var(--t, 0s) - .5s); }
+    .pz-WW .scare, .pz-WW .drop { opacity: 0; }
+    .pz-WW .eek { display: none; position: absolute; left: 74%; top: -14%; min-width: 1.25em; padding: 0 .2em; text-align: center; border-radius: 1em; background: #fff; color: #d92f5a; font: 900 calc(100cqh * .3) / 1.25 "Arial Black", "Segoe UI", sans-serif; box-shadow: 0 2px 3px rgba(0, 0, 0, .5); }
+    @keyframes pz-float { 50% { transform: translateY(-4%); } }
+    @keyframes pz-breathe { 50% { transform: scale(1.03, .97); } }
+    @keyframes pz-armA { 25% { transform: rotate(9deg); } 75% { transform: rotate(-7deg); } }
+    @keyframes pz-armB { 25% { transform: rotate(-8deg); } 75% { transform: rotate(12deg); } }
+    @keyframes pz-armC { 25% { transform: rotate(10deg); } 75% { transform: rotate(-6deg); } }
+    /* 被得分線用到：嚇一跳（瞪大眼、張嘴、冒汗、驚嘆號）→ 發抖，直到逃走 */
+    .scared .pz-WW { animation: pz-startle .34s ease-out, pz-shiver .11s linear .34s infinite; }
+    .scared .pz-WW :is(.face, .lid) { opacity: 0; animation: none; }
+    .scared .pz-WW .scare { opacity: 1; }
+    .scared .pz-WW .drop { opacity: 1; --a: pz-sweat; --d: .7s; animation-delay: 0s; }
+    .scared .pz-WW .eek { display: block; animation: pz-eek .3s cubic-bezier(.3, 1.8, .5, 1) both; }
+    .scared .pz-WW :is(.armA, .armB, .armC) { animation: pz-panic .16s ease-in-out infinite alternate; }
+    .scared .pz-WW .armB { --up: 34deg; } .scared .pz-WW .armA { --up: 20deg; } .scared .pz-WW .armC { --up: 8deg; }
+    @keyframes pz-startle { 0% { transform: scale(1.12, .8); } 45% { transform: translateY(-16%) scale(.9, 1.18); } 100% { transform: none; } }
+    @keyframes pz-shiver { 25% { transform: translateX(-2.5%) rotate(-1.5deg); } 75% { transform: translateX(2.5%) rotate(1.5deg); } }
+    @keyframes pz-panic { from { transform: rotate(calc(var(--up) - 5deg)); } to { transform: rotate(calc(var(--up) + 5deg)); } }
+    @keyframes pz-sweat { 0% { transform: translate(-6%, 4%) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(5%, 14%); opacity: 0; } }
+    @keyframes pz-eek { from { transform: scale(0) rotate(-25deg); } }
+    /* 逃跑：觸手往後甩（--dir＝1 往右、-1 往左），原地留一團墨 */
+    .scared.dash .pz-WW { animation: none; }
+    .scared.dash .pz-WW :is(.armA, .armB, .armC) { animation: none; transform: rotate(calc(var(--dir, 1) * 30deg + 4deg)); }
+    .scared.dash .pz-WW .mir :is(.armA, .armB, .armC) { transform: rotate(calc(var(--dir, 1) * -34deg + 4deg)); }
+    .scared.dash .pz-WW .eek { display: none; }
+    body.hp .cell.ww-away > * { visibility: hidden; }
+    .ww-ink { position: absolute; z-index: 3; pointer-events: none; }
+    .ww-ink svg { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; }
+    /* 轉輪中：輪帶上的複製格、被輪帶蓋住的格子都不播動作（省效能） */
+    /* 原地長出來的過程也不動（從 0 放大時分層會糊），長好才開始 */
+    #board .cell.demogame-grow .pz, #board .cell.demogame-grow .pz *, .dg-reel-window .pz, .dg-reel-window .pz *, #board.rolling .reel .pz, #board.rolling .reel .pz * { animation: none !important; }
+    /* 得分線：紙條線＋線頭一條小魚往右衝，撞到章魚時濺開 */
+    body.hp .demogame-win-lines polyline { filter: none; stroke-width: 5; }
+    body.hp .demogame-win-lines .ln-paper { stroke: #fff4e0; stroke-width: 9; }
+    body.hp .demogame-win-lines .ln-flow { stroke: #fff; stroke-width: 1.8; stroke-dasharray: 5 15; opacity: 0; animation: ln-flow .5s linear infinite; }
+    @keyframes ln-flow { to { stroke-dashoffset: -20; } }
+    body.hp #board .cell.scared { z-index: 7 !important; }   /* 受驚的章魚浮在得分線上面，臉不被線蓋住 */
+    .ww-bang { position: absolute; z-index: 6; pointer-events: none; }
+    .ww-bang svg { position: absolute; inset: -22%; width: 144%; height: 144%; overflow: visible; }
+    /* 右上角的章魚（贏分時歡呼） */
+    #octMascot { position: absolute; right: -8px; top: -74px; width: 96px; height: 85px; z-index: 6; pointer-events: none; container-type: size; filter: drop-shadow(0 4px 4px rgba(0, 10, 40, .5)); }
+    #m2.dv #octMascot { display: none; }
+    #m2-logo:not(.on) ~ #m2-stage > #octMascot { width: 58px; height: 51px; top: -45px; right: 0; }   /* 矮螢幕：縮小、不蓋到彩金數字 */
+    #octMascot .pz { transform-origin: 50% 92%; --idle: pz-sway; --d: 3.6s; }
+    #octMascot .armB { --a: pz-wave; --d: 1.8s; }
+    #octMascot.cheer .pz { animation: pz-cheer .46s ease-in-out var(--c, 2); }
+    #octMascot.cheer .armB { animation: pz-up .23s ease-in-out infinite alternate; }
+    @keyframes pz-sway { 25% { transform: translateY(-4px) rotate(-6deg); } 50% { transform: translateY(0) scale(1.03, .97); } 75% { transform: translateY(-4px) rotate(6deg); } }
+    @keyframes pz-wave { 25% { transform: rotate(-10deg); } 60% { transform: rotate(26deg); } }
+    @keyframes pz-up { from { transform: rotate(48deg); } to { transform: rotate(72deg); } }
+    @keyframes pz-cheer { 0%, 100% { transform: scale(1.1, .86); } 45% { transform: translateY(-13px) scale(.95, 1.08) rotate(4deg); } }
     /* 每顆符號一張紙卡（跟著符號一起捲、一起落）：高分動物奶油色、寶藏金黃、低分深青；章魚沒有紙卡 */
     body.hp #m2#m2:not(.dv) .cell { border-radius: 14px; }
     body.hp #m2#m2:not(.dv) .cell .card { background: var(--sk-lo); border-radius: 14px; }
@@ -310,6 +435,10 @@
             <li>改用 Card System 調 RTP（只有 Oldhand 一層，規則同三隻小豬：先抽卡、整轉重抽到符合，上限 1 萬次）：一般押注與 Extra Bet 各一組 BG 卡（贏分區間＋free_game）與 FG 卡，Buy Feature 一組 FG 卡；權重＝自然分布 × 區間平均倍數^λ，自然機率太低（重抽 1 萬次常抽不到）的區間不給權重（一般押注 BG 最高 60x 區間、Extra Bet 140x、FG／BF 最高 5,000x）；FG 停輪權重命中率調回較高（套卡片後 FG Hit Rate 才有 44%，卡片偏抽低贏分的 FG 會拉低命中率）；規則、框機率、BG 停輪權重、賠率表都不動。結果 NB 91.0%（BG 69.7%／FG 21.4%、FG 週期 239、Hit Rate BG 27.6%／FG 44.4%）、EB 93.5%、BF 92.1%；平均重抽 BG 約 48 次、FG 約 37 次（本機模擬，非正式）。（12/07）</li>
             <li>倍數改成收集制（同皮納塔）：帶倍數的珊瑚框一消除，倍數就收到上方，從下一次消除起作用；章魚每次長大的倍數也收進去。收集倍數跨連消累加、乘該段所有得分線（原本每段重算、只乘經過章魚的線）；主遊戲每局清空，免費遊戲整場不歸零。輪帶、框機率、停輪權重、卡片權重、賠率表都不動，以自然分布換算純遊戲 RTP：NB 92.2%、EB 92.1%、BF 92.1%（本機，非正式）。（12/30）</li>
             <li>招牌特色調到 5 轉內看得到（發想展示用，不管 RTP）：特色＝珊瑚框中獎、章魚游出，收集倍數乘到下一次消除（倍數 ≥ x2）。BG 珊瑚框機率 12.35%→25%；帶倍數機率 一般押注 35%→100%、Extra Bet 88%→100%；BG 卡片占比（舊值為 一般押注／Extra Bet，新值兩者相同）：0x 72.1／72.1%→約 42%、0～1x 18.2／18.8%→11%、1～2x 2.4／1.8%→16%、2～3x 2.1／1.6%→5%、3～5x 1.4／1.0%→11%、5～10x 1.5／1.3%→8%、10～20x 1.0／1.1%→4%、20～35x 0.6／0.8%→1.6%、50～60x 0.2／0.6%→0.6%（Extra Bet 60x 以上 0.6% 不變），同一區段內各卡比例不變。Extra Bet 的免費遊戲共用同一個帶倍數機率，也變 100%（贏分仍由原本的 FG 卡控制）。免費遊戲觸發卡（1/240）、FG 卡、Buy Feature、輪帶、停輪權重、倍數權重、賠率表與玩法都不動。每轉出現率 一般押注 約 4%→39%。還原：config_99A.js 取回 commit a6af60bc。（12/30）</li>
+            <li>補牌改成原地補牌：中獎符號消除後，只有空格在原位補新符號（同一條輪帶從露出排再上面一顆接續往上抽，由下往上補），其他符號不動；原本是上方符號往下掉、露出排先補進盤面。露出排改為純畫面、整局不動。輪帶、框機率、停輪權重、卡片權重、賠率表都不動。影響很小（本機，非正式）：特色出現率 一般押注 38.3%→39.4%、Extra Bet 39.6%→39.3%，連續 5 轉看到特色 一般押注 91.2%→91.7%、Extra Bet 92.1%→91.9%，免費遊戲每局連消（自然機率）1.05→1.04 次。（12/31）</li>
+            <li>累積倍數改成當次就作用：每次消除先把這次的倍數（珊瑚框、章魚這次增加的）累積到上方，再用累積後的倍數乘這次贏分，第一次消除就起作用；原本要到下一次消除才作用。輪帶、框機率、停輪權重、卡片權重、賠率表都不動。影響（套卡片，本機小場次，非正式；RTP 為發想展示值，未調）：一般押注 特色出現率 39.2%→45.2%、連續 5 轉看到特色 91.4%→95.1%、連消 3 次以上 17.5%→10.1%（同樣的贏分用較少次消除就達到）；Extra Bet 特色出現率 38.6%→45.6%、連消 3 次以上 16.3%→8.9%。（12/31）</li>
+            <li>主遊戲每轉第一次消除不累積倍數：珊瑚框的倍數不收進上方、這次贏分照原賠率，章魚仍帶著珊瑚框的倍數游出，第二次消除起照常累積並當次作用；免費遊戲每局第一次消除照樣累積。設定為 moving_wild.collect_first。輪帶、框機率、停輪權重、卡片權重、賠率表都不動。影響（與第 18 條比，套卡片，本機小場次，非正式）：一般押注 特色出現率 45.2%→40.2%、連續 5 轉看到特色 95.1%→92.5%、連消 3 次以上 10.1%→15.4%；Extra Bet 特色出現率 45.6%→39.6%、連消 3 次以上 8.9%→15.1%。（12/31）</li>
+            <li>珊瑚框變成章魚的那次一律不累積倍數（主遊戲與免費遊戲相同，取代第 19 條只限主遊戲第一次消除）：倍數由章魚帶著，之後章魚每次被得分線用到，這次長大的倍數才累積到上方並當次作用；移除設定 moving_wild.collect_first。輪帶、框機率、停輪權重、卡片權重、賠率表都不動。影響（與第 19 條比，套卡片，本機小場次，非正式）：一般押注 特色出現率 40.2%→38.9%、連續 5 轉看到特色 92.5%→90.3%、連消 3 次以上 15.4%→18.1%；Extra Bet 特色出現率 39.6%→37.4%、連續 5 轉看到特色 92.5%→89.6%。（12/31）</li>
           </ol>
         </article>
       </div>
@@ -341,7 +470,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261231a"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261231d"></script>
   <script>
     // ══ 數學核心（整局在 demogameRng.run(seed, …) 內一次算完；抽樣一律用 Math.random）══════════
     window.createBrickMath = function (CFG) {
@@ -385,7 +514,7 @@
         }
         return n;
       }
-      // 停輪：各輪均勻抽停點，取連續 3 格（停點＝最上列）；next＝下一顆會從上方掉進盤面的符號（＝peek 列，露出第 4 排）
+      // 停輪：各輪均勻抽停點，取連續 3 格（停點＝最上列）；next＝停輪時盤面上方那顆（＝peek 列，露出第 4 排，只是畫面，不補進盤面）
       // weights：各輪停輪權重（stop_weights，沒有則均勻）
       function rollBoard(strips, ctx, weights = null) {
         const grid = [], next = [], ptr = [];
@@ -419,13 +548,13 @@
         });
         return wins;
       }
-      // 一轉（連消）。盤面分兩層：符號層 g（照常消除、落下、補位）＋章魚層 W（WW 蓋在符號上方，不隨連消掉落）
-      //   20 線判獎（被 WW 蓋住的格子當 WW）；這段得分＝全部線獎 × 之前各段收集到的倍數；這段消掉的帶倍數珊瑚框、用到的章魚長大的倍數收進上方，下一段起作用
+      // 一轉（連消）。盤面分兩層：符號層 g（消除、原地補牌）＋章魚層 W（WW 蓋在符號上方，不被消除）
+      //   20 線判獎（被 WW 蓋住的格子當 WW）；用到的章魚這次長大的倍數先累積到上方（珊瑚框變章魚時不累積）；這段得分＝全部線獎 × 累積後的倍數
       //   → 消除：得分格的符號消掉（被 WW 蓋住的不消除）；金框得分格的章魚游出，WW 疊在該格上（倍數＝金框倍數，沒有則 start_mult）
       //   → 同時：這一段被得分線用到的 WW 移一格、倍數＋自己的初始倍數（上限 max_mult）；沒用到的、同段新 WW 不動
       //     BG 往右，R5 再被用到就離開；FG 在 R2～R5 來回走（到 R5 回頭、到 R2 再回頭）
       //     落點已有 WW → 合體：倍數＝不動那隻＋移動那隻加完後（上限 max_mult），初始倍數也相加；WW 離開後下面的符號重新露出
-      //   → 補位：符號層往下落、空格由輪帶接續補入（peek 列先掉）→ 重複到沒有得分；BG 每局結束清空 WW，FG 的 WW 留到 FG 結束
+      //   → 原地補牌：只有空格補新符號（輪帶接續往上抽），其他符號不動 → 重複到沒有得分；BG 每局結束清空 WW，FG 的 WW 留到 FG 結束
       // ctx.carry：FG 上一局留下的 WW（[[ri,row,m,dir,b]]，b＝初始倍數）
       const STOPW = CFG.stop_weights || {};
       const BOUNCE = (CFG.moving_wild.fg_bounce_reels || [1, NREEL - 1]).map(Number);
@@ -446,10 +575,10 @@
         const eff = () => g.map((col, ri) => col.map((c, row) => (W[ri][row] ? { s: WW, g: 0, m: W[ri][row].m } : c ? { ...c } : null)));
         const wwList = () => W.flatMap((col, ri) => col.map((w, row) => (w ? [ri, row, w.m, w.dir, w.b, w.u || 0] : null)).filter(Boolean));
         const peekNow = () => nx.map((c) => ({ ...c }));
+        // 補牌：由同一條輪帶接續往上抽（從露出列再上面一顆開始；露出列只是畫面，不進盤面）
         const take = (ri, hasC1) => {
           for (let i = 0; i <= strips[ri].length; i++) {
-            const c = nx[ri];
-            nx[ri] = mk(strips[ri][ptrs[ri]], ri, ctx);
+            const c = mk(strips[ri][ptrs[ri]], ri, ctx);
             ptrs[ri] = mod(ptrs[ri] - 1, strips[ri].length);
             if (c.s === C1 && hasC1()) continue;
             return c;
@@ -467,11 +596,7 @@
           const usedMap = new Map();
           lines.forEach((w) => w.ww.forEach(([ri, row]) => usedMap.set(`${ri}:${row}`, [ri, row, W[ri][row].b > 0 ? W[ri][row].m : 0])));   // 沒倍數的章魚（b＝0）倍數記 0
           const used = [...usedMap.values()];
-          // 之前消除收集到的倍數，乘這一段所有得分線（沒收集到＝x1）；這一段新收集的從下一段起才作用（同皮納塔）
-          const mult = Math.max(1, acc);
-          const pay = r2(base * mult);
-          win = r2(win + pay);
-          if (mult > maxStepMult) maxStepMult = mult;
+          const accIn = acc;   // 這一段開始前上方的倍數
           const rm = new Set(lines.flatMap((w) => w.cells.map(([ri, row]) => `${ri}:${row}`)));
           const cells = [...rm].map((k) => k.split(":").map(Number));
           // 1. 消除：被 WW 蓋住的格子不消除；其他得分格符號消掉，金框得分格游出章魚（疊在該格上）
@@ -482,10 +607,15 @@
             if (c.g) { const m = c.m || START; created.push([ri, row, m]); made++; if (m > maxNewMult) maxNewMult = m; }
             g[ri][row] = null;
           });
-          // 收集倍數：剛消除的帶倍數珊瑚框＋用到的有倍數章魚這次長大的倍數（初始倍數），下一段起作用
-          const collected = created.filter((c) => c[2] > 1).map((c) => c.slice());
+          // 累積倍數：只有用到的有倍數章魚這次長大的倍數（初始倍數）；珊瑚框變章魚時不累積，倍數由章魚帶著（missed，只給演出用）
+          const missed = created.filter((c) => c[2] > 1).map((c) => c.slice()), collected = [];
           used.forEach(([ri, row]) => { const w = W[ri][row], add = w.b > 0 ? Math.min(w.b, CAP - w.m) : 0; if (add > 0) collected.push([ri, row, add]); });
           acc += collected.reduce((a, c) => a + c[2], 0);
+          // 作用：累積後的倍數乘這一段所有得分線（沒累積到＝x1）
+          const mult = Math.max(1, acc);
+          const pay = r2(base * mult);
+          win = r2(win + pay);
+          if (mult > maxStepMult) maxStepMult = mult;
           // 2. 用到的 WW 移一格（同時移動，再處理落點）
           const moved = [], exited = [], movers = [];
           used.forEach(([ri, row]) => {
@@ -510,22 +640,16 @@
             if (to === NREEL - 1) reachR5++;
           });
           const mid = eff();
-          // 3. 補位：符號層往下落，空格由輪帶接續補入（WW 層不動）
+          // 3. 原地補牌：只有空格補新符號（由下往上接續輪帶），其他符號留在原位（WW 層不動）
           const moves = [];
           for (let ri = 0; ri < NREEL; ri++) {
-            if (!g[ri].some((c) => !c)) continue;
-            const free = [], movers2 = [];
-            g[ri].forEach((c, row) => { free.push(row); if (c) movers2.push({ c, from: row }); });
-            const added = [];
-            for (let j = 0; j < free.length - movers2.length; j++) {
-              const c = take(ri, () => movers2.some((m) => m.c.s === C1) || added.some((a) => a.c.s === C1));
-              added.push({ c, from: -1 - j });
+            for (let row = ROWS - 1; row >= 0; row--) {
+              if (g[ri][row]) continue;
+              g[ri][row] = take(ri, () => g[ri].some((c) => c && c.s === C1));
+              moves.push({ ri, row });
             }
-            added.sort((a, b) => a.from - b.from);   // 由上到下：越晚補入的越上面
-            const order = added.concat(movers2);
-            free.forEach((row, i) => { g[ri][row] = order[i].c; if (order[i].from !== row) moves.push({ ri, row, from: order[i].from }); });
           }
-          events.push({ k: cascades, lines, base, mult, acc, collected, used, pay, cells, created, moved, exited, before, beforePeek, wwBefore, mid, board: eff(), syms: copy(g), peek: peekNow(), moves });
+          events.push({ k: cascades, lines, base, mult, accIn, acc, collected, missed, used, pay, cells, created, moved, exited, before, beforePeek, wwBefore, mid, board: eff(), syms: copy(g), peek: peekNow(), moves });
           cascades++;
         }
         const c1Cells = [];
@@ -663,7 +787,7 @@
         en: {
           baseGame: "Base Game", freeGame: "Free Game", buyFeature: "Buy Feature", fgLeft: "FG Left", spin: "Spin", freeSpin: "Free Spin", auto: "Auto", stop: "Stop",
           ready: "Ready — press Spin", noWin: "No Win", rngReset: "Set RNG cleared", insufficient: "Insufficient balance",
-          wwNew: (s) => `Octopus swims out of the coral · ${s}`, wwMove: (s) => `Octopus swims · ${s}`,
+          wwNew: (s) => `Octopus swims out of the coral · ${s}`, noCollect: (s) => `Coral turns into an octopus with ${s} · not added to Mult yet`, wwMove: (s) => `Octopus swims · ${s}`,
           wwRate: "Octopus WILD created (BG)", wwUseRate: "Cascade mult x2+ (BG)",
           script: "Script", none: "None", retrig: (k) => `+${k} FG`, extraBet: "Extra Bet", normalBet: "Normal Bet",
           scripts: { cascade3: "BG Cascade 3+", ww: "Octopus swims out (BG)", wwMult: "Coral with multiplier (BG)", r5: "Octopus reaches reel 5 (BG)", merge: "Octopuses merge then win (BG)", mult2: "Cascade mult x2+ (BG)", mult4: "Cascade mult x4+ (BG)", win50: "Base Game 50x+", jp: "Jackpot (random)", fg: "Free Game", fg100: "Free Game 100x+" }
@@ -671,7 +795,7 @@
         zh: {
           baseGame: "基礎遊戲", freeGame: "免費遊戲", buyFeature: "購買特色", fgLeft: "FG 剩餘", spin: "Spin", freeSpin: "Free Spin", auto: "自動", stop: "停止",
           ready: "準備完成 — 請按 Spin", noWin: "未中獎", rngReset: "Set RNG 已重置", insufficient: "餘額不足",
-          wwNew: (s) => `章魚從珊瑚游出來 · ${s}`, wwMove: (s) => `章魚往前游 · ${s}`,
+          wwNew: (s) => `章魚從珊瑚游出來 · ${s}`, noCollect: (s) => `珊瑚變成章魚，帶著 ${s} · 倍數還不累積`, wwMove: (s) => `章魚往前游 · ${s}`,
           wwRate: "章魚游出率（BG）", wwUseRate: "消除倍數 x2 以上得分率（BG）",
           script: "腳本", none: "無", retrig: (k) => `+${k} FG`, extraBet: "額外押注", normalBet: "一般押注",
           scripts: { cascade3: "BG 連消 3 次以上", ww: "章魚游出珊瑚（BG）", wwMult: "帶倍數珊瑚框（BG）", r5: "章魚走到 R5（BG）", merge: "章魚合體後得分（BG）", mult2: "消除倍數 x2 以上（BG）", mult4: "消除倍數 x4 以上（BG）", win50: "主遊戲 50x 以上", jp: "觸發彩金（隨機）", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
@@ -743,6 +867,7 @@
           for (let row = 0; row < ROWS; row++) {
             const cell = document.createElement("div");
             cell.className = "cell";
+            cell.dataset.k0 = cell.dataset.k = (((ri * 3 + row * 5) % 7) * 0.17).toFixed(2);   // 每格動作錯開，不整齊劃一
             reel.appendChild(cell);
             cellEls[ri][row] = cell;
           }
@@ -754,11 +879,23 @@
       // 符號圖（剪紙風）：M1～M5 海洋動物、A／K／Q／J 紙雕字母、WW 章魚、C1 寶箱；紙卡底由樣式畫
       const SYMBOL_IMG = Object.fromEntries(CODES.map((code) => [code, `Source/Image/${code}_Symbol.webp?v=${code === "WW" ? 2 : 1}`]));
       let useSymbolImages = true;
+      // 會動的符號：一片一層（順序＝由後到前，( ) 內是跟著那一片動的子層）
+      const layer = (names) => names.map((n) => (Array.isArray(n) ? `<i class="p ${n[0]}">${layer(n.slice(1))}</i>` : `<i class="p ${n}"></i>`)).join("");
+      const ARMS = ["armA", "armB", "armC"].map((n) => `<i class="p ${n}"></i><b class="mir"><i class="p ${n}"></i></b>`).join("");
+      const PARTS = {
+        M1: layer(["tail", ["body", "lid"], "fin"]), M2: layer(["tail", ["head", "lid"], "body", "fin"]), M3: layer(["tail", ["body", "lid"], "fin"]),
+        M4: layer(["tail", "spike", ["body", "lid"], "fin"]), M5: layer(["tail", "top", "bot", ["body", "lid"], "fin"]),
+        WW: ARMS + layer([["head", "face", "lid", "scare", "drop"]]) + '<em class="eek">!</em>'
+      };
+      const PART_IMG = Object.keys(PARTS).map((code) => `Source/Image/${code}_Parts.webp?v=1`);
+      let idle0 = performance.now();   // 符號動作從停輪那一刻起算；章魚不會從輪帶轉出來，一直接續
+      const puppet = (code, k = 0) => `<div class="pz pz-${code}" style="--t:${(((code === "WW" ? 0 : idle0) - performance.now()) / 1000 + Number(k)).toFixed(3)}s">${PARTS[code]}</div>`;
       // 一格：{ s, g（金框＝珊瑚框）, m（珊瑚框／WW 倍數） }；珊瑚框＝CSS（keep-symbol-frame），有倍數時上方顯示綠色倍數；WW 上方顯示藍色倍數
-      function cardHtml(c) {
+      function cardHtml(c, k = 0) {
         const code = CODES[c.s];
         const tag = c.s === WW ? ((c.m || WW_START) > 1 ? `<span class="hp-tag ww-tag">x${c.m || WW_START}</span>` : "") /* x1 不作用，不顯示 */ : c.g && c.m ? `<span class="hp-tag">x${c.m}</span>` : "";
         if (!useSymbolImages) return `<div class="card"><div class="glyph">${code}</div></div>${tag}`;
+        if (PARTS[code]) return `<div class="card hp-special">${puppet(code, k)}</div>${tag}`;
         return `<div class="card hp-special"><img src="${SYMBOL_IMG[code]}" alt="${code}" draggable="false"></div>${tag}`;
       }
       function fillCell(el, c) {
@@ -767,7 +904,7 @@
         el.className = `${base} has-symbol-art${c.g ? " gold keep-symbol-frame" : ""}`;
         el.dataset.symbolId = CODES[c.s];
         el.style.visibility = "";
-        el.innerHTML = cardHtml(c);
+        el.innerHTML = cardHtml(c, el.dataset.k);
       }
       // peek：露出第 4 排（每輪一格，null＝空）；格子為 null＝空格（消除後、補位前）
       function renderGrid(g, hits = null, lines = null, peek = st.peek) {
@@ -784,15 +921,24 @@
       function drawLines(lines) {
         window.demogameWinLines?.draw(boardEl, (lines || []).map((w) => CFG.paylines[w.line].map((row, ri) => cellEl(ri, row))));
       }
-      // 盤面上方 Mult：收集到的倍數（帶倍數珊瑚框一消除就收、章魚每次長大再加），下一段消除起作用；BG 每局清空、FG 整場不歸零
+      // 盤面上方 Mult：收集到的倍數（章魚每次被用到、長大多少就加多少；珊瑚框變章魚時不加），累積後馬上乘這段得分；BG 留到下一次 Spin 開始才回到 x1、FG 整場不歸零
       function meterEl() {
         const items = [...document.querySelectorAll("#demogame-info-bar .dib-item")].filter((e) => e.getBoundingClientRect().width > 0);
         const mirror = items.find((e) => /mult/i.test(e.textContent)) || items[0];
         return mirror || $("multPill");
       }
+      let tierTimer = 0;
       function setMeter(v, bump = false) {
         st.meter = v;
         $("multValue").textContent = `x${v}`;
+        // x20／x50／x100 各升一級（樣式看 data-tier）；位數多時縮一點，免得頂到右邊的章魚
+        const box = $("m2-mult"), tier = v >= 100 ? 3 : v >= 50 ? 2 : v >= 20 ? 1 : 0, was = Number(box?.dataset.tier || 0);
+        if (box) {
+          box.dataset.tier = tier;
+          box.style.setProperty("--fit", v >= 10000 ? 0.68 : v >= 1000 ? 0.8 : 1);
+          if (tier !== was) { clearTimeout(tierTimer); box.classList.remove("tier-up"); }
+          if (tier > was) { void box.offsetWidth; box.classList.add("tier-up"); tierTimer = setTimeout(() => box.classList.remove("tier-up"), 760); cheer(tier + 1); }
+        }
         if (bump) {
           [...new Set([$("multPill"), meterEl()])].filter(Boolean).forEach((p) => {
             p.classList.remove("hp-bump"); void p.offsetWidth; p.classList.add("hp-bump");
@@ -828,6 +974,7 @@
           return copy;
         };
         const windows = [];
+        boardEl.classList.add("rolling");
         const jobs = cellEls.map((cells, reel) => {
           const ms = spinMs + gapMs * reel;
           const win = document.createElement("div");
@@ -874,6 +1021,7 @@
         });
         await Promise.all(jobs);
         windows.forEach((w) => w.remove());
+        boardEl.classList.remove("rolling");
         pool.forEach((cell) => { cell.style.visibility = ""; });
         peekEls.forEach((cell) => { cell.style.visibility = ""; });
       }
@@ -889,8 +1037,9 @@
         setMeter(Math.max(1, sp.acc0 || 0));
         say(() => tr(isFg ? "freeSpin" : "spin"));
         drawLines(null);
+        // 前一盤（捲走用）：留在盤面的章魚跟其他符號一起滾走；只有這局還會留著的章魚（FG）固定不動，那格換成底下的符號
         const prevColumns = cellEls.map((col, ri) => [peekEls[ri], ...col].map((n, i) => {
-          const copy = n.cloneNode(true), under = i > 0 && isFg && st.grid?.[ri]?.[i - 1]?.s === WW ? st.syms?.[ri]?.[i - 1] : null;
+          const copy = n.cloneNode(true), under = i > 0 && st.grid?.[ri]?.[i - 1]?.s === WW && sp.grid[ri][i - 1]?.s === WW ? st.syms?.[ri]?.[i - 1] : null;
           if (under) fillCell(copy, under);
           return copy;
         }));
@@ -900,19 +1049,19 @@
         sp.grid.forEach((col, ri) => col.forEach((c, row) => { if (c && c.s === WW) sticky.push(wwGhost(ri, row, c.m)); }));
         renderGrid(sticky.length ? sp.gridSyms : sp.grid, null, null, sp.peek);
         await reelStripSpin(prevColumns);
-        if (sticky.length) { renderGrid(sp.grid, null, null, sp.peek); sticky.forEach((el) => el.remove()); }
+        cellEls.flat().forEach((el) => { el.dataset.k = el.dataset.k0; });
+        idle0 = performance.now();   // 停輪後符號一起開始動（輪帶上是靜止的原姿勢，接得起來）
+        renderGrid(sp.grid, null, null, sp.peek);
+        sticky.forEach((el) => el.remove());
         let paid = 0;
         for (const ev of sp.events) paid = await playWin(ev, winBase, paid);
-        // BG 結束：章魚淡出，被蓋住的符號重新露出（FG 的章魚留到 FG 結束）
-        const fade = [];
-        if (!isFg) sp.boardWW.forEach((col, ri) => col.forEach((c, row) => { if (c && c.s === WW) fade.push(wwGhost(ri, row, c.m)); }));
-        renderGrid(sp.board, null, null, sp.peekFinal);
-        if (fade.length) {
-          const fms = Math.max(200, 420 / speed());
-          await Promise.all(fade.map((el) => animDone(el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.7)" }], { duration: fms, fill: "forwards" }), fms)));
-          fade.forEach((el) => el.remove());
-        }
-        setMeter(isFg ? Math.max(1, sp.acc || 0) : 1);   // FG 收集倍數留到下一局
+        // 結束：章魚留在盤面上，BG 的等下一次 Spin 才消失；觸發 FG 時只讓蓋住 C1 的章魚先離開，露出寶藏
+        const onC1 = !isFg && sp.c1 >= 3 ? sp.c1Cells.filter(([ri, row]) => sp.boardWW[ri][row]?.s === WW) : [];
+        const stayBoard = sp.boardWW.map((col, ri) => col.map((c, row) => (onC1.some(([a, b]) => a === ri && b === row) ? sp.board[ri][row] : c)));
+        const fading = fadeWW(onC1.map(([ri, row]) => [ri, row, sp.boardWW[ri][row].m]));
+        renderGrid(stayBoard, null, null, sp.peekFinal);
+        await fading;
+        setMeter(Math.max(1, sp.acc || 0));   // 收集倍數留在畫面上：BG 到下一次 Spin 才回到 x1，FG 帶到下一局
         if (sp.win > 0) {
           setWinShown(winBase + sp.win * bet());
           sayHit(() => `WIN ${fmt(sp.win * bet())}`);
@@ -922,6 +1071,15 @@
           await pace(900, 450);
         }
         return sp.win;
+      }
+      // 章魚淡出離開（list＝[ri, row, 倍數]）
+      async function fadeWW(list) {
+        if (!list.length) return;
+        const ms = Math.max(200, 420 / speed());
+        await Promise.all(list.map(([ri, row, m]) => {
+          const el = wwGhost(ri, row, m);
+          return animDone(el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.7)" }], { duration: ms, fill: "forwards" }), ms).then(() => el.remove());
+        }));
       }
       // 等動畫結束（加逾時：分頁沒在畫面上時動畫時間軸會停住，不能讓整局卡住）
       const animDone = (a, ms) => Promise.race([a.finished.catch(() => {}), sleep(ms + 250)]);
@@ -945,6 +1103,25 @@
           animDone(a, ms + i * 110).then(() => { el.remove(); sum += m; setMeter(sum, true); done(); });
         })));
       }
+      // 收不到的倍數：灰色「+Nx」（帶鎖頭）往上衝、停住抖兩下，再掉回章魚身上
+      async function bounceBack(items, ms) {
+        await Promise.all(items.map(([ri, row, m]) => {
+          const r = cellEl(ri, row).getBoundingClientRect(), up = -r.height * 0.75, at = (x, y, s) => `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${s})`;
+          const el = document.createElement("div");
+          el.className = "hp-fly hp-miss";
+          el.textContent = `+${m}x`;
+          Object.assign(el.style, { left: `${r.left + r.width / 2}px`, top: `${r.top + r.height * 0.4}px` });
+          document.body.appendChild(el);
+          const a = el.animate([
+            { transform: at(0, 0, 0.7), opacity: 0, easing: "ease-out" },
+            { transform: at(0, up, 1.2), opacity: 1, offset: 0.28 },
+            { transform: at(-5, up, 1.2), offset: 0.36 }, { transform: at(5, up, 1.2), offset: 0.44 },
+            { transform: at(-4, up, 1.2), offset: 0.52 }, { transform: at(0, up, 1.2), opacity: 1, offset: 0.66, easing: "ease-in" },
+            { transform: at(0, r.height * 0.3, 0.55), opacity: 0.2 }
+          ], { duration: ms, fill: "forwards" });
+          return animDone(a, ms).then(() => el.remove());
+        }));
+      }
       // 已收集的倍數從上方 Mult 丟到下方贏分列作用
       async function throwToWin(m, ms) {
         const from = meterEl().getBoundingClientRect(), to = $("messageBar").getBoundingClientRect();
@@ -963,14 +1140,69 @@
         await animDone(a, ms);
         el.remove();
       }
-      // 連消一段：標出得分格與得分線 → 消除（珊瑚框游出章魚、被章魚蓋住的格子不消）→ 上方已收集的倍數丟到下方贏分列、作用到這段得分
-      //   → 這段消掉的帶倍數珊瑚框、章魚長大的倍數飛到上方收集（下一段起作用）→ 用到的章魚移一格，同時符號層落下補位
+      // 得分線由左往右衝：線頭一條小魚沿線游，到哪一輪那一輪的得分格才亮；撞到章魚，章魚當場嚇一跳、發抖，直到逃到下一格
+      async function shootLines(ev) {
+        const ms = Math.max(200, 600 / speed()), NS = "http://www.w3.org/2000/svg";
+        const svg = boardEl.querySelector(":scope > .demogame-win-lines");
+        const lines = svg ? [...svg.querySelectorAll("polyline")] : [];
+        lines.forEach((line) => {
+          const pts = line.getAttribute("points").split(" ").map((p) => p.split(",").map(Number)), last = pts.length - 1;
+          const paper = line.cloneNode(), flow = line.cloneNode();
+          paper.setAttribute("class", "ln-paper"); paper.removeAttribute("stroke");
+          flow.setAttribute("class", "ln-flow"); flow.removeAttribute("stroke");
+          svg.insertBefore(paper, svg.firstChild);   // 紙邊一律墊在所有線下面
+          line.after(flow);
+          const len = [0];
+          for (let i = 1; i <= last; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+          const total = len[last];
+          [paper, line].forEach((el) => {
+            el.style.strokeDasharray = `${total} ${total + 20}`;
+            el.animate(len.map((d, i) => ({ strokeDashoffset: total - d, offset: i / last })), { duration: ms, fill: "both" }).finished.then(() => { el.style.strokeDasharray = "none"; }).catch(() => {});
+          });
+          flow.animate([{ opacity: 0 }, { opacity: 0.9 }], { duration: 120, delay: ms, fill: "both" });
+          const fish = document.createElementNS(NS, "g");
+          fish.innerHTML = `<g fill="${line.getAttribute("stroke")}" stroke="#fff4e0" stroke-width="2" stroke-linejoin="round" paint-order="stroke"><path d="M-7 0L-17 -7L-14 0L-17 7Z"/><path d="M11 0C6 -8 -4 -8 -10 0C-4 8 6 8 11 0Z"/></g><circle cx="5" cy="-1.500" r="1.800" fill="#17263a"/>`;
+          svg.appendChild(fish);
+          const frames = [];
+          for (let i = 0; i < last; i++) {   // 每一段先轉向再直線游過去
+            const a = Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]) * 180 / Math.PI;
+            frames.push({ transform: `translate(${pts[i][0]}px, ${pts[i][1]}px) rotate(${a}deg)`, offset: i / last }, { transform: `translate(${pts[i + 1][0]}px, ${pts[i + 1][1]}px) rotate(${a}deg)`, offset: (i + 1) / last });
+          }
+          fish.animate(frames, { duration: ms, fill: "both" });
+          fish.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: ms, fill: "forwards" });
+        });
+        const used = new Set(ev.used.map(key)), t0 = performance.now();
+        for (let ri = 0; ri < NREEL; ri++) {
+          const wait = t0 + ms * ri / (NREEL - 1) - performance.now();
+          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+          ev.cells.filter((c) => c[0] === ri).forEach((c) => {
+            const el = cellEl(ri, c[1]);
+            el.classList.add("hit");
+            if (used.has(key(c))) { el.classList.add("scared"); bang(ri, c[1]); }
+          });
+        }
+      }
+      // 小魚撞到章魚：紙片放射線濺開
+      function bang(ri, row) {
+        const cell = cellEl(ri, row), hr = boardEl.getBoundingClientRect(), sc = hr.width / Math.max(1, boardEl.offsetWidth) || 1, r = cell.getBoundingClientRect();
+        const el = document.createElement("div");
+        el.className = "ww-bang";
+        Object.assign(el.style, { left: `${(r.left - hr.left) / sc - boardEl.clientLeft}px`, top: `${(r.top - hr.top) / sc - boardEl.clientTop}px`, width: `${r.width / sc}px`, height: `${r.height / sc}px` });
+        el.innerHTML = `<svg viewBox="-50 -50 100 100">${Array.from({ length: 10 }, (_, i) => `<path d="M-3.500 -33L0 ${i % 2 ? -44 : -49}L3.500 -33Z" fill="${i % 2 ? "#ffd166" : "#fff4e0"}" transform="rotate(${i * 36})"/>`).join("")}</svg>`;
+        boardEl.appendChild(el);
+        el.firstChild.animate([{ transform: "scale(.45)", opacity: 1 }, { transform: "scale(1.05)", opacity: 1, offset: 0.55 }, { transform: "scale(1.25)", opacity: 0 }], { duration: 380, easing: "ease-out", fill: "forwards" });
+        setTimeout(() => el.remove(), 400);
+      }
+      // 連消一段：標出得分格與得分線 → 消除（珊瑚框游出章魚、被章魚蓋住的格子不消）→ 補排（空格原地長出新符號，章魚還在原位），同時累積：用到的章魚這次長大的倍數飛到上方；剛變出來的章魚不累積，灰色「+Nx」被擋回牠身上
+      //   → 作用：累積後的倍數丟到下方贏分列、乘到這段得分
+      //   → 章魚移動＋倍數成長：用到的章魚移一格、途中頭上的倍數變大
       async function playWin(ev, winBase, paidBefore) {
-        setMeter(ev.mult);
-        renderGrid(ev.before, ev.cells, ev.lines, ev.beforePeek);
+        setMeter(Math.max(1, ev.accIn));
+        renderGrid(ev.before, null, ev.lines, ev.beforePeek);
         const paid = r2(paidBefore + ev.pay);
         sayHit(() => `WIN ${fmt(ev.base * bet())}`);
-        await sleep(delay() * 1.6);
+        await shootLines(ev);
+        await sleep(delay() * 1.2);
         drawLines(null);
         // 消除：一般得分格消失；珊瑚框得分格原位變章魚；得分的章魚留著
         const created = new Set(ev.created.map(key));
@@ -982,20 +1214,26 @@
         });
         ev.created.forEach(([ri, row, m]) => { const el = cellEl(ri, row); fillCell(el, { s: WW, g: 0, m }); el.classList.add("hp-wild-in"); });
         setWinShown(winBase + r2(paidBefore + ev.base) * bet());
-        // 之前收集到的倍數作用到這段得分（x1 不演）
+        cheer(ev.pay >= 10 ? 4 : 2);
+        if (ev.created.length) sayHit(() => tr("wwNew")(ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" ")));
+        await sleep(Math.max(ev.created.length ? 300 : 200, 400 / speed()));   // 等符號消失、章魚游出來
+        // 補排＋累積（同時）：章魚都還在原位，空格原地長出新符號；用到的章魚這次長大的倍數飛到上方；剛變出來的章魚不累積，灰色「+Nx」往上衝一下就被擋回牠身上
+        if (ev.missed.length) sayHit(() => tr("noCollect")(ev.missed.map((c) => `x${c[2]}`).join(" ")));
+        const fly = Promise.all([
+          ev.missed.length ? bounceBack(ev.missed, Math.max(420, 950 / speed())) : null,
+          ev.collected.length ? flyToMeter(ev.collected, ev.accIn, Math.max(280, 560 / speed())) : null
+        ]);
+        const [ww] = await Promise.all([playRefill(ev), fly]);
+        // 作用：累積後的倍數從上方丟下來、乘到這段得分（x1 不演）
         if (ev.mult > 1) {
-          await sleep(Math.max(120, 240 / speed()));
+          await sleep(Math.max(100, 240 / speed()));   // 停一下，看清楚加完的倍數
           await throwToWin(ev.mult, Math.max(320, 600 / speed()));
           sayHit(() => `${fmt(ev.base * bet())} × ${ev.mult} = WIN ${fmt(ev.pay * bet())}`);
-          setWinShown(winBase + paid * bet());
-          await sleep(delay() * 2);
-        } else setWinShown(winBase + paid * bet());
-        // 這段收集到的倍數飛到上方，下一段消除起作用
-        if (ev.collected.length) await flyToMeter(ev.collected, ev.mult > 1 ? ev.mult : 0, Math.max(280, 560 / speed()));
-        else if (ev.mult <= 1) await sleep(Math.max(220, 380 / speed()));
-        if (ev.created.length) { sayHit(() => tr("wwNew")(ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" "))); await sleep(Math.max(160, 300 / speed())); }
-        // 用到的章魚移一格（倍數＋初始倍數）的同時，符號層往下補位；被蓋住的符號在章魚離開後重新露出；合體跳「+Nx」
-        await playMoveDrop(ev);
+        }
+        setWinShown(winBase + paid * bet());
+        if (ev.mult > 1) await sleep(delay() * 2);
+        // 章魚移動＋倍數成長：用到的章魚移一格、途中頭上的倍數變大（＋初始倍數）；被蓋住的符號在章魚離開後重新露出；合體跳「+Nx」
+        await playMove(ev, ww);
         return paid;
       }
       // 章魚分身：疊在盤面上方的複製格（移動、離開、FG 轉輪時章魚不動都用它）
@@ -1005,11 +1243,38 @@
         const r = cell.getBoundingClientRect();
         const el = cell.cloneNode(true);
         el.removeAttribute("id");
-        el.classList.remove("hit", "hp-cleared", "hp-wild-in", "ww-step", "hp-sc-hit", "gold", "keep-symbol-frame", "peek-row");
-        el.innerHTML = cardHtml({ s: WW, g: 0, m });
+        el.classList.remove("hit", "hp-cleared", "hp-wild-in", "ww-step", "hp-sc-hit", "gold", "keep-symbol-frame", "peek-row", "scared", "ww-away");
+        el.innerHTML = cardHtml({ s: WW, g: 0, m }, cell.dataset.k);
         el.style.cssText += `;position:absolute;margin:0;z-index:4;pointer-events:none;left:${(r.left - hr.left) / sc - boardEl.clientLeft}px;top:${(r.top - hr.top) / sc - boardEl.clientTop}px;width:${r.width / sc}px;height:${r.height / sc}px;box-sizing:border-box;visibility:visible;transform:none;animation:none`;
         boardEl.appendChild(el);
         return el;
+      }
+      // 章魚逃走時原地噴的墨（紙片墨團＋氣泡，往反方向散開）
+      function inkPuff(from, dir, ms) {
+        const el = document.createElement("div");
+        el.className = "ww-ink";
+        ["left", "top", "width", "height"].forEach((k) => { el.style[k] = from.style[k]; });
+        const dot = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+        el.innerHTML = `<svg viewBox="0 0 100 100">${dot(32, 58, 17, "#2c2350")}${dot(52, 46, 20, "#2c2350")}${dot(70, 60, 16, "#2c2350")}${dot(50, 68, 17, "#2c2350")}${dot(45, 52, 9, "#4a3c7e")}${dot(66, 57, 6, "#4a3c7e")}</svg><svg viewBox="0 0 100 100">${dot(24, 36, 6, "#dffbff")}${dot(38, 22, 4, "#dffbff")}${dot(70, 30, 5, "#dffbff")}</svg>`;
+        boardEl.appendChild(el);
+        const [ink, bub] = el.children, d = Math.max(320, ms * 1.1);
+        ink.animate([{ transform: "scale(.25)", opacity: 0.95 }, { transform: `translateX(${-dir * 6}%) scale(1)`, opacity: 0.9, offset: 0.35 }, { transform: `translateX(${-dir * 14}%) scale(1.25)`, opacity: 0 }], { duration: d, easing: "ease-out", fill: "forwards" });
+        bub.animate([{ transform: "translateY(20%) scale(.4)", opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: "translateY(-38%) scale(1.1)", opacity: 0 }], { duration: d, easing: "ease-out", fill: "forwards" });
+        setTimeout(() => el.remove(), d + 30);
+      }
+      // 右上角的章魚：平常揮觸手，贏分時跳起來歡呼 n 下
+      const mascot = document.createElement("div");
+      mascot.id = "octMascot";
+      mascot.innerHTML = puppet("WW");
+      (function seat() { const stage = $("m2-stage"); if (stage) stage.appendChild(mascot); else setTimeout(seat, 60); })();
+      let cheerTimer = 0;
+      function cheer(n = 2) {
+        clearTimeout(cheerTimer);
+        mascot.classList.remove("cheer");
+        void mascot.offsetWidth;
+        mascot.style.setProperty("--c", n);
+        mascot.classList.add("cheer");
+        cheerTimer = setTimeout(() => mascot.classList.remove("cheer"), n * 460);
       }
       function setWWTag(el, m, bump = false) {
         el.querySelectorAll(".ww-tag").forEach((n) => n.remove());
@@ -1034,22 +1299,14 @@
           { transform: "translate(-50%, -170%) scale(1)", opacity: 0 }
         ], { duration: Math.max(500, 900 / speed()), easing: "ease-out" }).finished.catch(() => {}).then(() => el.remove());
       }
-      async function playMoveDrop(ev) {
-        const px = reelEls[1].offsetLeft - reelEls[0].offsetLeft;
-        const ms = Math.max(200, window.demogameMotion?.dropMs() ?? 380, 420 / speed());
+      // 補排：所有章魚換成分身留在原位，盤面只畫符號層，空格原地長出新符號（其他符號、露出列都不動）；回傳分身給 playMove 用
+      async function playRefill(ev) {
         // 1. 先做出要移動／離開的章魚分身（這時格子還是舊位置的章魚）
         const slides = ev.moved.map((m) => ({ m, el: wwGhost(m.from[0], m.from[1], m.fm) }));
         const outs = ev.exited.map(([ri, row, m]) => wwGhost(ri, row, m));
-        // 1-1. 游之前先長大：章魚頭上跳「+初始倍數x」，倍數變成加完的值
-        const grows = slides.filter(({ m }) => m.m0 > m.fm);
-        if (grows.length) {
-          grows.forEach(({ m, el }) => {
-            popPlus(el, `+${m.m0 - m.fm}x`);
-            setWWTag(el, m.m0, true);
-          });
-          await sleep(Math.max(380, 700 / speed()));
-        }
-        // 2. 不動的章魚也做成分身蓋在上面（合體的落點先顯示不動那隻的倍數）；盤面只畫符號層，所有符號一律照常落到該落的位置
+        [...slides.map((x) => x.el), ...outs].forEach((el) => el.classList.add("scared"));
+        [...ev.moved.map((m) => m.from), ...ev.exited].forEach(([ri, row]) => cellEl(ri, row).classList.add("ww-away"));   // 分身發抖時，底下那隻先藏起來
+        // 2. 不動的章魚也做成分身蓋在上面（合體的落點先顯示不動那隻的倍數）；盤面只畫符號層；有章魚蓋著的格子先不畫符號，免得從章魚後面露出來
         const movedTo = new Map(ev.moved.map((m) => [`${m.to[0]}:${m.to[1]}`, m]));
         const stay = [];
         ev.board.forEach((col, ri) => col.forEach((c, row) => {
@@ -1058,31 +1315,49 @@
           if (m && !m.add) return;   // 純移動的落點：由滑過來的分身表演
           stay.push({ key: `${ri}:${row}`, el: wwGhost(ri, row, m ? m.add : c.m) });
         }));
-        renderGrid(ev.syms, null, null, ev.peek);
-        // 3. 同時：章魚滑一格＋符號層落下補位（章魚底下的格子也一樣落）
-        const pitch = cellEl(0, 1).offsetTop - cellEl(0, 0).offsetTop;
-        const reels = [...new Set(ev.moves.map((m) => m.ri))];
-        reels.forEach((ri) => reelEls[ri].classList.add("hp-clip"));
-        const anims = ev.moves.map((m) => cellEl(m.ri, m.row).animate([
-          { transform: `translateY(${(m.from - m.row) * pitch}px)`, easing: "cubic-bezier(.5,0,.75,.55)" },
-          { transform: `translateY(${pitch * 0.06}px)`, offset: 0.82, easing: "cubic-bezier(.3,0,.4,1)" },
-          { transform: "translateY(0)" }
-        ], { duration: ms }));
-        reels.forEach((ri) => {
-          const n = Math.max(1, ...ev.moves.filter((m) => m.ri === ri).map((m) => m.row - m.from));   // 這一輪補了幾顆，露出列就跟著走幾格
-          anims.push(peekEls[ri].animate([
-            { transform: `translateY(${-n * pitch}px)`, easing: "cubic-bezier(.5,0,.75,.55)" },
-            { transform: `translateY(${pitch * 0.06}px)`, offset: 0.82, easing: "cubic-bezier(.3,0,.4,1)" },
-            { transform: "translateY(0)" }
-          ], { duration: ms }));
+        const under = new Set([...stay.map((x) => x.key), ...ev.moved.map((m) => key(m.from)), ...ev.exited.map(key)]);
+        renderGrid(ev.syms.map((col, ri) => col.map((c, row) => (under.has(`${ri}:${row}`) ? null : c))), null, null, ev.peek);
+        const filled = ev.moves.filter((v) => !under.has(`${v.ri}:${v.row}`)).map((v) => cellEl(v.ri, v.row));
+        const growMs = filled.length ? window.demogameMotion?.grow(filled) || 0 : 0;
+        filled.forEach((el) => { el.dataset.k = ((performance.now() + growMs - idle0) / 1000 + 0.1).toFixed(2); });   // 新符號長好後才從原姿勢開始動
+        await sleep(growMs);
+        filled.forEach((el) => el.classList.remove("demogame-grow"));
+        return { slides, outs, stay };
+      }
+      async function playMove(ev, { slides, outs, stay }) {
+        const px = reelEls[1].offsetLeft - reelEls[0].offsetLeft, anims = [];
+        // 3. 用到的章魚要離開原位：把牠蓋住的符號露出來（不動的章魚底下照樣不畫）
+        const covered = new Set(stay.map((x) => x.key));
+        renderGrid(ev.syms.map((col, ri) => col.map((c, row) => (covered.has(`${ri}:${row}`) ? null : c))), null, null, ev.peek);
+        // 逃跑：先縮一下蓄力 → 噴墨衝出去（身體拉長、觸手往後甩）→ 衝過頭一點再煞住
+        const fleeMs = Math.max(260, 640 / speed());
+        const flee = (el, dx, out) => {
+          const dir = Math.sign(dx) || 1;
+          el.style.setProperty("--dir", dir);
+          setTimeout(() => { el.classList.add("dash"); inkPuff(el, dir, fleeMs); }, fleeMs * 0.28);
+          anims.push(el.animate([
+            { transform: "translateX(0)", easing: "ease-out" },
+            { transform: `translateX(${-dir * px * 0.1}px)`, offset: 0.28, easing: "cubic-bezier(.5,0,.3,1)" },
+            { transform: `translateX(${dx * (out ? 1 : 1.08)}px)`, opacity: 1, offset: 0.86, easing: "ease-out" },
+            { transform: `translateX(${dx}px)`, opacity: out ? 0 : 1 }
+          ], { duration: fleeMs, fill: "forwards" }));
+          el.querySelector(".card")?.animate([
+            { transform: "none", easing: "ease-out" },
+            { transform: `scale(1.2, .74) skewX(${dir * 6}deg)`, offset: 0.28, easing: "ease-in" },
+            { transform: `scale(1.24, .82) skewX(${-dir * 14}deg)`, offset: 0.5 },
+            { transform: `scale(.88, 1.1) skewX(${dir * 6}deg)`, offset: 0.88 },
+            { transform: "scale(1.1, .9)" }
+          ], { duration: fleeMs, fill: "forwards" });
+        };
+        slides.forEach(({ m, el }) => {
+          flee(el, (m.to[0] - m.from[0]) * px, false);
+          if (m.m0 > m.fm) setTimeout(() => { setWWTag(el, m.m0, true); popPlus(el, `+${m.m0 - m.fm}x`); }, fleeMs * 0.5);   // 衝出去的途中倍數才變大
         });
-        slides.forEach(({ m, el }) => anims.push(el.animate([{ transform: "translateX(0)" }, { transform: `translateX(${(m.to[0] - m.from[0]) * px}px)` }], { duration: ms, easing: "cubic-bezier(.3,0,.3,1)", fill: "forwards" })));
-        outs.forEach((el) => anims.push(el.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${px * 0.7}px) scale(.6)`, opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" })));
+        outs.forEach((el) => flee(el, px * 0.8, true));
         if (ev.moved.length || ev.exited.length) {
           sayHit(() => tr("wwMove")([...ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} ${m.add && m.ta && m.wa ? `x${m.ta}+${m.wa}=${m.m}` : m.m > 1 ? `x${m.m}` : "WW"}`), ...ev.exited.map((e) => `${posText(e)} OUT`)].join(" · ")));
         }
-        await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => {}))), sleep(ms + 500)]);
-        reels.forEach((ri) => reelEls[ri].classList.toggle("hp-clip", false));
+        await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => {}))), sleep(fleeMs + 500)]);
         // 4. 落定後換回正式盤面（章魚畫回格子上），合體的落點先維持不動那隻的倍數
         renderGrid(ev.board, null, null, ev.peek);
         const hop = Math.max(180, 300 / speed());
@@ -1120,6 +1395,7 @@
           if (ev.created.length || ev.moved.length || ev.exited.length) {
             const parts = [];
             if (ev.collected.length) parts.push(`Collect ${ev.collected.map((c) => `+${c[2]}x`).join(" ")} → x${ev.acc}`);
+            if (ev.missed.length) parts.push(`Coral to WW, not collected ${ev.missed.map((c) => `x${c[2]}`).join(" ")}`);
             if (ev.created.length) parts.push(`New WW ${ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" ")}`);
             if (ev.moved.length) parts.push(`Move ${ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} ${m.add ? `x${m.ta}+${m.wa}=${m.m} (merge)` : `x${m.m}`}${m.over >= 0 && !m.add ? ` (cover ${CODES[m.over]})` : ""}`).join(" ")}`);
             if (ev.exited.length) parts.push(`Out ${ev.exited.map(posText).join(" ")}`);
@@ -1127,7 +1403,7 @@
           }
           frames.push({ grid: ev.board, peek: ev.peek, mult: Math.max(1, ev.acc), win: winBase + paid * bet(), label: `Refill ${ev.moves.length}` });
         });
-        frames.push({ grid: sp.board, peek: sp.peekFinal, mult: Math.max(1, sp.acc || 0), win: winBase + sp.win * bet(),
+        frames.push({ grid: sp.boardWW, peek: sp.peekFinal, mult: Math.max(1, sp.acc || 0), win: winBase + sp.win * bet(),
           label: `End | Cascade ${sp.cascades} | C1 ${sp.c1} | Win ${fmt(sp.win * bet())}` });
         st.frames = frames;
         st.frameIndex = frames.length - 1;
@@ -1289,7 +1565,6 @@
           appendLog(`${buy ? "Buy Feature" : "Free Game triggered"} | ${round.fgCount} spins${round.fg.retrig ? ` (Retrigger ×${round.fg.retrig})` : ""}`, "mode");
           await window.demogameFgBanner?.trigger({ spins: round.fgCount, icon: "C1", auto: () => st.auto });
           st.inFg = true; st.fgTotal = round.fgCount; st.fgLeft = round.fgCount;
-          setMeter(1);
           updateStats();
           let fgPaid = 0, fgJp = 0;
           for (const [i, sp] of round.fg.spins.entries()) {
@@ -1317,7 +1592,6 @@
           window.demogameHistory?.record({ fg: round.fg.total + fgJp / b });
           st.inFg = false; st.fgLeft = 0; st.fgTotal = 0;
           renderGrid(bg.board, null, null, bg.peekFinal);
-          setMeter(1);
           updateStats();
           jpView();
           document.dispatchEvent(new Event("dg-feature-end"));
@@ -1389,7 +1663,7 @@
 
       // 符號圖（emoji icon）：共用 Setting；圖片載入失敗時共用模組改用代號文字
       window.DEMOGAME_IMAGE_TOGGLE = {
-        supported: true, defaultEnabled: true, images: Object.values(SYMBOL_IMG),
+        supported: true, defaultEnabled: true, images: [...Object.values(SYMBOL_IMG), ...PART_IMG],
         setEnabled(on) { useSymbolImages = !!on; if (st.grid) renderGrid(st.grid); }
       };
       window.DEMOGAME_SYMBOL_ID = (cell) => cell?.dataset?.symbolId || null;
@@ -1445,7 +1719,7 @@
 | 規則說明 | ▪ 盤面 {5} 輪 × {3} 列，固定 {20} 條賠付線。 | ▪ 5 REELS × 3 ROWS WITH {20} FIXED PAYLINES. |
 | 規則說明 | ▪ 所有符號必須由最左至右連續出現，方可獲獎；每條線只取最高獎。 | ▪ ALL WINS MUST BE ON CONSECUTIVE REELS FROM LEFTMOST TO RIGHT. ONLY THE HIGHEST WIN PER LINE IS PAID. |
 | 規則說明 | ▪ 賠付值為總押注的倍數，所有線的獎金相加。 | ▪ PAYOUT VALUES ARE MULTIPLES OF TOTAL BET; ALL LINE WINS ARE ADDED. |
-| 規則說明 | ▪ 中獎符號消除後，上方符號落下、空格由上方補入新符號，再次判獎，直到沒有得獎為止。 | ▪ WINNING SYMBOLS ARE REMOVED, SYMBOLS ABOVE FALL DOWN AND NEW SYMBOLS DROP IN UNTIL THERE ARE NO MORE WINS. |
+| 規則說明 | ▪ 中獎符號消除後，空格在原位補入新符號、其他符號不移動，再次判獎，直到沒有得獎為止。 | ▪ WINNING SYMBOLS ARE REMOVED, NEW SYMBOLS APPEAR IN PLACE WHILE ALL OTHER SYMBOLS STAY WHERE THEY ARE, UNTIL THERE ARE NO MORE WINS. |
 
 ### WILD SYMBOL
 
@@ -1459,9 +1733,9 @@
 | 規則說明 | ▪ [WW] 中獎後不會消失；只有在得分線上被用到的 [WW]，該次消除後往右游一格；有倍數的 [WW] 倍數加上自己的初始倍數（最高 {x2048}），沒有倍數的 [WW] 倍數不會增加；沒有用到的 [WW] 不動。 | ▪ [WW] STAYS AFTER WINNING. ONLY A [WW] USED IN A WINNING LINE SWIMS ONE REEL TO THE RIGHT AFTER THAT CASCADE; A [WW] WITH A MULTIPLIER ADDS ITS STARTING MULTIPLIER TO ITS MULTIPLIER (UP TO {x2048}), WHILE A [WW] WITHOUT A MULTIPLIER DOES NOT GROW; AN UNUSED [WW] STAYS PUT. |
 | 規則說明 | ▪ 例：初始 {x3} 的 [WW] 每被用到一次，倍數 {x3}→{x6}→{x9}→{x12}。 | ▪ EXAMPLE: A [WW] STARTING AT {x3} GOES {x3}→{x6}→{x9}→{x12} EACH TIME IT IS USED. |
 | 規則說明 | ▪ [WW] 游到另一個 [WW] 上時，兩個合為一個，倍數相加，初始倍數也相加；沒有倍數的 [WW] 合到有倍數的 [WW]，就變成有倍數的 [WW]。 | ▪ WHEN A [WW] SWIMS ONTO ANOTHER [WW], THE TWO MERGE INTO ONE; THEIR MULTIPLIERS AND STARTING MULTIPLIERS ARE BOTH ADDED. A [WW] WITHOUT A MULTIPLIER THAT MERGES WITH ONE THAT HAS A MULTIPLIER TAKES THAT MULTIPLIER. |
-| 規則說明 | ▪ [WW] 在第 {5} 輪時再被用到就會離開；每局結束時清除所有 [WW]（免費遊戲除外）。 | ▪ A [WW] ON REEL {5} LEAVES THE NEXT TIME IT IS USED. ALL [WW] ARE CLEARED AT THE END OF EACH SPIN (EXCEPT IN FREE SPINS). |
-| 規則說明 | ▪ 每次消除時，得分線用到的有倍數 [WW] 倍數相加，成為該次消除的倍數；經過有倍數 [WW] 的得分線獎金乘上此倍數，其他得分線照原賠付。 | ▪ ON EACH CASCADE, THE MULTIPLIERS OF ALL [WW] WITH A MULTIPLIER USED IN WINNING LINES ARE ADDED UP; WINNING LINES THAT PASS THROUGH SUCH A [WW] ARE MULTIPLIED BY THE TOTAL, AND OTHER WINNING LINES PAY NORMALLY. |
-| 規則說明 | ▪ 同一個 [WW] 在多條得分線上只計算一次；下一次消除重新計算倍數。 | ▪ EACH [WW] COUNTS ONLY ONCE PER CASCADE, EVEN ON SEVERAL WINNING LINES. THE MULTIPLIER IS RECALCULATED ON EVERY CASCADE. |
+| 規則說明 | ▪ [WW] 在第 {5} 輪時再被用到就會離開；其餘 [WW] 留在盤面上，下一局開始時清除（免費遊戲除外）。 | ▪ A [WW] ON REEL {5} LEAVES THE NEXT TIME IT IS USED. ALL OTHER [WW] STAY ON THE REELS AND ARE CLEARED WHEN THE NEXT SPIN STARTS (EXCEPT IN FREE SPINS). |
+| 規則說明 | ▪ 珊瑚框中獎時變成 [WW]，倍數由 [WW] 帶著，這時還不會累積；之後 [WW] 每次被得分線用到，增加的倍數會累積到盤面上方，並立即乘上這次消除的所有獎金。 | ▪ A WINNING CORAL TURNS INTO A [WW] THAT CARRIES ITS MULTIPLIER; NOTHING IS ADDED TO THE TOTAL YET. EACH TIME THAT [WW] IS THEN USED IN A WINNING LINE, THE INCREASE IS ADDED TO THE TOTAL ABOVE THE REELS, AND THE NEW TOTAL MULTIPLIES ALL WINS OF THAT CASCADE. |
+| 規則說明 | ▪ 收集到的倍數會一路相加；主遊戲每局結束時清空，免費遊戲中保留到免費遊戲結束。 | ▪ COLLECTED MULTIPLIERS ARE ADDED TOGETHER. THEY RESET AFTER EACH BASE GAME SPIN AND ARE KEPT UNTIL THE END OF THE FREE SPINS. |
 
 ### SCATTER SYMBOL
 
@@ -1536,23 +1810,22 @@
 | 規則說明 | ▪ 遊戲故障時，所有派彩與遊戲無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false;   // 消除倍數用共用盤面上方資訊條（#multPill 鏡射，同 H026 Mult 膠囊）</script>
-  <script>["Background_FG", "WW_Symbol", "Coral_Frame"].forEach((n) => { new Image().src = `Source/Image/${n}.webp?v=2`; });</script>
+  <script>["Background_FG", "WW_Symbol", "Coral_Frame"].forEach((n) => { new Image().src = `Source/Image/${n}.webp?v=2`; });
+    ["M1", "M2", "M3", "M4", "M5", "WW"].forEach((n) => { new Image().src = `Source/Image/${n}_Parts.webp?v=1`; });</script>
   <script>window.DEMOGAME_LOGO = { fg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 320 82'><g font-family='Microsoft JhengHei,PingFang TC,Noto Sans TC,sans-serif' font-weight='900' font-size='70' text-anchor='middle' stroke-linejoin='round'><g fill='#083a4e' stroke='#083a4e' stroke-width='16' transform='translate(0 5)'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='#fff6e6' stroke='#fff6e6' stroke-width='13'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g><g fill='#ef476f'><text x='46' y='70'>海</text><text x='122' y='70'>底</text><text x='198' y='70'>尋</text><text x='274' y='70'>寶</text></g></g></svg>" };</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-31 09:36"; window.DEMOGAME_TUNING_CODE = "YPAYR9";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一中獎，章魚游出來蓋在盤面上當百搭；章魚每被得分線用到一次，就往前游一格、倍數加上自己的初始倍數，珊瑚框一消除，倍數就收到上方，從下一次消除起乘上贏分。免費遊戲章魚與收集倍數整場不清除、來回游動。", changes: [
-    "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉第三輪整條金框；主題是海底尋寶。",
-    "中間三輪的符號可能帶珊瑚框，珊瑚框可能帶倍數（同彩罐，x2～x1000）；中獎後章魚游出來變百搭，初始倍數就是珊瑚框的倍數；沒有倍數的章魚只當百搭，不成長也不加倍數。",
-    "章魚蓋在盤面上方：被蓋住的格子當百搭、不會被消除，章魚離開後下面的符號重新出現。",
-    "只有被得分線用到的章魚才往右游一格，有倍數的章魚倍數加上自己的初始倍數（例：三倍 → 六倍 → 九倍，最高 2048）；游到另一隻章魚身上就合體，倍數和初始倍數都相加，沒倍數的吃到有倍數的就變有倍數；第五輪的章魚再被用到就離開。",
-    "帶倍數的珊瑚框一消除，倍數就飛到上方收集，從下一次消除起乘上所有贏分；章魚每次長大的倍數也會收進去，一路累加。主遊戲每局清空，免費遊戲整場不歸零。",
-    "三、四、五個寶藏進免費遊戲十、十五、二十局；免費遊戲每局都有一到三個珊瑚框，章魚整場不清除，在第二到第五輪之間來回游動。"
-  ], en: { expect: "An undersea treasure-hunt take on Pinata Party: octopuses hide in coral frames; when a coral symbol wins, the octopus swims out and sits on top of the reels as a wild. Each time it is used in a winning line it swims one reel on and adds its starting multiplier; coral multipliers are collected at the top as soon as the coral is cleared and multiply every win from the next cascade on. In free spins octopuses and the collected multiplier stay for the whole feature and swim back and forth.", changes: [
-    "Same board, paylines, cascades and pays as Pinata Party, without the full golden reel 3; undersea treasure-hunt theme.",
-    "Symbols on the middle three reels may sit in a coral frame, which may carry a multiplier from x2 to x1000 (same as Pinata Party); when it wins, the octopus swims out as a wild whose starting multiplier is the coral multiplier, or a plain wild with no multiplier that never grows if there is none.",
-    "Octopuses sit on top of the reels: a covered position counts as wild and is not removed, and the symbol underneath reappears when the octopus moves away.",
-    "Only octopuses used in a winning line swim one reel right, and those with a multiplier add their starting multiplier (e.g. x3 → x6 → x9, up to x2048); two octopuses on the same cell merge, adding both multipliers and starting multipliers, and a plain octopus that merges with a multiplied one takes its multiplier; an octopus on reel 5 leaves the next time it is used.",
-    "When a coral with a multiplier is cleared, its multiplier is collected at the top and applies to all wins from the next cascade on; every growth of an octopus is collected too. The total resets after each base-game spin but is kept for the whole free-spin feature.",
-    "3/4/5 treasures award 10/15/20 free spins; every free spin has 1-3 coral frames, and octopuses stay for the whole feature and swim back and forth between reels 2 and 5."
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-31 11:43"; window.DEMOGAME_TUNING_CODE = "F36UXN";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "看章魚一路往前游、倍數越滾越大，把上方倍數越疊越高。", changes: [
+    "盤面、賠付線、賠率同彩罐熱舞；消除後原地補牌。",
+    "中間三輪會出現珊瑚框，部分帶倍數（x2～x1000）；框內符號得分後，章魚游出來變百搭。",
+    "章魚被得分線用到，就往右游一格，帶倍數的同時變大（例：x3 → x6 → x9）；兩隻碰在一起就合體，倍數相加。",
+    "珊瑚框變章魚時，倍數由章魚帶著、還不累積；章魚每次被用到，增加的倍數累積到上方，馬上乘上這次贏分。",
+    "三、四、五個寶藏進免費遊戲十、十五、二十局；章魚和上方倍數整場保留。"
+  ], en: { expect: "Watch the octopuses swim on, grow their multipliers and stack up the total at the top.", changes: [
+    "Same board, paylines and pays as Pinata Party; cleared positions refill in place.",
+    "Coral frames appear on the middle three reels, some with a multiplier (x2 to x1000); when the framed symbol wins, an octopus swims out as a wild.",
+    "An octopus used in a winning line swims one reel right and its multiplier grows (e.g. x3 → x6 → x9); two octopuses that meet merge and add their multipliers.",
+    "When a coral turns into an octopus, the octopus carries the multiplier and nothing is added yet; each time it is used, its increase is added at the top and the new total multiplies that cascade's win right away.",
+    "3/4/5 treasures award 10/15/20 free spins; octopuses and the collected multiplier stay for the whole feature."
   ] } };</script>
   <script src="../../../共用資料/demogame_common.js?v=20261231-1133"></script>
   <script>window.hpBindCommonControls();</script>
