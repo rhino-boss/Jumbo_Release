@@ -20,7 +20,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 全面通緝 | ALL WANTED |
-| 規則說明 | ▪ R4 也可能出現 WW（😎）；R4 上下相鄰的兩格不會都是 WW。 | ▪ WW (😎) MAY ALSO APPEAR ON R4; ADJACENT POSITIONS ON R4 ARE NEVER BOTH WW. |
+| 規則說明 | ▪ R4 也可能出現 WW（[WW]）；R4 上下相鄰的兩格不會都是 WW。 | ▪ WW ([WW]) MAY ALSO APPEAR ON R4; ADJACENT POSITIONS ON R4 ARE NEVER BOTH WW. |
 | 規則說明 | ▪ WW 在 R4 中間格（WANTED 框）時為全面通緝：嫌犯牆上所有嫌犯都是通緝對象。 | ▪ WHEN A WW IS IN THE MIDDLE OF R4 (WANTED FRAME), ALL WANTED IS ACTIVE: EVERY SUSPECT ON THE LINE-UP IS A TARGET. |
 | 規則說明 | ▪ 全面通緝時，每種嫌犯各自從 R3 往左判定、各自計算賠付值，全部一起抓捕，倍數只前進 {1} 格。 | ▪ DURING ALL WANTED, EACH SUSPECT TYPE IS CHECKED FROM R3 TO THE LEFT AND PAID SEPARATELY; ALL ARE CAUGHT TOGETHER AND THE MULTIPLIER ADVANCES BY ONLY {1} STEP. |
 | 規則說明 | ▪ 全面通緝時，每種嫌犯至少要抓到 {1} 個該嫌犯才計算該嫌犯的賠付值；嫌犯牆上的 WW 可同時被多種嫌犯使用，金額只計一次。 | ▪ DURING ALL WANTED, A SUSPECT TYPE PAYS ONLY IF AT LEAST {1} OF THAT SUSPECT IS CAUGHT; A WW ON THE LINE-UP MAY BE USED BY SEVERAL SUSPECT TYPES, AND ITS AMOUNT IS PAID ONCE. |
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | 主要標題 | 金色嫌犯與 WW | GOLDEN SUSPECT & WW |
 | 規則說明 | ▪ 嫌犯牆（R1～R3）的嫌犯可能以金色出現，賠付值與一般嫌犯相同。 | ▪ SUSPECTS ON THE LINE-UP (R1-R3) MAY APPEAR IN GOLD, WITH THE SAME PAYOUT AS REGULAR SUSPECTS. |
-| 規則說明 | ▪ 金色嫌犯被抓到時不會消失，原地變成 WW（😎），並帶一筆金額（顯示在 WW 上，隨押注變動）。 | ▪ A CAUGHT GOLDEN SUSPECT IS NOT REMOVED; IT TURNS INTO A WW (🕴️) IN PLACE CARRYING A CASH AMOUNT (SHOWN ON THE WW; SCALES WITH THE BET). |
+| 規則說明 | ▪ 金色嫌犯被抓到時不會消失，原地變成 WW（[WW]），並帶一筆金額（顯示在 WW 上，隨押注變動）。 | ▪ A CAUGHT GOLDEN SUSPECT IS NOT REMOVED; IT TURNS INTO A WW ([WW]) IN PLACE CARRYING A CASH AMOUNT (SHOWN ON THE WW; SCALES WITH THE BET). |
 | 規則說明 | ▪ WW 被抓捕用到時，它的金額加進該次抓捕的贏分，再一起乘上目前倍數。 | ▪ WHEN A WW IS USED IN A CATCH, ITS AMOUNT IS ADDED TO THAT CATCH'S WIN, AND THE TOTAL IS MULTIPLIED BY THE CURRENT MULTIPLIER. |
 | 規則說明 | ▪ 例：押注 1.00 時，贏分 2.00＋WW 金額 5.00＝7.00，目前 x8 時得 56.00。 | ▪ EXAMPLE: AT A BET OF 1.00, A WIN OF 2.00 PLUS A WW AMOUNT OF 5.00 IS 7.00; AT x8 IT PAYS 56.00. |
 | 規則說明 | ▪ 一局結束時沒被用到的 WW，金額不計。 | ▪ AMOUNTS ON WW NOT USED BY THE END OF THE SPIN ARE NOT PAID. |
