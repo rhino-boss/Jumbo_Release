@@ -106,7 +106,7 @@
   <style id="bw-skin">
     /* ===== 畫面：卡通懸賞板（2026-12-31 使用者選定；整套換掉街頭佈告牆與木板版）=====
        全畫面同一種畫法：深棕黑線 #24130f、平塗加一階暗面；不用寫實材質、模糊陰影、撕紙、漸層光暈。線框與平塗用 CSS，只有角色、寶箱、標題、背景用 SVG。
-       圖只在這裡定義一次（SVG 原稿）：--sy-代號＝角色、--cb-代號＝格子底、--cb-gold＝金色格子底、--ww-bg＝WW 底、--chest-1～4＝寶箱怪、--key＝底部按鈕、--bg／--bg-fg＝一般／免費遊戲背景、--lid-代號＝閉眼（疊在角色上）、--fx-*＝開槍（左輪、火光、爆點、彈孔）、--title＝標題牌。
+       圖只在這裡定義一次（SVG 原稿）：--sy-代號＝角色、--cb-代號＝格子底、--cb-gold＝金色格子底、--ww-bg＝WW 底（這兩張給 Help、訊息列小圖用）、--ray-g／--ray-w＝盤面金色／WW 的旋轉光芒、--gold-hd＝金色的 WANTED 字條、--chest-1～4＝寶箱怪、--key＝底部按鈕、--bg／--bg-fg＝一般／免費遊戲背景、--lid-代號＝閉眼（疊在角色上）、--fx-*＝開槍（左輪、火光、爆點、彈孔）、--title＝標題牌。
        角色與格子底開場後由 sharpArt() 依「實際顯示大小 × 螢幕倍率」各畫一次成點陣圖再覆蓋同名變數：像素一比一最清楚；直接用角色 SVG 時第一次轉動會卡 0.5 秒以上。
        選擇器的 :not(#z…) 只為提高優先權，蓋過共用檔。 */
     :root {
@@ -123,6 +123,9 @@
       --cb-VMP:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%23fff0c9'/%3E%3Cpath d='M6 19H94V95H6Z' fill='%23ffa9c6'/%3E%3Ccircle cx='50' cy='58' r='33' fill='%23ffcdde'/%3E%3Cpath d='M6 19H94V95H6Z' fill='none' stroke='%2324130f' stroke-width='2.600'/%3E%3Cpath transform='translate(23.1 15) scale(0.0145)' d='M814 -791 723 0H466Q431 -182 404 -414Q392 -315 347 0H92L0 -791H200L221 -515L242 -249Q253 -455 299 -791H513Q517 -756 535 -530L558 -229Q575 -516 615 -791Z' fill='%2324130f' /%3E%3Cpath transform='translate(36.1 15) scale(0.0145)' d='M396 -791 514 0H303L293 -142H219L207 0H-6L99 -791ZM287 -282Q271 -417 256 -614Q225 -387 217 -282Z' fill='%2324130f' /%3E%3Cpath transform='translate(44.7 15) scale(0.0145)' d='M500 -791V0H320L213 -359V0H41V-791H213L328 -435V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(53.8 15) scale(0.0145)' d='M455 -791V-632H333V0H127V-632H6V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(61.6 15) scale(0.0145)' d='M41 -791H384V-632H247V-482H375V-332H247V-158H397V0H41Z' fill='%2324130f' /%3E%3Cpath transform='translate(68.9 15) scale(0.0145)' d='M41 -791H195Q344 -791 396 -777Q449 -763 476 -732Q503 -701 510 -662Q517 -624 517 -512V-235Q517 -128 507 -93Q497 -57 472 -36Q447 -16 411 -8Q374 0 300 0H41ZM247 -655V-135Q291 -135 301 -153Q312 -171 312 -250V-557Q312 -611 308 -626Q305 -641 292 -648Q280 -655 247 -655Z' fill='%2324130f' /%3E%3C/svg%3E");
       --cb-NJA:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%23fff0c9'/%3E%3Cpath d='M6 19H94V95H6Z' fill='%23ffb07a'/%3E%3Ccircle cx='50' cy='58' r='33' fill='%23ffd1b2'/%3E%3Cpath d='M6 19H94V95H6Z' fill='none' stroke='%2324130f' stroke-width='2.600'/%3E%3Cpath transform='translate(23.1 15) scale(0.0145)' d='M814 -791 723 0H466Q431 -182 404 -414Q392 -315 347 0H92L0 -791H200L221 -515L242 -249Q253 -455 299 -791H513Q517 -756 535 -530L558 -229Q575 -516 615 -791Z' fill='%2324130f' /%3E%3Cpath transform='translate(36.1 15) scale(0.0145)' d='M396 -791 514 0H303L293 -142H219L207 0H-6L99 -791ZM287 -282Q271 -417 256 -614Q225 -387 217 -282Z' fill='%2324130f' /%3E%3Cpath transform='translate(44.7 15) scale(0.0145)' d='M500 -791V0H320L213 -359V0H41V-791H213L328 -435V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(53.8 15) scale(0.0145)' d='M455 -791V-632H333V0H127V-632H6V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(61.6 15) scale(0.0145)' d='M41 -791H384V-632H247V-482H375V-332H247V-158H397V0H41Z' fill='%2324130f' /%3E%3Cpath transform='translate(68.9 15) scale(0.0145)' d='M41 -791H195Q344 -791 396 -777Q449 -763 476 -732Q503 -701 510 -662Q517 -624 517 -512V-235Q517 -128 507 -93Q497 -57 472 -36Q447 -16 411 -8Q374 0 300 0H41ZM247 -655V-135Q291 -135 301 -153Q312 -171 312 -250V-557Q312 -611 308 -626Q305 -641 292 -648Q280 -655 247 -655Z' fill='%2324130f' /%3E%3C/svg%3E");
       --cb-CLN:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%23fff0c9'/%3E%3Cpath d='M6 19H94V95H6Z' fill='%238ec7f5'/%3E%3Ccircle cx='50' cy='58' r='33' fill='%23bddff9'/%3E%3Cpath d='M6 19H94V95H6Z' fill='none' stroke='%2324130f' stroke-width='2.600'/%3E%3Cpath transform='translate(23.1 15) scale(0.0145)' d='M814 -791 723 0H466Q431 -182 404 -414Q392 -315 347 0H92L0 -791H200L221 -515L242 -249Q253 -455 299 -791H513Q517 -756 535 -530L558 -229Q575 -516 615 -791Z' fill='%2324130f' /%3E%3Cpath transform='translate(36.1 15) scale(0.0145)' d='M396 -791 514 0H303L293 -142H219L207 0H-6L99 -791ZM287 -282Q271 -417 256 -614Q225 -387 217 -282Z' fill='%2324130f' /%3E%3Cpath transform='translate(44.7 15) scale(0.0145)' d='M500 -791V0H320L213 -359V0H41V-791H213L328 -435V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(53.8 15) scale(0.0145)' d='M455 -791V-632H333V0H127V-632H6V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(61.6 15) scale(0.0145)' d='M41 -791H384V-632H247V-482H375V-332H247V-158H397V0H41Z' fill='%2324130f' /%3E%3Cpath transform='translate(68.9 15) scale(0.0145)' d='M41 -791H195Q344 -791 396 -777Q449 -763 476 -732Q503 -701 510 -662Q517 -624 517 -512V-235Q517 -128 507 -93Q497 -57 472 -36Q447 -16 411 -8Q374 0 300 0H41ZM247 -655V-135Q291 -135 301 -153Q312 -171 312 -250V-557Q312 -611 308 -626Q305 -641 292 -648Q280 -655 247 -655Z' fill='%2324130f' /%3E%3C/svg%3E");
+      --ray-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23ffb300'/%3E%3Cpath d='M100 100L250.0 100.0L246.2 133.4Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L235.1 165.1L217.3 193.5Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L193.5 217.3L165.1 235.1Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L133.4 246.2L100.0 250.0Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L66.6 246.2L34.9 235.1Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L6.5 217.3L-17.3 193.5Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L-35.1 165.1L-46.2 133.4Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L-50.0 100.0L-46.2 66.6Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L-35.1 34.9L-17.3 6.5Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L6.5 -17.3L34.9 -35.1Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L66.6 -46.2L100.0 -50.0Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L133.4 -46.2L165.1 -35.1Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L193.5 -17.3L217.3 6.5Z' fill='%23ffe04a'/%3E%3Cpath d='M100 100L235.1 34.9L246.2 66.6Z' fill='%23ffe04a'/%3E%3C/svg%3E");
+      --ray-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%238fdc00'/%3E%3Cpath d='M100 100L250.0 100.0L247.1 129.3Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L238.6 157.4L224.7 183.3Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L206.1 206.1L183.3 224.7Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L157.4 238.6L129.3 247.1Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L100.0 250.0L70.7 247.1Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L42.6 238.6L16.7 224.7Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L-6.1 206.1L-24.7 183.3Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L-38.6 157.4L-47.1 129.3Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L-50.0 100.0L-47.1 70.7Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L-38.6 42.6L-24.7 16.7Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L-6.1 -6.1L16.7 -24.7Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L42.6 -38.6L70.7 -47.1Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L100.0 -50.0L129.3 -47.1Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L157.4 -38.6L183.3 -24.7Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L206.1 -6.1L224.7 16.7Z' fill='%23c8ff3a'/%3E%3Cpath d='M100 100L238.6 42.6L247.1 70.7Z' fill='%23c8ff3a'/%3E%3C/svg%3E");
+      --gold-hd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='18' fill='%23ffd21f'/%3E%3Cpath d='M0 18H100' stroke='%2324130f' stroke-width='2.6'/%3E%3Cpath transform='translate(23.1 14.5) scale(0.0145)' d='M814 -791 723 0H466Q431 -182 404 -414Q392 -315 347 0H92L0 -791H200L221 -515L242 -249Q253 -455 299 -791H513Q517 -756 535 -530L558 -229Q575 -516 615 -791Z' fill='%2324130f' /%3E%3Cpath transform='translate(36.1 14.5) scale(0.0145)' d='M396 -791 514 0H303L293 -142H219L207 0H-6L99 -791ZM287 -282Q271 -417 256 -614Q225 -387 217 -282Z' fill='%2324130f' /%3E%3Cpath transform='translate(44.7 14.5) scale(0.0145)' d='M500 -791V0H320L213 -359V0H41V-791H213L328 -435V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(53.8 14.5) scale(0.0145)' d='M455 -791V-632H333V0H127V-632H6V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(61.6 14.5) scale(0.0145)' d='M41 -791H384V-632H247V-482H375V-332H247V-158H397V0H41Z' fill='%2324130f' /%3E%3Cpath transform='translate(68.9 14.5) scale(0.0145)' d='M41 -791H195Q344 -791 396 -777Q449 -763 476 -732Q503 -701 510 -662Q517 -624 517 -512V-235Q517 -128 507 -93Q497 -57 472 -36Q447 -16 411 -8Q374 0 300 0H41ZM247 -655V-135Q291 -135 301 -153Q312 -171 312 -250V-557Q312 -611 308 -626Q305 -641 292 -648Q280 -655 247 -655Z' fill='%2324130f' /%3E%3C/svg%3E");
       --cb-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%23ffb300'/%3E%3Cpath fill='%23ffe04a' d='M50 56L170.0 56.0L167.0 82.7Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L158.1 108.1L143.8 130.8Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L124.8 149.8L102.1 164.1Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L76.7 173.0L50.0 176.0Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L23.3 173.0L-2.1 164.1Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L-24.8 149.8L-43.8 130.8Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L-58.1 108.1L-67.0 82.7Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L-70.0 56.0L-67.0 29.3Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L-58.1 3.9L-43.8 -18.8Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L-24.8 -37.8L-2.1 -52.1Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L23.3 -61.0L50.0 -64.0Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L76.7 -61.0L102.1 -52.1Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L124.8 -37.8L143.8 -18.8Z'/%3E%3Cpath fill='%23ffe04a' d='M50 56L158.1 3.9L167.0 29.3Z'/%3E%3Crect width='100' height='18' fill='%23ffd21f'/%3E%3Cpath d='M0 18H100' stroke='%2324130f' stroke-width='2.600'/%3E%3Cpath transform='translate(23.1 14.5) scale(0.0145)' d='M814 -791 723 0H466Q431 -182 404 -414Q392 -315 347 0H92L0 -791H200L221 -515L242 -249Q253 -455 299 -791H513Q517 -756 535 -530L558 -229Q575 -516 615 -791Z' fill='%2324130f' /%3E%3Cpath transform='translate(36.1 14.5) scale(0.0145)' d='M396 -791 514 0H303L293 -142H219L207 0H-6L99 -791ZM287 -282Q271 -417 256 -614Q225 -387 217 -282Z' fill='%2324130f' /%3E%3Cpath transform='translate(44.7 14.5) scale(0.0145)' d='M500 -791V0H320L213 -359V0H41V-791H213L328 -435V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(53.8 14.5) scale(0.0145)' d='M455 -791V-632H333V0H127V-632H6V-791Z' fill='%2324130f' /%3E%3Cpath transform='translate(61.6 14.5) scale(0.0145)' d='M41 -791H384V-632H247V-482H375V-332H247V-158H397V0H41Z' fill='%2324130f' /%3E%3Cpath transform='translate(68.9 14.5) scale(0.0145)' d='M41 -791H195Q344 -791 396 -777Q449 -763 476 -732Q503 -701 510 -662Q517 -624 517 -512V-235Q517 -128 507 -93Q497 -57 472 -36Q447 -16 411 -8Q374 0 300 0H41ZM247 -655V-135Q291 -135 301 -153Q312 -171 312 -250V-557Q312 -611 308 -626Q305 -641 292 -648Q280 -655 247 -655Z' fill='%2324130f' /%3E%3C/svg%3E");
       --ww-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%238fdc00'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L170.0 46.0L168.2 66.8Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L162.8 87.0L153.9 106.0Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L141.9 123.1L127.1 137.9Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L110.0 149.9L91.0 158.8Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L70.8 164.2L50.0 166.0Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L29.2 164.2L9.0 158.8Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L-10.0 149.9L-27.1 137.9Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L-41.9 123.1L-53.9 106.0Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L-62.8 87.0L-68.2 66.8Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L-70.0 46.0L-68.2 25.2Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L-62.8 5.0L-53.9 -14.0Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L-41.9 -31.1L-27.1 -45.9Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L-10.0 -57.9L9.0 -66.8Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L29.2 -72.2L50.0 -74.0Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L70.8 -72.2L91.0 -66.8Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L110.0 -57.9L127.1 -45.9Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L141.9 -31.1L153.9 -14.0Z'/%3E%3Cpath fill='%23c8ff3a' d='M50 46L162.8 5.0L168.2 25.2Z'/%3E%3Ccircle cx='50' cy='44' r='39' fill='%23fbffe0' opacity='.55'/%3E%3Ccircle cx='50' cy='44' r='29' fill='%23fbffe0'/%3E%3C/svg%3E");
       --chest-1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -34 160 180'%3E%3Cg stroke-linejoin='round'%3E%3CclipPath id='c296'%3E%3Cpath d='M18 80H142L136 140H24Z'/%3E%3C/clipPath%3E%3Cpath d='M18 80H142L136 140H24Z' fill='%23a5602c'/%3E%3Cg clip-path='url(%23c296)'%3E%3Cpath d='M108 76H150V150H104Z' fill='%2374401a' /%3E%3Cpath d='M20 102H140M22 122H138' fill='none' stroke='%2374401a' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cpath d='M18 80H142L136 140H24Z' fill='none' stroke='%2324130f' stroke-width='5'/%3E%3CclipPath id='c297'%3E%3Cpath d='M30 80H46L45 140H33Z'/%3E%3C/clipPath%3E%3Cpath d='M30 80H46L45 140H33Z' fill='%23ffc31f'/%3E%3Cg clip-path='url(%23c297)'%3E%3Cpath d='M40 78H52V146H40Z' fill='%23d9900c' /%3E%3C/g%3E%3Cpath d='M30 80H46L45 140H33Z' fill='none' stroke='%2324130f' stroke-width='3.5'/%3E%3CclipPath id='c298'%3E%3Cpath d='M114 80H130L127 140H115Z'/%3E%3C/clipPath%3E%3Cpath d='M114 80H130L127 140H115Z' fill='%23ffc31f'/%3E%3Cg clip-path='url(%23c298)'%3E%3Cpath d='M124 78H136V146H124Z' fill='%23d9900c' /%3E%3C/g%3E%3Cpath d='M114 80H130L127 140H115Z' fill='none' stroke='%2324130f' stroke-width='3.5'/%3E%3CclipPath id='c299'%3E%3Cpath d='M18 80C16 42 40 26 80 26C120 26 144 42 142 80Z'/%3E%3C/clipPath%3E%3Cpath d='M18 80C16 42 40 26 80 26C120 26 144 42 142 80Z' fill='%23c07038'/%3E%3Cg clip-path='url(%23c299)'%3E%3Cpath d='M110 20H150V84H112C120 60 120 40 110 20Z' fill='%238a4a20' /%3E%3Cpath d='M34 46C44 36 58 32 70 32C56 38 46 46 42 54Z' fill='%23fff' opacity='.3'/%3E%3C/g%3E%3Cpath d='M18 80C16 42 40 26 80 26C120 26 144 42 142 80Z' fill='none' stroke='%2324130f' stroke-width='5'/%3E%3CclipPath id='c300'%3E%3Cpath d='M28 80V46C32 40 38 36 44 32V80Z'/%3E%3C/clipPath%3E%3Cpath d='M28 80V46C32 40 38 36 44 32V80Z' fill='%23ffc31f'/%3E%3Cg clip-path='url(%23c300)'%3E%3Cpath d='M38 24H48V82H38Z' fill='%23d9900c' /%3E%3C/g%3E%3Cpath d='M28 80V46C32 40 38 36 44 32V80Z' fill='none' stroke='%2324130f' stroke-width='3.5'/%3E%3CclipPath id='c301'%3E%3Cpath d='M116 80V36C120 40 126 36 132 44V80Z'/%3E%3C/clipPath%3E%3Cpath d='M116 80V36C120 40 126 36 132 44V80Z' fill='%23ffc31f'/%3E%3Cg clip-path='url(%23c301)'%3E%3Cpath d='M126 24H136V82H126Z' fill='%23d9900c' /%3E%3C/g%3E%3Cpath d='M116 80V36C120 40 126 36 132 44V80Z' fill='none' stroke='%2324130f' stroke-width='3.5'/%3E%3Cpath d='M20 80H140' fill='none' stroke='%2324130f' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M34.0 80L40.6 89L47.1 80ZM47.1 80L53.7 89L60.3 80ZM60.3 80L66.9 89L73.4 80ZM73.4 80L80.0 89L86.6 80ZM86.6 80L93.1 89L99.7 80ZM99.7 80L106.3 89L112.9 80ZM112.9 80L119.4 89L126.0 80Z' fill='%23fff' stroke='%2324130f' stroke-width='2.600'/%3E%3CclipPath id='y302'%3E%3Ccircle cx='64' cy='56' r='14'/%3E%3C/clipPath%3E%3Ccircle cx='64' cy='56' r='14' fill='%23fffdf2'/%3E%3Cg clip-path='url(%23y302)'%3E%3Cellipse cx='66' cy='58' rx='8.12' ry='8.68' fill='%238a2fd0'/%3E%3Cellipse cx='66' cy='58' rx='4.2' ry='4.760000000000001' fill='%23140a08'/%3E%3Cellipse cx='63.2' cy='53.2' rx='2.3800000000000003' ry='2.3800000000000003' fill='%23fff'/%3E%3Cpath d='M47 33H81V63.24L47 53.24Z' fill='%238a4a20' /%3E%3Cpath d='M47 53.24L81 63.24' fill='none' stroke='%2324130f' stroke-width='4' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='64' cy='56' r='14' fill='none' stroke='%2324130f' stroke-width='4'/%3E%3CclipPath id='y303'%3E%3Ccircle cx='98' cy='56' r='14'/%3E%3C/clipPath%3E%3Ccircle cx='98' cy='56' r='14' fill='%23fffdf2'/%3E%3Cg clip-path='url(%23y303)'%3E%3Cellipse cx='96' cy='58' rx='8.12' ry='8.68' fill='%238a2fd0'/%3E%3Cellipse cx='96' cy='58' rx='4.2' ry='4.760000000000001' fill='%23140a08'/%3E%3Cellipse cx='93.2' cy='53.2' rx='2.3800000000000003' ry='2.3800000000000003' fill='%23fff'/%3E%3Cpath d='M81 33H115V53.24L81 63.24Z' fill='%238a4a20' /%3E%3Cpath d='M81 63.24L115 53.24' fill='none' stroke='%2324130f' stroke-width='4' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='98' cy='56' r='14' fill='none' stroke='%2324130f' stroke-width='4'/%3E%3CclipPath id='c304'%3E%3Cpath d='M69 84H91V106C88 112 72 112 69 106Z'/%3E%3C/clipPath%3E%3Cpath d='M69 84H91V106C88 112 72 112 69 106Z' fill='%23ffc31f'/%3E%3Cg clip-path='url(%23c304)'%3E%3Cpath d='M82 80H96V114H82Z' fill='%23d9900c' /%3E%3C/g%3E%3Cpath d='M69 84H91V106C88 112 72 112 69 106Z' fill='none' stroke='%2324130f' stroke-width='3.5'/%3E%3Cellipse cx='80' cy='93' rx='4' ry='4' fill='%2324130f'/%3E%3Cpath d='M78 94H82L83.500 104H76.500Z' fill='%2324130f' /%3E%3C/g%3E%3C/svg%3E");
@@ -196,9 +199,13 @@
     html body.slot-simulator.bw #app-shell #board .r1 .mid-frame.bot-frame { z-index:11; }   /* 額外押注：下框的 WANTED 牌疊在上框的下緣上，兩塊牌子都完整 */
     /* 鎖定框（--lock 由 lockArt() 依格子實際大小產生，不拉伸）：比格子左右各大 8px、上下各大 6px；不可再大，會撐寬盤面、讓共用程式把盤面縮小 */
     html body.slot-simulator.bw #app-shell #board .r1 .mid-frame::before { content:""; position:absolute; inset:-6px -8px; background:var(--lock) 0 0/100% 100% no-repeat; will-change:transform; }
-    /* R4 停下、通緝對象確定後（.locked，由 markTarget() 加），沒鎖定的格子壓黑、不呼吸不眨眼 */
-    html body.slot-simulator.bw #app-shell #board .r1 .reel.locked .cell:not(.hit) .tile:not(#z1):not(#z2):not(#z3) { filter:grayscale(.5) brightness(.38) !important; }
-    html body.slot-simulator.bw #app-shell #board.idle .r1 .reel.locked .cell:not(.hit) .emo:not(#z1):not(#z2):not(#z3), html body.slot-simulator.bw #app-shell #board.idle .r1 .reel.locked .cell:not(.hit) .emo:not(#z1):not(#z2):not(#z3)::after { animation:none; }
+    /* R4 沒被鎖定的位置一直是黑的：固定遮罩蓋在符號上面、鎖定框下面，跟著位置不跟著符號，轉動、停輪、消除都不變（2026-12-31 使用者：「一直都是押黑的狀態 不是滾停後才押黑」）。
+       一般遮最上、最下格，額外押注只遮最上格；蓋到面板內緣和鎖定框的邊 */
+    html body.slot-simulator.bw #app-shell #board .side-col.r1::before, html body.slot-simulator.bw #app-shell #board .side-col.r1::after { content:""; display:block; position:absolute; z-index:8; left:0; right:0; height:calc(var(--rowh) + var(--pad)); background:rgba(0, 0, 0, .62); pointer-events:none; }
+    html body.slot-simulator.bw #app-shell #board .side-col.r1::before { top:0; border-radius:6px 6px 0 0; }
+    html body.slot-simulator.bw #app-shell #board .side-col.r1::after { bottom:0; border-radius:0 0 6px 6px; }
+    html body.slot-simulator.bw.bw-eb #app-shell #board .side-col.r1::after { display:none; }
+    html body.slot-simulator.bw #app-shell #board.idle .r1 .cell:not(.hit) .emo:not(#z1):not(#z2):not(#z3), html body.slot-simulator.bw #app-shell #board.idle .r1 .cell:not(.hit) .emo:not(#z1):not(#z2):not(#z3)::after { animation:none; }   /* 遮住的格子不做待機動作 */
     html body.slot-simulator.bw #board .r1 .wanted-tag { display:none; }
     /* 每格一張懸賞單：圓角黑框＋各角色自己的底色；不歪斜、不縮小 */
     html body.slot-simulator.bw #app-shell #board .cell .tile:not(#z1):not(#z2):not(#z3) { padding:0 !important; border:2.5px solid var(--ink) !important; border-radius:8px !important; overflow:hidden !important; background:center/100% 100% no-repeat !important; box-shadow:none !important; filter:none; }
@@ -207,13 +214,34 @@
     html body.slot-simulator.bw #app-shell #board .cell .emo:not(#z1):not(#z2):not(#z3) { position:absolute; inset:18% 3% 4%; }
     /* 金色嫌犯（同賠率，被抓後原地變 WW）＝金框＋放射底 */
     html body.slot-simulator.bw #app-shell #board .cell.gold { z-index:2; }
-    html body.slot-simulator.bw #app-shell #board .cell.gold .tile:not(#z1):not(#z2):not(#z3) { background-image:var(--cb-gold) !important; outline:3px solid #ffc400; box-shadow:inset 0 0 0 3px #fff27a !important; }
+    html body.slot-simulator.bw #app-shell #board .cell.gold .tile:not(#z1):not(#z2):not(#z3) { background-image:var(--gold-still, var(--cb-gold)) !important; outline:3px solid #ffc400; }
     /* WW＝怪物影子：萊姆綠框＋放射底；嫌犯牆上的帶金額，R4 的不帶 */
     html body.slot-simulator.bw #app-shell #board .cell.ww { z-index:3; }
-    html body.slot-simulator.bw #app-shell #board .cell.ww .tile:not(#z1):not(#z2):not(#z3) { background-image:var(--ww-bg) !important; outline:3px solid #b6f02a; }
+    html body.slot-simulator.bw #app-shell #board .cell.ww .tile:not(#z1):not(#z2):not(#z3) { background-image:var(--ww-still, var(--ww-bg)) !important; outline:3.5px solid #b6f02a; }
     html body.slot-simulator.bw #app-shell #board .cell.ww .emo:not(#z1):not(#z2):not(#z3) { inset:3% 0 0; background-size:min(112%, max(100%, calc(var(--rowh) * .8))) auto; }   /* 高螢幕格子較高時影子略放大，角不出框 */
     html body.slot-simulator.bw #app-shell #board .main-block .cell.ww .emo:not(#z1):not(#z2):not(#z3) { inset:2% 0 12%; }
     html body.slot-simulator.bw #app-shell #board .cell.ww .ww-val { position:absolute; left:0; right:0; bottom:0; height:28%; display:flex; align-items:center; justify-content:center; background:var(--ink); color:#ffe45c; font:900 calc(var(--rowh) * .225)/1 Impact, "Arial Black", sans-serif; letter-spacing:.5px; z-index:7; pointer-events:none; }
+    /* 金色與 WW 的底板動態（2026-12-31 使用者：「要讓它比一班符號明顯 但不能超過WW」）：光芒 → 掃光／光暈 → 字條 → 角色，全部在角色後面。
+       光芒是正方形、邊長 --ray 由 lockArt() 照格子對角線算，轉到哪個角度都蓋滿、不變形。滾動中的格子只用一張靜態底圖（--gold-still／--ww-still，角度 0），待機時 syncIdle 才加上圖層（.fx），之後只暫停／繼續，停在當下的角度 */
+    #board .tile > s { position:absolute; pointer-events:none; }
+    #board .tile > .ry { width:var(--ray, 240px); height:var(--ray, 240px); left:calc(50% - var(--ray, 240px) / 2); top:calc(42% - var(--ray, 240px) / 2); background:var(--ray-w) center/100% 100% no-repeat; }
+    #board .gold .tile > .ry { top:calc(59% - var(--ray, 240px) / 2); background-image:var(--ray-g); }
+    #board .tile > .gl { left:-70%; top:-20%; width:34%; height:140%; background:linear-gradient(90deg, #fff 0 62%, transparent 62% 76%, #fff 76%); opacity:.5; transform:rotate(18deg); }
+    #board .tile > .hd { inset:0; background:var(--gold-hd) center/100% 100% no-repeat; }
+    #board .tile > .au { left:-5%; width:110%; top:42%; aspect-ratio:1; margin-top:-55%; border-radius:50%; background:radial-gradient(circle closest-side, #e2ff4e 0 85%, #ccff2e 86%); transform:scale(.7); opacity:.35; }   /* WW 影子背後的光暈 */
+    html body.slot-simulator.bw #app-shell #board .cell.fx .ry:not(#z1):not(#z2):not(#z3) { animation:bwRay 7s linear infinite paused !important; }   /* 要 !important：共用樣式會把被標定（.hit）格子的動畫關掉，R4 的通緝對象就不會動 */
+    html body.slot-simulator.bw #app-shell #board .cell.fx.gold .ry:not(#z1):not(#z2):not(#z3) { animation-duration:36s !important; }
+    html body.slot-simulator.bw #app-shell #board .cell.fx .gl:not(#z1):not(#z2):not(#z3) { animation:bwSweep 4s linear calc(var(--idl, 0s) * -1.45) infinite paused !important; }
+    html body.slot-simulator.bw #app-shell #board .cell.fx .au:not(#z1):not(#z2):not(#z3) { animation:bwAura 2.4s ease-in-out var(--idl, 0s) infinite paused !important; }
+    html body.slot-simulator.bw #app-shell #board .cell.fx.ww .emo:not(#z1):not(#z2):not(#z3) { animation:bwBreath 2.4s ease-in-out var(--idl, 0s) infinite paused !important; }   /* WW 的呼吸和光暈同一個時鐘，一起停、一起走 */
+    html body.slot-simulator.bw #app-shell #board.idle .cell.fx .tile > s:not(#z1):not(#z2):not(#z3), html body.slot-simulator.bw #app-shell #board.idle .cell.fx.ww .emo:not(#z1):not(#z2):not(#z3) { animation-play-state:running !important; }
+    html body.slot-simulator.bw #app-shell #board.idle .r1 .cell.fx:not(.hit) .tile > s:not(#z1):not(#z2):not(#z3), html body.slot-simulator.bw #app-shell #board.idle .r1 .cell.fx.ww:not(.hit) .emo:not(#z1):not(#z2):not(#z3) { animation-play-state:paused !important; }
+    html body.slot-simulator.bw #app-shell #board.idle .r1 .cell.hit:not(.ww) .emo:not(#z1):not(#z2):not(#z3) { animation:bwBreath 2.4s ease-in-out var(--idl, 0s) infinite !important; }
+    html body.slot-simulator.bw #app-shell #board.idle .r1 .cell.hit .emo.sy-VMP:not(#z1):not(#z2):not(#z3) { animation-name:bwBreathSoft !important; }
+    html body.slot-simulator.bw #app-shell #board.idle .r1 .cell.hit .emo:not(#z1):not(#z2):not(#z3)::after { animation:bwBlink 4.8s step-end calc(var(--idl, 0s) * 1.7) infinite !important; }
+    @keyframes bwRay { to { transform:rotate(360deg); } }
+    @keyframes bwSweep { 0%, 80% { transform:translateX(0) rotate(18deg); } 100% { transform:translateX(620%) rotate(18deg); } }
+    @keyframes bwAura { 50% { transform:scale(1.04); opacity:.75; } }
     /* 待機小動作：停輪等玩家按 Spin 時才動，不看系統的「減少動態」設定（#board.idle，由 syncIdle() 開關）。只動角色：呼吸（以腳底為中心）＋眨眼（疊上閉眼圖）；--idl＝每格錯開的延遲，從原樣開始，不會跳 */
     html body.slot-simulator.bw #app-shell #board .cell .emo:not(#z1):not(#z2):not(#z3) { transform-origin:50% 100%; }
     html body.slot-simulator.bw #app-shell #board .cell .emo:not(#z1):not(#z2):not(#z3)::after { content:""; display:block !important; position:absolute; inset:0; opacity:0; background-position:inherit; background-size:inherit; background-repeat:no-repeat; }
@@ -1027,6 +1055,9 @@
 
       // 捲輪（由上往下滾）：最終 3 格＋隨機 K 格＋目前 3 格，從底部往下捲到頂端，捲完只留最終 3 格（填充格只是演出）
       //   12-21 鏡像後停輪順序 R1→R2→R3→R4（reels[3]→[2]→[1]→[0]），R4 照一般節奏（不瞇牌）
+      // 開始滾動時把金色／WW 的動態圖層定在當下的樣子、取消動畫：不彈回，也不用每層各自合成（不然第一次轉動會多卡 20 幾毫秒）
+      const freeze = (root) => [...root.querySelectorAll(".cell.fx .tile > s, .cell.fx.ww .emo")].map((n) => { const c = getComputedStyle(n); return [n, c.transform, c.opacity]; })
+        .forEach(([n, t, o]) => { n.style.setProperty("animation", "none", "important"); n.style.setProperty("transform", t, "important"); n.style.setProperty("opacity", o, "important"); });
       function spinCol(c, final, ms, opt = {}) {
         return new Promise((res) => {
           const strip = reels[c].querySelector(".reel-strip");
@@ -1037,7 +1068,8 @@
             for (let i = 0; i < K; i++) { prev = i === K - 1 ? r1Next(prev, cur[0]) : r1Next(prev); filler.push(prev); }
           } else filler = Array.from({ length: K }, () => genCol(c)[0]);
           strip.style.transition = "none";
-          strip.replaceChildren(...[...final, ...filler, ...cur].map(cellEl));
+          freeze(strip); [...strip.children].slice(0, -3).forEach((n) => n.remove());
+          strip.prepend(...[...final, ...filler].map(cellEl));   // 目前 3 格沿用原本的元素：光芒停在當下角度，不彈回
           strip.style.transform = `translateY(${-(final.length + K) * rowH(c)}px)`;
           void strip.offsetHeight;
           strip.style.transition = `transform ${ms}ms ${opt.ease || "cubic-bezier(.2,.7,.3,1)"}`;
@@ -1048,7 +1080,7 @@
       // R1 往下滾一格：上方進新符號，原本最上格成為新的通緝對象
       function rollR1(nu) {
         return new Promise((res) => {
-          const [top, mid, bot] = colSyms(0); reels[0].classList.remove("locked");   // 換通緝對象時先恢復亮度，停下再壓黑
+          const [top, mid, bot] = colSyms(0);
           const strip = reels[0].querySelector(".reel-strip");
           strip.style.transition = "none";
           strip.replaceChildren(...[nu, top, mid, bot].map(cellEl));
@@ -1057,7 +1089,7 @@
           const ms = 380 / speed();
           strip.style.transition = `transform ${ms}ms cubic-bezier(.3,.6,.3,1)`;
           strip.style.transform = "translateY(0)";
-          setTimeout(() => { setCol(0, [nu, top, mid]); markTarget(); res(); }, ms + 20);
+          setTimeout(() => { setCol(0, [nu, top, mid]); res(); }, ms + 20);
         });
       }
       // 向左補位（R2～R4）：同一列右邊的嫌犯往左滑補空位、新嫌犯從盤面右側（R4 右邊）滑進來，到位小回彈（節奏參考 H039 掉落）
@@ -1105,7 +1137,7 @@
         const can = () => (!st.busy || st.fgWait) && !document.hidden && !document.querySelector("#board .dg-fg-banner, #board .jp-game");
         if (!can()) return;
         idleTimer = setTimeout(() => { if (!can()) return;
-          document.querySelectorAll("#board .cell").forEach((n, i) => n.style.setProperty("--idl", `${((i * 7) % 12) * 0.2}s`));   // 7 與 12 互質：相鄰格不會一起動
+          document.querySelectorAll("#board .cell").forEach((n, i) => { n.style.setProperty("--idl", `${((i * 7) % 12) * 0.2}s`); if (n.matches(".gold, .ww") && !n.matches(".fx, .judged .cell")) { n.classList.add("fx"); n.querySelector(".tile").prepend(...(n.matches(".ww") ? ["ry", "au"] : ["ry", "gl", "hd"]).map((k) => { const f = document.createElement("s"); f.className = k; return f; })); } });   // 7 與 12 互質：相鄰格不會一起動
           $("board").classList.add("idle"); }, 450);
       };
       document.addEventListener("visibilitychange", syncIdle);
@@ -1316,9 +1348,9 @@
       const say = (t, win) => { const m = $("messageBar"); putText(m, t); m.classList.toggle("win", !!win); if (win) { m.classList.remove("fx-bar-hit"); void m.offsetWidth; m.classList.add("fx-bar-hit"); } };
       // 目前畫面是否為 EB（R1 最下格也是兌獎格，顯示第二個 WANTED 框）
       let ebView = false;
-      const setEbView = (on) => { ebView = !!on; document.body.classList.toggle("bw-eb", ebView); if (reels[0] && reels[0].classList.contains("locked")) markTarget(); };
+      const setEbView = (on) => { ebView = !!on; document.body.classList.toggle("bw-eb", ebView); if (reels[0] && reels[0].classList.contains("done")) markTarget(); };
       const tgtText = (r1) => (ebView ? `${symTag(r1[1])}${symTag(r1[2])}` : symTag(r1[1]));
-      const markTarget = () => { reels[0].querySelectorAll(".cell").forEach((n, i) => n.classList.toggle("hit", i === 1 || (ebView && i === 2))); reels[0].classList.add("done", "locked"); };
+      const markTarget = () => { reels[0].querySelectorAll(".cell").forEach((n, i) => n.classList.toggle("hit", i === 1 || (ebView && i === 2))); reels[0].classList.add("done"); };
       const markCells = (cells) => cells.forEach(([c, r], i) => { const el = reels[c + 1].querySelectorAll(".cell")[r]; el.classList.add("hit"); });   // 12-21 拿掉右下角抓捕序號角標
       const spanText = (reach) => (reach > 1 ? `R${4 - reach}～R3` : "R3");   // 12-21 新軸號：由 R3 往左連
       const wwNote = (s) => [s.wwUsed ? (zh() ? `用到 WW ×${s.wwUsed} 金額 ${fmt(s.wwMoney)}` : `WW used ×${s.wwUsed}, pays ${fmt(s.wwMoney)}`) : "", s.toWW.length ? (zh() ? `金色→WW ×${s.toWW.length}` : `Gold → WW ×${s.toWW.length}`) : ""].filter(Boolean).join(zh() ? "，" : ", ");
@@ -1334,7 +1366,7 @@
       }
       function clearJudge(idx0 = 0) {
         clearHits();
-        reels.forEach((r) => r.classList.remove("done", "locked"));
+        reels.forEach((r) => r.classList.remove("done"));
         document.querySelectorAll("#board .cell.hit").forEach((n) => n.classList.remove("hit"));
         ["targetValue", "countValue"].forEach((id) => { $(id).textContent = "—"; });
         renderLadder(idx0);
@@ -1399,7 +1431,8 @@
         const s0 = res.start, sp = speed();
         const T = [1300, 1050, 900, 700].map((t) => t / sp);   // [通緝欄 R4, R3, R2, R1]：R1→R2→R3→R4 逐輪停（12-21 取消 R4 瞇牌，一般節奏）
         const finals = [s0.r1, ...s0.grid];
-        const jobs = finals.map((col, c) => spinCol(c, col, T[c], c === 0 ? { K: 18 } : {}));
+        // 四條輪帶由左到右各錯開 34 毫秒開始（分散在不同畫面建立，第一次轉動較不卡），滾動時間扣掉錯開的部分，停輪時間不變
+        const jobs = finals.map((col, c) => { const lag = (3 - c) * 34 / sp; return new Promise((r) => setTimeout(r, lag)).then(() => spinCol(c, col, T[c] - lag, c === 0 ? { K: 18 } : {})); });
         await Promise.all(jobs);
         markTarget(); putText($("targetValue"), tgtText(s0.r1));
         let caught = 0;
@@ -1595,8 +1628,8 @@
         count_labels: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
       };
       // ── 符號圖 ── 原稿是 <style id="bw-skin"> 裡的 SVG 變數；ART 先把原稿記下來
-      const ART = {}; for (const v of [...SYMS.map((k) => `--sy-${k}`), ...SYMS.map((k) => `--cb-${k}`), "--sy-WW", "--cb-gold", "--ww-bg", ...[...SYMS, "WW"].map((k) => `--lid-${k}`), "--fx-gun", "--fx-flash", "--fx-hit", "--fx-hole"]) ART[v] = getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/^url\(["']?|["']?\)$/g, "");
-      const useSrc = (el, vars = Object.keys(ART).filter((v) => !/^--(lid|fx)-/.test(v))) => { for (const v of vars) el.style.setProperty(v, `url("${ART[v]}")`); return el; };   // 這個區塊改用 SVG 原稿（小圖、Help：大小和盤面不同）
+      const ART = {}; for (const v of [...SYMS.map((k) => `--sy-${k}`), ...SYMS.map((k) => `--cb-${k}`), "--sy-WW", "--cb-gold", "--ww-bg", "--ray-g", "--ray-w", "--gold-hd", ...[...SYMS, "WW"].map((k) => `--lid-${k}`), "--fx-gun", "--fx-flash", "--fx-hit", "--fx-hole"]) ART[v] = getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/^url\(["']?|["']?\)$/g, "");
+      const useSrc = (el, vars = Object.keys(ART).filter((v) => !/^--(lid|fx|ray|gold)-/.test(v))) => { for (const v of vars) el.style.setProperty(v, `url("${ART[v]}")`); return el; };   // 這個區塊改用 SVG 原稿（小圖、Help：大小和盤面不同）
       // 盤面的角色與格子底：依實際顯示大小 × 螢幕倍率各畫一次成點陣圖（像素一比一，不縮放就不糊；也避免滾動時一直重畫 SVG 造成卡頓）。畫失敗就維持 SVG
       let artKey = "", artTimer = 0;
       // R4 鎖定框（警戒條紋＋WANTED 牌）：依格子實際寬高畫，條紋不變形；字用懸賞單的 WANTED 外框字（手機沒有 Impact 也一樣）。圖比格子左右各大 8px、上下各大 6px
@@ -1605,6 +1638,7 @@
       const lockArt = () => {
         const f = document.querySelector("#board .r1 .mid-frame"); if (!f || !f.offsetWidth) return;
         const cs = getComputedStyle(f), w = +parseFloat(cs.width).toFixed(1), h = +parseFloat(cs.height).toFixed(1); if (lockKey === w + "x" + h) return; lockKey = w + "x" + h;
+        document.documentElement.style.setProperty("--ray", `${Math.ceil(2 * Math.hypot(w / 2, h * .59)) + 4}px`);   // 光芒邊長：中心在 59% 高，轉動時也蓋滿四角
         const I = "#24130f", MX = 8, MY = 6, W = w + 10, H = h + 6, py = -4, ph = h * .19 + 5, sx = 60 * w / 80 / 53.3, sy = ph * .632 / 11.47;   // 框左右外擴 5、上下外擴 3
         const box = (c, t) => `<rect x="-1" y="1" width="${W - 8}" height="${H - 8}" rx="8" fill="none" stroke="${c}" stroke-width="${t}"/>`;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-MX} ${-MY} ${w + 2 * MX} ${h + 2 * MY}" width="${w + 2 * MX}" height="${h + 2 * MY}"><defs><pattern id="p" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="13" height="13" fill="#ffd21f"/><rect width="6.5" height="13" fill="${I}"/></pattern></defs>${box(I, 13)}${box("url(#p)", 8.5)}`
@@ -1615,15 +1649,21 @@
         const mb = document.querySelector("#board .main-block"), cell = mb && mb.querySelector(".cell"), tile = cell && cell.querySelector(".tile");
         if (!tile || !tile.clientWidth) return;
         const k = mb.getBoundingClientRect().width / mb.offsetWidth * (window.devicePixelRatio || 1), tw = tile.clientWidth, th = tile.clientHeight;
-        const box = [tw * k, th * k], sy = Math.min(tw * .94, th * .78) * k, ww = Math.min(tw * 1.12, Math.max(tw, cell.offsetHeight * .8)) * k, key = [...box, sy, ww].map(Math.round).join();
+        const box = [tw * k, th * k], ray = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ray")) || 240) * k, sy = Math.min(tw * .94, th * .78) * k, ww = Math.min(tw * 1.12, Math.max(tw, cell.offsetHeight * .8)) * k, key = [...box, sy, ww].map(Math.round).join();
         if (key === artKey) return; artKey = key;
         try {
-          const done = await Promise.all(Object.keys(ART).map(async (v) => {
-            const [w, h] = (/^--(sy|lid)-WW$/.test(v) ? [ww, ww] : /^--(sy|lid)-/.test(v) ? [sy, sy] : v === "--fx-gun" ? [box[0] * 1.785, box[0] * 1.365] : v === "--fx-hole" ? [box[0] * .5, box[0] * .5] : v.startsWith("--fx-") ? [box[0] * .74, box[0] * .74] : box).map((x) => Math.max(1, Math.round(x)));
+          const done = await Promise.all(Object.keys(ART).filter((v) => v !== "--cb-gold" && v !== "--ww-bg").map(async (v) => {
+            const [w, h] = (/^--(sy|lid)-WW$/.test(v) ? [ww, ww] : /^--(sy|lid)-/.test(v) ? [sy, sy] : v.startsWith("--ray-") ? [ray, ray] : v === "--fx-gun" ? [box[0] * 1.785, box[0] * 1.365] : v === "--fx-hole" ? [box[0] * .5, box[0] * .5] : v.startsWith("--fx-") ? [box[0] * .74, box[0] * .74] : box).map((x) => Math.max(1, Math.round(x)));
             const img = new Image(); img.src = ART[v].replace("%3Csvg ", `%3Csvg width='${w}' height='${h}' `); await img.decode();
             const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
             const out = new Image(); out.src = c.toDataURL("image/png"); await out.decode(); return [v, out.src];
           }));
+          const M = Object.fromEntries(done), still = async (v, cy, ...l) => {   // 滾動用的靜態底圖＝光芒停在 0 度＋字條／光暈，和待機圖層疊起來一樣
+            const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = Math.round(box[0]); c.height = Math.round(box[1]);
+            for (const [n, u] of l.entries()) { const im = new Image(); im.src = u; await im.decode(); n ? x.drawImage(im, 0, 0, c.width, c.height) : x.drawImage(im, box[0] / 2 - ray / 2, box[1] * cy - ray / 2, ray, ray); }
+            if (l.length < 2) { const ring = (f, r1, r0) => { x.fillStyle = f; x.beginPath(); x.arc(box[0] / 2, box[1] * cy, r1, 0, 7); if (r0) x.arc(box[0] / 2, box[1] * cy, r0, 0, 7); x.fill("evenodd"); }, q = box[0] * .385; x.globalAlpha = .35; ring("#ccff2e", q, q * .855); ring("#e2ff4e", q * .855); }   // WW 光暈的起始樣子
+            const out = new Image(); out.src = c.toDataURL("image/png"); await out.decode(); done.push([v, out.src]); };
+          await still("--gold-still", .59, M["--ray-g"], M["--gold-hd"]); await still("--ww-still", .42, M["--ray-w"]);
           if (key === artKey) for (const [v, u] of done) document.documentElement.style.setProperty(v, `url("${u}")`);
         } catch (e) { artKey = ""; }
       };
@@ -1793,7 +1833,7 @@
 | 規則說明 | ▪ [MINOR] 為紅利彩金，依照投注選項改變。 | ▪ [MINOR] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-31 12:29"; window.DEMOGAME_TUNING_CODE = "RAPWFA";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-31 15:04"; window.DEMOGAME_TUNING_CODE = "C4C6QW";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
   <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = true; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
   <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
   <script>window.DEMOGAME_OVERVIEW = { expect: "看 R4 停下來通緝誰，連續抓捕，倍數一路翻到 ×1024（免費遊戲 ×2048）。", changes: ["R4 中間是通緝對象，R3 有牠就能抓，往左連越多，得分越高。", "抓完會補新怪物，並換下一個通緝對象；每抓一次，倍數翻倍。", "金色怪物被抓後變成帶獎金的 WW。WW 可當任何怪物，獎金也會乘倍數。", "WW 停在 R4 的 WANTED 框時，盤面上的怪物全部通緝。", "額外押注：一次通緝兩隻。購買特色：直接玩 10 場免費遊戲，倍數從 ×8 開始。"],
