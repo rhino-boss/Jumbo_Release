@@ -1902,7 +1902,7 @@
     #multPill.pig-bump,#demogame-info-bar .dib-item.pig-bump{animation:pigBump 260ms ease-out}
     @keyframes pigBump{0%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
   </style>
-  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261231-1202" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../共用資料/demogame_common.css?v=20261231-1639" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -2374,7 +2374,7 @@
 | 規則說明 | ▪ 若玩家在免費遊戲特色期間中斷遊戲，系統將會自動計算遊戲結果，並將獲獎金額加入至餘額中。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261230-1528"></script>
+  <script src="./Versions/version_manifest.js?v=20261231-1215"></script>
   <script>
     const H026_CONFIG_FILES = ["config_01A.js"];   // 狼來了：產線 01 系列 A 一份（層級 97A_2W_NP／97A_2W／97A_3K 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
@@ -2392,7 +2392,7 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261230c"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261231a"><\/script>`);   // config 改了就換尾碼（瀏覽器快取）
     // config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）→ 引擎沿用的舊欄位
     // （arr_reels、pay_table、drop_weight_a…）；與 simulator.py 的 engine_box() 同一套對照。舊格式（沒有 tables）原樣傳回。
     function toEngineBox(box) {
@@ -2625,9 +2625,10 @@
     function emptyFrames() { return Array.from({ length: DISPLAY_WINDOW_SIZE }, () => Array(Box.reel_num).fill(0)); }
     // 狼來了：BG 可用專用的框倍數權重（config frame_multiplier_bg，倍數值同 frame_multiplier，只換權重）；沒設定時同 FG
     // 狼來了：木頭／磚頭框高低表（2026-12-28 修改紀錄 66，config frame_multiplier_low）：low＝true 時用低表
-    function pickFrameValue(level, sceneMode = null, low = false) {
+    function pickFrameValue(level, sceneMode = null, low = false, superHigh = false) {
       const key = FRAME_KEYS[level - 1];
-      const table = low && Box.frame_multiplier_low?.[key] ? Box.frame_multiplier_low[key]
+      const table = superHigh && Box.frame_multiplier_super?.[key] ? Box.frame_multiplier_super[key]
+        : low && Box.frame_multiplier_low?.[key] ? Box.frame_multiplier_low[key]
         : (sceneMode === Box.scene_bg && Box.frame_multiplier_bg?.[key] ? Box.frame_multiplier_bg[key] : FRAME_TABLES[level]);
       if (!table) return 0;   // 1 階只有框
       const total = table.weights.reduce((sum, w) => sum + Number(w), 0);
@@ -2654,19 +2655,28 @@
         frames.forEach((row) => row.forEach((level) => { if (level && hasLow(level)) n += 1; }));
         if (n > 0) highIndex = randInt(n);
       }
+      // 磚頭超高表（2.3.0.0，config frame_multiplier_super；只在 FG／BF）：每轉有 prob 機率，這轉的高表變成超高表（只有磚頭有；挑到木頭框時照用木頭高表）
+      const superTables = sceneMode !== Box.scene_bg ? Box.frame_multiplier_super : null;
+      const superOn = Boolean(superTables && highIndex >= 0 && randInt(1000000) < Math.round(Number(superTables.prob) * 1000000));
+      let superCount = 0;
       let k = 0;
       frames.forEach((row, r) => row.forEach((level, c) => {
         if (!level) return;
         let low = false;
+        let superHigh = false;
         if (hasLow(level)) {
-          if (k === highIndex) highPos = [r, c]; else low = true;
+          if (k === highIndex) {
+            highPos = [r, c];
+            superHigh = superOn && Boolean(superTables[FRAME_KEYS[level - 1]]);
+            if (superHigh) superCount += 1;
+          } else low = true;
           k += 1;
         }
-        values[r][c] = pickFrameValue(level, sceneMode, low);
+        values[r][c] = pickFrameValue(level, sceneMode, low, superHigh);
         total += values[r][c];
         levelCount[level] += 1;
       }));
-      return { values, total, levelCount, highPos };
+      return { values, total, levelCount, highPos, superCount };
     }
     // 狼來了主題 icon（尚無美術）
     const PIG_ICON = {
@@ -5729,11 +5739,11 @@
     });
   </script>
   <script>window.DEMOGAME_REPORT_URL = "";</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-30 12:10"; window.DEMOGAME_TUNING_CODE = "2D4VSY";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-31 12:15"; window.DEMOGAME_TUNING_CODE = "NCDYFL";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>{ const t = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current && H050_VERSION_ENTRY.tuning; if (t) { window.DEMOGAME_LAST_TUNING = t.time; window.DEMOGAME_TUNING_CODE = t.code; } }   // 版本選單切到舊版：顯示該版的唯一碼（version_manifest 的 tuning）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
-  <script src="../共用資料/demogame_common.js?v=20261231-1202"></script>
+  <script src="../共用資料/demogame_common.js?v=20261231-1639"></script>
   <script>/* 版面就緒：共用 JS 的 setup 在 DOMContentLoaded 後 0～30ms 執行，再等 150ms 才顯示；4 秒保底 */
     (() => { const ready = () => document.documentElement.classList.add("dg-ready");
       const go = () => setTimeout(ready, 150);   // 不用 requestAnimationFrame：分頁在背景時 rAF 會暫停

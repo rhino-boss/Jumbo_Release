@@ -16,16 +16,23 @@ body.lobby footer { color: var(--lb-sub); background: none; border-color: var(--
 .lb-hero { position: relative; height: clamp(190px, 32vw, 370px); border-radius: 14px; overflow: hidden; background: #0d1116; isolation: isolate; }
 .lb-hero:empty { display: none; }
 .lb-hero.loading { display: block; background: linear-gradient(100deg, #1f262d 30%, #2a323b 50%, #1f262d 70%) 0 0 / 300% 100%; animation: lbSkel 1.4s linear infinite; }   /* 載入中：同尺寸的占位，資料回來版面不跳 */
-.lb-slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .6s; }
+.lb-slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-start; opacity: 0; pointer-events: none; transition: opacity .6s; }
 .lb-slide.on { opacity: 1; pointer-events: auto; }
 .lb-slide .bg { position: absolute; inset: -8%; z-index: -1; background-size: cover; background-position: center; filter: blur(22px) brightness(.5) saturate(1.3); }
 .lb-slide .side { position: absolute; top: 50%; height: 118%; aspect-ratio: 330 / 250; object-fit: cover; transform: translateY(-50%); }
 .lb-slide .side.l { left: -6%; -webkit-mask: linear-gradient(90deg, #000 45%, transparent); mask: linear-gradient(90deg, #000 45%, transparent); }
-.lb-slide .side.r { right: -6%; -webkit-mask: linear-gradient(270deg, #000 45%, transparent); mask: linear-gradient(270deg, #000 45%, transparent); }
+/* 2026-12-31 使用者：banner 只放一張圖（原本左右各一張同圖）→ 圖靠右、標題靠左 */
+.lb-slide .side.r { right: 0; -webkit-mask: linear-gradient(270deg, #000 60%, transparent); mask: linear-gradient(270deg, #000 60%, transparent); }
 .lb-slide .ph { position: absolute; top: 50%; transform: translateY(-50%) rotate(-8deg); font-size: clamp(70px, 15vw, 190px); line-height: 1; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .5)); }
 .lb-slide .ph img { width: 1em; height: 1em; display: block; }
-.lb-slide .ph.l { left: 5%; } .lb-slide .ph.r { right: 5%; transform: translateY(-50%) rotate(10deg); }
-.lb-slide .mid { position: relative; text-align: center; color: #fff; width: min(420px, 62%); }
+/* 2026-12-31 使用者：圖拿掉、留配色就好 → 只留 .bg（封面模糊暗化的氣氛底），img.cvr 目前不輸出；width/height auto＋max-height → 不會超過原圖大小（放大會糊） */
+.lb-slide .bg { inset: -12%; z-index: -2; filter: blur(34px) brightness(.6) saturate(1.5); }
+.lb-slide:has(.bg)::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 13, 17, .75), transparent 70%); }
+.lb-slide img.cvr { order: 2; flex: none; width: auto; height: auto; max-height: clamp(120px, 19vw, 230px); max-width: 38%; border-radius: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, .6), 0 0 0 3px rgba(255, 255, 255, .16); }
+.lb-slide .go { display: inline-block; margin-top: 16px; padding: 9px 20px; border-radius: 9px; background: #1475e1; font-weight: 700; font-size: 14px; }
+@media (max-width: 640px) { .lb-slide .go { display: none; } }
+.lb-slide .ph.r { right: 8%; transform: translateY(-50%) rotate(10deg); }
+.lb-slide .mid { position: relative; text-align: left; color: #fff; width: min(520px, 54%); margin-left: max(72px, 7%); }
 .lb-slide h2 { margin: 0 0 8px; font-size: clamp(26px, 4.6vw, 54px); letter-spacing: 2px; text-shadow: 0 3px 10px rgba(0, 0, 0, .7); }
 .lb-slide p { margin: 0; font-size: clamp(11px, 1.2vw, 14px); opacity: .85; letter-spacing: 1px; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
 .lb-hero .nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 36px; height: 48px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .45); color: #fff; font-size: 20px; }
@@ -105,7 +112,7 @@ body.lobby footer { color: var(--lb-sub); background: none; border-color: var(--
 .lb-bar .sp { margin-left: auto; }
 @media (max-width: 640px) {
   .lb-slide .ph, .lb-slide .side { opacity: .4; }
-  .lb-slide .mid { width: 78%; }
+  .lb-slide .mid { width: 78%; margin-left: 52px; }
   .lb-meta .ver { display: none; }
 }
 

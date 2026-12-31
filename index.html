@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#14181d">
 <!-- 改到 assets/ 裡的檔案時，這個 ?v=20261105c 要一起改（見 README「改 assets 記得改版號」） -->
 <link rel="stylesheet" href="assets/style.css?v=20261210e">
-<link rel="stylesheet" href="assets/lobby.css?v=20261224a">
+<link rel="stylesheet" href="assets/lobby.css?v=20261231d">
 <link rel="stylesheet" href="assets/home.css?v=20261228e"><!-- 首頁深色大廳風格（2026-12-23 使用者）；底色與卡片沿用 lobby.css -->
 <title>Omniplay</title>
 </head>
@@ -70,7 +70,7 @@
 <footer>made with ☕ by c</footer>
 
 <script src="assets/catalog.js?v=20261229a"></script>
-<script src="assets/app.js?v=20261230a"></script>
+<script src="assets/app.js?v=20261231a"></script>
 <script>
 (function () {
   /* 每區最多顯示幾筆，要看全部走「完整頁 →」。
@@ -218,9 +218,9 @@
       var c = g.coverUrl ? e(g.coverUrl) : "";
       return '<a class="lb-slide" href="' + e(g.hasDemo ? (g.href || g.playUrl) : "content/專案開發/Slots/all.html?cat=games") + '"' +
         (c ? '' : ' style="--t:' + tintOf(g) + ';background:linear-gradient(180deg,var(--t),color-mix(in srgb,var(--t) 72%,#000))"') + '>' +
-        (c ? '<div class="bg" style="background-image:url(\'' + c + '\')"></div><img class="side l" src="' + c + '" alt=""><img class="side r" src="' + c + '" alt="">'
-           : '<span class="ph l">' + phOf(g) + '</span><span class="ph r">' + phOf(g) + '</span>') +
-        '<div class="mid"><h2>' + e(g.name) + '</h2><p>' + e(g.play || "") + '</p></div></a>';
+        // 2026-12-31 使用者：封面圖放大會糊 → 不放大；之後又說「圖拿掉，留配色就好」→ 有封面的只留封面模糊暗化的底色（不放圖），沒封面的用主題色漸層＋emoji
+        (c ? '<div class="bg" style="background-image:url(\'' + c + '\')"></div>' : '<span class="ph r">' + phOf(g) + '</span>') +
+        '<div class="mid"><h2>' + e(g.name) + '</h2><p>' + e(g.play || "") + '</p>' + (g.hasDemo ? '<span class="go">▶ 開始遊玩</span>' : '') + '</div></a>';
     }).join("") +
       (hot.length > 1 ? '<button class="nav p" data-s="-1" type="button">‹</button><button class="nav n" data-s="1" type="button">›</button>' +
         '<div class="lb-dots">' + hot.map(function (_, i) { return '<i data-i="' + i + '"></i>'; }).join("") + '</div>' : '');

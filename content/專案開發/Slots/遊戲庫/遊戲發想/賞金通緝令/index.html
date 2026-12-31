@@ -15,7 +15,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../共用資料/demogame_common.css?v=20261231-1202" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../共用資料/demogame_common.css?v=20261231-1639" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="bw-by-game">
     /* By Game：標題、Feature Status、盤面（上方累積賞金倍數 HUD；R1 通緝令｜R2～R4 3×3 人群｜R5 賞金倍數，三塊各自一塊面板、中間留縫）、動畫、訊息 */
     *, *::before, *::after { box-sizing:border-box; }
@@ -331,7 +331,10 @@
     html body.slot-simulator.m2.bw #app-shell #m2 #demogame-info-bar .dib-k { color:#e8322a !important; }
     html body.slot-simulator.m2.bw #app-shell #m2 #demogame-info-bar .dib-v { color:var(--ink) !important; text-shadow:none !important; }
     body.bw #board .jp-game { inset:-3px; background:#2f1d59; border:3px solid var(--ink); border-radius:14px; box-shadow:inset 0 0 0 3px var(--yel), inset 0 0 0 5px var(--ink); }
-    body.bw #board .jp-game .jp-game-title { margin-top:6px; color:var(--yel); }
+    body.bw #board .jp-game { --jpc:min(58px, calc(var(--rowh, 90px) * .64)); gap:min(12px, calc(var(--rowh, 90px) * .1)); }   /* 金幣大小、間距跟著列高：矮螢幕時標題和提示不壓到外框 */
+    body.bw #board .jp-game .jp-game-title { margin:0; line-height:20px; color:var(--yel); }
+    body.bw #board .jp-game .jp-game-grid { grid-template-columns:repeat(4, var(--jpc)); row-gap:min(10px, calc(var(--rowh, 90px) * .08)); }
+    body.bw #board .jp-game .jp-coin { width:var(--jpc); height:var(--jpc); }
     /* ── 各列高度與間距（盤面放滿手機框寬度，剩下的高度給標題牌；共用版型剩 ≥ 48px 才顯示標題） ── */
     html body.slot-simulator.m2.bw #app-shell #m2 { --bwgap:5px; gap:var(--bwgap) !important; row-gap:var(--bwgap) !important; }
     html body.slot-simulator.m2.bw #app-shell #m2 > #m2-stage { margin-top:-3px !important; }
@@ -492,6 +495,8 @@
               <option value="wwpay10" data-zh="WW 金額 10 倍押注以上入帳" data-en="WW amount 10× bet+">WW 金額 10 倍押注以上入帳</option>
               <option value="wwonly" data-zh="只有 WW 也抓到" data-en="WW-only catch">只有 WW 也抓到</option>
               <option value="full" data-zh="R4 全面通緝" data-en="R4 all wanted">R4 全面通緝</option>
+              <option value="jphit" data-zh="R4 WW 打擊彩金" data-en="R4 WW hits the jackpot chest">R4 WW 打擊彩金</option>
+              <option value="jpgame" data-zh="中彩金小遊戲" data-en="Jackpot mini game">中彩金小遊戲</option>
               <option value="eb" data-zh="EB" data-en="EB">EB</option>
               <option value="ebboth" data-zh="EB 雙兌獎同時中" data-en="EB both targets hit">EB 雙兌獎同時中</option>
               <option value="bf" data-zh="BF" data-en="BF">BF</option>
@@ -542,6 +547,7 @@
             <li>嫌犯牆底板改「木板公告欄」（四角鐵片，懸賞單略縮小露出木板）；金色懸賞單換成金色放射底＋亮框，和一般懸賞單更好分；彩金寶箱改「寶箱怪」，平常、微開、打開、全滿四個樣子。只改畫面，數值不變。（12/31）</li>
             <li>整個畫面統一成「卡通懸賞板」畫法（深棕黑線＋平塗，取代街頭佈告牆與木板版）：紫磚背景（免費遊戲換紅磚）、標題牌、彩金色牌、寶箱怪、倍數牌、橘框綠底嫌犯牆、紅框 R4、押注鈕、餘額列、底部按鈕與 SPIN、得分彈字、免費遊戲看板、彩金小遊戲外框、Help 圖例一起換；懸賞單各角色有自己的底色、不再歪斜縮小；符號依實際大小繪製，邊緣更清楚。只改畫面，數值不變。（12/31）</li>
             <li>抓到嫌犯後先開槍再消除：左輪從 R3 往左一格一槍，懸賞單上留下彈孔。停輪等待時角色會輕輕呼吸、眨眼。R4 通緝對象改用黃黑斜紋鎖定框，沒鎖定的格子壓黑。倍數列五格改成同樣大小、字放大、連成一排填滿盤面寬，目前倍數用中間固定的黃框標示，上下間距一致。玩法簡介改寫得更短。只改畫面，數值不變。（12/31）</li>
+            <li>彩金打擊：R4 的 WW 停進 WANTED 框時，金幣飛向寶箱怪；這一轉演完後判定一次，中了進 12 選 3 小遊戲。加腳本「R4 WW 打擊彩金」「中彩金小遊戲」。彩金只是示意，玩法數值不變。（12/31）</li>
             <li>WW 改為黑衣人 🕴️（同其他嫌犯 emoji 與框）並一律視為通緝對象：R3 只有 WW（含 1 個）也能抓；卡片重解回 RTP 96%（NB、EB、BF 各動 2 格，Hit Rate 23.77% 不變），10^6 驗證皆通過；加腳本「只有 WW 也抓到」。（12/21）</li>
             <li>版面鏡像：通緝欄移到最右成為 R4，嫌犯牆改為 R1～R3（左→右）；R1→R2→R3→R4 逐輪停（R4 瞇牌演出 12/21 已取消）；判定改由 R3 往左連、補位改向右、警笛進到 R3 作用；Help、玩法簡介、訊息改新軸號。只換畫面位置，數學不變。（12/21）</li>
             <li>顯示調整：拿掉符號格右下角的抓捕序號角標；WW 下方改顯示金額（獎金倍率 × 押注，隨押注變動），Help 用語改「金額」。（12/21）</li>
@@ -910,6 +916,13 @@
       //   R2～R4 向左補位：同一列（橫排）右邊的嫌犯往左移補空位、新嫌犯從 R4 右邊進來補滿該列；R1 往下滾一格（新符號排除原最上格）
       //   startIdx：倍數數列起始格（BG＝0 即 ×1；FG＝3 即 ×8）
       //   eb：額外押注（R1 中間格＋最下格兩個兌獎符號，各自從 R2 判 Ways、各自計分；同一次都中就一起消除，倍數只前進 1 格；C2 變成中間格的兌獎符號）
+      // ── OP Jackpot（共用彩金；2026-12-31 使用者：「JP 的打擊用R4出現的WW打擊」）──
+      //   觸發＝R4 的 WW 停進鎖定框（一般＝中間格；額外押注＝中間格＋最下格），同一個 WW 只算一次；一轉有打擊才判定一次。只是示意：不計入純遊戲 RTP 與 5000x 上限，批次模擬不含
+      //   scr：本款卡片開、各 10 萬轉的平均每局「有打擊的轉數」 × threshold（NB 0.0840、EB 0.0297、BF 0.1791；額外押注開著買 BF 0.1169）
+      window.BW_CONFIG.jackpot = {"enabled": true, "source": "參數同海底尋寶／塔可派對（OP Jackpot 01 第 28 組）；scr＝本款每局有打擊的轉數 × threshold", "names": ["GRAND", "MAJOR", "MINOR", "MINI"], "unlock_bet": 2, "bet_key": [1, 2, 75, 300], "seed": [500000, 100000], "fixed_x": {"1": [50, 10], "2": [50, 10], "75": [75, 15], "300": [300, 60]}, "series": {"A": {"inc": [0.0035, 0.005], "rtp": {"1": [0.0035, 0.005, 0.008, 0.012], "2": [0.0035, 0.005, 0.008, 0.012], "75": [0.0035, 0.005, 0.016, 0.024], "300": [0.0035, 0.005, 0.02, 0.02]}}, "B": {"inc": [0.0035, 0.005], "rtp": {"1": [0.01, 0.01, 0.008, 0.012], "2": [0.01, 0.01, 0.008, 0.012], "75": [0.01, 0.01, 0.008, 0.012], "300": [0.01, 0.01, 0.01, 0.01]}}, "C": {"inc": [0, 0], "rtp": {"1": [0, 0, 0.008, 0.012], "2": [0, 0, 0.008, 0.012], "75": [0, 0, 0.016, 0.024], "300": [0, 0, 0.02, 0.02]}}}, "threshold": 10000000000, "scr": {"NB": 839700000, "EB": 297400000, "BF": 1791000000}, "pick_lots": {"A": {"2": [[0, 0, 3, 2], [0, 0, 3, 1], [0, 0, 3, 2], [0, 0, 3, 2]], "3": [[0, 0, 2, 3], [0, 0, 1, 3], [0, 0, 2, 3], [0, 0, 2, 3]]}, "B": {"0": [[3, 2, 2, 2], [3, 2, 2, 1], [3, 2, 1, 2], [3, 1, 2, 2]], "1": [[2, 3, 2, 2], [2, 3, 2, 1], [2, 3, 1, 2], [1, 3, 2, 2]], "2": [[2, 2, 3, 2], [2, 2, 3, 1], [2, 1, 3, 2], [1, 2, 3, 2]], "3": [[2, 2, 2, 3], [2, 2, 1, 3], [2, 1, 2, 3], [1, 2, 2, 3]]}}};
+      const JP = window.BW_CONFIG.jackpot, JP_BFE = { ...JP, scr: { ...JP.scr, BF: 1169000000 } };
+      const lockWW = (r1, eb) => (eb ? [1, 2] : [1]).filter((i) => isWW(r1[i]));   // 停在鎖定框裡的 WW 位置
+      const r4Hits = (res) => lockWW(res.start.r1, res.eb).length + res.steps.filter((s) => isWW(s.after.r1[1])).length;   // 往下捲時只有新進中間格的算，移到最下格的已經算過
       function computeRound(bet, startIdx = 0, eb = false) {
         const start = { r1: genR1(), grid: [0, 1, 2].map((c) => { const col = [boardSym0(c)]; for (let r = 1; r < 3; r++) col.push(Math.random() < STACK0[c] ? stackOf(col[r - 1], c, boardSym0) : boardSym0(c)); return col; }) };
         let cur = start, total = 0, caught = 0;
@@ -967,6 +980,7 @@
         ebboth: (r) => r.steps.some((s) => !s.full && s.hits.length > 1),  // EB：某一次消除兩個兌獎符號同時抓到
         full: (r) => r.steps.some((s) => s.full),                          // R4 通緝格出 WW＝全面通緝（12-21）
       };
+      Object.assign(SCRIPT_RULES, { jphit: (r) => r4Hits(r) > 0, jpgame: (r) => r4Hits(r) > 0 });   // R4 的 WW 停進鎖定框；jpgame 另外指定一定開出彩金
       const EB_SCRIPTS = ["eb", "ebboth"];
       const SCRIPT_TRIES = 300000;
       function scriptedRound(script, bet, capOn = false, eb = false) {
@@ -1420,6 +1434,16 @@
         syncIdle();
       }
 
+      // 彩金：金幣從 R4 鎖定框裡的 WW 飛向寶箱怪（不擋主流程）；這一轉全部演完後判定一次，中了進 12 選 3 小遊戲，回傳彩金（元）
+      const MODE_CODE = { NB: 0, EB: 1, BF: 2 };
+      const jpWager = (mode, b) => b * (mode === "EB" ? EB_COST : mode === "BF" ? BF_COST : 1);
+      const jpArgs = (mode, b, eb) => { const wager = jpWager(mode, b), unlocked = (mode === "BF" ? b : wager) >= JP.unlock_bet;
+        return { jackpot: mode === "BF" && eb ? JP_BFE : JP, mode: MODE_CODE[mode], wager, betUnit: b, unlocked, series: unlocked ? "B" : "C" }; };
+      const jpView = () => window.demogameJackpot?.setView?.(jpArgs(st.eb ? "EB" : "NB", BETS[st.betIndex], st.eb));
+      const jpFly = (pos) => pos.length ? Promise.resolve(window.demogameJackpot?.fly?.(pos.map((i) => reels[0].querySelectorAll(".cell")[i]).filter(Boolean), speed())).catch(() => {}) : null;
+      const jpAccrue = (mode, b, eb) => setTimeout(() => window.demogameJackpot?.accrue?.(jpArgs(mode, b, eb)), 260);   // 等輪帶滾起來再累進：共用彩金列刷新一次約 55 毫秒，擠在按 Spin 那一刻會卡
+      const jpSettle = async (hits, mode, b, eb, force) => hits ? (await window.demogameJackpot?.settle?.({ ...jpArgs(mode, b, eb), always: true, cells: [], newbie: false, auto: st.auto, speed: speed(), log: (m) => log(m, "result"), force: force || undefined })) || 0 : 0;
+
       const lockUi = (on) => { ["spinBtn", "buyFeatureBtn", "normalBetBtn", "extraBetBtn"].forEach((id) => { if ($(id)) $(id).disabled = on; }); };
       const setFg = (left, total) => { $("fgLeftValue").textContent = `${left}/${total}`; $("fgLeftPill").classList.toggle("hidden", !total); };
 
@@ -1435,6 +1459,9 @@
         const jobs = finals.map((col, c) => { const lag = (3 - c) * 34 / sp; return new Promise((r) => setTimeout(r, lag)).then(() => spinCol(c, col, T[c] - lag, c === 0 ? { K: 18 } : {})); });
         await Promise.all(jobs);
         markTarget(); putText($("targetValue"), tgtText(s0.r1));
+        const flights = []; let hits = 0;
+        const strike = (pos) => { if (!pos.length) return; hits += pos.length; flights.push(jpFly(pos)); log(`${pre}R4 WW ×${pos.length} → OP Jackpot`, "info"); };
+        strike(lockWW(s0.r1, res.eb));
         let caught = 0;
         for (let k = 0; k < res.steps.length; k++) {
           const s = res.steps[k];
@@ -1455,9 +1482,12 @@
           await Promise.all([rollLadderTo(s.idx + 1), rollR1(s.r1new), slideLeft(s)]);
           markTarget();
           putText($("targetValue"), tgtText(s.after.r1));
+          strike(isWW(s.after.r1[1]) ? [1] : []);
           await sleep(160);
         }
         dropGun(); renderState(res.end); markTarget(); renderLadder(res.endIdx);   // 結算盤面以結果為準
+        await Promise.all(flights);
+        return hits;
       }
 
       async function spin() {
@@ -1479,19 +1509,20 @@
         const res = drawn.res;
         st.busy = true; lockUi(true); updateControls();
         setEbView(eb);
-        st.balance -= cost; st.bet += cost; renderCredit(0); $("betValue").textContent = fmt(cost);
+        st.balance -= cost; st.bet += cost; renderCredit(0); putWager(cost);
+        jpAccrue(eb ? "EB" : "NB", bet, eb);
         log(`#${st.rounds + 1} ${eb ? `Extra Bet | Bet ${fmt(bet)} | Cost ${fmt(cost)} (${EB_COST}x)` : `Normal Bet | Bet ${fmt(bet)}`}${script ? ` | Script ${script}` : ""}${code ? " | Replay" : ""}`, "mode");
         log(`RNG ${window.demogameRng ? window.demogameRng.format({ config: CONFIG_NAME, mode: eb ? "EB" : "NB", card, opts: script || (rangeIdx !== "" ? `r${rangeIdx}` : ""), seed }) : seed}`, "rng");
         if (drawn.card) log(`Card ${cardLabel(drawn.card)}${rangeIdx !== "" ? " (set)" : ""} | Retry ${drawn.retries.toLocaleString("en-US")}${drawn.limit ? `（超過上限 ${RETRY_LIMIT.toLocaleString("en-US")}，改取第一把 ≤ ${CARD_CAP}x）` : ""}`, drawn.limit ? "error" : "info");
         if (script) log(drawn.ok ? `Script ${script} | ${drawn.tries} draws` : `Error | Script ${script} 重抽 ${SCRIPT_TRIES} 次未符合，採用最後一把`, drawn.ok ? "info" : "error");
-        await playRound(res);
-        st.balance += res.total; st.win += res.total; st.rounds++; st.caught += res.caught; st.steps += res.steps.length; if (res.total > 0) st.hits++;
-        renderCredit(res.total); renderStats();
-        say(endText(res), res.total > 0);
+        const jp = await jpSettle(await playRound(res), eb ? "EB" : "NB", bet, eb, script === "jpgame");
+        st.balance += res.total + jp; st.win += res.total; st.rounds++; st.caught += res.caught; st.steps += res.steps.length; if (res.total > 0) st.hits++;
+        renderCredit(res.total + jp); renderStats();   // 彩金進餘額與得分欄，不計入遊戲 RTP 與倍率線型
+        say(jp ? (zh() ? `彩金 ${fmt(jp)}！總得分 ${fmt(res.total + jp)}` : `Jackpot ${fmt(jp)}! Total win ${fmt(res.total + jp)}`) : endText(res), res.total + jp > 0);
         if (eb) res.steps.forEach((s, k) => { if (!s.full && s.hits.length > 1) log(`EB | 第 ${k + 1} 抓 雙兌獎同時中 ${s.hits.map((h) => `${symName(h.target)}×${h.n}`).join(" + ")}`, "info"); });
         log(`${eb ? "EB" : "BG"} | Cascade ${res.steps.length} | Caught ${res.caught} | Mult x${res.endMul} | Win ${fmt(res.total)} (${(res.total / bet).toFixed(2)}x of bet${eb ? `, ${(res.total / cost).toFixed(2)}x of cost` : ""})`, "result");
         window.demogameLineChart?.record?.(res.total / bet, eb ? "EB" : "NB");   // 倍率線型記 NB／EB（÷ 押注；BF 不記錄）
-        st.frames = buildFrames(res, bet); st.frameIndex = st.frames.length - 1;
+        st.frames = buildFrames(res, bet); st.frameIndex = st.frames.length - 1; if (jp) st.frames[st.frameIndex].win += jp;
         await (window.demogameRoundPause?.() ?? Promise.resolve());
         st.busy = false; lockUi(false); updateControls();
         if (st.auto) setTimeout(spin, 300 / speed());
@@ -1521,46 +1552,50 @@
         const bf = drawn.bf;
         st.busy = true; lockUi(true); updateControls();
         setEbView(eb);
-        st.balance -= cost; st.bet += cost; renderCredit(0); $("betValue").textContent = fmt(bet);   // 購買特色進行中押注欄顯示底注
+        st.balance -= cost; st.bet += cost; renderCredit(0); putWager(bet);   // 購買特色進行中押注欄顯示底注
+        jpAccrue("BF", bet, eb);
         log(`#${st.rounds + 1} Buy Feature${eb ? " (EB on)" : ""} | Bet ${fmt(bet)} | Cost ${fmt(cost)} (${BF_COST}x)${script ? ` | Script ${script}` : ""}${code ? " | Replay" : ""}`, "mode");
         log(`RNG ${window.demogameRng ? window.demogameRng.format({ config: CONFIG_NAME, mode: "BF", card, opts: [script, eb ? "eb" : ""].filter(Boolean).join("+"), seed }) : seed}`, "rng");
         if (drawn.tries > 1 || !drawn.ok) log(drawn.ok ? `BF | ${drawn.tries} draws${card ? ` (≤ ${CARD_CAP}x)` : ""}` : `Error | BF 重抽 ${drawn.tries} 次未符合，採用最後一把`, drawn.ok ? "info" : "error");
         document.body.classList.add("fg-mode"); setFg(FG_SPINS, FG_SPINS);
         clearJudge(FG_START_IDX);
         await (window.demogameFgBanner?.trigger({ spins: FG_SPINS, icon: "WW", note: zh() ? `起始倍數 ×${LADDER[FG_START_IDX]}` : `MULTIPLIER STARTS AT ×${LADDER[FG_START_IDX]}`, lang: zh() ? "zh" : "en", auto: st.auto, autoMs: 2500 }) ?? Promise.resolve());
-        let acc = 0;
+        let acc = 0, fgJp = 0;   // fgJp：免費遊戲中開出的彩金先暫存，結束時併入總贏分（Demogame 規範 §6.4）
         for (let i = 0; i < FG_SPINS; i++) {
           const res = bf.spins[i], tag = `FG ${i + 1}/${FG_SPINS}`;
           setFg(FG_SPINS - i - 1, FG_SPINS);   // 先更新場次：等玩家按 Spin 時 Free Spins 框與訊息列都顯示「第 i+1 場」（2026-12-30 只改顯示）
           if (i > 0) await waitFgSpin(tag);   // 第 1 轉＝關掉看板就開始
-          await playRound(res, { winBase: acc, tag });
+          const jpHits = await playRound(res, { winBase: acc, tag });
           acc += res.total; $("winValue").textContent = fmt(acc);
           say(`${tag} ${endText(res)}`, res.total > 0);
           log(`${tag} | Cascade ${res.steps.length} | Caught ${res.caught} | Mult x${res.endMul} | Win ${fmt(res.total)} (${(res.total / bet).toFixed(2)}x)`, "result");
+          fgJp += await jpSettle(jpHits, "BF", bet, eb);
           await sleep(300);
         }
-        st.balance += acc; st.win += acc; st.rounds++; if (acc > 0) st.hits++;
+        const paid = acc + fgJp; if (fgJp) log(`FG Jackpot ${fmt(fgJp)} → FG total`, "result");
+        st.balance += paid; st.win += acc; st.rounds++; if (acc > 0) st.hits++;
         bf.spins.forEach((r) => { st.caught += r.caught; st.steps += r.steps.length; });
-        renderCredit(acc); renderStats();
-        say(zh() ? `免費遊戲結束：總贏分 ${fmt(acc)}（${(acc / bet).toFixed(2)}x）` : `Free Game complete: total win ${fmt(acc)} (${(acc / bet).toFixed(2)}x)`, acc > 0);
+        renderCredit(paid); renderStats();
+        say(fgJp ? (zh() ? `免費遊戲結束：總贏分 ${fmt(paid)}（含彩金 ${fmt(fgJp)}）` : `Free Game complete: total win ${fmt(paid)} (jackpot ${fmt(fgJp)})`) : zh() ? `免費遊戲結束：總贏分 ${fmt(acc)}（${(acc / bet).toFixed(2)}x）` : `Free Game complete: total win ${fmt(acc)} (${(acc / bet).toFixed(2)}x)`, paid > 0);
         log(`BF | Total Win ${fmt(acc)} (${(acc / bet).toFixed(2)}x of bet, ${(acc / cost).toFixed(2)}x of cost)`, "result");
-        st.frames = buildBFFrames(bf, bet); st.frameIndex = st.frames.length - 1;
-        await (window.demogameFgBanner?.end({ win: acc, bet, format: fmt, lang: zh() ? "zh" : "en", auto: st.auto, autoMs: 2500 }) ?? Promise.resolve());
-        document.body.classList.remove("fg-mode"); setFg(0, 0); renderWager(); setEbView(st.eb);
+        st.frames = buildBFFrames(bf, bet); st.frameIndex = st.frames.length - 1; if (fgJp) st.frames[st.frameIndex].win += fgJp;
+        await (window.demogameFgBanner?.end({ win: paid, bet, format: fmt, lang: zh() ? "zh" : "en", auto: st.auto, autoMs: 2500 }) ?? Promise.resolve());
+        document.body.classList.remove("fg-mode"); setFg(0, 0); renderWager(); setEbView(st.eb); jpView();
         await (window.demogameRoundPause?.() ?? Promise.resolve());
         st.busy = false; lockUi(false); updateControls();
         if (st.auto) setTimeout(spin, 300 / speed());
       }
 
       // 押注欄＝這一轉實際花費（押注 × 亮著的模式倍數；購買特色進行中顯示底注）
-      const renderWager = () => { $("betValue").textContent = fmt(BETS[st.betIndex] * (st.eb && !document.body.classList.contains("fg-mode") ? EB_COST : 1)); };
+      const putWager = (v) => { const t = fmt(v); if ($("betValue").textContent !== t) $("betValue").textContent = t; };   // 沒變就不重寫：重寫會觸發共用彩金列重算（約 55 毫秒）
+      const renderWager = () => putWager(BETS[st.betIndex] * (st.eb && !document.body.classList.contains("fg-mode") ? EB_COST : 1));
       function renderCredit(win) { $("balanceValue").textContent = fmt(st.balance); renderWager(); $("winValue").textContent = fmt(win); }
       // 額外押注開關（同 H032：NB／EB 兩顆亮燈互斥；手機版共用外殼把 EB 變成開關，關掉時呼叫 normalBetBtn）
       function setEb(on) {
         if (st.busy) return;
         st.eb = !!on;
         $("normalBetBtn").classList.toggle("is-active", !st.eb); $("extraBetBtn").classList.toggle("is-active", st.eb);
-        setEbView(st.eb); markTarget(); renderWager();
+        setEbView(st.eb); markTarget(); renderWager(); jpView();
         log(`Bet Mode ${st.eb ? `Extra Bet (${EB_COST}x)` : "Normal Bet"}`, "info");
       }
       function renderStats() {
@@ -1576,7 +1611,7 @@
         document.querySelectorAll("#board .cell.ww").forEach((n) => { const v = n.querySelector(".ww-val"); if (v) setWWText(v, n.dataset.sym); });   // 換押注時 WW 金額跟著換
         document.querySelectorAll("#betMenu button").forEach((b, k) => b.classList.toggle("is-active", k === st.betIndex));
         renderCredit(0);
-        window.dispatchEvent(new Event("dg-jp-refresh"));
+        jpView();
       }
       function buildBetMenu() {
         $("betMenu").replaceChildren(...BETS.map((b, i) => { const btn = document.createElement("button"); btn.type = "button"; btn.textContent = fmt(b); btn.onclick = (e) => { e.stopPropagation(); setBet(i); $("betMenu").classList.add("hidden"); }; return btn; }));
@@ -1713,6 +1748,7 @@
       $("scriptSelect").addEventListener("change", () => { if ($("scriptSelect").value) $("cardRangeSelect").value = ""; });
       $("rngInput").addEventListener("input", () => { if ($("rngInput").value.trim()) $("cardRangeSelect").value = ""; });
       document.addEventListener("demogame:card-system-change", (e) => log(`Card System ${e.detail?.enabled ? "On" : "Off"}`, "info"));
+      document.addEventListener("DOMContentLoaded", jpView);
       document.addEventListener("DOMContentLoaded", () => setTimeout(() => log(`Config ${CONFIG_NAME} loaded | Version ${VERSION} | Card System ${cardOn() ? "On" : "Off"}`, "result"), 0));
     })();
   </script>
@@ -1824,7 +1860,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | OP JACKPOT | OP JACKPOT |
-| 規則說明 | ▪ 在遊戲中，OP JACKPOT 特色隨機觸發。 | ▪ THE OP JACKPOT FEATURE IS TRIGGERED RANDOMLY DURING THE GAME. |
+| 規則說明 | ▪ 當 WW（[WW]）停在 R4 的 WANTED 框時會打擊寶箱，有機會隨機觸發 OP JACKPOT 特色；停在 R1～R3 或 R4 其他格的 WW 不算。 | ▪ WHEN A WW ([WW]) LANDS IN THE WANTED FRAME ON R4, IT HITS THE CHEST AND MAY RANDOMLY TRIGGER THE OP JACKPOT FEATURE. WW ON R1-R3 OR ON OTHER R4 POSITIONS DOES NOT COUNT. |
 | 規則說明 | ▪ OP JACKPOT 特色會在畫面中出現 {12} 個 [幣]，其中包括 [GRAND]、[MAJOR]、[MINOR] 及 [MINI]。 | ▪ DURING THE OP JACKPOT FEATURE, THERE ARE {12} [COIN], WHICH CONSIST OF [GRAND], [MAJOR], [MINOR], AND [MINI]. |
 | 規則說明 | ▪ 選擇 {1} 個 [幣] 以揭示 [GRAND]、[MAJOR]、[MINOR] 或 [MINI]。 | ▪ SELECT A [COIN] TO REVEAL [GRAND], [MAJOR], [MINOR], OR [MINI]. |
 | 規則說明 | ▪ 當玩家獲得 {3} 個相同的 OP JACKPOT 特色符號，即可獲得該 OP JACKPOT 並結算總獎金。 | ▪ IF THE PLAYER REVEALS {3} OF THE SAME JACKPOT SYMBOL, THE PLAYER WINS THAT JACKPOT AND IT IS ADDED TO THE TOTAL WIN. |
@@ -1833,12 +1869,12 @@
 | 規則說明 | ▪ [MINOR] 為紅利彩金，依照投注選項改變。 | ▪ [MINOR] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-31 15:04"; window.DEMOGAME_TUNING_CODE = "C4C6QW";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-31 16:16"; window.DEMOGAME_TUNING_CODE = "4ZBPM8";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
   <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = true; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
   <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
-  <script>window.DEMOGAME_OVERVIEW = { expect: "看 R4 停下來通緝誰，連續抓捕，倍數一路翻到 ×1024（免費遊戲 ×2048）。", changes: ["R4 中間是通緝對象，R3 有牠就能抓，往左連越多，得分越高。", "抓完會補新怪物，並換下一個通緝對象；每抓一次，倍數翻倍。", "金色怪物被抓後變成帶獎金的 WW。WW 可當任何怪物，獎金也會乘倍數。", "WW 停在 R4 的 WANTED 框時，盤面上的怪物全部通緝。", "額外押注：一次通緝兩隻。購買特色：直接玩 10 場免費遊戲，倍數從 ×8 開始。"],
+  <script>window.DEMOGAME_OVERVIEW = { expect: "看 R4 停下來通緝誰，連續抓捕，倍數一路翻到 ×1024（免費遊戲 ×2048）。", changes: ["R4 中間是通緝對象，R3 有牠就能抓，往左連越多，得分越高。", "抓完會補新怪物，並換下一個通緝對象；每抓一次，倍數翻倍。", "金色怪物被抓後變成帶獎金的 WW。WW 可當任何怪物，獎金也會乘倍數。", "WW 停在 R4 的 WANTED 框時，盤面上的怪物全部通緝。", "R4 出現黑衣怪物會打寶箱，有機會開出彩金。", "額外押注：一次通緝兩隻。購買特色：直接玩 10 場免費遊戲，倍數從 ×8 開始。"],
     en: { expect: "See who R4 puts on the WANTED poster, then keep catching to double the multiplier up to ×1024 (×2048 in the Free Game).", changes: ["The middle of R4 is the target. If it is on R3 you catch it; the further it links to the left, the more you win.", "New monsters fill in after each catch and the next target comes up. The multiplier doubles with every catch.", "A caught golden monster becomes a WW with a prize. WW counts as any monster, and its prize is multiplied too.", "When a WW lands in the WANTED frame on R4, every monster on the board is wanted.", "Extra Bet: two targets at once. Buy Feature: go straight to 10 free spins, with the multiplier starting at ×8."] } };</script>
-  <script src="../../../共用資料/demogame_common.js?v=20261231-1202"></script>
+  <script src="../../../共用資料/demogame_common.js?v=20261231-1639"></script>
   <script>window.bwBindCommonControls();</script>
 </body>
 </html>

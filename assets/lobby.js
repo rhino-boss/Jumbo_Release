@@ -143,9 +143,9 @@
       var c = g.coverUrl ? esc(g.coverUrl) : "";
       return '<a class="lb-slide" href="' + esc(g.hasDemo ? (g.href || g.playUrl) : SELF + "#hot") + '"' +
         (c ? '' : ' style="--t:' + TINT[(hash(g.folder || g.name)) % TINT.length] + ';background:linear-gradient(180deg,var(--t),color-mix(in srgb,var(--t) 72%,#000))"') + '>' +
-        (c ? '<div class="bg" style="background-image:url(\'' + c + '\')"></div><img class="side l" src="' + c + '" alt=""><img class="side r" src="' + c + '" alt="">'
-           : '<span class="ph l">' + phOf(g) + '</span><span class="ph r">' + phOf(g) + '</span>') +
-        '<div class="mid"><h2>' + esc(g.name) + '</h2><p>' + esc(g.play || "") + '</p></div></a>';
+        // 2026-12-31 使用者：封面圖放大會糊 → 不放大；之後又說「圖拿掉，留配色就好」→ 有封面的只留封面模糊暗化的底色（不放圖），沒封面的用主題色漸層＋emoji
+        (c ? '<div class="bg" style="background-image:url(\'' + c + '\')"></div>' : '<span class="ph r">' + phOf(g) + '</span>') +
+        '<div class="mid"><h2>' + esc(g.name) + '</h2><p>' + esc(g.play || "") + '</p>' + (g.hasDemo ? '<span class="go">▶ 開始遊玩</span>' : '') + '</div></a>';
     }).join("") +
       (hot.length > 1 ? '<button class="nav p" data-s="-1" type="button">‹</button><button class="nav n" data-s="1" type="button">›</button>' +
         '<div class="lb-dots">' + hot.map(function (_, i) { return '<i data-i="' + i + '"></i>'; }).join("") + '</div>' : '');

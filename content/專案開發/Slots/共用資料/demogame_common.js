@@ -5451,6 +5451,10 @@
     /* 2026-12-16 使用者：直立模式也不變形——寬度最多到高度的 0.6 倍（手機比例），視窗更寬時置中、不跟著拉寬；真的手機（更瘦長）不受影響 */
     html body.slot-simulator.m2 #m2 { width: 100%; max-width: calc(100svh * 0.6); margin-left: auto !important; margin-right: auto !important; }
   }
+  /* 2026-12-31 使用者：手機遊玩區要全畫面——浮動工具列後面留空白，下方的玩法簡介不露出來，往下滑才看得到 */
+  @media (max-width: 760px) and (hover: none) {
+    html body.slot-simulator.m2 #m2 { margin-bottom: max(110px, calc(100lvh - 100svh)) !important; }
+  }
   /* 2026-12-18 使用者：桌機瀏覽器把視窗拉窄時也要有手機框（跟寬版同一台；高度貼滿視窗、寬度最多到 418:800 的比例，視窗更窄時手機跟著變瘦，內容不會被切）；真的手機（觸控）維持滿版 */
   @media (max-width: 760px) and (hover: hover) and (pointer: fine) {
     #m2 { padding: 40px 10px 28px; border: 10px solid #02070f; border-radius: 44px; background: var(--sim-bg);
@@ -7278,12 +7282,12 @@
 // ==== boot-cover：重整／換版本時整頁先蓋「載入中」，畫面完整才一次顯示（規範 3.3；2026-12-31 使用者）====
 // 遮罩樣式在 demogame_common.css（第一格就蓋住）；這裡只判斷何時掀開：
 // ① 頁面與字型載完 ② 共用模組分批套版結束、版面不再變動 ③ 看得到的圖片（含背景圖）都解碼完 → 發 dg-boot-settled → 掀開。
-// 最久等 20 秒：圖片壞掉或連線太慢也不會卡在載入畫面。
+// 頁面載完後最多再等 2.5 秒、總共最久 8 秒：iOS Safari 的 decode()／fonts.status 可能一直不回報，不能無限等（2026-12-31 使用者「手機都是載入」）。
 (function () {
   const root = document.documentElement, t0 = performance.now();
   if (root.classList.contains("dg-boot-done")) return;
   root.classList.add("dg-boot-js");
-  const MAX = 20000, SETTLE = 450, QUIET = 240, QUIET_MAX = 1800;   // SETTLE：load 後共用模組最晚 +400ms 還會套版；QUIET_MAX：盤面有常駐動畫時不無限等
+  const MAX = 8000, AFTER_LOAD = 2500, SETTLE = 450, QUIET = 240, QUIET_MAX = 1800;   // SETTLE：load 後共用模組最晚 +400ms 還會套版；QUIET_MAX：盤面有常駐動畫時不無限等
   const EVENTS = ["keydown", "pointerdown", "click"];
   const block = (e) => { if (!e.isTrusted) return; e.preventDefault(); e.stopImmediatePropagation(); };   // 遮罩期間不吃玩家操作；程式自己觸發的照常
   EVENTS.forEach((n) => addEventListener(n, block, true));
@@ -7321,6 +7325,7 @@
     const now = performance.now();
     if (now - t0 > MAX) return true;
     if (!loadedAt || now - loadedAt < SETTLE) return false;
+    if (now - loadedAt > AFTER_LOAD) return true;
     if (document.fonts && document.fonts.status !== "loaded") return false;
     if (window.DemogameImagePreload?.busy?.()) return false;
     const main = document.querySelector("body > main, body > .phone, #board");

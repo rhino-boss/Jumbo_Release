@@ -507,6 +507,12 @@ window.Omni = (function () {
       if (hit) {
         if (ts && ts > (hit.tuned || 0)) { hit.tuned = ts; hit.sortDate = ts; }
         if (c.version) hit.version = c.version;
+        // 圖示也以本機為準（2026-12-31 使用者：Demo 換了圖示，還沒上傳前大廳仍顯示線上舊圖示）
+        if (c.icon && !hit.coverUrl) {
+          var he = "";
+          try { var ht = decodeURIComponent(c.icon).match(/<text[^>]*>\s*([^<]+?)\s*<\/text>/); if (ht) he = ht[1]; } catch (e) {}
+          hit.icon = he; hit.iconSrc = he ? "" : c.icon;
+        }
         return;
       }
       var idea = /^遊戲庫\/遊戲發想\//.test(c.folder);

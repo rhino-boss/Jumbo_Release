@@ -1,5 +1,5 @@
 window.H050_VERSION_MANIFEST = {
-  "current": "2.2.0.0",
+  "current": "2.3.0.0",
   "version_rule": {
     "format": "遊戲參數.卡片權重.SCR.其他文件",
     "retention": "只有第 1、2 碼不同的數學版本分開保留；第 1、2 碼相同時只保留第 3、4 碼最新版本。"
@@ -142,7 +142,7 @@ window.H050_VERSION_MANIFEST = {
       "version": "2.2.0.0",
       "math_key": "2.2",
       "date": "2026-12-30",
-      "working": true,
+      "working": false,
       "configs": {
         "A": "config_01A.js"
       },
@@ -152,6 +152,22 @@ window.H050_VERSION_MANIFEST = {
       "tuning": {
         "code": "2D4VSY",
         "time": "2026-12-30 12:10"
+      }
+    },
+    {
+      "version": "2.3.0.0",
+      "math_key": "2.3",
+      "date": "2026-12-31",
+      "working": true,
+      "configs": {
+        "A": "config_01A.js"
+      },
+      "changes": [
+        "FG 磚頭超高表＋FG 線型調整（修改紀錄第 77 條，Demo 唯一碼 NCDYFL，12/31）：FG／BF 每轉 20% 機率，高表變成磚頭超高表（75～2500x 各 12.5%）；FG 10～70x 占場次 92% → 70%（保底 10x → 5x，5～10x 占 8%，70～200x 6% → 19%），200～10,000x 照自然形狀遞減，10,000～20,000x 不動；額外押注、BF 同方向；BG、RTP 目標不變。模擬機快速驗證（Card-On）11 組 Game RTP 都在抽樣誤差內，中 Bet 一般押注 91.77%、額外押注 92.04%、BF 91.89%；正式驗證與 SCR 待跑。"
+      ],
+      "tuning": {
+        "code": "NCDYFL",
+        "time": "2026-12-31 12:15"
       }
     }
   ]
